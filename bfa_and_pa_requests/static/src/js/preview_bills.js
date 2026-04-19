@@ -1,7 +1,7 @@
 odoo.define('bfa_and_pa_requests.payment_advice_form', function (require) {
     "use strict";
 
-    
+
     var ListController = require('web.ListController');
 
     ListController.include({
