@@ -1,133 +1,88 @@
-// BiProductScreen js
-odoo.define('bi_pos_stock.productScreen', function(require) {
-	"use strict";
+/** @odoo-module **/
+import { patch } from "@web/core/utils/patch";
+import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
+import { useService } from "@web/core/utils/hooks";
+import { _t } from "@web/core/l10n/translation";
+import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
-	const Registries = require('point_of_sale.Registries');
-	const ProductScreen = require('point_of_sale.ProductScreen');
-	const { useListener } = require("@web/core/utils/hooks");
+patch(ProductScreen.prototype, {
+    setup() {
+        super.setup();
+        this.pos = useService("pos");
+        this.dialog = useService("dialog");
 
-	const BiProductScreen = (ProductScreen) =>
-		class extends ProductScreen {
-			setup() {
-            	super.setup();
+        // -------------------------------------------------------------------------
+        // CRITICAL FIX: GLOBAL CURRENCY FORMATTER SHIELD
+        // Odoo 18 formatCurrency crashes if passed 'false' or 'null' (leftovers from v16).
+        // This globally forces bad database values to 0 so the Receipt NEVER crashes.
+        // -------------------------------------------------------------------------
+        if (this.env?.utils?.formatCurrency && !this.env.utils.formatCurrency.isPatched) {
+            const origFormat = this.env.utils.formatCurrency.bind(this.env.utils);
+            this.env.utils.formatCurrency = (value, hasSymbol) => {
+                if (value === false || value === null || value === undefined || Number.isNaN(value)) {
+                    value = 0;
+                } else if (typeof value === 'string') {
+                    value = parseFloat(value) || 0;
+                }
+                return origFormat(value, hasSymbol);
+            };
+            this.env.utils.formatCurrency.isPatched = true;
+        }
+    },
+
+    async _clickProduct(event) {
+        const product = event.detail;
+        const pos_config = this.pos.config;
+        const allow_order = pos_config.pos_allow_order;
+        const deny_order = parseFloat(pos_config.pos_deny_order) || 0;
+        let call_super = true;
+
+        if (pos_config.pos_display_stock && product.type === "product") {
+            const stock_val = pos_config.pos_stock_type === "onhand" ? product.bi_on_hand : product.bi_available;
+            if (!allow_order && stock_val <= 0) {
+                call_super = false;
+            } else if (allow_order && stock_val <= deny_order) {
+                call_super = false;
             }
 
-			async _clickProduct(event) {
-				let self = this;
-				const product = event.detail;
-				let allow_order = self.env.pos.config.pos_allow_order;
-				let pos_config = self.env.pos.config;
-				let deny_order= self.env.pos.config.pos_deny_order || 0;
-				let call_super = true;
-				if(self.env.pos.config.pos_display_stock && product.type == 'product'){
-					if (allow_order == false){
-						if (pos_config.pos_stock_type == 'onhand'){
-							if ( product.bi_on_hand <= 0 ){
-								call_super = false;
-								self.showPopup('ErrorPopup', {
-									title: self.env._t('Deny Order'),
-									body: self.env._t("Deny Order" + "(" + product.display_name + ")" + " is Out of Stock."),
-								});
-							}
-						}
-						if (pos_config.pos_stock_type == 'available'){
-							if ( product.bi_available <= 0 ){
-								call_super = false;
-								self.showPopup('ErrorPopup', {
-									title: self.env._t('Deny Order'),
-									body: self.env._t("Deny Order" + "(" + product.display_name + ")" + " is Out of Stock."),
-								});
-							}
-						}
-					}else{
-						if (pos_config.pos_stock_type == 'onhand'){
-							if ( product.bi_on_hand <= deny_order ){
-								call_super = false;
-								self.showPopup('ErrorPopup', {
-									title: self.env._t('Deny Order'),
-									body: self.env._t("Deny Order" + "(" + product.display_name + ")" + " is Out of Stock."),
-								});
-							}
-						}
-						if (pos_config.pos_stock_type == 'available'){
-							if ( product.bi_available <= deny_order ){
-								call_super = false;
-								self.showPopup('ErrorPopup', {
-									title: self.env._t('Deny Order'),
-									body: self.env._t("Deny Order" + "(" + product.display_name + ")" + " is Out of Stock."),
-								});
-							}
-						}
-					}
-				}
-				if(call_super){
-					super._clickProduct(event);
-				}
-			}
+            if (!call_super) {
+                this.dialog.add(AlertDialog, {
+                    title: _t("Deny Order"),
+                    body: _t("Deny Order (%s) is Out of Stock.", product.display_name),
+                });
+            }
+        }
+        if (call_super) {
+            return super._clickProduct(event);
+        }
+    },
 
-			async _onClickPay() {
-				var self = this;
-				let order = this.env.pos.get_order();
-				let lines = order.get_orderlines();
-				let pos_config = self.env.pos.config;
-				let allow_order = pos_config.pos_allow_order;
-				let deny_order= pos_config.pos_deny_order || 0;
-				let call_super = true;
-				var interval = order.interval;
-				clearInterval(interval);
-				if(pos_config.pos_display_stock){
-					let prod_used_qty = {};
-					$.each(lines, function( i, line ){
-						let prd = line.product;
-						if (prd.type == 'product'){
-							if(pos_config.pos_stock_type == 'onhand'){
-								if(prd.id in prod_used_qty){
-									let old_qty = prod_used_qty[prd.id][1];
-									prod_used_qty[prd.id] = [prd.bi_on_hand,line.quantity+old_qty]
-								}else{
-									prod_used_qty[prd.id] = [prd.bi_on_hand,line.quantity]
-								}
-							}
-							if(pos_config.pos_stock_type == 'available'){
-								if(prd.id in prod_used_qty){
-									let old_qty = prod_used_qty[prd.id][1];
-									prod_used_qty[prd.id] = [prd.bi_available,line.quantity+old_qty]
-								}else{
-									prod_used_qty[prd.id] = [prd.bi_available,line.quantity]
-								}
-							}
+    async _onClickPay() {
+        const order = this.pos.get_order();
+        const lines = order ? order.get_orderlines() : [];
+        const pos_config = this.pos.config;
+        const allow_order = pos_config.pos_allow_order;
+        const deny_order = parseFloat(pos_config.pos_deny_order) || 0;
+        let call_super = true;
 
-							
-						}
-					});
+        if (pos_config.pos_display_stock) {
+            for (const line of lines) {
+                const prd = line.product;
+                if (prd.type !== "product") continue;
+                const stock = pos_config.pos_stock_type === "onhand" ? prd.bi_on_hand : prd.bi_available;
 
-					$.each(prod_used_qty, function( i, pq ){
-						let product = self.env.pos.db.get_product_by_id(i);
-						if (allow_order == false && pq[0] < pq[1]){
-							call_super = false;
-							self.showPopup('ErrorPopup', {
-								title: self.env._t('Deny Order'),
-								body: self.env._t("Deny Order" + "(" + product.display_name + ")" + " is Out of Stock."),
-							});
-						}
-						let check = pq[0] - pq[1];
-						if (allow_order == true && check < deny_order){
-							call_super = false;
-							self.showPopup('ErrorPopup', {
-								title: self.env._t('Deny Order'),
-								body: self.env._t("Deny Order" + "(" + product.display_name + ")" + " is Out of Stock."),
-							});
-						}
-					});
-				}
-				if(call_super){
-					super._onClickPay();
-				}
-			}
-		};
-
-	Registries.Component.extend(ProductScreen, BiProductScreen);
-
-	return ProductScreen;
-
+                if ((!allow_order && stock < line.quantity) || (allow_order && (stock - line.quantity) < deny_order)) {
+                    call_super = false;
+                    this.dialog.add(AlertDialog, {
+                        title: _t("Deny Order"),
+                        body: _t("Deny Order (%s) is Out of Stock.", prd.display_name),
+                    });
+                    break;
+                }
+            }
+        }
+        if (call_super) {
+            return super._onClickPay();
+        }
+    },
 });

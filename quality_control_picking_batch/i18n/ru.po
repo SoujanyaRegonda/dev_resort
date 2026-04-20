@@ -3,16 +3,14 @@
 # 	* quality_control_picking_batch
 # 
 # Translators:
-# Martin Trigaux, 2022
-# Сергей Шебанин <sergey@shebanin.ru>, 2022
 # Wil Odoo, 2024
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server saas~15.1+e\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2021-12-07 10:57+0000\n"
-"PO-Revision-Date: 2022-09-22 05:48+0000\n"
+"POT-Creation-Date: 2024-09-25 09:28+0000\n"
+"PO-Revision-Date: 2024-09-25 09:44+0000\n"
 "Last-Translator: Wil Odoo, 2024\n"
 "Language-Team: Russian (https://app.transifex.com/odoo/teams/41243/ru/)\n"
 "MIME-Version: 1.0\n"
@@ -25,7 +23,7 @@ msgstr ""
 #: model:ir.model,name:quality_control_picking_batch.model_stock_picking_batch
 #: model:ir.model.fields,field_description:quality_control_picking_batch.field_quality_check__batch_id
 msgid "Batch Transfer"
-msgstr "Групповое перемещение"
+msgstr "Пакетная передача"
 
 #. module: quality_control_picking_batch
 #: model:ir.model.fields,help:quality_control_picking_batch.field_quality_check__batch_id
@@ -40,7 +38,7 @@ msgstr "Проверьте качество"
 #. module: quality_control_picking_batch
 #: model:ir.model,name:quality_control_picking_batch.model_stock_move_line
 msgid "Product Moves (Stock Move Line)"
-msgstr "Перемещение товара (позиция складского перемещения)"
+msgstr "Перемещение продукта (Позиции движения запасов)"
 
 #. module: quality_control_picking_batch
 #: model:ir.model,name:quality_control_picking_batch.model_quality_check
@@ -50,7 +48,7 @@ msgstr "Проверка качества"
 #. module: quality_control_picking_batch
 #: model:ir.model.fields,field_description:quality_control_picking_batch.field_stock_picking_batch__quality_check_todo
 msgid "Quality Check Todo"
-msgstr "Проверка качества не завершена"
+msgstr "Проверка качества Сделать"
 
 #. module: quality_control_picking_batch
 #: model_terms:ir.ui.view,arch_db:quality_control_picking_batch.stock_picking_batch_form

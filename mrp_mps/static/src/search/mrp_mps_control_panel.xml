@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
 
-    <t t-name="mrp_mps.MrpMpsControlPanel.Regular" t-inherit="web.ControlPanel.Regular" t-inherit-mode="primary" owl="1">
+    <!-- ✅ Removed deprecated owl="1" -->
+    <t t-name="mrp_mps.MrpMpsControlPanel.Regular" t-inherit="web.ControlPanel.Regular" t-inherit-mode="primary">
         <xpath expr="//t[@t-slot='control-panel-bottom-left']" position="replace">
             <div>
                 <button
@@ -28,7 +29,8 @@
         </xpath>
     </t>
 
-    <t t-name="mrp_mps.MrpMpsControlPanel" t-inherit="web.ControlPanel" t-inherit-mode="primary" owl="1">
+    <!-- ✅ Removed deprecated owl="1" -->
+    <t t-name="mrp_mps.MrpMpsControlPanel" t-inherit="web.ControlPanel" t-inherit-mode="primary">
         <xpath expr="//t[@t-call='web.ControlPanel.Regular']" position="replace">
             <t t-call="mrp_mps.MrpMpsControlPanel.Regular"/>
         </xpath>

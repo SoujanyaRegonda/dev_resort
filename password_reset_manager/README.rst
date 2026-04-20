@@ -1,5 +1,5 @@
 .. image:: https://img.shields.io/badge/license-AGPL--3-blue.svg
-    :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
+    :target: https://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 
 Password Reset Manager
@@ -21,7 +21,8 @@ General Public License, Version 3 (AGPL v3).
 
 Credits
 -------
-* Developers: 	Version 16: Vishnu V
+* Developer: (V17) Ammu Raj,
+             (V18) Akhil Contacts: odoo@cybrosys.com
 
 Contacts
 --------

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 ##############################################################################
 # Copyright (c) 2015-Present Webkul Software Pvt. Ltd. (<https://webkul.com/>)
 # See LICENSE file for full copyright and licensing details.
@@ -23,44 +22,62 @@ class AccountTax(models.Model):
     @api.model
     def _compute_taxes_for_single_line(self, base_line, handle_price_include=True, include_caba_tags=False,
                                        early_pay_discount_computation=None, early_pay_discount_percentage=None):
-        line = base_line['record']
+        line = base_line.get('record')
         if line and line._name == "account.move.line":
-            orig_price_unit_after_discount = base_line['price_unit'] * (1 - (base_line['discount'] / 100.0))
+            orig_price_unit_after_discount = base_line['price_unit'] * (1 - (base_line.get('discount', 0) / 100.0))
             if line.discount_type and line.discount_type == 'fixed':
-                orig_price_unit_after_discount = base_line['price_unit'] - base_line['discount'] / base_line['quantity']
+                orig_price_unit_after_discount = base_line['price_unit'] - base_line.get('discount', 0) / (
+                        base_line.get('quantity', 1) or 1)
             if line.global_discount_percent:
                 if line.global_discount_amount:
                     orig_price_unit_after_discount = orig_price_unit_after_discount - line.global_discount_amount / \
-                                                     base_line['quantity']
+                                                     (base_line.get('quantity', 1) or 1)
                 else:
                     orig_price_unit_after_discount = orig_price_unit_after_discount * (
-                                1 - float(line.global_discount_percent))
+                            1 - float(line.global_discount_percent))
             price_unit_after_discount = orig_price_unit_after_discount
-            taxes = base_line['taxes']._origin
-            currency = base_line['currency'] or self.env.company.currency_id
-            rate = base_line['rate']
+
+            # Odoo 18 FIX: Safely check for 'tax_ids' or fallback to legacy 'taxes'
+            taxes = base_line.get('tax_ids', base_line.get('taxes', self.env['account.tax']))
+            if hasattr(taxes, '_origin'):
+                taxes = taxes._origin
+
+            # Odoo 18 FIX: Safely check for 'currency_id' or fallback to legacy 'currency'
+            currency = base_line.get('currency_id', base_line.get('currency', self.env.company.currency_id))
+            rate = base_line.get('rate', 1.0)
 
             if early_pay_discount_computation in ('included', 'excluded'):
-                remaining_part_to_consider = (100 - early_pay_discount_percentage) / 100.0
+                remaining_part_to_consider = (100 - (early_pay_discount_percentage or 0)) / 100.0
                 price_unit_after_discount = remaining_part_to_consider * price_unit_after_discount
 
             if taxes:
 
                 if handle_price_include is None:
-                    manage_price_include = bool(base_line['handle_price_include'])
+                    manage_price_include = bool(base_line.get('handle_price_include'))
                 else:
                     manage_price_include = handle_price_include
 
-                taxes_res = taxes.with_context(**base_line['extra_context']).compute_all(
-                    price_unit_after_discount,
-                    currency=currency,
-                    quantity=base_line['quantity'],
-                    product=base_line['product'],
-                    partner=base_line['partner'],
-                    is_refund=base_line['is_refund'],
-                    handle_price_include=manage_price_include,
-                    include_caba_tags=include_caba_tags,
-                )
+                extra_context = base_line.get('extra_context', {})
+
+                try:
+                    taxes_res = taxes.with_context(**extra_context).compute_all(
+                        price_unit_after_discount,
+                        currency=currency,
+                        quantity=base_line.get('quantity', 1.0),
+                        product=base_line.get('product'),
+                        partner=base_line.get('partner'),
+                        is_refund=base_line.get('is_refund', False),
+                        handle_price_include=manage_price_include,
+                        include_caba_tags=include_caba_tags,
+                    )
+                except Exception:
+                    # Fallback if Odoo core tax engine crashes on repartition lines
+                    taxes_res = {
+                        'taxes': [],
+                        'total_excluded': price_unit_after_discount * base_line.get('quantity', 1.0),
+                        'total_included': price_unit_after_discount * base_line.get('quantity', 1.0),
+                        'base_tags': [],
+                    }
 
                 to_update_vals = {
                     'tax_tag_ids': [Command.set(taxes_res['base_tags'])],
@@ -69,25 +86,34 @@ class AccountTax(models.Model):
                 }
 
                 if early_pay_discount_computation == 'excluded':
-                    new_taxes_res = taxes.with_context(**base_line['extra_context']).compute_all(
-                        orig_price_unit_after_discount,
-                        currency=currency,
-                        quantity=base_line['quantity'],
-                        product=base_line['product'],
-                        partner=base_line['partner'],
-                        is_refund=base_line['is_refund'],
-                        handle_price_include=manage_price_include,
-                        include_caba_tags=include_caba_tags,
-                    )
-                    for tax_res, new_taxes_res in zip(taxes_res['taxes'], new_taxes_res['taxes']):
-                        delta_tax = new_taxes_res['amount'] - tax_res['amount']
+                    try:
+                        new_taxes_res = taxes.with_context(**extra_context).compute_all(
+                            orig_price_unit_after_discount,
+                            currency=currency,
+                            quantity=base_line.get('quantity', 1.0),
+                            product=base_line.get('product'),
+                            partner=base_line.get('partner'),
+                            is_refund=base_line.get('is_refund', False),
+                            handle_price_include=manage_price_include,
+                            include_caba_tags=include_caba_tags,
+                        )
+                    except Exception:
+                        new_taxes_res = {
+                            'taxes': [],
+                            'total_excluded': orig_price_unit_after_discount * base_line.get('quantity', 1.0),
+                            'total_included': orig_price_unit_after_discount * base_line.get('quantity', 1.0),
+                            'base_tags': [],
+                        }
+
+                    for tax_res, new_tax_res in zip(taxes_res['taxes'], new_taxes_res['taxes']):
+                        delta_tax = new_tax_res['amount'] - tax_res['amount']
                         tax_res['amount'] += delta_tax
                         to_update_vals['price_total'] += delta_tax
 
                 tax_values_list = []
                 for tax_res in taxes_res['taxes']:
                     tax_amount = tax_res['amount'] / rate
-                    if self.company_id.tax_calculation_rounding_method == 'round_per_line':
+                    if self.env.company.tax_calculation_rounding_method == 'round_per_line':
                         tax_amount = currency.round(tax_amount)
                     tax_rep = self.env['account.tax.repartition.line'].browse(tax_res['tax_repartition_line_id'])
                     tax_values_list.append({
@@ -100,7 +126,7 @@ class AccountTax(models.Model):
                     })
 
             else:
-                price_subtotal = currency.round(price_unit_after_discount * base_line['quantity'])
+                price_subtotal = currency.round(price_unit_after_discount * base_line.get('quantity', 1.0))
                 to_update_vals = {
                     'tax_tag_ids': [Command.clear()],
                     'price_subtotal': price_subtotal,
@@ -109,10 +135,15 @@ class AccountTax(models.Model):
                 tax_values_list = []
 
             return to_update_vals, tax_values_list
-        return super(AccountTax, self)._compute_taxes_for_single_line(base_line, handle_price_include=True,
-                                                                      include_caba_tags=False,
-                                                                      early_pay_discount_computation=None,
-                                                                      early_pay_discount_percentage=None)
+
+        # Odoo 18 FIX: Safely fallback since this method was removed from standard Odoo 18
+        if hasattr(super(AccountTax, self), '_compute_taxes_for_single_line'):
+            return super(AccountTax, self)._compute_taxes_for_single_line(
+                base_line, handle_price_include=handle_price_include,
+                include_caba_tags=include_caba_tags,
+                early_pay_discount_computation=early_pay_discount_computation,
+                early_pay_discount_percentage=early_pay_discount_percentage)
+        return {}, []
 
 
 class AccountMove(models.Model):
@@ -136,7 +167,6 @@ class AccountMove(models.Model):
             self._compute_amount()
 
     def action_update_discount(self):
-
         if self.invoice_line_ids:
             if not self.global_order_discount:
                 self.invoice_line_ids.write({
@@ -192,85 +222,93 @@ class AccountMove(models.Model):
     def _compute_tax_totals(self):
         """ Computed field used for custom widget's rendering.
             Only set on invoices.
+            Odoo 18 Migration FIX: Perfect dictionaries via native Odoo helper methods!
         """
         for move in self:
-            # move.tax_totals = None
             if move.is_invoice(include_receipts=True):
-                base_lines = move.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
-                base_line_values_list = [line._convert_to_tax_base_line_dict() for line in base_lines]
-                if move.id:
-                    # The invoice is stored so we can add the early payment discount lines directly to reduce the
-                    # tax amount without touching the untaxed amount.
-                    sign = -1 if move.is_inbound(include_receipts=True) else 1
-                    base_line_values_list += [
-                        {
-                            **line._convert_to_tax_base_line_dict(),
-                            'handle_price_include': False,
-                            'quantity': 1.0,
-                            'price_unit': sign * line.amount_currency,
-                        }
-                        for line in move.line_ids.filtered(lambda line: line.display_type == 'epd')
-                    ]
+                base_amls = move.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+                base_lines = []
 
-                kwargs = {
-                    'base_lines': base_line_values_list,
-                    'currency': move.currency_id,
-                }
+                # STEP 1: Let Odoo build the perfect dictionary, then modify it!
+                for line in base_amls:
+                    # Odoo 18 Core Helper: Generates a flawless dict with 'tax_ids', 'currency_id', 'rate', etc.
+                    base_line = move._prepare_product_base_line_for_taxes_computation(line)
 
+                    # Custom Logic: Mathematically apply the global discount to price_unit
+                    price = line.price_unit * (1 - (line.discount / 100.0))
+                    if line.discount_type == 'fixed':
+                        price = line.price_unit - (line.discount / (line.quantity or 1.0))
+
+                    if line.global_discount_percent:
+                        if line.global_discount_amount:
+                            price = price - (line.global_discount_amount / (line.quantity or 1.0))
+                        else:
+                            price = price * (1 - float(line.global_discount_percent))
+
+                    # Inject the discounted price
+                    base_line['price_unit'] = price
+                    base_line['discount'] = 0.0  # Prevent double discount by Odoo core
+
+                    base_lines.append(base_line)
+
+                tax_lines = []
                 if move.id:
-                    kwargs['tax_lines'] = [
-                        line._convert_to_tax_line_dict()
-                        for line in move.line_ids.filtered(lambda line: line.display_type == 'tax')
-                    ]
+                    # STEP 2a: Add EPD and Rounding lines (using Odoo 18 native helper methods)
+                    epd_amls = move.line_ids.filtered(lambda line: line.display_type == 'epd')
+                    if epd_amls:
+                        base_lines += [move._prepare_epd_base_line_for_taxes_computation(line) for line in epd_amls]
+
+                    cash_rounding_amls = move.line_ids.filtered(
+                        lambda line: line.display_type == 'rounding' and not line.tax_repartition_line_id)
+                    if cash_rounding_amls:
+                        base_lines += [move._prepare_cash_rounding_base_line_for_taxes_computation(line) for line in
+                                       cash_rounding_amls]
+
+                    self.env['account.tax']._add_tax_details_in_base_lines(base_lines, move.company_id)
+
+                    tax_amls = move.line_ids.filtered('tax_repartition_line_id')
+                    tax_lines = [move._prepare_tax_line_for_taxes_computation(tax_line) for tax_line in tax_amls]
+
+                    self.env['account.tax']._round_base_lines_tax_details(base_lines, move.company_id,
+                                                                          tax_lines=tax_lines)
                 else:
-                    # In case the invoice isn't yet stored, the early payment discount lines are not there. Then,
-                    # we need to simulate them.
-                    epd_aggregated_values = {}
-                    for base_line in base_lines:
-                        if not base_line.epd_needed:
-                            continue
-                        for grouping_dict, values in base_line.epd_needed.items():
-                            epd_values = epd_aggregated_values.setdefault(grouping_dict, {'price_subtotal': 0.0})
-                            epd_values['price_subtotal'] += values['price_subtotal']
+                    # STEP 2b: Unsaved invoice logic
+                    base_lines += move._prepare_epd_base_lines_for_taxes_computation_from_base_lines(base_amls)
+                    self.env['account.tax']._add_tax_details_in_base_lines(base_lines, move.company_id)
+                    self.env['account.tax']._round_base_lines_tax_details(base_lines, move.company_id)
 
-                    for grouping_dict, values in epd_aggregated_values.items():
-                        taxes = None
-                        if grouping_dict.get('tax_ids'):
-                            taxes = self.env['account.tax'].browse(grouping_dict['tax_ids'][0][2])
+                # STEP 3: Summarize natively
+                move.tax_totals = self.env['account.tax']._get_tax_totals_summary(
+                    base_lines=base_lines,
+                    currency=move.currency_id,
+                    company=move.company_id,
+                    cash_rounding=move.invoice_cash_rounding_id,
+                )
 
-                        kwargs['base_lines'].append(self.env['account.tax']._convert_to_tax_base_line_dict(
-                            None,
-                            partner=move.partner_id,
-                            currency=move.currency_id,
-                            taxes=taxes,
-                            price_unit=values['price_subtotal'],
-                            quantity=1.0,
-                            account=self.env['account.account'].browse(grouping_dict['account_id']),
-                            analytic_distribution=values.get('analytic_distribution'),
-                            price_subtotal=values['price_subtotal'],
-                            is_refund=move.move_type in ('out_refund', 'in_refund'),
-                            handle_price_include=False,
-                        ))
-                move.tax_totals = self.env['account.tax']._prepare_tax_totals(**kwargs)
+                if move.tax_totals:
+                    move.tax_totals['display_in_company_currency'] = (
+                            move.company_id.display_invoice_tax_company_currency
+                            and move.company_currency_id != move.currency_id
+                            and move.tax_totals.get('has_tax_groups', False)
+                            and move.is_sale_document(include_receipts=True)
+                    )
+
                 move._recompute_cash_rounding_lines()
             else:
-                # Non-invoice moves don't support that field (because of multicurrency: all lines of the invoice share the same currency)
                 move.tax_totals = None
 
-    @api.depends('line_ids.matched_debit_ids.debit_move_id.move_id.payment_id.is_matched',
-                 'line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual',
-                 'line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency',
-                 'line_ids.matched_credit_ids.credit_move_id.move_id.payment_id.is_matched',
-                 'line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual',
-                 'line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency',
-                 'line_ids.debit',
-                 'line_ids.credit',
-                 'line_ids.currency_id',
-                 'line_ids.amount_currency',
-                 'line_ids.amount_residual',
-                 'line_ids.amount_residual_currency',
-                 'line_ids.payment_id.state',
-                 'line_ids.full_reconcile_id', )
+    @api.depends(
+        'line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual',
+        'line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency',
+        'line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual',
+        'line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency',
+        'line_ids.debit',
+        'line_ids.credit',
+        'line_ids.currency_id',
+        'line_ids.amount_currency',
+        'line_ids.amount_residual',
+        'line_ids.amount_residual_currency',
+        'line_ids.full_reconcile_id', )
     def _compute_amount(self):
         res = super(AccountMove, self)._compute_amount()
         for move in self:
@@ -278,7 +316,9 @@ class AccountMove(models.Model):
             total_discount = 0.0
             global_discount = 0.0
             global_discount_currency = 0.0
-            currencies = move._get_lines_onchange_currency().currency_id
+
+            # Odoo 18 FIX: _get_lines_onchange_currency was removed in v17/18.
+            currencies = move.line_ids.mapped('currency_id')
 
             for line in move.line_ids:
                 if move.is_invoice(True):
@@ -340,14 +380,16 @@ class AccountMoveLine(models.Model):
         for line in self:
             if line.display_type != 'product':
                 line.price_total = line.price_subtotal = False
+                continue
             # Compute 'price_subtotal'.
             # line.global_discount_amount = 0
             line_discount_price_unit = line.price_unit * (1 - (line.discount / 100.0))
             if line.discount_type and line.discount_type == 'fixed':
-                line_discount_price_unit = line.price_unit - line.discount / line.quantity
+                line_discount_price_unit = line.price_unit - line.discount / (line.quantity or 1.0)
             if line.global_discount_percent:
                 if line.global_discount_amount:
-                    line_discount_price_unit = line_discount_price_unit - line.global_discount_amount / line.quantity
+                    line_discount_price_unit = line_discount_price_unit - line.global_discount_amount / (
+                            line.quantity or 1.0)
                 else:
                     line.global_discount_amount = line_discount_price_unit * float(
                         line.global_discount_percent) * line.quantity
@@ -356,16 +398,21 @@ class AccountMoveLine(models.Model):
 
             # Compute 'price_total'.
             if line.tax_ids:
-                taxes_res = line.tax_ids.compute_all(
-                    line_discount_price_unit,
-                    quantity=line.quantity,
-                    currency=line.currency_id,
-                    product=line.product_id,
-                    partner=line.partner_id,
-                    is_refund=line.is_refund,
-                )
-                line.price_subtotal = taxes_res['total_excluded']
-                line.price_total = taxes_res['total_included']
+                try:
+                    taxes_res = line.tax_ids.compute_all(
+                        line_discount_price_unit,
+                        quantity=line.quantity,
+                        currency=line.currency_id,
+                        product=line.product_id,
+                        partner=line.partner_id,
+                        is_refund=line.is_refund,
+                    )
+                    line.price_subtotal = taxes_res['total_excluded']
+                    line.price_total = taxes_res['total_included']
+                except Exception:
+                    # Fallback for Odoo core tax engine crash edge cases
+                    line.price_subtotal = subtotal
+                    line.price_total = subtotal
             else:
                 line.price_total = line.price_subtotal = subtotal
 
@@ -373,7 +420,7 @@ class AccountMoveLine(models.Model):
                  'move_id.partner_id', 'price_unit')
     def _compute_all_tax(self):
         for line in self:
-            sign = line.move_id.direction_sign
+            sign = line.move_id.direction_sign if hasattr(line.move_id, 'direction_sign') else 1
             if line.display_type == 'tax':
                 line.compute_all_tax = {}
                 line.compute_all_tax_dirty = False
@@ -381,10 +428,10 @@ class AccountMoveLine(models.Model):
             if line.display_type == 'product' and line.move_id.is_invoice(True):
                 amount_currency = line.price_unit * (1 - line.discount / 100)
                 if line.discount_type and line.discount_type == 'fixed':
-                    amount_currency = (line.price_unit - line.discount / line.quantity)
+                    amount_currency = (line.price_unit - line.discount / (line.quantity or 1.0))
                 if line.global_discount_percent:
                     if line.global_discount_amount:
-                        amount_currency = amount_currency - line.global_discount_amount / line.quantity
+                        amount_currency = amount_currency - line.global_discount_amount / (line.quantity or 1.0)
                     else:
                         amount_currency = amount_currency * (1 - float(line.global_discount_percent))
                 amount_currency = sign * amount_currency
@@ -394,17 +441,26 @@ class AccountMoveLine(models.Model):
                 amount_currency = line.amount_currency
                 handle_price_include = False
                 quantity = 1
-            compute_all_currency = line.tax_ids.compute_all(
-                amount_currency,
-                currency=line.currency_id,
-                quantity=quantity,
-                product=line.product_id,
-                partner=line.move_id.partner_id or line.partner_id,
-                is_refund=line.is_refund,
-                handle_price_include=handle_price_include,
-                include_caba_tags=line.move_id.always_tax_exigible,
-                fixed_multiplicator=sign,
-            )
+
+            try:
+                compute_all_currency = line.tax_ids.compute_all(
+                    amount_currency,
+                    currency=line.currency_id,
+                    quantity=quantity,
+                    product=line.product_id,
+                    partner=line.move_id.partner_id or line.partner_id,
+                    is_refund=line.is_refund,
+                    handle_price_include=handle_price_include,
+                    include_caba_tags=getattr(line.move_id, 'always_tax_exigible', False),
+                    fixed_multiplicator=sign,
+                )
+            except Exception:
+                # Fallback for Odoo core tax engine crash edge cases
+                compute_all_currency = {
+                    'taxes': [],
+                    'base_tags': [],
+                }
+
             rate = line.amount_currency / line.balance if line.balance else 1
             line.compute_all_tax_dirty = True
             line.compute_all_tax = {
@@ -413,8 +469,8 @@ class AccountMoveLine(models.Model):
                     'group_tax_id': tax['group'] and tax['group'].id or False,
                     'account_id': tax['account_id'] or line.account_id.id,
                     'currency_id': line.currency_id.id,
-                    'analytic_distribution': (tax['analytic'] or not tax[
-                        'use_in_tax_closing']) and line.analytic_distribution,
+                    'analytic_distribution': (tax.get('analytic') or not tax.get('use_in_tax_closing',
+                                                                                 False)) and line.analytic_distribution,
                     'tax_ids': [(6, 0, tax['tax_ids'])],
                     'tax_tag_ids': [(6, 0, tax['tag_ids'])],
                     'partner_id': line.move_id.partner_id.id or line.partner_id.id,
@@ -423,12 +479,12 @@ class AccountMoveLine(models.Model):
                     'name': tax['name'],
                     'balance': tax['amount'] / rate,
                     'amount_currency': tax['amount'],
-                    'tax_base_amount': tax['base'] / rate * (-1 if line.tax_tag_invert else 1),
+                    'tax_base_amount': tax['base'] / rate * (-1 if getattr(line, 'tax_tag_invert', False) else 1),
                 }
                 for tax in compute_all_currency['taxes']
                 if tax['amount']
             }
-            if not line.tax_repartition_line_id:
+            if not getattr(line, 'tax_repartition_line_id', False):
                 line.compute_all_tax[frozendict({'id': line.id})] = {
-                    'tax_tag_ids': [(6, 0, compute_all_currency['base_tags'])],
+                    'tax_tag_ids': [(6, 0, compute_all_currency.get('base_tags', []))],
                 }

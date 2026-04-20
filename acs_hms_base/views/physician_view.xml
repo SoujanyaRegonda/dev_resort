@@ -1,14 +1,14 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!-- Specialty -->
     <record id="view_physician_specialty_tree" model="ir.ui.view">
-        <field name="name">physician.specialty.tree</field>
+        <field name="name">physician.specialty.list</field>
         <field name="model">physician.specialty</field>
         <field name="arch" type="xml">
-            <tree string="Medicament Specialty">
+            <list>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -33,7 +33,7 @@
         <field name="name">Specialty</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">physician.specialty</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found
@@ -46,12 +46,12 @@
 
     <!-- Physician Degree -->
     <record id="view_physician_degree_tree" model="ir.ui.view">
-        <field name="name">physician.degree.tree</field>
+        <field name="name">physician.degree.list</field>
         <field name="model">physician.degree</field>
         <field name="arch" type="xml">
-            <tree string="Physician Degree">
+            <list>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -76,7 +76,7 @@
         <field name="name">Physician Degree</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">physician.degree</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found
@@ -89,10 +89,10 @@
 
     <!-- physician -->
     <record id="view_physician_tree" model="ir.ui.view">
-        <field name="name">physician.tree</field>
+        <field name="name">physician.list</field>
         <field name="model">hms.physician</field>
         <field name="arch" type="xml">
-            <tree string="Physician">
+            <list>
                 <field name="name"/>
                 <field name="code" string="Doctor ID"/>
                 <field name="medical_license"/>
@@ -100,16 +100,15 @@
                 <field name="email"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="active" invisible="1"/>
-            </tree>
+            </list>
         </field>
     </record>
 
     <record model="ir.ui.view" id="physician_kanban_view">
         <field name="name">physician.kanban</field>
         <field name="model">hms.physician</field>
-        <field name="type">kanban</field>
         <field name="arch" type="xml">
-            <kanban string="Physician">
+            <kanban string="Physician" sample="1">
                 <field name="id"/>
                 <field name="name"/>
                 <field name="image_128"/>
@@ -117,21 +116,36 @@
                 <field name="degree_ids"/>
                 <field name="code"/>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div class="oe_kanban_global_click o_kanban_record_has_image_fill">
-                            <t t-set="placeholder" t-value="'/base/static/img/avatar_grey.png'"/>
-                            <div class="o_kanban_image_fill_left d-none d-md-block" t-attf-style="background-image:url('#{kanban_image('hms.physician', 'image_128', record.id.raw_value, placeholder)}')"/>
-                            <div class="oe_kanban_details">
+                            <div class="o_kanban_image_fill_left d-none d-md-block">
+                                <img t-attf-src="/web/image/hms.physician/#{record.id.raw_value}/image_128"
+                                     t-att-alt="record.name.value"
+                                     class="o_kanban_image_inner_pic"
+                                     onerror="this.src='/base/static/img/avatar_grey.png';"/>
+                            </div>
+
+                            <div class="oe_kanban_details d-flex flex-column ms-2">
                                 <div class="o_kanban_record_top">
-                                    <strong class="oe_partner_heading"><field name="display_name"/></strong>
-                                    <div class="o_kanban_record_headings" id="dr_heading">
-                                    </div>
+                                    <strong class="o_kanban_record_title oe_partner_heading">
+                                        <field name="display_name"/>
+                                    </strong>
                                 </div>
-                                <field name="degree_ids" widget="many2many_tags"/>
-                                <ul id="code_ul">
-                                    <li><b>Code:</b> <field name="code"/></li>
-                                    <li t-if="record.specialty_id.raw_value"><b>Specialty:</b> <field name="specialty_id"/></li>
-                                </ul>
+
+                                <div class="o_kanban_record_body">
+                                    <field name="degree_ids" widget="many2many_tags"
+                                           options="{'color_field': 'color'}"/>
+                                    <ul class="mb-1">
+                                        <li>
+                                            <b class="me-1">Code:</b>
+                                            <field name="code"/>
+                                        </li>
+                                        <li t-if="record.specialty_id.raw_value">
+                                            <b class="me-1">Specialty:</b>
+                                            <field name="specialty_id"/>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </t>
@@ -149,7 +163,7 @@
                     <div class="oe_button_box" name="button_box">
                     </div>
                     <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
-                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '=', True)]}"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active"/>
                     <div class="oe_title">
                         <label for="name" string="Name" class="oe_edit_only"/>
                         <h1>
@@ -177,8 +191,8 @@
                             <group>
                                 <field name="parent_id" invisible="1"/>
                                 <group>
-                                    <label for="type" attrs="{'invisible': [('parent_id','=', False)]}" groups="base.group_no_one"/>
-                                    <div attrs="{'invisible': [('parent_id','=', False)]}" name="div_type" groups="base.group_no_one">
+                                    <label for="type" groups="base.group_no_one" invisible="not parent_id"/>
+                                    <div name="div_type" groups="base.group_no_one" invisible="not parent_id">
                                         <field name="type" class="oe_inline"/>
                                     </div>
                                     <label for="street" string="Address"/>
@@ -186,11 +200,15 @@
                                         <field name="street" placeholder="Street..." class="o_address_street"/>
                                         <field name="street2" placeholder="Street 2..." class="o_address_street"/>
                                         <field name="city" placeholder="City" class="o_address_city"/>
-                                        <field name="state_id" class="o_address_state" placeholder="State" options="{'no_open': True, 'no_quick_create': True}" context="{'default_country_id': country_id}"/>
+                                        <field name="state_id" class="o_address_state" placeholder="State"
+                                               options="{'no_open': True, 'no_quick_create': True}"
+                                               context="{'default_country_id': country_id}"/>
                                         <field name="zip" placeholder="ZIP" class="o_address_zip"/>
-                                        <field name="country_id" placeholder="Country" class="o_address_country" options='{"no_open": True, "no_create": True}'/>
+                                        <field name="country_id" placeholder="Country" class="o_address_country"
+                                               options="{&quot;no_open&quot;: True, &quot;no_create&quot;: True}"/>
                                     </div>
-                                    <field name="website" string="Website" widget="url" placeholder="e.g. https://www.odoo.com"/>
+                                    <field name="website" string="Website" widget="url"
+                                           placeholder="e.g. https://www.odoo.com"/>
                                 </group>
                                 <group>
                                     <field name="phone" placeholder="e.g. +506 5555 5555" widget="phone"/>
@@ -203,11 +221,7 @@
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -242,7 +256,7 @@
     <record id="action_physician" model="ir.actions.act_window">
         <field name="name">Physician</field>
         <field name="res_model">hms.physician</field>
-        <field name="view_mode">kanban,tree,form,search</field>
+        <field name="view_mode">kanban,list,form,search</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found
@@ -254,10 +268,10 @@
     </record>
 
     <record id="view_therapist_tree" model="ir.ui.view">
-        <field name="name">therapist.tree</field>
+        <field name="name">therapist.list</field>
         <field name="model">hms.therapist</field>
         <field name="arch" type="xml">
-            <tree string="Therapist">
+            <list>
                 <field name="name"/>
                 <!-- <field name="code" string="Doctor ID"/>
                 <field name="medical_license"/>
@@ -265,7 +279,7 @@
                 <field name="email"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="active" invisible="1"/> -->
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -278,7 +292,10 @@
                     <div class="oe_button_box" name="button_box">
                     </div>
                     <!-- <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/> -->
-                    <!-- <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '=', True)]}"/> -->
+                    <!--                    <widget name="web_ribbon"-->
+                    <!--                            title="Archived"-->
+                    <!--                            bg_color="bg-danger"-->
+                    <!--                            invisible="active"/>-->
                     <div class="oe_title">
                         <label for="name" string="Name" class="oe_edit_only"/>
                         <h1>
@@ -306,10 +323,15 @@
                             <group>
                                 <field name="parent_id" invisible="1"/>
                                 <group>
-                                    <label for="type" attrs="{'invisible': [('parent_id','=', False)]}" groups="base.group_no_one"/>
-                                    <div attrs="{'invisible': [('parent_id','=', False)]}" name="div_type" groups="base.group_no_one">
-                                        <field name="type" class="oe_inline"/>
-                                    </div>
+                                   <label for="type"
+       invisible="not parent_id"
+       groups="base.group_no_one"/>
+
+<div name="div_type"
+     invisible="not parent_id"
+     groups="base.group_no_one">
+    <field name="type" class="oe_inline"/>
+</div>
                                     <label for="street" string="Address"/>
                                     <div class="o_address_format">
                                         <field name="street" placeholder="Street..." class="o_address_street"/>
@@ -333,11 +355,7 @@
                     </notebook>
                 </sheet> -->
                 </sheet>
-                <!-- <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div> -->
+                <!-- <chatter/> -->
             </form>
         </field>
     </record>
@@ -345,7 +363,7 @@
     <record id="action_therapist" model="ir.actions.act_window">
         <field name="name">Therapist</field>
         <field name="res_model">hms.therapist</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found

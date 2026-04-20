@@ -3,16 +3,16 @@
 # 	* quality_mrp_workorder
 # 
 # Translators:
-# Martin Trigaux, 2022
-# Thi Huong Nguyen, 2023
+# Wil Odoo, 2024
+# Thi Huong Nguyen, 2025
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-04-14 06:16+0000\n"
-"PO-Revision-Date: 2022-09-22 05:48+0000\n"
-"Last-Translator: Thi Huong Nguyen, 2023\n"
+"POT-Creation-Date: 2024-12-19 09:52+0000\n"
+"PO-Revision-Date: 2024-09-25 09:44+0000\n"
+"Last-Translator: Thi Huong Nguyen, 2025\n"
 "Language-Team: Vietnamese (https://app.transifex.com/odoo/teams/41243/vi/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,12 +22,12 @@ msgstr ""
 
 #. module: quality_mrp_workorder
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.worksheet_page
-msgid "<strong>Lot/Serial Number : </strong>"
-msgstr "<strong>Số Lot/Seri:</strong>"
+msgid "<strong>Lot/Serial Number: </strong>"
+msgstr "<strong>Số lô/sê-ri: </strong>"
 
 #. module: quality_mrp_workorder
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.worksheet_page
-msgid "<strong>Work Order : </strong>"
+msgid "<strong>Work Order: </strong>"
 msgstr "<strong>Công đoạn: </strong>"
 
 #. module: quality_mrp_workorder
@@ -38,7 +38,13 @@ msgstr "Kiểm tra"
 #. module: quality_mrp_workorder
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.quality_check_view_form_inherit_mrp_workorder
 msgid "Component Lot/Serial"
-msgstr "Lô/sê-ri nguyên liệu"
+msgstr "Lô/sê-ri thành phần"
+
+#. module: quality_mrp_workorder
+#. odoo-javascript
+#: code:addons/quality_mrp_workorder/static/src/components/menuPopup.xml:0
+msgid "Create a Quality Alert"
+msgstr "Tạo cảnh báo chất lượng"
 
 #. module: quality_mrp_workorder
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.quality_alert_view_form_inherit_mrp
@@ -48,7 +54,7 @@ msgstr "Huỷ bỏ"
 #. module: quality_mrp_workorder
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.mrp_production_workorder_tree_editable_view_inherit_quality
 msgid "Done"
-msgstr "Hoàn thành"
+msgstr "Hoàn tất"
 
 #. module: quality_mrp_workorder
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.quality_check_view_form_tablet_inherit_quality
@@ -58,7 +64,6 @@ msgstr "Không đạt"
 #. module: quality_mrp_workorder
 #. odoo-python
 #: code:addons/quality_mrp_workorder/models/quality.py:0
-#, python-format
 msgid "Failure"
 msgstr "Không thành công"
 
@@ -66,6 +71,16 @@ msgstr "Không thành công"
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.quality_check_view_search_inherit_quality_mrp_workorder
 msgid "Finished Lot/Serial"
 msgstr "Lô/sê-ri đã hoàn thành"
+
+#. module: quality_mrp_workorder
+#: model:ir.model,name:quality_mrp_workorder.model_stock_lot
+msgid "Lot/Serial"
+msgstr "Lô/sê-ri"
+
+#. module: quality_mrp_workorder
+#: model:ir.model,name:quality_mrp_workorder.model_mrp_production
+msgid "Manufacturing Order"
+msgstr "Lệnh sản xuất"
 
 #. module: quality_mrp_workorder
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.quality_check_view_search_inherit_mrp_workorder
@@ -76,7 +91,13 @@ msgstr "Bước sản xuất"
 #. module: quality_mrp_workorder
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.quality_check_view_form_tablet_inherit_quality
 msgid "Measure:"
-msgstr "Đo kiểm:"
+msgstr "Thước đo"
+
+#. module: quality_mrp_workorder
+#. odoo-javascript
+#: code:addons/quality_mrp_workorder/static/src/mrp_display/mrp_quality_check_confirmation_dialog/mrp_quality_check_confirmation_dialog.xml:0
+msgid "Open spreadsheet"
+msgstr "Mở bảng tính"
 
 #. module: quality_mrp_workorder
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.quality_alert_view_search_inherit_quality_mrp_workorder
@@ -96,24 +117,12 @@ msgstr "Sản phẩm"
 #. module: quality_mrp_workorder
 #: model:ir.model,name:quality_mrp_workorder.model_stock_move_line
 msgid "Product Moves (Stock Move Line)"
-msgstr "Dịch chuyển sản phẩm (Dòng dịch chuyển tồn kho)"
+msgstr "Điều chuyển sản phẩm (Dòng điều chuyển tồn kho)"
 
 #. module: quality_mrp_workorder
 #: model:ir.model,name:quality_mrp_workorder.model_product_product
 msgid "Product Variant"
 msgstr "Biến thể sản phẩm"
-
-#. module: quality_mrp_workorder
-#: model:ir.model,name:quality_mrp_workorder.model_mrp_production
-msgid "Production Order"
-msgstr "Lệnh sản xuất"
-
-#. module: quality_mrp_workorder
-#. odoo-javascript
-#: code:addons/quality_mrp_workorder/static/src/components/menuPopup.xml:0
-#, python-format
-msgid "Quality Alert"
-msgstr "Cảnh báo chất lượng"
 
 #. module: quality_mrp_workorder
 #: model:ir.model,name:quality_mrp_workorder.model_quality_check
@@ -123,11 +132,12 @@ msgstr "Kiểm tra chất lượng"
 #. module: quality_mrp_workorder
 #. odoo-python
 #: code:addons/quality_mrp_workorder/models/quality.py:0
-#, python-format
 msgid "Quality Check Failed"
-msgstr "Kiểm tra chất lượng Không đạt"
+msgstr "Kiểm tra chất lượng không thành công"
 
 #. module: quality_mrp_workorder
+#. odoo-javascript
+#: code:addons/quality_mrp_workorder/static/src/mrp_display/mrp_display_record.xml:0
 #: model:ir.actions.act_window,name:quality_mrp_workorder.quality_check_action_wo
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.quality_check_view_search_inherit_mrp_workorder
 msgid "Quality Checks"
@@ -149,11 +159,34 @@ msgid "Save"
 msgstr "Lưu"
 
 #. module: quality_mrp_workorder
+#: model:ir.model.fields,field_description:quality_mrp_workorder.field_quality_check__operation_id
+msgid "Step"
+msgstr "Bước"
+
+#. module: quality_mrp_workorder
 #. odoo-python
 #: code:addons/quality_mrp_workorder/models/quality.py:0
-#, python-format
 msgid "Success"
 msgstr "Thành công"
+
+#. module: quality_mrp_workorder
+#. odoo-python
+#: code:addons/quality_mrp_workorder/models/quality.py:0
+msgid ""
+"The On-demand frequency is not possible with work order quality points."
+msgstr ""
+"Không thể sử dụng tần suất Theo yêu cầu với các điểm chất lượng của công "
+"đoạn."
+
+#. module: quality_mrp_workorder
+#. odoo-python
+#: code:addons/quality_mrp_workorder/models/quality.py:0
+msgid ""
+"The Quantity quality check type is not possible with manufacturing operation"
+" types."
+msgstr ""
+"Không thể thực hiện loại kiểm tra chất lượng Số lượng với các loại hoạt động"
+" sản xuất."
 
 #. module: quality_mrp_workorder
 #: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.quality_check_view_form_tablet_inherit_quality
@@ -164,3 +197,9 @@ msgstr "Xác nhận"
 #: model:ir.model,name:quality_mrp_workorder.model_mrp_workorder
 msgid "Work Order"
 msgstr "Công đoạn"
+
+#. module: quality_mrp_workorder
+#: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.quality_check_view_form_inherit_mrp_workorder
+#: model_terms:ir.ui.view,arch_db:quality_mrp_workorder.quality_check_view_tree_inherit_mrp_workorder
+msgid "Work Order Operation"
+msgstr "Hoạt động của công đoạn"

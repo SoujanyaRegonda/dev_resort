@@ -12,7 +12,7 @@ odoo.define('membership_module.slot_data_edit', function (require) {
 
             var slotId = button.data("slot-id");
             var quantityCell = button.closest('.o_kanban_sub_sub_container_record').find('.quantity-cell');
-                    
+
             // Extract product data from the updated UI
             var productData = [];
 
@@ -26,19 +26,19 @@ odoo.define('membership_module.slot_data_edit', function (require) {
                     // Use the default quantity value when clicking "Slot Buy"
                     quantityValue = $quantityCell.find('.quantity-value').text();
                     // console.log(quantityValue)
-                } else{ 
+                } else{
                     var quantityValue = $(this).find('.edit-quantity-input').val();
                     $quantityCell.find('.quantity-value').text(quantityValue);
                     $quantityCell.find('.edit-quantity-input').hide();
                     $quantityCell.find('.quantity-value').show();
                 }
-                
+
 
                 productData.push({
                     'product_id': productId,
                     'quantity': quantityValue,
                     });
-                });    
+                });
 
                 console.log('AJAX Request Data:', {
                     'slot_id': slotId,
@@ -58,10 +58,10 @@ odoo.define('membership_module.slot_data_edit', function (require) {
                             callback(response.sale_order_id,slotId);
                             console.log('Callback executed');
                         }
-                            
+
                     } else {
                         console.error('Failed to create sale order');
-                          
+
                     }
                 });
 
@@ -90,7 +90,7 @@ odoo.define('membership_module.slot_data_edit', function (require) {
             });
         }
 
-        
+
         function showMessage(message, isSuccess,slotId) {
 
             var elementId = 'messageSlot' + slotId;
@@ -105,17 +105,17 @@ odoo.define('membership_module.slot_data_edit', function (require) {
                     pElement.innerText = storedMessage;
 
                 if (isSuccess) {
-                    pElement.style.color = 'green'; 
-                } 
+                    pElement.style.color = 'green';
+                }
 
                 pElement.style.display = 'block';
 
                 localStorage.removeItem(storageKey);
 
                 }
-                
 
-                
+
+
             } else {
                 console.error('Element not found with ID:', elementId);
             }
@@ -139,7 +139,7 @@ odoo.define('membership_module.slot_data_edit', function (require) {
         $(".save-btn").click(function () {
             var button = $(this);
             processButtonAction(button,false,displaySaleOrderMessage);
-        
+
             // Hide "Save" button and show "Slot Edit" button
             $(this).hide();
             $(this).siblings('.edit-btn').show();
@@ -151,7 +151,7 @@ odoo.define('membership_module.slot_data_edit', function (require) {
             processButtonAction(button,true,displaySaleOrderMessage);
 
         });
-        
+
     });
 
-});  
+});

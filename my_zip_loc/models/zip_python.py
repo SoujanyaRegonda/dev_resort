@@ -15,4 +15,3 @@ class Partner(models.Model):
     zip_id = fields.Many2one('res.zip', string='ZIP Code', help='Select ZIP Code')
 
     # Other existing fields and methods...
-

@@ -7,6 +7,6 @@ class MenureRequestController(http.Controller):
     def submit_menure(self, **Kw):
         print("LLLLLLLLLLLLLLL",Kw)
         new_request = request.env['menure.request'].sudo().create(Kw)
-        
 
-        return request.render("graph.successful_menure_record_template", {})  
+
+        return request.render("graph.successful_menure_record_template", {})

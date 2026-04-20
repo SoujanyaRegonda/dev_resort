@@ -3,24 +3,15 @@
 # 	* mrp_workorder_iot
 # 
 # Translators:
-# Vida Potočnik <vida.potocnik@mentis.si>, 2022
-# laznikd <laznik@mentis.si>, 2022
-# Tadej Lupšina <tadej@hbs.si>, 2022
-# Jasmina Macur <jasmina@hbs.si>, 2022
-# Simon Gorše <simon@gorse.org>, 2022
-# matjaz k <matjaz@mentis.si>, 2022
-# Martin Trigaux, 2022
-# Matjaz Mozetic <m.mozetic@matmoz.si>, 2022
-# Tomaž Jug <tomaz@editor.si>, 2023
-# Katja Deržič, 2024
+# Wil Odoo, 2024
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-04-14 06:16+0000\n"
-"PO-Revision-Date: 2022-09-22 05:47+0000\n"
-"Last-Translator: Katja Deržič, 2024\n"
+"POT-Creation-Date: 2024-10-25 09:13+0000\n"
+"PO-Revision-Date: 2024-09-25 09:44+0000\n"
+"Last-Translator: Wil Odoo, 2024\n"
 "Language-Team: Slovenian (https://app.transifex.com/odoo/teams/41243/sl/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -39,18 +30,30 @@ msgid "Boxes"
 msgstr "Škatle"
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__cancel
+#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__canc
 msgid "Cancel"
 msgstr "Prekliči"
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__clomo
+#. odoo-javascript
+#: code:addons/mrp_workorder_iot/static/src/mrp_display/mrp_quality_check_confirmation_dialog.js:0
+msgid "Check IoT Box connection. Try restarting if needed."
+msgstr ""
+
+#. module: mrp_workorder_iot
+#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__clmo
 msgid "Close MO"
 msgstr ""
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__clowo
+#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__clwo
 msgid "Close WO"
+msgstr ""
+
+#. module: mrp_workorder_iot
+#. odoo-javascript
+#: code:addons/mrp_workorder_iot/static/src/mrp_display/mrp_quality_check_confirmation_dialog.js:0
+msgid "Connection failed"
 msgstr ""
 
 #. module: mrp_workorder_iot
@@ -74,7 +77,7 @@ msgid "Display Name"
 msgstr "Prikazani naziv"
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__finish
+#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__fini
 msgid "Finish"
 msgstr ""
 
@@ -105,11 +108,6 @@ msgid "Key"
 msgstr "Ključ"
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields,field_description:mrp_workorder_iot.field_iot_trigger____last_update
-msgid "Last Modified on"
-msgstr "Zadnjič spremenjeno"
-
-#. module: mrp_workorder_iot
 #: model:ir.model.fields,field_description:mrp_workorder_iot.field_iot_trigger__write_uid
 msgid "Last Updated by"
 msgstr "Zadnji posodobil"
@@ -130,14 +128,13 @@ msgid "Pack"
 msgstr "Paket"
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__pause
+#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__paus
 msgid "Pause"
 msgstr "Premor"
 
 #. module: mrp_workorder_iot
 #. odoo-javascript
-#: code:addons/mrp_workorder_iot/static/src/pedal_status_button/pedal_status_button.xml:0
-#, python-format
+#: code:addons/mrp_workorder_iot/static/src/mrp_display/pedal_status_button.xml:0
 msgid "Pedal Status"
 msgstr ""
 
@@ -147,17 +144,17 @@ msgid "Previous"
 msgstr "Nazaj"
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__print-slip
+#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__prsl
 msgid "Print Delivery Slip"
 msgstr "Natisni dobavnico"
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__print
+#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__prnt
 msgid "Print Labels"
 msgstr "Tiskanje nalepk"
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__print-op
+#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__prop
 msgid "Print Operation"
 msgstr ""
 
@@ -167,12 +164,12 @@ msgid "Quality Check"
 msgstr "Preverjanje kakovosti"
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__record
+#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__reco
 msgid "Record Production"
 msgstr ""
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__scrap
+#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__scra
 msgid "Scrap"
 msgstr "Odpis"
 
@@ -202,7 +199,7 @@ msgid "Triggers"
 msgstr ""
 
 #. module: mrp_workorder_iot
-#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__validate
+#: model:ir.model.fields.selection,name:mrp_workorder_iot.selection__iot_trigger__action__vali
 msgid "Validate"
 msgstr "Potrditev"
 

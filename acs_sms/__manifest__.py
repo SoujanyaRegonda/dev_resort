@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -19,7 +18,7 @@
     'name' : 'Notification SMS',
     'summary': 'Send SMS notification to Employee and Customer.',
     'category' : 'Extra-Addons',
-    'version': '1.2.4',
+    'version': "18.0.1.0.0",
     'license': 'OPL-1',
     'depends' : ['hr'],
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',

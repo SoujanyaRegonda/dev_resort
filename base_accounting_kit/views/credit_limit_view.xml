@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
         <record id="view_customer_form" model="ir.ui.view">
@@ -7,12 +7,12 @@
             <field name="inherit_id" ref="base.view_partner_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//page[@name='accounting']" position="inside">
-                    <group string="Credit Limit" attrs="{'invisible':[('enable_credit_limit','=',False)]}">
+                    <group string="Credit Limit" invisible="not enable_credit_limit">
                         <group>
                             <field name="active_limit"/>
                             <field name="enable_credit_limit" invisible="1"/>
-                            <field name="warning_stage" attrs="{'invisible':[('active_limit','=',False)]}"/>
-                            <field name="blocking_stage" attrs="{'invisible':[('active_limit','=',False)]}"/>
+                            <field name="warning_stage" invisible="not active_limit"/>
+                            <field name="blocking_stage" invisible="not active_limit"/>
                         </group>
                     </group>
                 </xpath>
@@ -29,14 +29,12 @@
                     <field name="is_warning" invisible="1"/>
                 </xpath>
                 <xpath expr="//header" position="after">
-                    <div class="alert alert-info" role="alert" style="height: 40px; margin-bottom:0px;"
-                         attrs="{'invisible':[('has_due','=',False)]}">
+                    <div class="alert alert-info" role="alert" style="height: 40px; margin-bottom:0px;" invisible="not has_due">
                         This Customer's due amount is <strong><field name="due_amount"/></strong>.
                     </div>
                 </xpath>
                 <xpath expr="//sheet/div[@name='button_box']" position="after">
-                    <div role="alert" class="alert alert-danger" style="height: 40px; width: 350px; margin-bottom:0px;"
-                         attrs="{'invisible':[('is_warning','=',False)]}">
+                    <div role="alert" class="alert alert-danger" style="height: 40px; width: 350px; margin-bottom:0px;" invisible="not is_warning">
                         This customer's <strong>warning limit</strong> has been crossed.
                     </div>
                 </xpath>
@@ -53,14 +51,12 @@
                     <field name="is_warning" invisible="1"/>
                 </xpath>
                 <xpath expr="//header" position="after">
-                    <div class="alert alert-info" role="alert" style="height: 40px; margin-bottom:0px;"
-                         attrs="{'invisible':['|',('has_due','=',False),('move_type','not in',('out_invoice','out_refund','out_receipt'))]}">
+                    <div class="alert alert-info" role="alert" style="height: 40px; margin-bottom:0px;" invisible="(not has_due or move_type not in ('out_invoice', 'out_refund', 'out_receipt'))">
                         This Customer's due amount is <strong><field name="due_amount"/></strong>.
                     </div>
                 </xpath>
                 <xpath expr="//sheet/div[@name='button_box']" position="after">
-                    <div role="alert" class="alert alert-danger" style="height: 40px; width: 350px; margin-bottom:0px;"
-                         attrs="{'invisible':['|',('is_warning','=',False),('move_type','not in',('out_invoice','out_refund','out_receipt'))]}">
+                    <div role="alert" class="alert alert-danger" style="height: 40px; width: 350px; margin-bottom:0px;" invisible="(not is_warning or move_type not in ('out_invoice', 'out_refund', 'out_receipt'))">
                         This customer's <strong>warning limit</strong> has been crossed.
                     </div>
                 </xpath>

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, ValidationError, MissingError, UserError
@@ -11,7 +10,7 @@ class Attachment(models.Model):
     is_document = fields.Boolean("Is Document")
     directory_id = fields.Many2one('document.directory', string='Directory', ondelete='restrict')
     description = fields.Text(string='Description')
-    tag_ids = fields.Many2many('acs.document.tag', 'acs_attachment_document_tag_rel', 'document_id', 'tag_id', 
+    tag_ids = fields.Many2many('acs.document.tag', 'acs_attachment_document_tag_rel', 'document_id', 'tag_id',
         string='Tags', help="Classify and analyze your Document")
     user_ids = fields.Many2many('res.users', 'attachment_user_rel', 'user_id', 'doc_id', string="Users")
 

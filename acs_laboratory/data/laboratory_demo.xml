@@ -7,7 +7,7 @@
             <field name="type">service</field>
             <field name="hospital_product_type">pathology</field>
             <field name="list_price">100.0</field>
-            <field name="standard_price">100.0</field>       
+            <field name="standard_price">100.0</field>
         </record>
 
         <record id="acs_lab_test_hemogram" model="acs.lab.test">

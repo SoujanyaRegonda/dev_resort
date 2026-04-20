@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -28,6 +27,27 @@ class AccountingCommonPartnerReport(models.TransientModel):
     _name = 'account.common.partner.report'
     _description = 'Account Common Partner Report'
     _inherit = "account.report"
+
+    # =========================================================================
+    # ODOO 18 FIX: Many2many Relation Overrides
+    # Prevents sharing tables with the inherited 'account.report' model
+    # =========================================================================
+    section_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_common_partner_rep_section_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Sections"
+    )
+
+    section_main_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_common_partner_main_rep_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Main Sections"
+    )
+    # =========================================================================
 
     company_id = fields.Many2one('res.company', string='Company', required=True, readonly=True,
                                  default=lambda self: self.env.company)

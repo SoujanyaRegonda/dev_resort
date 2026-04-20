@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
@@ -18,4 +17,3 @@ class LoyaltySaleReport(models.Model):
     location = fields.Char(string='Location', readonly=True)
     used_coupon_code = fields.Char(string='Used Coupon Code', readonly=True)
     salesperson_id = fields.Many2one('res.users', 'Salesperson', readonly=True)
-

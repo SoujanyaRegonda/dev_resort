@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <div t-name="pragati_coupon_scanner.MainMenu" class="o_stock_barcode_main_menu_container o_home_menu_background"
-         owl="1">
+    <div t-name="pragati_coupon_scanner.MainMenu" class="o_stock_barcode_main_menu_container o_home_menu_background">
         <div t-if="state.showGiftCardData == false" class="o_stock_barcode_main_menu position-relative bg-view">
-            <a href="#" class="o_stock_barcode_menu d-block float-start" t-on-click="() => this.home.toggle(true)">
+            <!-- Updated to use the goBack method safely -->
+            <a href="#" class="o_stock_barcode_menu d-block float-start" t-on-click="goBack">
                 <i class="fa fa-chevron-left"/>
             </a>
             <h1 class="mb-4">QR Code Scanning</h1>
@@ -24,12 +24,14 @@
             </div>
 
             <ul class="text-start mb-sm-5 ps-4">
-                <li>Scan an <b>Coupon Code</b> to check the status of Reward Program.</li>
+                <li>Scan a <b>Coupon Code</b> to check the status of the Reward Program.</li>
             </ul>
             <hr class="mb-4 d-none d-sm-block"/>
         </div>
+
         <div t-if="state.showGiftCardData" class="o_stock_barcode_main_menu position-relative bg-view">
-            <a href="#" class="o_stock_barcode_menu d-block float-start" t-on-click="() => this.home.toggle(true)">
+            <!-- Updated to use the goBack method safely -->
+            <a href="#" class="o_stock_barcode_menu d-block float-start" t-on-click="goBack">
                 <i class="fa fa-chevron-left"/>
             </a>
             <h1 class="mb-4">Coupon Status</h1>
@@ -40,8 +42,8 @@
             </h2>
             <div class="text-start">
                 <ul class="text-start mb-sm-5 ps-4">
-                <li><b>Code : </b>
-                    <t t-esc="state.giftCardData['code_for_reward']"/></li>
+                    <li><b>Code : </b>
+                        <t t-esc="state.giftCardData['code_for_reward']"/></li>
                     <li><b>Customer : </b>
                         <t t-esc="state.giftCardData['partner_name']"/></li>
                     <li><b>Validity : </b>
@@ -50,7 +52,7 @@
                         <t t-esc="state.giftCardData['points']"/></li>
                     <li><b>Coupon Value : </b>
                         <t t-esc="state.giftCardData['coupon_value']"/></li>
-            </ul>
+                </ul>
             </div>
             <hr class="mb-4 d-none d-sm-block"/>
         </div>

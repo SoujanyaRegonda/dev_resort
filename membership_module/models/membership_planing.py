@@ -23,5 +23,4 @@ class MembershipPlanning(models.Model):
     @api.depends('price', 'discount_percentage')
     def _compute_net_price(self):
         for rec in self:
-            rec.net_price = rec.price - rec.discount_amount 
-   
+            rec.net_price = rec.price - rec.discount_amount

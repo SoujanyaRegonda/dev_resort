@@ -21,7 +21,7 @@ odoo.define('pos_prescription.PrescriptionOrderManagementScreen', function (requ
             useListener('click-prescription-order', this._onClickPrescriptionOrder);
             useListener('next-page', this._onNextPage);
             useListener('prev-page', this._onPrevPage);
-            useListener('search', this._onSearch); 
+            useListener('search', this._onSearch);
 
             PrescriptionOrderFetcher.setComponent(this);
             this.orderManagementContext = useState(contexts.orderManagement);
@@ -80,7 +80,7 @@ odoo.define('pos_prescription.PrescriptionOrderManagementScreen', function (requ
                 {
                     title: this.env._t('What do you want to do?'),
                     list: [
-                        //{id:"0", label: this.env._t("Apply a down payment"), item: false}, 
+                        //{id:"0", label: this.env._t("Apply a down payment"), item: false},
                         {id:"1", label: this.env._t("Settle the order"), item: true}],
                 });
 
@@ -213,7 +213,7 @@ odoo.define('pos_prescription.PrescriptionOrderManagementScreen', function (requ
         async _getPrescriptionOrder(id) {
             let prescription_order = await this.rpc({
                 model: 'prescription.order',
-                method: 'read', 
+                method: 'read',
                 args: [[id],['prescription_line_ids', 'patient_id', 'partner_id', 'pricelist_id', 'fiscal_position_id', 'amount_total', 'amount_untaxed']],
                 context: this.env.session.user_context,
               });

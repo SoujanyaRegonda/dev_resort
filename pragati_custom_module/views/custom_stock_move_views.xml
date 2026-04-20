@@ -2,11 +2,10 @@
 <odoo>
     <data>
         <record id="view_move_line_tree_inherit_historical_prices" model="ir.ui.view">
-            <field name="name">stock.move.line.tree.inherit.prices</field>
+            <field name="name">stock.move.line.list.inherit.prices</field>
             <field name="model">stock.move.line</field>
             <field name="inherit_id" ref="stock.view_move_line_tree"/>
             <field name="arch" type="xml">
-
                 <xpath expr="//field[@name='date']" position="attributes">
                     <attribute name="optional">show</attribute>
                 </xpath>
@@ -22,16 +21,19 @@
                 <xpath expr="//field[@name='location_dest_id']" position="attributes">
                     <attribute name="optional">show</attribute>
                 </xpath>
-                <xpath expr="//field[@name='qty_done']" position="attributes">
+
+                <xpath expr="//field[@name='quantity']" position="attributes">
                     <attribute name="optional">show</attribute>
                 </xpath>
+
                 <xpath expr="//field[@name='product_uom_id']" position="attributes">
                     <attribute name="optional">hide</attribute>
                 </xpath>
 
-                <xpath expr="//field[@name='qty_done']" position="after">
+                <xpath expr="//field[@name='quantity']" position="after">
                     <field name="product_quantity_loss" readonly="1" optional="hide" sum="Total Loss"/>
                 </xpath>
+
                 <xpath expr="//field[@name='product_id']" position="after">
                     <field name="historical_cost_price" readonly="1" optional="show" widget="monetary"
                            sum="Total Cost"/>
@@ -39,24 +41,20 @@
                            string="Sale Price (Excl)" sum="Total Sale Price"/>
                     <field name="historical_sale_price_incl" readonly="1" optional="show" widget="monetary"
                            sum="Total Sale Incl"/>
-
                     <field name="historical_cgst_amount" readonly="1" optional="show" string="CGST Amt"
                            widget="monetary" sum="Total CGST"/>
                     <field name="historical_sgst_amount" readonly="1" optional="show" string="SGST Amt"
                            widget="monetary" sum="Total SGST"/>
                     <field name="historical_igst_amount" readonly="1" optional="hide" string="IGST Amt"
                            widget="monetary" sum="Total IGST"/>
-
                     <field name="historical_total_sale_excl" readonly="1" optional="show" widget="monetary"
                            sum="Grand Total (Excl)"/>
                     <field name="historical_total_sale_incl" readonly="1" optional="show" widget="monetary"
                            decoration-bf="1" sum="Grand Total (Incl)"/>
-
                     <field name="company_currency_id" invisible="1"/>
                 </xpath>
             </field>
         </record>
-
         <record id="stock_move_line_view_search_inherit_locations" model="ir.ui.view">
             <field name="name">stock.move.line.search.inherit.locations</field>
             <field name="model">stock.move.line</field>

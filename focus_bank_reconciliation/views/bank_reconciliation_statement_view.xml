@@ -12,12 +12,11 @@
                     </div>
                     <group>
                         <group string="Configuration">
-                            <field name="bank_journal_id" options="{'no_create': True, 'no_open': True}"
-                                   widget="selection"/>
+                            <field name="bank_journal_id" options="{'no_create': True, 'no_open': True}" widget="selection"/>
                             <field name="date_range_option" widget="selection"/>
                         </group>
                         <group string="Period">
-                            <field name="date_from" attrs="{'invisible': [('date_range_option', '=', 'as_on_date')]}"/>
+                            <field name="date_from" invisible="date_range_option == 'as_on_date'"/>
 
                             <field name="date_to"/>
                             <field name="currency_id" invisible="1"/>
@@ -25,8 +24,7 @@
                     </group>
 
                     <div class="text-center mt-4">
-                        <button name="action_load_statement" string="View Statement" type="object" class="btn-primary"
-                                icon="fa-arrow-right"/>
+                        <button name="action_load_statement" string="View Statement" type="object" class="btn-primary" icon="fa-arrow-right"/>
                     </div>
                 </sheet>
             </form>
@@ -64,7 +62,7 @@
                     <hr/>
 
                     <field name="line_ids" readonly="1">
-                        <tree string="Transactions" create="0" delete="0" decoration-bf="is_bold==True">
+                        <list create="0" delete="0" decoration-bf="is_bold==True">
                             <field name="is_bold" invisible="1"/>
                             <field name="is_balance_row" invisible="1"/>
                             <field name="serial_no" string="#" width="50px"/>
@@ -72,15 +70,14 @@
                             <field name="move_name" string="Voucher"/>
                             <field name="account_name" string="Account"/>
 
-                            <field name="debit" string="Debit" attrs="{'invisible': [('is_balance_row', '=', True)]}"/>
-                            <field name="credit" string="Credit"
-                                   attrs="{'invisible': [('is_balance_row', '=', True)]}"/>
+                            <field name="debit" string="Debit" invisible="is_balance_row"/>
+                            <field name="credit" string="Credit" invisible="is_balance_row"/>
 
                             <field name="running_balance" string="Balance" widget="monetary"/>
 
                             <field name="narration" string="Narration"/>
                             <field name="reconciled_str" string="Reconciled"/>
-                        </tree>
+                        </list>
                     </field>
 
                 </sheet>
@@ -96,7 +93,6 @@
     </record>
 
 
-    <menuitem id="menu_bank_reconciliation_statement_view" name="Bank Reconciliation Statement"
-              action="action_bank_reconciliation_statement_view" parent="menu_bank_reconciliation_root" sequence="2"/>
+    <menuitem id="menu_bank_reconciliation_statement_view" name="Bank Reconciliation Statement" action="action_bank_reconciliation_statement_view" parent="menu_bank_reconciliation_root" sequence="2"/>
 
 </odoo>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
-    <t t-name="web_timer_widget.AcsTimeCounter" owl="1">
+    <!-- Removed legacy owl="1" attribute as it is the default in Odoo 18 -->
+    <t t-name="web_timer_widget.AcsTimeCounter">
         <span><t t-esc="duration"/></span>
     </t>
 </templates>

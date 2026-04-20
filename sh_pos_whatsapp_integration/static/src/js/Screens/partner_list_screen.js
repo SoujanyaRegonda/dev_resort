@@ -47,7 +47,7 @@ odoo.define("sh_pos_whatsapp_integration.partner_list_screen", function (require
                         'body': "Please Enter mobile number for this partner",
                     });
                 }
-               
+
             }
         };
 

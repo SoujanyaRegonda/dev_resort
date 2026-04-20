@@ -7,11 +7,9 @@
             <field eval="True" name="active"/>
             <field name="interval_number">5</field>
             <field name="interval_type">minutes</field>
-            <field name="numbercall">-1</field>
             <field ref="model_acs_sms" name="model_id"/>
             <field name="state">code</field>
             <field eval="'model._check_queue()'" name="code"/>
-            <field name="doall" eval="True"/>
         </record>
 
         <record id="verify_otp_msg_sms_template" model="acs.sms.template">

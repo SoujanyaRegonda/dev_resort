@@ -7,8 +7,8 @@ class AcsWebcam(http.Controller):
     @http.route(['/acs/webcam/<string:model>/<int:record_id>','/acs/webcam/<string:model>/<int:record_id>/<string:image_field>'], type='http', auth="user", website=True, sitemap=False)
     def acs_webcam(self, model, record_id, image_field='', **kw):
         record = request.env[model].sudo().search([('id', '=', record_id)])
-        values = { 'record': record.id, 
-            'model': model, 
+        values = { 'record': record.id,
+            'model': model,
             'record_name': record.display_name,
             'image_field': image_field,
             'action': record.acs_webcam_retrun_action(),

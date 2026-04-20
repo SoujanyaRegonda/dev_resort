@@ -1,8 +1,7 @@
-# -*- coding: utf-8 -*-
-
 import time
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+
 
 class StockReturnPickingLine(models.TransientModel):
     _name = "stock.picking.barcode.line"
@@ -12,25 +11,26 @@ class StockReturnPickingLine(models.TransientModel):
     product_id = fields.Many2one('product.product', string="Product", required=True)
     quantity = fields.Integer(string="Quantity", default=1, required=True)
     wizard_id = fields.Many2one('stock.picking.barcode', string="Wizard")
-    lot_id = fields.Many2one('stock.lot',string='Serial Number', help="Used to choose the lot/serial number of the product returned")
+    lot_id = fields.Many2one('stock.lot', string='Serial Number',
+                             help="Used to choose the lot/serial number of the product returned")
 
 
 class StockReturnPicking(models.TransientModel):
     _name = 'stock.picking.barcode'
     _description = 'Picking Barcode'
 
-    @api.depends('rows','columns')
+    @api.depends('rows', 'columns')
     def _starting_position(self):
         for rec in self:
-            rec.starting_position = (((rec.rows-1)*5) + rec.columns)-1
+            rec.starting_position = (((rec.rows - 1) * 5) + rec.columns) - 1
 
     columns = fields.Integer(string="Columns", default=1)
     rows = fields.Integer(string="Rows", default=1)
-    starting_position = fields.Integer(compute=_starting_position, string="Position", readonly="True")
+    starting_position = fields.Integer(compute=_starting_position, string="Position")
     product_barcode_line = fields.One2many('stock.picking.barcode.line', 'wizard_id', string='Barcode Wizard')
 
     @api.model
-    def default_get(self,fields):
+    def default_get(self, fields):
         res = super(StockReturnPicking, self).default_get(fields)
         lines = []
         context = self._context or {}
@@ -41,7 +41,7 @@ class StockReturnPicking(models.TransientModel):
         pick_obj = self.env['stock.picking']
         pick = pick_obj.browse(record_id)
         for move in pick.move_line_ids:
-            lines.append((0,0,{
+            lines.append((0, 0, {
                 'product_id': move.product_id.id,
                 'lot_id': move.lot_id.id,
                 'quantity': move.qty_done,
@@ -61,15 +61,15 @@ class StockProductionReport(models.TransientModel):
     _name = 'stock.production.report'
     _description = "ACS Stock Production Report"
 
-    @api.depends('rows','columns')
+    @api.depends('rows', 'columns')
     def _starting_position(self):
         for rec in self:
-            rec.starting_position = (((rec.rows-1)*5) + rec.columns)-1
+            rec.starting_position = (((rec.rows - 1) * 5) + rec.columns) - 1
 
     columns = fields.Integer(string="Columns", default=1)
     rows = fields.Integer(string="Rows", default=1)
     quantity = fields.Integer(string="Quantity", default=1)
-    starting_position = fields.Integer(compute=_starting_position,string="Position",readonly="True")
+    starting_position = fields.Integer(compute=_starting_position, string="Position")
 
     def print_report(self):
         datas = {'ids': self.env.context.get('active_ids', [])}

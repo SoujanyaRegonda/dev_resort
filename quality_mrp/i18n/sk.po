@@ -3,17 +3,16 @@
 # 	* quality_mrp
 # 
 # Translators:
-# Jaroslav Bosansky <jaro.bosansky@ekoenergo.sk>, 2022
-# Rastislav Brencic <rastislav.brencic@azet.sk>, 2022
-# Martin Trigaux, 2022
+# Wil Odoo, 2024
+# Tomáš Píšek, 2025
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server saas~14.5+e\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2021-09-14 10:59+0000\n"
-"PO-Revision-Date: 2022-09-22 05:48+0000\n"
-"Last-Translator: Martin Trigaux, 2022\n"
+"POT-Creation-Date: 2024-09-25 09:25+0000\n"
+"PO-Revision-Date: 2024-09-25 09:44+0000\n"
+"Last-Translator: Tomáš Píšek, 2025\n"
 "Language-Team: Slovak (https://app.transifex.com/odoo/teams/41243/sk/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,7 +42,7 @@ msgstr ""
 
 #. module: quality_mrp
 #: model_terms:ir.ui.view,arch_db:quality_mrp.worksheet_page
-msgid "<strong>Manufacturing Order : </strong>"
+msgid "<strong>Manufacturing Order: </strong>"
 msgstr ""
 
 #. module: quality_mrp
@@ -57,12 +56,23 @@ msgid "Checks"
 msgstr "Doklady"
 
 #. module: quality_mrp
+#: model:ir.model,name:quality_mrp.model_mrp_production
+#: model:ir.model.fields,field_description:quality_mrp.field_quality_check_on_demand__production_id
+msgid "Manufacturing Order"
+msgstr "Výrobná objednávka"
+
+#. module: quality_mrp
+#. odoo-python
+#: code:addons/quality_mrp/models/mrp_production.py:0
+msgid "On-Demand Quality Check"
+msgstr ""
+
+#. module: quality_mrp
 #: model:ir.model,name:quality_mrp.model_stock_move_line
 msgid "Product Moves (Stock Move Line)"
 msgstr "Pohyby produktu (riadok skladového pohybu)"
 
 #. module: quality_mrp
-#: model:ir.model,name:quality_mrp.model_mrp_production
 #: model:ir.model.fields,field_description:quality_mrp.field_quality_alert__production_id
 #: model:ir.model.fields,field_description:quality_mrp.field_quality_check__production_id
 msgid "Production Order"
@@ -72,17 +82,18 @@ msgstr "Výrobná objednávka"
 #: model:ir.model,name:quality_mrp.model_quality_alert
 #: model_terms:ir.ui.view,arch_db:quality_mrp.mrp_production_view_form_inherit_quality
 msgid "Quality Alert"
-msgstr ""
+msgstr "Upozornenie kvality"
 
 #. module: quality_mrp
 #: model:ir.model.fields,field_description:quality_mrp.field_mrp_production__quality_alert_count
 msgid "Quality Alert Count"
-msgstr ""
+msgstr "Počet upozornení kvality"
 
 #. module: quality_mrp
+#: model:ir.actions.server,name:quality_mrp.mrp_production_action_quality_check_on_demand
 #: model:ir.model,name:quality_mrp.model_quality_check
 msgid "Quality Check"
-msgstr ""
+msgstr "Kontrola kvality"
 
 #. module: quality_mrp
 #: model:ir.model.fields,field_description:quality_mrp.field_mrp_production__quality_check_fail
@@ -92,18 +103,18 @@ msgstr "Kontrola kvality zlyhala"
 #. module: quality_mrp
 #: model:ir.model.fields,field_description:quality_mrp.field_mrp_production__quality_check_todo
 msgid "Quality Check Todo"
-msgstr ""
+msgstr "Kontrola kvality na vykonanie"
 
 #. module: quality_mrp
 #: model:ir.actions.act_window,name:quality_mrp.quality_check_action_mo
 #: model_terms:ir.ui.view,arch_db:quality_mrp.mrp_production_view_form_inherit_quality
 msgid "Quality Checks"
-msgstr ""
+msgstr "Kontroly kvality"
 
 #. module: quality_mrp
 #: model:ir.model,name:quality_mrp.model_quality_point
 msgid "Quality Control Point"
-msgstr ""
+msgstr "Miesto kontroly kvality"
 
 #. module: quality_mrp
 #: model:ir.model,name:quality_mrp.model_stock_move
@@ -111,7 +122,39 @@ msgid "Stock Move"
 msgstr "Pohyb skladu"
 
 #. module: quality_mrp
-#: code:addons/quality_mrp/models/mrp_production.py:0
-#, python-format
-msgid "You still need to do the quality checks!"
+#. odoo-python
+#: code:addons/quality_mrp/models/quality.py:0
+msgid ""
+"The Quantity quality check type is not possible with manufacturing operation"
+" types."
 msgstr ""
+"Typ kontroly kvality množstva nie je možné použiť s typmi výrobných "
+"operácií."
+
+#. module: quality_mrp
+#: model:ir.model,name:quality_mrp.model_quality_check_on_demand
+msgid "Wizard to select on-demand quality check points"
+msgstr ""
+
+#. module: quality_mrp
+#. odoo-python
+#: code:addons/quality_mrp/models/mrp_production.py:0
+#: code:addons/quality_mrp/wizard/on_demand_quality_check_wizard.py:0
+msgid ""
+"You can not create quality check for a draft, done or cancelled "
+"manufacturing order."
+msgstr ""
+
+#. module: quality_mrp
+#. odoo-python
+#: code:addons/quality_mrp/models/mrp_production.py:0
+msgid ""
+"You cannot perform a quality check if the quantity producing is zero. Please"
+" set the production quantity first."
+msgstr ""
+
+#. module: quality_mrp
+#. odoo-python
+#: code:addons/quality_mrp/models/mrp_production.py:0
+msgid "You still need to do the quality checks!"
+msgstr "Stále je potrebné vykonávať kontroly kvality!"

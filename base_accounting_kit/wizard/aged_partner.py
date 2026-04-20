@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -21,9 +20,7 @@
 #############################################################################
 
 import time
-
 from dateutil.relativedelta import relativedelta
-
 from odoo import fields, models, _
 from odoo.exceptions import UserError
 
@@ -33,7 +30,29 @@ class AccountAgedTrialBalance(models.TransientModel):
     _inherit = 'account.common.partner.report'
     _description = 'Account Aged Trial balance Report'
 
-    name = fields.Char(string="Account Aged Trial balance Report", default="Account Aged Trial balance Report", required=True, translate=True)
+    # =========================================================================
+    # ODOO 18 FIX: Many2many Relation Overrides
+    # Prevents sharing tables with 'account.common.partner.report'
+    # =========================================================================
+    section_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_aged_trial_bal_section_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Sections"
+    )
+
+    section_main_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_aged_trial_bal_main_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Main Sections"
+    )
+    # =========================================================================
+
+    name = fields.Char(string="Account Aged Trial balance Report", default="Account Aged Trial balance Report",
+                       required=True, translate=True)
 
     journal_ids = fields.Many2many('account.journal', string='Journals',
                                    required=True)
@@ -57,9 +76,9 @@ class AccountAgedTrialBalance(models.TransientModel):
             stop = start - relativedelta(days=period_length - 1)
             res[str(i)] = {
                 'name': (i != 0 and (
-                            str((5 - (i + 1)) * period_length) + '-' + str(
-                        (5 - i) * period_length)) or (
-                                     '+' + str(4 * period_length))),
+                        str((5 - (i + 1)) * period_length) + '-' + str(
+                    (5 - i) * period_length)) or (
+                                 '+' + str(4 * period_length))),
                 'stop': start.strftime('%Y-%m-%d'),
                 'start': (i != 0 and stop.strftime('%Y-%m-%d') or False),
             }

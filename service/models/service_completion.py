@@ -12,44 +12,39 @@ class ServiceCompletion(models.Model):
     def _get_default_category_id(self):
         domain = [('name', '=', "Service Completion")]
         category_type = self.env['approval.category'].search(domain, limit=1)
-        if category_type:
-            return category_type.id
-        return False
+        return category_type.id if category_type else False
 
     def _get_default_journal_id(self):
         domain = [('name', 'ilike', "Service Expenses")]
         journal = self.env['account.journal'].search(domain, limit=1)
-        if journal:
-            return journal.id
-        return False
+        return journal.id if journal else False
 
-    READONLYSTATES = {
-        'complete': [('readonly', True)]
-    }
-
-    # name = fields.Char(string='Service Completion Number', required=True)
-    service_order_id = fields.Many2one('service.order', string='Service Order')
+    # Odoo 18 Fix: Removed READONLYSTATE dictionary and state = parameters
+    service_order_id = fields.Many2one('service.order', string='Service Order Id')
 
     name = fields.Char(string='Reference', required=True, copy=False,
-                       readonly=True, tracking=True,
-                       default=lambda self: _('New'), states=READONLYSTATES)
+                       readonly=True, tracking=True, default=lambda self: _('New'))
 
-    partner_id = fields.Many2one("res.partner", string="Vendor", tracking=True, states=READONLYSTATES)
-    vendor_refernce = fields.Char(string="Vendor Reference", tracking=True, states=READONLYSTATES)
-    complete_date = fields.Date(string="Service Completion Date", tracking=True, states=READONLYSTATES,
-                                default=fields.Datetime.now())
+    partner_id = fields.Many2one("res.partner", string="Vendor", tracking=True)
+    vendor_refernce = fields.Char(string="Vendor Reference", tracking=True)
+
+    # Odoo 18 Fix: Changed default to Date-specific context_today
+    complete_date = fields.Date(string="Service Completion Date", tracking=True,
+                                default=fields.Date.context_today)
+
     currency_id = fields.Many2one('res.currency', 'Currency', required=True,
-                                  default=lambda self: self.env.company.currency_id.id, tracking=True, readonly=True)
-    transport = fields.Char(string="Transportation", tracking=True, states=READONLYSTATES)
-    bill_reference = fields.Char(string="Bill Reference", tracking=True, states=READONLYSTATES)
-    payment_terms_id = fields.Many2one("account.payment.term", string="Payment Terms", tracking=True,
-                                       states=READONLYSTATES)
-    service_narration = fields.Char(string="Service Narration", tracking=True, states=READONLYSTATES)
-    # service_link=fields.Many2many("approval.request",string="Service Link")
-    service_order_approval_id = fields.Many2one("approval.request", string="Service Order Approval Id", tracking=True,
-                                                readonly=True)
+                                  default=lambda self: self.env.company.currency_id.id,
+                                  tracking=True, readonly=True)
+    transport = fields.Char(string="Transportation", tracking=True)
+    bill_reference = fields.Char(string="Bill Reference", tracking=True)
+    payment_terms_id = fields.Many2one("account.payment.term", string="Payment Terms", tracking=True)
+    service_narration = fields.Char(string="Service Narration", tracking=True)
+
+    service_order_approval_id = fields.Many2one("approval.request", string="Service Order Approval Id",
+                                                tracking=True, readonly=True)
     service_approval_status = fields.Selection([('pending', 'Pending'), ('approve', 'Approved')],
                                                string='Approval Status', default='pending', tracking=True)
+
     request_owner_id = fields.Many2one('res.users', string="Request Owner",
                                        check_company=True, domain="[('company_ids', 'in', company_id)]",
                                        default=lambda self: self.env.user, tracking=True, readonly=True)
@@ -57,26 +52,37 @@ class ServiceCompletion(models.Model):
                                   tracking=True)
     original_bills = fields.Binary(string="Original Bill", attachment=True, tracking=True)
     expect_arrival = fields.Datetime(string="Expected Completion", tracking=True)
-    ask_confirm = fields.Boolean(string="Ask Confirmation", tracking=True, states=READONLYSTATES)
-    state = fields.Selection([("draft", "Draft"), ("waiting1", "Waiting Level1"), ("waiting2", "Waiting Level2"),
-                              ("waiting3", "Waiting Level3"), ("approve", "Approved"), ('reject', 'Approval Rejected'),
-                              ("complete", "Completed"), ("cancel", "Cancel")], default="draft", tracking=True)
+    ask_confirm = fields.Boolean(string="Ask Confirmation", tracking=True)
+
+    state = fields.Selection([
+        ("draft", "Draft"),
+        ("waiting1", "Waiting Level1"),
+        ("waiting2", "Waiting Level2"),
+        ("waiting3", "Waiting Level3"),
+        ("approve", "Approved"),
+        ('reject', 'Approval Rejected'),
+        ("complete", "Completed"),
+        ("cancel", "Cancel")
+    ], default="draft", tracking=True)
+
     total_amount = fields.Monetary(string='Total Amount', compute="_compute_total_amount", store=True, tracking=True)
     amount_in_words = fields.Char(string='Amount in Words', compute='_compute_amount_in_words', store=True,
                                   tracking=True)
+
     service_completion_line_ids = fields.One2many("service.completion.line", "service_id",
-                                                  string="Service Completion Lines", states=READONLYSTATES)
+                                                  string="Service Completion Lines")
     approver_1 = fields.Char(string='Approver 1', store=True, tracking=True)
     approver_2 = fields.Char(string='Approver 2', store=True, tracking=True)
     approver_3 = fields.Char(string='Approver 3', store=True, tracking=True)
-    reuse_button = fields.Boolean(default=False, tracking=True, states=READONLYSTATES)
+    reuse_button = fields.Boolean(default=False, tracking=True)
+
     company_id = fields.Many2one('res.company', string='Company', required=True,
                                  default=lambda self: self.env.company.id,
                                  help='The default company for this user.', context={'user_preference': True})
-    service_order_id = fields.Many2one('service.order', string='Service Order Id', states=READONLYSTATES)
-    location_id = fields.Many2one('stock.location', "Cost Center", tracking=True, states=READONLYSTATES,
+    service_order_id = fields.Many2one('service.order', string='Service Order Id')
+    location_id = fields.Many2one('stock.location', "Cost Center", tracking=True,
                                   domain=[('is_cost_center', '=', True)])
-    department_id = fields.Many2one('hr.department', 'Department', tracking=True, states=READONLYSTATES, required=True)
+    department_id = fields.Many2one('hr.department', 'Department', tracking=True, required=True)
     journal_id = fields.Many2one('account.journal', string='Journal type', default=_get_default_journal_id,
                                  readonly=True, tracking=True)
     account_move_id = fields.Many2one('account.move', string='Invoice', readonly=True, copy=False,
@@ -88,9 +94,10 @@ class ServiceCompletion(models.Model):
                                   tracking=True)
     total_wo_tax = fields.Float(string='Untaxed Amount', compute='_compute_total_wo_tax', store=True, digits=(16, 3),
                                 tracking=True)
-    shipping_address_id = fields.Many2one('res.partner', string='Shipping Address', tracking=True,
-                                          states=READONLYSTATES)
-    terms = fields.Text(string='Terms & Conditions', tracking=True, states=READONLYSTATES)
+
+    shipping_address_id = fields.Many2one('res.partner', string='Shipping Address', tracking=True)
+    terms = fields.Text(string='Terms & Conditions', tracking=True)
+
     service_orders = fields.Integer(string='Service Order', compute='_compute_service_order')
     approval_level_1 = fields.Many2one(
         'res.users',
@@ -448,7 +455,7 @@ class ServiceCompletion(models.Model):
             'type': 'ir.actions.act_window',
             'res_model': 'service.order',
             'domain': [('partner_id', '=', self.partner_id.id)],
-            'view_mode': 'tree,form',
+            'view_mode': 'list,form',
             'target': 'current',
         }
         return action

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from collections import defaultdict, namedtuple
@@ -31,7 +30,7 @@ class MrpProductionSchedule(models.Model):
     product_uom_id = fields.Many2one('uom.uom', string='Product UoM',
         related='product_id.uom_id')
     # TODO remove master: the `sequence` field was used for _order but not anymore.
-    sequence = fields.Integer(related='product_id.sequence', store=True)
+    sequence = fields.Integer(related='product_id.sequence')
     warehouse_id = fields.Many2one('stock.warehouse', 'Production Warehouse',
         required=True, default=lambda self: self._default_warehouse_id())
     bom_id = fields.Many2one(

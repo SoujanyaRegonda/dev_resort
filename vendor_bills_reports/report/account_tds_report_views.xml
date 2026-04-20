@@ -25,10 +25,10 @@
         </record>
 
         <record id="account_tds_report_view_tree" model="ir.ui.view">
-            <field name="name">account.tds.report.view.tree</field>
+            <field name="name">account.tds.report.view.list</field>
             <field name="model">account.tds.report</field>
             <field name="arch" type="xml">
-                <tree string="TDS Reports">
+                <list>
                     <field name="journal_id" optional="hide"/>
                     <field name="country_id" optional="hide"/>
                     <field name="invoice_date" optional="show"/>
@@ -45,7 +45,7 @@
                     <field name="account_name"/>
 <!--                    <field name="tds_type"/>-->
                     <field name="section_code"/>
-                </tree>
+                </list>
             </field>
         </record>
 
@@ -139,7 +139,7 @@
         <record id="action_account_tds_report_all_supp" model="ir.actions.act_window">
             <field name="name">TDS Reports</field>
             <field name="res_model">account.tds.report</field>
-            <field name="view_mode">tree,graph,pivot</field>
+            <field name="view_mode">list,graph,pivot</field>
             <field name="context">{'search_default_current':1, 'search_default_supplier': 1}</field>
             <field name="domain">[('is_tds_line', '!=', False)]</field>
             <field name="search_view_id" ref="view_account_tds_report_search"/>
@@ -151,7 +151,7 @@
         <record id="action_account_tds_report_all" model="ir.actions.act_window">
             <field name="name">TDS Reports</field>
             <field name="res_model">account.tds.report</field>
-            <field name="view_mode">tree,graph,pivot</field>
+            <field name="view_mode">list,graph,pivot</field>
             <field name="context">{'search_default_current':1, 'search_default_customer': 1,
                 'group_by':['invoice_date'], 'group_by_no_leaf':1}
             </field>

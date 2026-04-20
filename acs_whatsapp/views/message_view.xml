@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <record id="acs_whatsapp_search_view" model="ir.ui.view">
@@ -13,17 +13,17 @@
     </record>
 
     <record id="acs_whatsapp_tree" model="ir.ui.view">
-        <field name="name">acs.whatsapp.message.tree</field>
+        <field name="name">acs.whatsapp.message.list</field>
         <field name="model">acs.whatsapp.message</field>
         <field name="arch" type="xml">
-            <tree string="WhatsApp">
+            <list>
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="mobile"/>
                 <field name="message"/>
                 <field name="state"/>
                 <field name="create_date"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -33,36 +33,63 @@
         <field name="arch" type="xml">
             <form string="WhatsApp">
                 <header>
-                    <button name="send_whatsapp_message" states="draft" type="object" string="Send" class="oe_highlight"/>
-                    <button name="action_draft" states="error" type="object" string="Set to Draft" class="oe_highlight"/>
+                    <button name="send_whatsapp_message" invisible="state != 'draft'" type="object" string="Send"
+                            class="oe_highlight"/>
+                    <button name="action_draft" invisible="state != 'error'" type="object" string="Set to Draft"
+                            class="oe_highlight"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_open_record" string="Open Linked Record" type="object" class="oe_stat_button" icon="fa-pencil-square-o" attrs="{'invisible': ['|',('res_id','=',False), ('res_model','=',False)]}"/>
+                        <button name="action_open_record" string="Open Linked Record" type="object"
+                                class="oe_stat_button" icon="fa-pencil-square-o"
+                                invisible="not res_id or not res_model"/>
                     </div>
                     <div class="oe_title">
                         <label for="name" class="oe_edit_only"/>
-                        <h1><field name="name"/></h1>
+                        <h1>
+                            <field name="name" readonly="state in ['sent', 'error']"/>
+                        </h1>
                     </div>
                     <group>
                         <group>
-                            <field name="partner_id"/>
-                            <field name="mobile"/>
-                            <field name="template_id"/>
-                            <field name="message_type"/>
-                            <field name="message" attrs="{'invisible': [('message_type','!=','message')], 'required': [('message_type','=','message')]}"/>
-                            <field name="file" filename="file_name" attrs="{'invisible': [('message_type','!=','file')], 'required': [('message_type','=','file')]}"/>
+                            <field name="partner_id" readonly="state in ['sent', 'error']"/>
+                            <field name="mobile" readonly="state in ['sent', 'error']"/>
+                            <field name="template_id" readonly="state in ['sent', 'error']"/>
+                            <field name="message_type" readonly="state in ['sent', 'error']"/>
+
+                            <field name="message"
+                                   invisible="message_type != 'message'"
+                                   required="message_type == 'message'"
+                                   readonly="state in ['sent', 'error']"/>
+
+                            <field name="file" filename="file_name"
+                                   invisible="message_type != 'file'"
+                                   required="message_type == 'file'"
+                                   readonly="state in ['sent', 'error']"/>
+
                             <field name="file_name" invisible="1"/>
-                            <field name="link" attrs="{'invisible': [('message_type','!=','link')], 'required': [('message_type','=','link')]}"/>
-                            <field name="file_url" attrs="{'invisible': [('message_type','!=','file_url')], 'required': [('message_type','=','file_url')]}"/>
-                            <field name="mimetype" invisible="0"/>
+
+                            <field name="link"
+                                   invisible="message_type != 'link'"
+                                   required="message_type == 'link'"
+                                   readonly="state in ['sent', 'error']"/>
+
+                            <field name="file_url"
+                                   invisible="message_type != 'file_url'"
+                                   required="message_type == 'file_url'"
+                                   readonly="state in ['sent', 'error']"/>
+
+                            <field name="mimetype" invisible="0" readonly="state in ['sent', 'error']"/>
                         </group>
                         <group>
-                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id"
+                                   readonly="state in ['sent', 'error']"
+                                   groups="base.group_multi_company"
+                                   options="{'no_create': True}"/>
                             <field name="create_date" readonly="1"/>
                             <field name="create_uid" readonly="1"/>
-                            <field name="reply_data"/>
+                            <field name="reply_data" readonly="state in ['sent', 'error']"/>
                             <field name="res_model" invisible="1"/>
                             <field name="res_id" invisible="1"/>
                         </group>
@@ -95,7 +122,7 @@
     <record id="action_acs_whatsapp" model="ir.actions.act_window">
         <field name="name">WhatsApp</field>
         <field name="res_model">acs.whatsapp.message</field>
-        <field name="view_mode">tree,form,graph,pivot</field>
+        <field name="view_mode">list,form,graph,pivot</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Click to add new record.

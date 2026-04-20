@@ -51,7 +51,7 @@ class ResPartner(models.Model):
             pass
         else:
             raise UserError(_('Please enter OTP.'))
-            
+
         if self.generated_otp_sms == self.acs_otp_sms:
             self.verified_mobile_sms = True
         else:

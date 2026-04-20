@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -18,7 +17,7 @@
 {
     'name' : 'Pharmacy WhatsApp Notification',
     'summary': 'Send WhatsApp notification to patient for Pharmacy.',
-    'version': '1.0.1',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'license': 'OPL-1',
     'depends' : ['acs_whatsapp','acs_pharmacy'],

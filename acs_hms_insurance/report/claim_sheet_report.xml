@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    
+
     <template id="report_acs_claim_sheet_document">
         <t t-call="web.external_layout">
             <div class="page">
                 <div class="mt64 text-center">
                     <br/>
                     <h4 class="mt16 row mt8">
-                        <div class="mt64 col-auto mw-50 mb-1"> 
+                        <div class="mt64 col-auto mw-50 mb-1">
                             <strong>Claim Sheet :- <span t-field="doc.name"/></strong>
                         </div>
                     </h4>

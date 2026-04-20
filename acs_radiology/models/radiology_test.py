@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -7,7 +6,8 @@ import uuid
 
 class PatientLabTest(models.Model):
     _name = "patient.radiology.test"
-    _inherit = ['mail.thread', 'mail.activity.mixin', 'acs.hms.mixin', 'portal.mixin', 'acs.documnt.mixin', 'acs.qrcode.mixin', 'acs.documnt.view.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'acs.hms.mixin', 'portal.mixin', 'acs.documnt.mixin',
+                'acs.qrcode.mixin', 'acs.documnt.view.mixin']
     _description = "Patient Radiology Test"
     _order = 'date_analysis desc, id desc'
 
@@ -15,37 +15,37 @@ class PatientLabTest(models.Model):
     def _get_disclaimer(self):
         return self.env.user.sudo().company_id.acs_radiology_disclaimer or ''
 
-    STATES = {'cancel': [('readonly', True)], 'done': [('readonly', True)]}
+    name = fields.Char(string='Test ID', help="Radiology result ID", copy=False, index=True, tracking=True)
+    test_id = fields.Many2one('acs.radiology.test', string='Test', required=True, ondelete='restrict', tracking=True)
+    patient_id = fields.Many2one('hms.patient', string='Patient', required=True, ondelete='restrict', tracking=True)
+    user_id = fields.Many2one('res.users', string='Radiology User', default=lambda self: self.env.user)
+    physician_id = fields.Many2one('hms.physician', string='Prescribing Doctor', help="Doctor who requested the test",
+                                   ondelete='restrict')
+    radiology_physician_id = fields.Many2one('hms.physician', string='Radiology Doctor',
+                                             help="Doctor who Approved the test", ondelete='restrict')
 
-    name = fields.Char(string='Test ID', help="Radiology result ID", readonly="1",copy=False, index=True, tracking=True)
-    test_id = fields.Many2one('acs.radiology.test', string='Test', required=True, ondelete='restrict', states=STATES, tracking=True)
-    patient_id = fields.Many2one('hms.patient', string='Patient', required=True, ondelete='restrict', states=STATES, tracking=True)
-    user_id = fields.Many2one('res.users',string='Radiology User', default=lambda self: self.env.user, states=STATES)
-    physician_id = fields.Many2one('hms.physician',string='Prescribing Doctor', help="Doctor who requested the test", ondelete='restrict', states=STATES)
-    radiology_physician_id = fields.Many2one('hms.physician',string='Radiology Doctor', help="Doctor who Approved the test", ondelete='restrict', states=STATES)
-
-    diagnosis = fields.Text(string='Diagnosis', states=STATES)
-    date_requested = fields.Datetime(string='Request Date', states=STATES)
-    date_analysis = fields.Datetime(string='Test Date', default=fields.Datetime.now, states=STATES)
-    radiology_request_id = fields.Many2one('acs.radiology.request', string='Test Request', ondelete='restrict', states=STATES)
-    #acsv16: cehck and remove
-    #radiology_id = fields.Many2one('acs.radiology', related="radiology_request_id.radiology_id", string='Radiology', readonly=True, store=True)
-    report = fields.Text(string='Test Report', states=STATES)
-    note = fields.Text(string='Extra Info', states=STATES)
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Company', default=lambda self: self.env.company, states=STATES)
+    diagnosis = fields.Text(string='Diagnosis')
+    date_requested = fields.Datetime(string='Request Date')
+    date_analysis = fields.Datetime(string='Test Date', default=fields.Datetime.now)
+    radiology_request_id = fields.Many2one('acs.radiology.request', string='Test Request', ondelete='restrict')
+    # acsv16: cehck and remove
+    # radiology_id = fields.Many2one('acs.radiology', related="radiology_request_id.radiology_id", string='Radiology', readonly=True, store=True)
+    report = fields.Text(string='Test Report')
+    note = fields.Text(string='Extra Info')
+    company_id = fields.Many2one('res.company', ondelete='restrict',
+                                 string='Company', default=lambda self: self.env.company)
     state = fields.Selection([
-        ('draft','Draft'),
-        ('done','Done'),
-        ('cancel','Cancel'),
-    ], string='Status',readonly=True, default='draft', tracking=True)
+        ('draft', 'Draft'),
+        ('done', 'Done'),
+        ('cancel', 'Cancel'),
+    ], string='Status', readonly=True, default='draft', tracking=True)
     consumable_line_ids = fields.One2many('hms.consumable.line', 'patient_radiology_test_id',
-        string='Consumable Line', states=STATES)
-    disclaimer = fields.Text("Dislaimer", states=STATES, default=_get_disclaimer)
+                                          string='Consumable Line')
+    disclaimer = fields.Text("Dislaimer", default=_get_disclaimer)
     parent_test_id = fields.Many2one('patient.radiology.test', string='Parent Test', ondelete='cascade', copy=False)
     child_test_ids = fields.One2many('patient.radiology.test', 'parent_test_id', string='Child Tests', copy=False)
 
-    #Just to make object selectable in selction field this is required: Waiting Screen
+    # Just to make object selectable in selction field this is required: Waiting Screen
     acs_show_in_wc = fields.Boolean(default=True)
 
     _sql_constraints = [
@@ -70,7 +70,8 @@ class PatientLabTest(models.Model):
         comment_subtype = self.env.ref('mail.mt_comment').id
         for rec in self:
             if rec.physician_id.partner_id and rec.physician_id.partner_id.id not in rec.message_partner_ids.ids:
-                rec.message_subscribe(partner_ids=[rec.physician_id.partner_id.id], subtype_ids=[done_subtype,comment_subtype])
+                rec.message_subscribe(partner_ids=[rec.physician_id.partner_id.id],
+                                      subtype_ids=[done_subtype, comment_subtype])
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -100,24 +101,30 @@ class PatientLabTest(models.Model):
 
     def action_radiology_test_send(self):
         '''
-        This function opens a window to compose an email, with the template message loaded by default
+        This function opens a window to compose an email, with the template message loaded by default.
+        Odoo 18 compatible logic.
         '''
         self.ensure_one()
-        template_id = self.env['ir.model.data']._xmlid_to_res_id('acs_radiology.acs_radiology_test_email', raise_if_not_found=False)
+
+        # Odoo 18 Fix: Use env.ref for cleaner lookup
+        template = self.env.ref('acs_radiology.acs_radiology_test_email', raise_if_not_found=False)
+        template_id = template.id if template else False
 
         ctx = {
             'default_model': 'patient.radiology.test',
-            'default_res_id': self.ids[0],
+            'default_res_id': self.id,
             'default_use_template': bool(template_id),
             'default_template_id': template_id,
             'default_composition_mode': 'comment',
-            'force_email': True
+            'mark_so_as_sent': True,  # Optional: helps track if the results were sent
+            'force_email': True,
         }
+
         return {
             'type': 'ir.actions.act_window',
+            'name': _('Send Radiology Results'),
             'res_model': 'mail.compose.message',
-            'views': [(False, 'form')],
-            'view_id': False,
+            'view_mode': 'form',
             'target': 'new',
             'context': ctx,
         }
@@ -142,12 +149,13 @@ class PatientLabTest(models.Model):
 
     def acs_get_consume_locations(self):
         if not self.company_id.acs_radiology_usage_location_id:
-            raise UserError(_('Please define a location where the consumables will be used during the Radiology test in company.'))
+            raise UserError(
+                _('Please define a location where the consumables will be used during the Radiology test in company.'))
         if not self.company_id.acs_radiology_stock_location_id:
             raise UserError(_('Please define a Radiology location from where the consumables will be taken.'))
 
-        dest_location_id  = self.company_id.acs_radiology_usage_location_id.id
-        source_location_id  = self.company_id.acs_radiology_stock_location_id.id
+        dest_location_id = self.company_id.acs_radiology_usage_location_id.id
+        source_location_id = self.company_id.acs_radiology_stock_location_id.id
         return source_location_id, dest_location_id
 
     def consume_radiology_material(self):
@@ -157,18 +165,21 @@ class PatientLabTest(models.Model):
                 if line.product_id.is_kit_product:
                     move_ids = []
                     for kit_line in line.product_id.acs_kit_line_ids:
-                        if kit_line.product_id.tracking!='none':
-                            raise UserError("In Consumable lines Kit product with component having lot/serial tracking is not allowed. Please remove such kit product from consumable lines.")
+                        if kit_line.product_id.tracking != 'none':
+                            raise UserError(
+                                "In Consumable lines Kit product with component having lot/serial tracking is not allowed. Please remove such kit product from consumable lines.")
                         move = self.consume_material(source_location_id, dest_location_id,
-                            {'product': kit_line.product_id, 'qty': kit_line.product_qty * line.qty})
+                                                     {'product': kit_line.product_id,
+                                                      'qty': kit_line.product_qty * line.qty})
                         move.radiology_test_id = rec.id
                         move_ids.append(move.id)
-                    #Set move_id on line also to avoid issue
+                    # Set move_id on line also to avoid issue
                     line.move_id = move.id
-                    line.move_ids = [(6,0,move_ids)]
+                    line.move_ids = [(6, 0, move_ids)]
                 else:
                     move = self.consume_material(source_location_id, dest_location_id,
-                        {'product': line.product_id, 'qty': line.qty, 'lot_id': line.lot_id and line.lot_id.id or False,})
+                                                 {'product': line.product_id, 'qty': line.qty,
+                                                  'lot_id': line.lot_id and line.lot_id.id or False, })
                     move.radiology_test_id = rec.id
                     line.move_id = move.id
 

@@ -31,7 +31,7 @@ class ACSPatient(models.Model):
         self.barcode = ean + str(key)
 
 
-class HmsAppointment(models.Model):
+class AcsBarcodeAppointment(models.Model):
     _name = 'hms.appointment'
     _inherit = ['hms.appointment', 'barcodes.barcode_events_mixin']
 
@@ -50,7 +50,7 @@ class HmsAppointment(models.Model):
         return
 
 
-class PrescriptionOder(models.Model):
+class PrescriptionOrder(models.Model):
     _name = 'prescription.order'
     _inherit = ['prescription.order', 'barcodes.barcode_events_mixin']
 

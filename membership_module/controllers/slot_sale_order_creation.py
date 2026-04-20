@@ -18,7 +18,7 @@ class SaleOrderController(http.Controller):
 
             # Parse the product data from JSON
             product_data = json.loads(product_data)
-            
+
             print('$$$$$$$$$$$$$Received product_data:', product_data)
 
 
@@ -27,7 +27,7 @@ class SaleOrderController(http.Controller):
                 'partner_id': request.env.user.partner_id.id,
                 'date_order': fields.Datetime.now(),
                 'slot_id': slot_id,
-                
+
             })
             sale_order_lines = []
 

@@ -50,7 +50,7 @@ class PastSurgerys(models.Model):
 class ACSMedicamentLine(models.Model):
     _name = "medicament.line"
     _description = "Medicine Lines"
-    
+
     product_id = fields.Many2one('product.product', ondelete="cascade", string='Medicine Name')
     name = fields.Char(string='Name')
     product_uom_category_id = fields.Many2one('uom.category', related='product_id.uom_id.category_id')
@@ -60,7 +60,7 @@ class ACSMedicamentLine(models.Model):
     form_id = fields.Many2one('drug.form', ondelete="cascade", string='Form', help='Drug form, such as tablet or gel')
     dose = fields.Float(string='Dosage', digits=(16, 2) ,help="Amount of medication (eg, 250 mg) per dose")
     days = fields.Integer("Days")
-    common_dosage_id = fields.Many2one('medicament.dosage', ondelete="cascade", string='Frequency', help='Drug form, such as tablet or gel')    
+    common_dosage_id = fields.Many2one('medicament.dosage', ondelete="cascade", string='Frequency', help='Drug form, such as tablet or gel')
     surgery_template_id = fields.Many2one('hms.surgery.template', ondelete="cascade", string='Surgery Template')
     surgery_id = fields.Many2one('hms.surgery', ondelete="cascade", string='Surgery')
     instruction = fields.Char("Instructions")

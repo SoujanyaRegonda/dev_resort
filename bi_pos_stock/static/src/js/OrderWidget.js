@@ -1,27 +1,19 @@
-odoo.define('bi_pos_stock.OrderWidgetExtended', function(require){
-	'use strict';
+/** @odoo-module **/
+import { patch } from "@web/core/utils/patch";
+import { OrderWidget } from "@point_of_sale/app/generic_components/order_widget/order_widget";
+import { useService } from "@web/core/utils/hooks";
 
-	const OrderWidget = require('point_of_sale.OrderWidget');
-	const PosComponent = require('point_of_sale.PosComponent');
-	const Registries = require('point_of_sale.Registries');
-
-	const OrderWidgetExtended = (OrderWidget) =>
-		class extends OrderWidget {
-			
-			get orderlines(){
-				let order = this.env.pos.get_order();
-                var orderlines = order.get_orderlines();
-				return orderlines;
-			}
-            get product_total(){
-                let order = this.env.pos.get_order();
-                var orderlines = order.get_orderlines();
-                return orderlines.length;
-            }
-
-		};
-
-	Registries.Component.extend(OrderWidget, OrderWidgetExtended);
-	return OrderWidget;
-
+patch(OrderWidget.prototype, {
+    setup() {
+        super.setup();
+        // Standardizes the POS access to prevent undefined crashes
+        this.pos = useService("pos");
+    },
+    get orderlines() {
+        const order = this.pos.get_order();
+        return order ? order.get_orderlines() : [];
+    },
+    get product_total() {
+        return this.orderlines.length;
+    },
 });

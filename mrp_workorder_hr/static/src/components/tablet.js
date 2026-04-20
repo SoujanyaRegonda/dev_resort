@@ -4,14 +4,17 @@ import { useBus, useService } from "@web/core/utils/hooks";
 import Tablet from '@mrp_workorder/components/tablet';
 import { SelectionPopup } from '@mrp_workorder_hr/components/popup';
 import { WorkingEmployeePopup } from '@mrp_workorder_hr/components/working_employee_popup';
-import { patch } from 'web.utils';
+import { patch } from "@web/core/utils/patch";
 import { PinPopup } from '@mrp_workorder_hr/components/pin_popup';
 
 const { onMounted } = owl;
 
-patch(Tablet.prototype, 'mrp_workorder_hr', {
+// ✅ FIXED: Removed the 'mrp_workorder_hr' string argument
+patch(Tablet.prototype, {
     setup() {
-        this._super();
+        // ✅ FIXED: Replaced this._super() with super.setup()
+        super.setup(...arguments);
+
         this.notification = useService("notification");
         this.popup.SelectionPopup = {
             isShown: false,
@@ -37,14 +40,14 @@ patch(Tablet.prototype, 'mrp_workorder_hr', {
             this.popupAddEmployee();
         }
     },
-    // Popup Menu Actions
 
+    // Popup Menu Actions
     popupEmployeeManagement() {
         this.showPopup({ workorderId: this.workorderId }, 'WorkingEmployeePopup');
     },
 
     popupAddEmployee() {
-        const list = this.data.employee_list.filter(e => ! this.data.employee_ids.includes(e.id)).map((employee) => {
+        const list = this.data.employee_list.filter(e => !this.data.employee_ids.includes(e.id)).map((employee) => {
             return {
                 id: employee.id,
                 item: employee,
@@ -61,11 +64,10 @@ patch(Tablet.prototype, 'mrp_workorder_hr', {
         this.showPopup({ employee }, 'PinPopup');
     },
 
-    // Buisness method
-
+    // Business methods
     async lockEmployee(employeeId, pin) {
         const pinValid = await this._checkPin(employeeId, pin);
-        if (! pinValid) {
+        if (!pinValid) {
             this.actionRedirect = this.lockEmployee;
             return;
         }
@@ -74,7 +76,7 @@ patch(Tablet.prototype, 'mrp_workorder_hr', {
 
     async startEmployee(employeeId, pin) {
         const pinValid = await this._checkPin(employeeId, pin);
-        if (! pinValid) {
+        if (!pinValid) {
             this.actionRedirect = this.startEmployee;
             return;
         }
@@ -90,7 +92,7 @@ patch(Tablet.prototype, 'mrp_workorder_hr', {
 
     async stopEmployee(employeeId, pin) {
         const pinValid = await this._checkPin(employeeId, pin, false);
-        if (! pinValid) {
+        if (!pinValid) {
             this.actionRedirect = this.stopEmployee;
             return;
         }
@@ -111,15 +113,15 @@ patch(Tablet.prototype, 'mrp_workorder_hr', {
     },
 
     get isBlocked() {
-        let isBlocked = this._super();
-        if (this.data.employee_list.length !== 0 && ! this.data.employee_id) {
+        // ✅ FIXED: Replaced this._super()
+        let isBlocked = super.isBlocked;
+        if (this.data.employee_list.length !== 0 && !this.data.employee_id) {
             isBlocked = true;
         }
         return isBlocked;
     },
 
     // Private
-
     async _checkPin(employeeId, pin, sessionSave = true) {
         const pinValid = await this.orm.call('hr.employee', 'login', [employeeId, pin, sessionSave]);
         if (!pinValid) {
@@ -130,22 +132,22 @@ patch(Tablet.prototype, 'mrp_workorder_hr', {
     },
 
     async _onBarcodeScanned(barcode) {
-        const superMethod = this._super.bind(this);
+        // ✅ FIXED: Replaced this._super.bind(this)
         const employee = await this.orm.call("mrp.workcenter", "get_employee_barcode", [this.workcenterId, barcode])
         if (employee) {
             this.startEmployee(employee);
         } else {
-            return superMethod(barcode);
+            return super._onBarcodeScanned(barcode);
         }
     },
 
     async _onWillStart() {
-        const superMethod = this._super;
+        // ✅ FIXED: Replaced this._super call
         const employeeId = this.props.action.context.employee_id;
         if (employeeId) {
             await this.startEmployee(employeeId);
         }
-        await superMethod();
+        await super._onWillStart();
         if (employeeId) {
             await this.getState();
         }

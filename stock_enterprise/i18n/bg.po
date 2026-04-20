@@ -3,21 +3,22 @@
 # 	* stock_enterprise
 # 
 # Translators:
-# KeyVillage, 2023
-# B Dochev, 2023
-# aleksandar ivanov, 2023
-# Albena Mincheva <albena_vicheva@abv.bg>, 2023
-# Весел Карастоянов <vesel@abv.bg>, 2023
-# Maria Boyadjieva <marabo2000@gmail.com>, 2023
+# Petko Karamotchev, 2024
+# B Dochev, 2024
+# Albena Mincheva <albena_vicheva@abv.bg>, 2024
+# Весел Карастоянов <vesel@abv.bg>, 2024
+# KeyVillage, 2024
 # Martin Trigaux, 2024
+# Maria Boyadjieva <marabo2000@gmail.com>, 2024
+# Veselina Slavkova, 2025
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-04-14 06:19+0000\n"
-"PO-Revision-Date: 2022-09-22 05:49+0000\n"
-"Last-Translator: Martin Trigaux, 2024\n"
+"POT-Creation-Date: 2024-09-25 09:29+0000\n"
+"PO-Revision-Date: 2024-09-25 09:44+0000\n"
+"Last-Translator: Veselina Slavkova, 2025\n"
 "Language-Team: Bulgarian (https://app.transifex.com/odoo/teams/41243/bg/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,7 +44,7 @@ msgstr ""
 #. module: stock_enterprise
 #: model:ir.model.fields.selection,name:stock_enterprise.selection__stock_report__state__cancel
 msgid "Cancelled"
-msgstr "Отменен"
+msgstr "Отказан"
 
 #. module: stock_enterprise
 #: model:ir.model.fields,field_description:stock_enterprise.field_stock_report__company_id
@@ -136,11 +137,6 @@ msgid "Is a Backorder"
 msgstr ""
 
 #. module: stock_enterprise
-#: model:ir.model.fields,field_description:stock_enterprise.field_stock_report____last_update
-msgid "Last Modified on"
-msgstr "Последна промяна на"
-
-#. module: stock_enterprise
 #: model:ir.model.fields.selection,name:stock_enterprise.selection__stock_report__state__draft
 msgid "New"
 msgstr "Нов"
@@ -148,15 +144,10 @@ msgstr "Нов"
 #. module: stock_enterprise
 #: model_terms:ir.actions.act_window,help:stock_enterprise.stock_report_action_performance
 msgid "No data yet!"
-msgstr ""
+msgstr "Все още няма данни!"
 
 #. module: stock_enterprise
 #: model:ir.model.fields,field_description:stock_enterprise.field_stock_report__operation_type_id
-msgid "Operation"
-msgstr "Операция"
-
-#. module: stock_enterprise
-#: model:ir.model.fields,field_description:stock_enterprise.field_stock_report__operation_type
 msgid "Operation Type"
 msgstr "Тип операция"
 
@@ -204,7 +195,7 @@ msgstr "Количество"
 #: model:ir.model.fields,field_description:stock_enterprise.field_stock_report__reference
 #: model_terms:ir.ui.view,arch_db:stock_enterprise.stock_map_view
 msgid "Reference"
-msgstr "Индетификатор"
+msgstr "Идентификатор"
 
 #. module: stock_enterprise
 #: model_terms:ir.ui.view,arch_db:stock_enterprise.stock_report_cohort_view

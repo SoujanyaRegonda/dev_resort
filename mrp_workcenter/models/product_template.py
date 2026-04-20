@@ -6,4 +6,3 @@ class ProductTemplate(models.Model):
     product_ref = fields.Char(string="Product Reference")
     unit_cost = fields.Float(string="Unit Cost")
     unit_name_value = fields.Char(string="Unit Name Value")
-

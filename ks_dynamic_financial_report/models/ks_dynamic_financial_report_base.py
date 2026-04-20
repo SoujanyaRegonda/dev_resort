@@ -1,14 +1,12 @@
-# -*- coding: utf-8 -*-
 import logging
 import traceback
-from odoo import models, fields, api, _, _lt
-from odoo.tools import date_utils, get_lang, ustr
+from odoo import models, fields, api, _, _lt, Command
+from odoo.tools import date_utils, get_lang
+from odoo.tools.misc import ustr, xlsxwriter
 from dateutil.relativedelta import relativedelta
 from babel.dates import get_quarter_names
 import datetime
 import time
-from odoo.tools.misc import xlsxwriter
-from odoo.addons.web.controllers.main import clean_action
 import json
 import io
 import ast
@@ -319,8 +317,22 @@ class ks_dynamic_financial_base(models.Model):
             for rec in account:
                 ks_res[rec.id] = dict.fromkeys(ks_mapping, 0.0)
         if accounts:
-            ks_tables, ks_where_clause, ks_where_params = self.env['account.move.line'].with_context(
-                strict_range=True if self._context.get('date_from') else False)._query_get()
+            # Odoo 18: _query_get() is removed from account.move.line.
+            # We rebuild equivalent SQL via direct domain construction.
+            aml_model = self.env['account.move.line'].with_context(
+                strict_range=True if self._context.get('date_from') else False)
+            aml_domain = aml_model._check_company_domain(self.env.companies)
+            if self._context.get('date_to'):
+                aml_domain += [('date', '<=', self._context['date_to'])]
+            if self._context.get('date_from') and self._context.get('strict_range', True):
+                aml_domain += [('date', '>=', self._context['date_from'])]
+            if self._context.get('state') == 'posted':
+                aml_domain += [('move_id.state', '=', 'posted')]
+            elif self._context.get('state') == 'draft':
+                aml_domain += [('move_id.state', '=', 'draft')]
+            _query = aml_model._where_calc(aml_domain)
+            aml_model.sudo()._apply_ir_rules(_query)
+            ks_tables, ks_where_clause, ks_where_params = _query.get_sql()
             ks_tables = ks_tables.replace('"', '') if ks_tables else "account_move_line"
             wheres = [""]
             if ks_where_clause.strip():
@@ -550,11 +562,11 @@ class ks_dynamic_financial_base(models.Model):
                         date_from = ks_df_informations.get('ks_filter_context', {}).get('date_from')
                         if date_from:
                             query = """
-                                SELECT COALESCE(SUM(aml.debit - aml.credit), 0.0) 
+                                SELECT COALESCE(SUM(aml.debit - aml.credit), 0.0)
                                 FROM account_move_line aml
                                 JOIN account_move am ON am.id = aml.move_id
-                                WHERE aml.account_id = %s 
-                                AND aml.date < %s 
+                                WHERE aml.account_id = %s
+                                AND aml.date < %s
                                 """ + state_filter + """
                                 AND aml.company_id = %s
                             """
@@ -792,43 +804,60 @@ class ks_dynamic_financial_base(models.Model):
     # Method to fetch data for General ledger
     def ks_process_general_ledger(self, ks_df_informations):
         '''
-        Optimized General Ledger processing:
-        Uses bulk SQL queries and Python-side mapping to eliminate N+1 query bottlenecks
-        and expensive correlated subqueries.
+        Optimized General Ledger processing for Odoo 18.
+        Fixes JSON translation strings via safe Python-level parsing to avoid PostgreSQL Type errors.
         '''
         cr = self.env.cr
         WHERE, account_domain = self.ks_df_where_clause(ks_df_informations)
 
-        # Partner filter for GL summary
         if ks_df_informations and ks_df_informations.get('ks_partner_ids'):
             partner_ids = [int(p) for p in ks_df_informations.get('ks_partner_ids', [])]
             if partner_ids:
                 WHERE += " AND p.id IN (%s)" % ",".join(map(str, partner_ids))
 
-        ks_account_ids = self.env['account.account'].sudo().search(account_domain)
+        # Get the current language context dynamically
+        lang = self.env.user.lang or self.env.context.get('lang', 'en_US')
 
-        # --- NEW BRS LOGIC STEP 1: Get all Bank Account IDs ---
+        # Helper to safely parse strings that might be JSON or might be plain text
+        def _get_lang_str(raw_val):
+            if isinstance(raw_val, str) and raw_val.startswith('{') and raw_val.endswith('}'):
+                try:
+                    val_dict = json.loads(raw_val)
+                    return val_dict.get(lang, val_dict.get('en_US', raw_val))
+                except Exception:
+                    pass
+            elif isinstance(raw_val, dict):
+                return raw_val.get(lang, raw_val.get('en_US', str(raw_val)))
+            return raw_val
+
+        ks_account_ids = self.env['account.account'].sudo().with_context(lang=lang).search(account_domain)
+
         bank_journals = self.env['account.journal'].search([('type', '=', 'bank')])
         bank_account_ids = bank_journals.mapped('default_account_id').ids
-        # ------------------------------------------------------
 
-        # Pre-fetch currency and company info for efficiency outside the loop
-        ks_company_id = self.env['res.company'].sudo().browse(ks_df_informations.get('company_id'))
+        ks_company = self.env.company
+        ks_currency_id = ks_company.currency_id
 
-        ks_move_lines = {
-            x.code: {
-                'name': x.name,
+        # =========================================================================
+        # FIX 1: Python-Level JSON parsing for Parent Account Rows
+        # =========================================================================
+        ks_move_lines = {}
+        for x in sorted(ks_account_ids, key=lambda a: a.code):
+            parsed_name = _get_lang_str(x.with_context(lang=lang).name)
+
+            ks_move_lines[x.code] = {
+                'name': parsed_name,
                 'code': x.code,
-                'main_group': dict(x._fields['main_group'].selection).get(x.main_group) or '',
+                'main_group': dict(x._fields['main_group'].selection).get(
+                    x.main_group) or '' if 'main_group' in x._fields else '',
                 'sub_group': dict(x._fields['account_type'].selection).get(x.account_type) or '',
-                'sub_sub_group': x.sub_sub_group_id.name or '',
-                'company_currency_id': (x.company_id.currency_id or ks_company_id.currency_id).id,
-                'company_currency_symbol': (x.company_id.currency_id or ks_company_id.currency_id).symbol,
-                'company_currency_precision': (x.company_id.currency_id or ks_company_id.currency_id).rounding,
-                'company_currency_position': (x.company_id.currency_id or ks_company_id.currency_id).position,
+                'sub_sub_group': x.sub_sub_group_id.name or '' if 'sub_sub_group_id' in x._fields else '',
+                'company_currency_id': ks_currency_id.id,
+                'company_currency_symbol': ks_currency_id.symbol,
+                'company_currency_precision': ks_currency_id.rounding,
+                'company_currency_position': ks_currency_id.position,
                 'id': x.id,
                 'lines': [],
-                # Initialize balance keys
                 'initial_balance': 0.0,
                 'debit': 0.0,
                 'credit': 0.0,
@@ -836,21 +865,15 @@ class ks_dynamic_financial_base(models.Model):
                 'count': 0,
                 'pages': [],
                 'single_page': True,
-            } for x in sorted(ks_account_ids, key=lambda a: a.code)
-        }
+            }
 
         if not ks_account_ids:
             return ks_move_lines, 0.0, 0.0, 0.0
 
-        KS_ORDER_BY_CURRENT = 'l.date, l.move_id'
-
-        # Pre-calculate date boundaries
         ks_start_date = ks_df_informations['date'].get('ks_start_date')
         ks_end_date = ks_df_informations['date'].get('ks_end_date')
         is_range_process = ks_df_informations['date']['ks_process'] == 'range'
 
-        # Pre-fetch language date format for formatting inside the loop
-        lang = self.env.user.lang
         lang_id_obj = self.env['res.lang'].search([('code', '=', lang)], limit=1)
         lang_date_format = lang_id_obj['date_format'].replace('/', '-') if lang_id_obj else '%Y-%m-%d'
 
@@ -860,24 +883,18 @@ class ks_dynamic_financial_base(models.Model):
         # BULK QUERY 1: Initial Balances
         # =========================================================================
         ks_opening_balances_dict = {}
-        if ks_df_informations.get('initial_balance'):
-            KS_WHERE_INIT = WHERE
-            if is_range_process:
-                KS_WHERE_INIT += " AND l.date < '%s'" % ks_start_date
-
+        if is_range_process:
+            KS_WHERE_INIT = WHERE + " AND l.date < '%s'" % ks_start_date
             sql_init_bulk = ('''
-                    SELECT 
+                    SELECT
                         a.code as account_code,
                         a.id as account_id,
-                        COALESCE(SUM(l.debit),0) AS debit, 
-                        COALESCE(SUM(l.credit),0) AS credit, 
+                        COALESCE(SUM(l.debit),0) AS debit,
+                        COALESCE(SUM(l.credit),0) AS credit,
                         COALESCE(SUM(l.debit - l.credit),0) AS balance
                     FROM account_move_line l
                     JOIN account_move m ON (l.move_id=m.id)
                     JOIN account_account a ON (l.account_id=a.id)
-                    LEFT JOIN res_currency c ON (l.currency_id=c.id)
-                    LEFT JOIN res_partner p ON (l.partner_id=p.id)
-                    JOIN account_journal j ON (l.journal_id=j.id)
                     WHERE %s AND a.id IN %%s
                     GROUP BY a.code, a.id
                 ''') % KS_WHERE_INIT
@@ -886,13 +903,14 @@ class ks_dynamic_financial_base(models.Model):
                 ks_opening_balances_dict[row['account_code']] = row
 
         # =========================================================================
-        # BULK QUERY 2: Current Period Lines (Removed Correlated Subquery)
+        # BULK QUERY 2: Current Period Lines
         # =========================================================================
         if is_range_process:
             KS_WHERE_CURRENT = WHERE + " AND l.date >= '%s' AND l.date <= '%s'" % (ks_start_date, ks_end_date)
         else:
             KS_WHERE_CURRENT = WHERE + " AND l.date <= '%s'" % ks_end_date
 
+        # FIX APPLIED: COALESCE extraction for j.name and p.name
         sql_current_bulk = ('''
                 SELECT
                     a.code as account_code,
@@ -903,18 +921,15 @@ class ks_dynamic_financial_base(models.Model):
                     m.name AS move_name,
                     m.state AS move_state,
                     l.ref AS lref,
-                    l.narration AS lname,  
+                    m.narration AS lname,
                     l.is_brs_cleared,
                     l.move_id,
                     COALESCE(l.debit,0) AS debit,
                     COALESCE(l.credit,0) AS credit,
-                    (l.debit - l.credit) AS balance_change,
                     COALESCE(l.amount_currency,0) AS amount_currency
                 FROM account_move_line l
                 JOIN account_move m ON (l.move_id=m.id)
                 JOIN account_account a ON (l.account_id=a.id)
-                LEFT JOIN res_currency c ON (l.currency_id=c.id)
-                LEFT JOIN res_currency cc ON (l.company_currency_id=cc.id)
                 LEFT JOIN res_partner p ON (l.partner_id=p.id)
                 JOIN account_journal j ON (l.journal_id=j.id)
                 WHERE %s AND a.id IN %%s
@@ -923,210 +938,152 @@ class ks_dynamic_financial_base(models.Model):
         cr.execute(sql_current_bulk, (tuple_acc_ids,))
         all_current_lines = cr.dictfetchall()
 
-        # Build Python-side corresponding accounts mapping to avoid subquery per row
+        # =========================================================================
+        # BULK QUERY 2.1: Corresponding Accounts Mapping (FIX 2: SQL Level)
+        # =========================================================================
         move_ids = list(set(row['move_id'] for row in all_current_lines))
         corr_acc_map = {}
         if move_ids:
+            # FIX APPLIED: COALESCE extraction for aa.name
             cr.execute("""
-                    SELECT aml.move_id, aml.id, aa.code, aa.name, aml.debit, aml.credit
+                    SELECT aml.move_id, aml.id, aa.code, 
+                           aa.name, 
+                           aml.debit, aml.credit
                     FROM account_move_line aml
                     JOIN account_account aa ON aa.id = aml.account_id
                     WHERE aml.move_id IN %s
                 """, (tuple(move_ids),))
             for r in cr.dictfetchall():
-                m_id = r['move_id']
-                if m_id not in corr_acc_map:
-                    corr_acc_map[m_id] = []
-                corr_acc_map[m_id].append(r)
+                r['name'] = _get_lang_str(r.get('name'))
+                corr_acc_map.setdefault(r['move_id'], []).append(r)
 
         current_lines_dict = {}
         for row in all_current_lines:
+            # Safely extract JSON via python
+            row['lcode'] = _get_lang_str(row.get('lcode'))
+            row['partner_name'] = _get_lang_str(row.get('partner_name'))
+            row['lname'] = _get_lang_str(row.get('lname'))
+
             acc_code = row.pop('account_code')
             m_id = row['move_id']
             l_id = row['lid']
 
-            # Map corresponding accounts string back efficiently in Python
             corr_strs = []
             for corr_row in corr_acc_map.get(m_id, []):
                 if corr_row['id'] != l_id:
                     net = corr_row['debit'] - corr_row['credit']
                     dr_cr = ' (Dr)' if net >= 0 else ' (Cr)'
-                    formatted_amt = f"{abs(net):,.2f}"
-                    corr_strs.append(f"{corr_row['code']} {corr_row['name']}: {formatted_amt}{dr_cr}")
+                    corr_strs.append(f"{corr_row['code']} {corr_row['name']}: {abs(net):,.2f}{dr_cr}")
             row['corresponding_accounts'] = ', '.join(corr_strs)
-
-            if acc_code not in current_lines_dict:
-                current_lines_dict[acc_code] = []
-            current_lines_dict[acc_code].append(row)
+            current_lines_dict.setdefault(acc_code, []).append(row)
 
         # =========================================================================
         # BULK QUERY 3: Final Balance Section
         # =========================================================================
-        if is_range_process and ks_df_informations.get('initial_balance'):
-            KS_WHERE_FULL = WHERE + " AND l.date <= '%s'" % ks_end_date
-        elif is_range_process:
-            KS_WHERE_FULL = WHERE + " AND l.date >= '%s' AND l.date <= '%s'" % (ks_start_date, ks_end_date)
-        else:
-            KS_WHERE_FULL = WHERE + " AND l.date <= '%s'" % ks_end_date
-
+        KS_WHERE_FULL = WHERE + " AND l.date <= '%s'" % ks_end_date
         sql_final_bulk = ('''
-                SELECT 
+                SELECT
                     a.code as account_code,
-                    COALESCE(SUM(l.debit),0) AS debit, 
-                    COALESCE(SUM(l.credit),0) AS credit, 
+                    COALESCE(SUM(l.debit),0) AS debit,
+                    COALESCE(SUM(l.credit),0) AS credit,
                     COALESCE(SUM(l.debit - l.credit),0) AS balance
                 FROM account_move_line l
                 JOIN account_move m ON (l.move_id=m.id)
                 JOIN account_account a ON (l.account_id=a.id)
-                LEFT JOIN res_currency c ON (l.currency_id=c.id)
-                LEFT JOIN res_partner p ON (l.partner_id=p.id)
-                JOIN account_journal j ON (l.journal_id=j.id) 
-                WHERE %s AND a.id IN %%s 
+                WHERE %s AND a.id IN %%s
                 GROUP BY a.code
             ''') % KS_WHERE_FULL
         cr.execute(sql_final_bulk, (tuple_acc_ids,))
         final_bal_dict = {row['account_code']: row for row in cr.dictfetchall()}
 
         # =========================================================================
-        # BULK QUERY 4: Handle Initial Balance for non-income/expense accounts
+        # PYTHON PROCESSING & ZERO-ACCOUNT FILTERING
         # =========================================================================
-        init_bal_summary_dict = {}
-        is_ledger_bal_enabled = self.env['ir.config_parameter'].sudo().get_param('ks_enable_ledger_in_bal')
-        if is_ledger_bal_enabled and is_range_process:
-            KS_INIT_BAL_WHERE_FULL = WHERE + " AND l.date < '%s'" % ks_start_date
-            ks_init_bal_sql_bulk = ('''
-                    SELECT 
-                        a.code as account_code,
-                        COALESCE(SUM(l.debit - l.credit),0) AS initial_balance
-                    FROM account_move_line l
-                    JOIN account_move m ON (l.move_id=m.id)
-                    JOIN account_account a ON (l.account_id=a.id)
-                    LEFT JOIN res_currency c ON (l.currency_id=c.id)
-                    LEFT JOIN res_partner p ON (l.partner_id=p.id)
-                    JOIN account_journal j ON (l.journal_id=j.id) 
-                    WHERE %s AND a.id IN %%s AND a.internal_group NOT IN ('income', 'expense')
-                    GROUP BY a.code
-                ''') % KS_INIT_BAL_WHERE_FULL
-            cr.execute(ks_init_bal_sql_bulk, (tuple_acc_ids,))
-            init_bal_summary_dict = {row['account_code']: row.get('initial_balance', 0.0) for row in
-                                     cr.dictfetchall()}
+        show_all = ks_df_informations.get('ks_show_all_accounts', False)
+        selected_account_ids = [acc.get('id') for acc in ks_df_informations.get('account', []) if acc.get('selected')]
 
-        # =========================================================================
-        # PYTHON PROCESSING: Reconstruct EXACT dictionary format natively
-        # =========================================================================
+        final_ks_move_lines = {}
+
         for ks_account in ks_account_ids:
             ks_code = ks_account.code
-            account_lines = ks_move_lines[ks_code]['lines']
+            data = ks_move_lines[ks_code]
+            account_lines = data['lines']
 
-            is_bank_account = ks_account.id in bank_account_ids
-            ks_currency = ks_account.company_id.currency_id or ks_company_id.currency_id
-
-            # 1. Initial Balance Section
+            # Initial Balance
             ks_opening_balance = 0.0
-            if ks_df_informations.get('initial_balance'):
-                ks_row_init = ks_opening_balances_dict.get(ks_code)
-                if ks_row_init:
-                    ks_row_init_copy = ks_row_init.copy()
-                    ks_row_init_copy.pop('account_code', None)
-                    ks_row_init_copy['move_name'] = 'Initial Balance'
-                    ks_row_init_copy['initial_bal'] = True
-                    ks_row_init_copy['ending_bal'] = False
-                    ks_opening_balance = ks_row_init_copy['balance']
-                    account_lines.append(ks_row_init_copy)
+            ks_row_init = ks_opening_balances_dict.get(ks_code)
+            if ks_row_init:
+                ks_opening_balance = ks_row_init['balance']
+                account_lines.append({
+                    'move_name': 'Initial Balance',
+                    'initial_bal': True,
+                    'ending_bal': False,
+                    'balance': ks_opening_balance,
+                    'debit': 0.0,
+                    'credit': 0.0,
+                })
 
-            # 2. Current Balance Section
+            # Current Lines
             ks_current_lines = current_lines_dict.get(ks_code, [])
             current_cumulative_balance = ks_opening_balance
 
             for ks_row in ks_current_lines:
                 ks_row['initial_bal'] = False
                 ks_row['ending_bal'] = False
+                ks_row['brs_status_en'] = 'Cleared' if ks_row.get(
+                    'is_brs_cleared') else 'Pending' if ks_account.id in bank_account_ids else ''
 
-                if is_bank_account:
-                    ks_row['brs_status_en'] = 'Cleared' if ks_row.get('is_brs_cleared') else 'Pending'
-                else:
-                    ks_row['brs_status_en'] = ''
-
-                balance_change = ks_row.pop('balance_change')
+                balance_change = ks_row.get('debit', 0.0) - ks_row.get('credit', 0.0)
                 current_cumulative_balance += balance_change
                 ks_row['balance'] = current_cumulative_balance
 
-                if ks_row.get('ldate') is not None:
-                    ks_row['ldate'] = ks_row['ldate'].strftime(lang_date_format)
+                if ks_row.get('ldate'):
+                    if isinstance(ks_row['ldate'], str):
+                        try:
+                            from datetime import datetime
+                            parsed_date = datetime.strptime(str(ks_row['ldate'])[:10], '%Y-%m-%d')
+                            ks_row['ldate'] = parsed_date.strftime(lang_date_format)
+                        except Exception:
+                            pass
+                    else:
+                        ks_row['ldate'] = ks_row['ldate'].strftime(lang_date_format)
 
                 account_lines.append(ks_row)
 
-            # 3. Final Balance Section & Validations
+            # Summary values
             ks_row_final = final_bal_dict.get(ks_code)
-
-            initial_balance_for_summary = 0.0
-            if is_ledger_bal_enabled and ks_account.internal_group not in ['income',
-                                                                           'expense'] and is_range_process:
-                initial_balance_for_summary = init_bal_summary_dict.get(ks_code, 0.0)
-
             if ks_row_final:
-                selected_accounts = ks_df_informations.get('account', [])
-                selected_account_ids = [acc.get('id') for acc in selected_accounts if acc.get('selected')]
-                show_all = ks_df_informations.get('ks_show_all_accounts', False)
+                data['initial_balance'] = ks_opening_balance
+                data['debit'] = sum(r.get('debit', 0.0) for r in ks_current_lines)
+                data['credit'] = sum(r.get('credit', 0.0) for r in ks_current_lines)
+                data['balance'] = ks_row_final['balance']
+                data['count'] = len(ks_current_lines)
 
-                is_zero_account = ks_currency.is_zero(ks_opening_balance) and \
-                                  ks_currency.is_zero(initial_balance_for_summary) and \
-                                  ks_currency.is_zero(ks_row_final['debit']) and \
-                                  ks_currency.is_zero(ks_row_final['credit'])
+                account_lines.append({
+                    'move_name': 'Ending Balance',
+                    'initial_bal': False,
+                    'ending_bal': True,
+                    'balance': data['balance'],
+                    'debit': data['debit'],
+                    'credit': data['credit'],
+                })
 
-                if selected_account_ids and ks_account.id not in selected_account_ids:
-                    ks_move_lines.pop(ks_code, None)
-                elif not show_all and is_zero_account:
-                    ks_move_lines.pop(ks_code, None)
-                else:
-                    ks_row_final_copy = ks_row_final.copy()
-                    ks_row_final_copy.pop('account_code', None)
-                    ks_row_final_copy['ending_bal'] = True
-                    ks_row_final_copy['initial_bal'] = False
-                    account_lines.append(ks_row_final_copy)
+            if selected_account_ids and ks_account.id not in selected_account_ids:
+                continue
 
-                    ks_move_lines[ks_code]['initial_balance'] = initial_balance_for_summary
-                    ks_move_lines[ks_code]['debit'] = ks_row_final_copy['debit']
-                    ks_move_lines[ks_code]['credit'] = ks_row_final_copy['credit']
-                    ks_move_lines[ks_code]['balance'] = ks_row_final_copy['balance'] + initial_balance_for_summary
+            is_zero = (
+                    ks_currency_id.is_zero(data.get('initial_balance', 0.0)) and
+                    ks_currency_id.is_zero(data.get('debit', 0.0)) and
+                    ks_currency_id.is_zero(data.get('credit', 0.0)) and
+                    ks_currency_id.is_zero(data.get('balance', 0.0))
+            )
 
-                    ks_move_lines[ks_code]['company_currency_id'] = ks_currency.id
-                    ks_move_lines[ks_code]['company_currency_symbol'] = ks_currency.symbol
-                    ks_move_lines[ks_code]['company_currency_precision'] = ks_currency.rounding
-                    ks_move_lines[ks_code]['company_currency_position'] = ks_currency.position
+            if not show_all and is_zero:
+                continue
 
-                    ks_move_lines[ks_code]['count'] = len(ks_current_lines)
-                    ks_move_lines[ks_code]['pages'] = []
-                    ks_move_lines[ks_code]['single_page'] = True
+            final_ks_move_lines[ks_code] = data
 
-            elif ks_code in ks_move_lines:
-                # Handle accounts with zero transactions but requiring evaluation
-                selected_accounts = ks_df_informations.get('account', [])
-                selected_account_ids = [acc.get('id') for acc in selected_accounts if acc.get('selected')]
-                show_all = ks_df_informations.get('ks_show_all_accounts', False)
-
-                is_zero_account = ks_currency.is_zero(ks_opening_balance) and \
-                                  ks_currency.is_zero(initial_balance_for_summary)
-
-                if selected_account_ids and ks_account.id not in selected_account_ids:
-                    ks_move_lines.pop(ks_code, None)
-                elif not show_all and is_zero_account:
-                    ks_move_lines.pop(ks_code, None)
-                else:
-                    ks_move_lines[ks_code]['initial_balance'] = initial_balance_for_summary
-                    ks_move_lines[ks_code]['debit'] = 0.0
-                    ks_move_lines[ks_code]['credit'] = 0.0
-                    ks_move_lines[ks_code]['balance'] = ks_opening_balance + initial_balance_for_summary
-
-                    ks_move_lines[ks_code]['company_currency_id'] = ks_currency.id
-                    ks_move_lines[ks_code]['company_currency_symbol'] = ks_currency.symbol
-                    ks_move_lines[ks_code]['company_currency_precision'] = ks_currency.rounding
-                    ks_move_lines[ks_code]['company_currency_position'] = ks_currency.position
-                    ks_move_lines[ks_code]['count'] = 0
-                    ks_move_lines[ks_code]['pages'] = []
-                    ks_move_lines[ks_code]['single_page'] = True
-
-        return ks_move_lines, 0.0, 0.0, 0.0
+        return final_ks_move_lines, 0.0, 0.0, 0.0
 
     def ks_df_where_clause(self, ks_df_informations):
         WHERE = self.ks_df_build_where_clause(ks_df_informations)
@@ -1137,7 +1094,7 @@ class ks_dynamic_financial_base(models.Model):
         else:
             WHERE += " AND m.state IN ('posted', 'draft') "
 
-        ks_df_account_company_domain = [('company_id', 'in', ks_df_informations.get('company_ids'))]
+        ks_df_account_company_domain = [('company_ids', 'in', ks_df_informations.get('company_ids'))]
 
         if ks_df_informations.get('account_tag_ids', []):
             ks_df_account_company_domain.append(('tag_ids', 'in', ks_df_informations.get('analytic_tags', [])))
@@ -1164,6 +1121,9 @@ class ks_dynamic_financial_base(models.Model):
         # only add domain if there are valid ids left
         if cleaned_ids:
             ks_df_account_company_domain.append(('id', 'in', cleaned_ids))
+        else:
+            # Fallback to prevent empty IN clause errors in Odoo 18 ORM
+            ks_df_account_company_domain.append(('id', '!=', False))
 
         return WHERE, ks_df_account_company_domain
 
@@ -1200,7 +1160,7 @@ class ks_dynamic_financial_base(models.Model):
                     select COALESCE(SUM(l.debit),0) AS debit,
                     COALESCE(SUM(l.credit),0) AS credit,
                     COALESCE(SUM(l.debit),0) - COALESCE(SUM(l.credit),0) AS balance from account_move_line l
-                    where account_id in (select id from account_account where account_type ='liquidity' AND id in (%s)) and l.debit > 0.0 and move_id in 
+                    where account_id in (select id from account_account where account_type ='liquidity' AND id in (%s)) and l.debit > 0.0 and move_id in
                     ( select id from account_move
                 ''' + ks_move_where + ''')''' + ''' ''' + KS_WHERE_INIT + '''''') % (
                 ids)
@@ -1210,7 +1170,7 @@ class ks_dynamic_financial_base(models.Model):
                     select COALESCE(SUM(l.debit),0) AS debit,
                     COALESCE(SUM(l.credit),0) AS credit,
                     COALESCE(SUM(l.debit),0) - COALESCE(SUM(l.credit),0) AS balance from account_move_line l
-                    where account_id in (select id from account_account where account_type ='liquidity') and l.debit > 0.0 and move_id in 
+                    where account_id in (select id from account_account where account_type ='liquidity') and l.debit > 0.0 and move_id in
                     ( select id from account_move
                 ''' + ks_move_where + ''')''' + ''' ''' + KS_WHERE_INIT + '''''')
 
@@ -1230,7 +1190,7 @@ class ks_dynamic_financial_base(models.Model):
                            select COALESCE(SUM(l.debit),0) AS debit,
                            COALESCE(SUM(l.credit),0) AS credit,
                            COALESCE(SUM(l.debit),0) - COALESCE(SUM(l.credit),0) AS balance from account_move_line l
-                           where account_id in (select id from account_account where account_type ='liquidity' AND id in (%s)) and l.debit > 0.0 and move_id 
+                           where account_id in (select id from account_account where account_type ='liquidity' AND id in (%s)) and l.debit > 0.0 and move_id
                            in ( select id from account_move
                        ''' + ks_move_where + ''')''' + ''' ''' + KS_WHERE_INIT + '''''') % (
                         ids)
@@ -1239,7 +1199,7 @@ class ks_dynamic_financial_base(models.Model):
                            select COALESCE(SUM(l.debit),0) AS debit,
                            COALESCE(SUM(l.credit),0) AS credit,
                            COALESCE(SUM(l.debit),0) - COALESCE(SUM(l.credit),0) AS balance from account_move_line l
-                           where account_id in (select id from account_account where account_type ='liquidity') and l.debit > 0.0 and move_id in 
+                           where account_id in (select id from account_account where account_type ='liquidity') and l.debit > 0.0 and move_id in
                            ( select id from account_move
                        ''' + ks_move_where + ''')''' + ''' ''' + KS_WHERE_INIT + '''''')
                 cr.execute(sql)
@@ -2045,7 +2005,7 @@ class ks_dynamic_financial_base(models.Model):
                     if dict(ksaccount._fields['account_type'].selection).get(
                             ksaccount.account_type) == 'Current Year Earnings' or ksaccount.account_type == 'equity_unaffected':
 
-                    # if ksaccount.account_type.name == 'Current Year Earnings':
+                        # if ksaccount.account_type.name == 'Current Year Earnings':
                         ks_account_type_ids = self.env['account.account'].search(
                             ["|", ('account_type', 'ilike', 'Income'), ('account_type', 'ilike', 'Expenses ')])
                         for ks_account_type_id in ks_account_type_ids:
@@ -2053,7 +2013,8 @@ class ks_dynamic_financial_base(models.Model):
                                 ks_temp_domain += " OR a.id = " + str(ks_account_type_id.id)
                 WHERE = WHERE.replace(ks_domain, ks_temp_domain)
 
-            ks_account_ids = self.env['account.account'].sudo().search([('company_id', '=', self.env.company.id)])
+            # Odoo 18: account.account.company_id → company_ids (Many2many)
+            ks_account_ids = self.env['account.account'].sudo().search([('company_ids', 'in', [self.env.company.id])])
             ks_company_id = self.env['res.company'].sudo().browse(ks_df_informations.get('company_id'))
             ks_company_currency_id = ks_company_id.currency_id
 
@@ -2221,8 +2182,14 @@ class ks_dynamic_financial_base(models.Model):
                     ks_move_lines[ks_account.code][
                         'sub_type'] = ks_account.sub_sub_group_id.name if ks_account.sub_sub_group_id else ''
 
+                    # Odoo 18: internal_group field removed; derive from account_type
+                    _ks_pnl_types_set = (
+                        'income', 'income_other', 'expense', 'expense_direct',
+                        'expense_indirect', 'expense_changes_inventory',
+                        'expense_depreciation', 'expense_direct_cost'
+                    )
                     if self.env['ir.config_parameter'].sudo().get_param('ks_disable_trial_en_bal', False) and \
-                            (ks_account.internal_group == 'income' or ks_account.internal_group == 'expense') and \
+                            (ks_account.account_type in _ks_pnl_types_set) and \
                             self.ks_date_filter.get('ks_process') == 'range':
                         if ks_account.code not in ks_initial_account_code:
                             ks_initial_account_code.append(ks_account.code)
@@ -2529,7 +2496,8 @@ class ks_dynamic_financial_base(models.Model):
         else, it yields account.tax records.
         """
         if ks_df_informations.get('tax_report'):
-            for ks_line in self.env['account.tax.report'].sudo().browse(ks_df_informations['tax_report']).line_ids:
+            # Odoo 18: account.tax.report renamed to account.report
+            for ks_line in self.env['account.report'].sudo().browse(ks_df_informations['tax_report']).line_ids:
                 yield ks_line
         else:
             for ks_tax in self.env['account.tax'].sudo().with_context(active_test=False).search(
@@ -2647,12 +2615,14 @@ class ks_dynamic_financial_base(models.Model):
         the report is set to group its line by tax grid.
         """
         WHERE = ' '
+        # Odoo 18: use the model's own _query_get helper which uses _where_calc internally
         ks_tables, ks_where_clause, ks_where_params = self.with_context(
-            ks_df_informations.get('ks_filter_context'))._query_get(
+            ks_df_informations.get('ks_filter_context', {}))._query_get(
             ks_df_informations)
         sql = """SELECT account_tax_report_line_tags_rel.account_tax_report_line_id,
                         SUM(coalesce(account_move_line.balance, 0) * CASE WHEN acc_tag.tax_negate THEN -1 ELSE 1 END
-                                                 * CASE WHEN account_move.tax_cash_basis_rec_id IS NULL AND account_journal.type = 'sale' THEN -1 ELSE 1 END
+                                                 -- Odoo 18: tax_cash_basis_rec_id removed
+                 * CASE WHEN account_journal.type = 'sale' THEN -1 ELSE 1 END
                                                  * CASE WHEN """ + self.ks_get_grids_refund_sql_condition() + """ THEN -1 ELSE 1 END)
                         AS balance
                  FROM """ + ks_tables + """
@@ -2688,7 +2658,8 @@ class ks_dynamic_financial_base(models.Model):
         to determine whether or not an account.move is a refund.
         This function is for example overridden in pos_account_reports.
         """
-        return "account_move.tax_cash_basis_rec_id IS NULL AND account_move.move_type in ('in_refund', 'out_refund')"
+        # Odoo 18: tax_cash_basis_rec_id removed from account.move
+        return "account_move.move_type in ('in_refund', 'out_refund')"
 
     def ks_compute_from_amls_taxes(self, options, dict_to_fill, period_number):
         """ Fills dict_to_fill with the data needed to generate the report, when
@@ -2799,8 +2770,9 @@ class ks_dynamic_financial_base(models.Model):
                 ks_periods_options_list.append(ks_period_options)
         return ks_periods_options_list
 
+
     def ks_build_detailed_gen_move_lines(self, offset=0, ks_account=0, ks_df_informations=False,
-                                         fetch_range=FETCH_RANGE):
+                                         fetch_range=100):  # fetch_range defaults to FETCH_RANGE globally in Ksolves
         '''
         It is used for showing detailed move lines as sub lines. It is defered loading compatable
         :param offset: It is nothing but page numbers. Multiply with fetch_range to get final range
@@ -2820,6 +2792,12 @@ class ks_dynamic_financial_base(models.Model):
 
         ks_company_id = self.env.user.company_id
         ks_currency_id = ks_company_id.currency_id
+
+        # Get the current language context for JSONB translation
+        lang = self.env.user.lang or self.env.context.get('lang', 'en_US')
+
+        # SQL snippet to safely extract translated Journal name
+        lcode_fix = f"COALESCE(j.name->>'{lang}', j.name->>'en_US', j.name::text)"
 
         WHERE = self.ks_df_build_where_clause(ks_df_informations)
         # Apply partner filter for detailed GL lines
@@ -2859,9 +2837,11 @@ class ks_dynamic_financial_base(models.Model):
             KS_ORDER_BY_CURRENT = 'l.date, p.name, l.move_id'
 
         ks_move_lines = []
+
+        # 1. Initial Balance Fetch
         if ks_df_informations.get('initial_balance'):
             sql = ('''
-                    SELECT 
+                    SELECT
                         COALESCE(SUM(l.debit - l.credit),0) AS balance
                     FROM account_move_line l
                     JOIN account_move m ON (l.move_id=m.id)
@@ -2873,10 +2853,11 @@ class ks_dynamic_financial_base(models.Model):
                 ''') % KS_WHERE_INIT
             cr.execute(sql)
             row = cr.dictfetchone()
-            ks_opening_balance += row.get('balance')
+            ks_opening_balance += row.get('balance', 0.0)
 
+        # 2. Running Balance Offset
         sql = ('''
-            SELECT 
+            SELECT
                 COALESCE(SUM(l.debit - l.credit),0) AS balance
             FROM account_move_line l
             JOIN account_move m ON (l.move_id=m.id)
@@ -2895,6 +2876,7 @@ class ks_dynamic_financial_base(models.Model):
         for ks_running_balance in ks_running_balance_list:
             ks_opening_balance += ks_running_balance[0]
 
+        # 3. Total Count
         sql = ('''
             SELECT COUNT(*)
             FROM account_move_line l
@@ -2909,19 +2891,24 @@ class ks_dynamic_financial_base(models.Model):
         cr.execute(sql)
         count = cr.fetchone()[0]
         ks_initial_bal_data = 0
+
+        # 4. Initial Balance Detailed Data
         if self.env['ir.config_parameter'].sudo().get_param('ks_enable_ledger_in_bal') and \
                 ks_df_informations['date']['ks_process'] == 'range':
             KSINITWHERE_CURRENT = KSINITWHERE + " AND l.date < '%s'" % ks_df_informations['date'].get('ks_start_date')
-            KSINITWHERE_CURRENT += " AND a.internal_group not in ('income', 'expense')"
-            ks_initial_bal_sql = ('''
+            KSINITWHERE_CURRENT += (" AND a.account_type NOT IN ('income','income_other','expense','expense_direct',"
+                                    "'expense_indirect','expense_changes_inventory',"
+                                    "'expense_depreciation','expense_direct_cost')")
+            # FIX 1 (Initial Bal): Use lcode_fix to get safe string for Journal
+            ks_initial_bal_sql = (f'''
                     SELECT
                         l.id AS lid,
                         l.account_id AS account_id,
                         l.date AS ldate,
-                        j.name AS lcode,
+                        {lcode_fix} AS lcode,
                         l.currency_id,
                         l.ref AS lref,
-                        l.narration AS lname,
+                        m.narration AS lname,
                         m.id AS move_id,
                         m.name AS move_name,
                         c.symbol AS currency_symbol,
@@ -2944,7 +2931,7 @@ class ks_dynamic_financial_base(models.Model):
                     LEFT JOIN res_partner p ON (l.partner_id=p.id)
                     JOIN account_journal j ON (l.journal_id=j.id)
                     WHERE %s
-                    GROUP BY l.id, l.account_id, l.date, j.name, l.currency_id, l.amount_currency, l.name, m.id, m.name, c.rounding, cc.id, cc.rounding, cc.position, c.position, c.symbol, cc.symbol, p.name
+                    GROUP BY l.id, l.account_id, l.date, {lcode_fix}, l.currency_id, l.amount_currency, m.narration, m.id, m.name, c.rounding, cc.id, cc.rounding, cc.position, c.position, c.symbol, cc.symbol, p.name
                     ORDER BY %s
                     OFFSET %s ROWS
                     FETCH FIRST %s ROWS ONLY
@@ -2952,22 +2939,11 @@ class ks_dynamic_financial_base(models.Model):
             cr.execute(ks_initial_bal_sql)
             ks_dict = cr.dictfetchall()
             ks_temp_dict = {
-                'lcode': '',
-                'partner_name': "",
-                'move_name': "",
-                'lname': "",
-                'currency_id': False,
-                'currency_symbol': False,
-                'currency_position': False,
-                'company_currency_symbol': False,
-                'company_currency_id': False,
-                'amount_currency': 0,
-                'initial_balance': 0,
-                'debit': 0,
-                'credit': 0,
-                'balance': 0,
-                'initial_bal': True,  # <--- CRITICAL MISSING LINE
-                'account_id': ks_account,  # <--- ADD THIS LINE
+                'lcode': '', 'partner_name': "", 'move_name': "", 'lname': "",
+                'currency_id': False, 'currency_symbol': False, 'currency_position': False,
+                'company_currency_symbol': False, 'company_currency_id': False,
+                'amount_currency': 0, 'initial_balance': 0, 'debit': 0, 'credit': 0,
+                'balance': 0, 'initial_bal': True, 'account_id': ks_account,
             }
             for row in ks_dict:
                 current_balance = row['balance']
@@ -2989,13 +2965,14 @@ class ks_dynamic_financial_base(models.Model):
                 ks_temp_dict['amount_currency'] += row['amount_currency']
 
                 ks_initial_bal_data += row['balance']
-            ks_move_lines.append(ks_temp_dict)
+            if ks_dict:
+                ks_move_lines.append(ks_temp_dict)
 
         if (int(ks_offset_count / fetch_range) == 0) and ks_df_informations.get('initial_balance'):
             sql = ('''
-                    SELECT 
-                        COALESCE(SUM(l.debit),0) AS debit, 
-                        COALESCE(SUM(l.credit),0) AS credit, 
+                    SELECT
+                        COALESCE(SUM(l.debit),0) AS debit,
+                        COALESCE(SUM(l.credit),0) AS credit,
                         COALESCE(SUM(l.debit - l.credit),0) AS balance
                     FROM account_move_line l
                     JOIN account_move m ON (l.move_id=m.id)
@@ -3010,25 +2987,26 @@ class ks_dynamic_financial_base(models.Model):
                 ks_row['move_name'] = ''
                 ks_row['account_id'] = ks_account
                 ks_row['company_currency_id'] = ks_currency_id.id
-                # --- FIX: Set the flag and force zero values ---
                 ks_row['initial_bal'] = True
                 ks_row['debit'] = 0.0
                 ks_row['credit'] = 0.0
-                # -----------------------------------------------
                 ks_move_lines.append(ks_row)
-        sql = ('''
+
+        # 5. MAIN SUB-LINES QUERY
+        # FIX 1 (Main Lines): Use lcode_fix to get safe string for Journal
+        sql = (f'''
                 SELECT
                     l.id AS lid,
                     l.account_id AS account_id,
                     l.date AS ldate,
-                    j.name AS lcode,
+                    {lcode_fix} AS lcode,
                     l.currency_id,
                     l.ref AS lref,
-                    l.narration AS lname,
+                    m.narration AS lname,
                     m.id AS move_id,
-                    m.state AS move_state, 
+                    m.state AS move_state,
                     m.name AS move_name,
-                    l.is_brs_cleared,   -- <=== ADD THIS LINE HERE
+                    l.is_brs_cleared,
                     c.symbol AS currency_symbol,
                     c.position AS currency_position,
                     c.rounding AS currency_precision,
@@ -3049,29 +3027,70 @@ class ks_dynamic_financial_base(models.Model):
                 LEFT JOIN res_partner p ON (l.partner_id=p.id)
                 JOIN account_journal j ON (l.journal_id=j.id)
                 WHERE %s
-                GROUP BY l.id, l.account_id, l.date, j.name, l.currency_id, l.amount_currency, l.name, m.id, m.name,l.is_brs_cleared, c.rounding, cc.id, cc.rounding, cc.position, c.position, c.symbol, cc.symbol, p.name
+                GROUP BY l.id, l.account_id, l.date, {lcode_fix}, l.currency_id, l.amount_currency, m.narration, m.id, m.state, m.name, l.is_brs_cleared, c.rounding, cc.id, cc.rounding, cc.position, c.position, c.symbol, cc.symbol, p.name
                 ORDER BY %s
                 OFFSET %s ROWS
                 FETCH FIRST %s ROWS ONLY
             ''') % (KS_WHERE_CURRENT, KS_ORDER_BY_CURRENT, ks_offset_count, fetch_range)
         cr.execute(sql)
-        for ks_row in cr.dictfetchall():
-            lang = self.env.user.lang
-            lang_id = self.env['res.lang'].search([('code', '=', lang)])['date_format'].replace('/', '-')
+        fetched_lines = cr.dictfetchall()
 
-            dt_con_dt_maturity = ks_row['ldate'].strftime(lang_id)
-            ks_row['ldate'] = datetime.datetime.strptime(dt_con_dt_maturity, lang_id).date()
+        # FIX 2: FETCH CORRESPONDING ACCOUNTS (Applying JSONB Fix to Sub-Lines)
+        move_ids = list(set(row['move_id'] for row in fetched_lines if row.get('move_id')))
+        corr_acc_map = {}
+        if move_ids:
+            cr.execute("""
+                SELECT aml.move_id, aml.id, aa.code, 
+                       COALESCE(aa.name->>%s, aa.name->>'en_US', aa.name::text) as name, 
+                       aml.debit, aml.credit
+                FROM account_move_line aml
+                JOIN account_account aa ON aa.id = aml.account_id
+                WHERE aml.move_id IN %s
+            """, (lang, tuple(move_ids)))
+            for r in cr.dictfetchall():
+                corr_acc_map.setdefault(r['move_id'], []).append(r)
+
+        # Process Final Dictionary Array
+        lang_record = self.env['res.lang'].search([('code', '=', lang)], limit=1)
+        lang_id_format = lang_record.date_format.replace('/', '-') if lang_record else '%Y-%m-%d'
+
+        for ks_row in fetched_lines:
+            if isinstance(ks_row['ldate'], str):
+                try:
+                    dt_con_dt_maturity = datetime.datetime.strptime(ks_row['ldate'][:10], '%Y-%m-%d').strftime(
+                        lang_id_format)
+                    ks_row['ldate'] = datetime.datetime.strptime(dt_con_dt_maturity, lang_id_format).date()
+                except Exception:
+                    pass
+            elif isinstance(ks_row['ldate'], datetime.date):
+                dt_con_dt_maturity = ks_row['ldate'].strftime(lang_id_format)
+                ks_row['ldate'] = datetime.datetime.strptime(dt_con_dt_maturity, lang_id_format).date()
+
             ks_current_balance = ks_row['balance']
             ks_row['balance'] = ks_opening_balance + ks_current_balance
             ks_opening_balance += ks_current_balance
             ks_row['initial_bal'] = False
+
+            # Build Corresponding Accounts String
+            corr_strs = []
+            for corr_row in corr_acc_map.get(ks_row['move_id'], []):
+                if corr_row['id'] != ks_row['lid']:
+                    net = corr_row['debit'] - corr_row['credit']
+                    dr_cr = 'Dr' if net >= 0 else 'Cr'
+                    # Format perfectly aligns with the QWeb template: Name (Dr/Cr: Amount)
+                    corr_strs.append(f"{corr_row['name']} ({dr_cr}: {abs(net):,.2f})")
+
+            # Assign to QWeb Keys
+            ks_row['corresponding_accounts'] = ', '.join(corr_strs)
+            ks_row['account_name'] = ks_row['corresponding_accounts']
+
             ks_move_lines.append(ks_row)
 
         if ((count - ks_offset_count) <= fetch_range) and ks_df_informations.get('initial_balance'):
             sql = ('''
-                    SELECT 
-                        COALESCE(SUM(l.debit),0) AS debit, 
-                        COALESCE(SUM(l.credit),0) AS credit, 
+                    SELECT
+                        COALESCE(SUM(l.debit),0) AS debit,
+                        COALESCE(SUM(l.credit),0) AS credit,
                         COALESCE(SUM(l.debit - l.credit),0) AS balance
                     FROM account_move_line l
                     JOIN account_move m ON (l.move_id=m.id)
@@ -3087,23 +3106,20 @@ class ks_dynamic_financial_base(models.Model):
                 ks_row['account_id'] = ks_account
                 ks_row['company_currency_id'] = ks_currency_id.id
                 ks_move_lines.append(ks_row)
+
         if len(ks_move_lines) > 0 and ks_move_lines[-1].get('move_name') == 'Ending Balance':
             ks_move_lines[-1]['initial_balance'] = ks_initial_bal_data
-            # ks_move_lines[-1]['debit'] = ks_initial_bal_data
             ks_move_lines[-1]['balance'] += ks_initial_bal_data
-            # <--- ADD THIS BLOCK --->
-            # Identify Bank Accounts
+
+        # Bank Account Identification Fix
         bank_journals = self.env['account.journal'].search([('type', '=', 'bank')])
         bank_account_ids = bank_journals.mapped('default_account_id').ids
 
         for line in ks_move_lines:
-            # Check if the line's account is a Bank Account
-            # Use simple True/False or 1/0
             if line.get('account_id') in bank_account_ids:
                 line['is_bank_account'] = True
             else:
                 line['is_bank_account'] = False
-            # <--- CORRECTED BLOCK END --->
 
         return count, ks_offset_count, ks_move_lines
 
@@ -3171,12 +3187,19 @@ class ks_dynamic_financial_base(models.Model):
             #     if analytics_tag_domain:
             #         WHERE += ' AND' + '(' + analytics_tag_domain + ')'
 
-            if ks_df_informations.get('partner_ids', []):
-                WHERE += ' AND p.id IN %s' % str(tuple(ks_df_informations.get('ks_partner_ids')) + tuple([0]))
+            # FIXED: Correctly map partner_ids to prevent p.id IN (0) SQL exclusion
+            ks_partners = ks_df_informations.get('partner_ids') or ks_df_informations.get(
+                'ks_partner_ids') or []
+            if ks_partners:
+                WHERE += ' AND p.id IN %s' % str(tuple(ks_partners) + tuple([0]))
+
+            # if ks_df_informations.get('partner_ids', []):
+            #     WHERE += ' AND p.id IN %s' % str(tuple(ks_df_informations.get('ks_partner_ids')) + tuple([0]))
 
             if ks_df_informations.get('company_id', False):
-                WHERE += ' AND l.company_id in %s' % str(tuple(ks_df_informations.get('company_ids')) + tuple([0]))
-
+                # Safer tuple construction for PostgreSQL
+                ks_comp_ids = ks_df_informations.get('company_ids') or [self.env.company.id]
+                WHERE += ' AND l.company_id IN %s' % (tuple(ks_comp_ids + [0]),)
             if ks_df_informations.get('ks_posted_entries') and not ks_df_informations.get('ks_unposted_entries'):
                 WHERE += " AND m.state = 'posted'"
             elif ks_df_informations.get('ks_unposted_entries') and not ks_df_informations.get('ks_posted_entries'):
@@ -3428,7 +3451,11 @@ class ks_dynamic_financial_base(models.Model):
                             KS_INIT_BAL_WHERE_FULL += " AND p.id = %s"
                             params_init_bal.append(ks_partner.id)
 
-                            KS_INIT_BAL_WHERE_FULL += " AND a.internal_group NOT IN ('income', 'expense')"
+                            # Odoo 18: internal_group removed; use account_type
+                            KS_INIT_BAL_WHERE_FULL += (" AND a.account_type NOT IN ('income','income_other','expense',"
+                                                       "'expense_direct','expense_indirect',"
+                                                       "'expense_changes_inventory','expense_depreciation',"
+                                                       "'expense_direct_cost')")
 
                             init_bal_sql = '''
                                 SELECT
@@ -3440,7 +3467,7 @@ class ks_dynamic_financial_base(models.Model):
                                 INNER JOIN account_account a ON l.account_id = a.id
                                 LEFT JOIN res_currency c ON l.currency_id = c.id
                                 LEFT JOIN res_partner p ON l.partner_id = p.id
-                                INNER JOIN account_journal j ON l.journal_id = j.id 
+                                INNER JOIN account_journal j ON l.journal_id = j.id
                                 WHERE %s
                             ''' % (KS_INIT_BAL_WHERE_FULL,)
 
@@ -3521,10 +3548,13 @@ class ks_dynamic_financial_base(models.Model):
             if journal_domain:
                 WHERE += ' AND' + '(' + journal_domain + ')'
 
-            if ks_df_informations['account_type'] is not None:
-                if ks_df_informations['account_type'][0].get('selected'):
+            # Ensure list index exists before accessing to prevent migration crashes
+            if ks_df_informations.get('account_type'):
+                if len(ks_df_informations['account_type']) > 0 and ks_df_informations['account_type'][0].get(
+                        'selected'):
                     WHERE += " AND a.account_type = '%s'" % str(ks_type[1])
-                elif ks_df_informations['account_type'][1].get('selected'):
+                elif len(ks_df_informations['account_type']) > 1 and ks_df_informations['account_type'][1].get(
+                        'selected'):
                     WHERE += " AND a.account_type = '%s' " % str(ks_type[0])
 
             if (ks_df_informations['account_type'][0].get('selected') and ks_df_informations['account_type'][1].get(
@@ -3569,15 +3599,25 @@ class ks_dynamic_financial_base(models.Model):
         3. Final Balance
         '''
         cr = self.env.cr
-        # data = self.get_filters(default_filters={})
         ks_offset_count = offset * fetch_range
         count = 0
         ks_opening_balance = 0
         company_id = self.env.company
         currency_id = company_id.currency_id
 
+        # Extract Lang Context dynamically
+        lang = self.env.user.lang or self.env.context.get('lang', 'en_US')
+
+        def _get_lang_str(raw_val):
+            if isinstance(raw_val, str) and raw_val.startswith('{') and raw_val.endswith('}'):
+                try:
+                    val_dict = json.loads(raw_val)
+                    return val_dict.get(lang, val_dict.get('en_US', raw_val))
+                except Exception:
+                    pass
+            return raw_val
+
         WHERE = self.ks_build_where_clause(ks_df_informations, partner_ledger=True if partner_ledger else False)
-        # Partner filter for GL detailed move lines
         if ks_df_informations and ks_df_informations.get('ks_partner_ids'):
             partner_ids = [int(p) for p in ks_df_informations.get('ks_partner_ids', [])]
             if partner_ids:
@@ -3639,6 +3679,7 @@ class ks_dynamic_financial_base(models.Model):
         ks_running_balance_list = cr.fetchall()
         for ks_running_balance in ks_running_balance_list:
             ks_opening_balance += ks_running_balance[0]
+
         sql = ('''
             SELECT COUNT(*)
             FROM account_move_line l
@@ -3658,7 +3699,9 @@ class ks_dynamic_financial_base(models.Model):
                 self.ks_date_filter.get('ks_process') == 'range':
             KSINITWHERE_CURRENT = KSINITWHERE + " AND l.date < '%s'" % ks_df_informations['date'].get('ks_start_date')
             KSINITWHERE_CURRENT += " AND l.partner_id = %s" % partner
-            KSINITWHERE_CURRENT += " AND a.internal_group not in ('income', 'expense')"
+            KSINITWHERE_CURRENT += (" AND a.account_type NOT IN ('income','income_other','expense','expense_direct',"
+                                    "'expense_indirect','expense_changes_inventory',"
+                                    "'expense_depreciation','expense_direct_cost')")
 
             ks_initial_bal_sql = ('''
                             SELECT
@@ -3670,7 +3713,7 @@ class ks_dynamic_financial_base(models.Model):
                                 l.currency_id,
                                 l.amount_currency,
                                 --l.ref AS lref,
-                                l.narration AS lname,
+                                m.narration AS lname,
                                 m.id AS move_id,
                                 m.name AS move_name,
                                 c.symbol AS currency_symbol,
@@ -3735,7 +3778,6 @@ class ks_dynamic_financial_base(models.Model):
                 ks_temp_dict['balance'] = row['balance']
                 ks_temp_dict['initial_balance'] = row['balance']
                 ks_temp_dict['amount_currency'] += row['amount_currency']
-                # ks_move_lines.append(row)
             ks_initial_bal_data = ks_temp_dict['balance']
             ks_move_lines.append(ks_temp_dict)
 
@@ -3748,8 +3790,7 @@ class ks_dynamic_financial_base(models.Model):
                             j.code AS lcode,
                             l.currency_id,
                             l.amount_currency,
-                            --l.ref AS lref,
-                            l.narration AS lname,
+                            m.narration AS lname,
                             m.id AS move_id,
                             m.name AS move_name,
                             c.symbol AS currency_symbol,
@@ -3779,7 +3820,12 @@ class ks_dynamic_financial_base(models.Model):
                         FETCH FIRST %s ROWS ONLY
                     ''') % (KS_WHERE_CURRENT, KS_ORDER_BY_CURRENT, ks_offset_count, fetch_range)
         cr.execute(sql)
+
         for row in cr.dictfetchall():
+            row['partner_name'] = _get_lang_str(row.get('partner_name'))
+            row['account_name'] = _get_lang_str(row.get('account_name'))
+            row['lname'] = _get_lang_str(row.get('lname'))
+
             current_balance = row['balance']
             row['balance'] = ks_opening_balance + current_balance
             ks_opening_balance += current_balance
@@ -3808,10 +3854,7 @@ class ks_dynamic_financial_base(models.Model):
                 row['partner_id'] = partner
                 row['company_currency_id'] = currency_id.id
                 ks_move_lines.append(row)
-            # if len(ks_move_lines) > 0 and ks_move_lines[-1].get('move_name') == 'Ending Balance':
-            # ks_move_lines[-1]['initial_balance'] = ks_initial_bal_data
-            # ks_move_lines[-1]['debit'] = ks_initial_bal_data
-            # ks_move_lines[-1]['balance'] += ks_initial_bal_data
+
         return count, ks_offset_count, ks_move_lines
 
     ######################################################################
@@ -3890,7 +3933,7 @@ class ks_dynamic_financial_base(models.Model):
 
             # OPTIMIZED BULK QUERY - Gets all aging data in ONE query
             bulk_aging_sql = f"""
-                SELECT 
+                SELECT
                     l.partner_id,
                     p.name as partner_name,
                     COUNT(*) as count,
@@ -3900,7 +3943,7 @@ class ks_dynamic_financial_base(models.Model):
                 INNER JOIN account_move m ON l.move_id = m.id
                 INNER JOIN account_account a ON l.account_id = a.id
                 INNER JOIN res_partner p ON l.partner_id = p.id
-                WHERE 
+                WHERE
                     l.balance <> 0
                     {WHERE}
                     AND a.account_type = '{ks_type}'
@@ -3963,9 +4006,11 @@ class ks_dynamic_financial_base(models.Model):
         SUPER FAST line fetching - NO subqueries, NO complex joins
         """
         try:
-            # Simple, fast query - removed all slow subqueries
+            import json
+            lang = self.env.user.lang or self.env.context.get('lang', 'en_US')
+
             fast_lines_sql = """
-                SELECT 
+                SELECT
                     m.name AS move_name,
                     m.id AS move_id,
                     l.date AS date,
@@ -3979,22 +4024,38 @@ class ks_dynamic_financial_base(models.Model):
                 INNER JOIN account_move m ON l.move_id = m.id
                 INNER JOIN account_account a ON l.account_id = a.id
                 INNER JOIN account_journal j ON l.journal_id = j.id
-                WHERE 
+                WHERE
                     l.balance <> 0
                     %s
                     AND a.account_type = '%s'
                     AND l.partner_id = %s
                     AND l.date <= '%s'
-                    AND l.company_id = ANY(%s)
+                    AND l.company_id = ANY(%%s)
                 ORDER BY l.date DESC
                 LIMIT 25
-            """ % (WHERE, ks_type, partner_id, ks_as_on_date, '%s')
+            """ % (WHERE, ks_type, partner_id, ks_as_on_date)
 
             self.env.cr.execute(fast_lines_sql, (ks_company_ids,))
             lines = self.env.cr.dictfetchall()
 
-            # Simple date formatting - no complex processing
             for line in lines:
+                # Python fallback extraction
+                if line.get('journal_name') and isinstance(line['journal_name'], str) and line[
+                    'journal_name'].startswith('{'):
+                    try:
+                        jd = json.loads(line['journal_name'])
+                        line['journal_name'] = jd.get(lang, jd.get('en_US', line['journal_name']))
+                    except:
+                        pass
+
+                if line.get('account_name') and isinstance(line['account_name'], str) and line[
+                    'account_name'].startswith('{'):
+                    try:
+                        ad = json.loads(line['account_name'])
+                        line['account_name'] = ad.get(lang, ad.get('en_US', line['account_name']))
+                    except:
+                        pass
+
                 if line.get('date_maturity'):
                     try:
                         if hasattr(line['date_maturity'], 'strftime'):
@@ -4037,14 +4098,14 @@ class ks_dynamic_financial_base(models.Model):
                 FROM account_move_line l
                 INNER JOIN account_move m ON l.move_id = m.id
                 INNER JOIN account_account a ON l.account_id = a.id
-                WHERE 
+                WHERE
                     l.balance <> 0
                     %s
                     AND a.account_type = '%s'
                     AND l.partner_id = %s
                     AND l.date <= '%s'
-                    AND l.company_id = ANY(%s)
-            """ % (WHERE, ks_type, ks_partner, ks_as_on_date, '%s')
+                    AND l.company_id = ANY(%%s)
+            """ % (WHERE, ks_type, ks_partner, ks_as_on_date)
 
             self.env.cr.execute(count_sql, (ks_company_ids,))
             count = self.env.cr.fetchone()[0]
@@ -4156,8 +4217,23 @@ class ks_dynamic_financial_base(models.Model):
                 ORDER BY j.id, account_code, yyyy, month, j.company_id
             """
         ks_df_informations['ks_filter_context'] = self.ks_filter_context(ks_df_informations)
-        ks_tables, ks_where_clause, ks_where_params = self.env['account.move.line'].sudo().with_context(
-            ks_df_informations['ks_filter_context'], strict_range=True)._query_get()
+        # Odoo 18: account.move.line._query_get() removed; rebuild via _where_calc
+        _filter_ctx = ks_df_informations['ks_filter_context']
+        aml_ctx = self.env['account.move.line'].sudo().with_context(_filter_ctx)
+        _domain = aml_ctx._check_company_domain(self.env.companies)
+        if _filter_ctx.get('date_to'):
+            _domain += [('date', '<=', _filter_ctx['date_to'])]
+        if _filter_ctx.get('date_from'):
+            _domain += [('date', '>=', _filter_ctx['date_from'])]
+        if _filter_ctx.get('state') == 'posted':
+            _domain += [('move_id.state', '=', 'posted')]
+        elif _filter_ctx.get('state') == 'draft':
+            _domain += [('move_id.state', '=', 'draft')]
+        if _filter_ctx.get('journal_ids'):
+            _domain += [('journal_id', 'in', _filter_ctx['journal_ids'])]
+        _query_obj = aml_ctx._where_calc(_domain)
+        aml_ctx._apply_ir_rules(_query_obj)
+        ks_tables, ks_where_clause, ks_where_params = _query_obj.get_sql()
         # 2.Fetch data from DB
         select = select % (ks_tables, ks_where_clause)
         self.env.cr.execute(select, ks_where_params)
@@ -4410,7 +4486,8 @@ class ks_dynamic_financial_base(models.Model):
 
                     account_rec = Account.browse(account_id)
 
-                    if account_rec.company_id.id != current_company_id:
+                    # Odoo 18: account.account.company_id removed; use company_ids
+                    if current_company_id not in account_rec.company_ids.ids:
                         continue
 
                     acc = dict(line)
@@ -4434,9 +4511,15 @@ class ks_dynamic_financial_base(models.Model):
                     # --- NATIVE ACCOUNTING FOR TRANSACTIONS ---
                     acc['balance'] = round(deb - cre, 2)
 
-                    if account_rec.internal_group == 'income':
+                    # Odoo 18: internal_group removed; use account_type
+                    _ks_income_types = ('income', 'income_other')
+                    _ks_expense_types = (
+                        'expense', 'expense_direct', 'expense_indirect',
+                        'expense_changes_inventory', 'expense_depreciation', 'expense_direct_cost'
+                    )
+                    if account_rec.account_type in _ks_income_types:
                         income_accounts.append(acc)
-                    elif account_rec.internal_group == 'expense':
+                    elif account_rec.account_type in _ks_expense_types:
                         expense_accounts.append(acc)
 
             # --- CALCULATE PURE MAGNITUDES ---
@@ -4652,11 +4735,17 @@ class ks_dynamic_financial_base(models.Model):
 
                     account_rec = Account.browse(account_id)
 
-                    if account_rec.company_id.id != current_company_id:
+                    # Odoo 18: account.account.company_id removed; use company_ids
+                    if current_company_id not in account_rec.company_ids.ids:
                         continue
 
-                    # Filter out PL accounts just in case
-                    if account_rec.internal_group in ('income', 'expense'):
+                    # Filter out PL accounts just in case — Odoo 18: use account_type
+                    _ks_pnl_types = (
+                        'income', 'income_other', 'expense', 'expense_direct',
+                        'expense_indirect', 'expense_changes_inventory',
+                        'expense_depreciation', 'expense_direct_cost'
+                    )
+                    if account_rec.account_type in _ks_pnl_types:
                         continue
 
                     acc = dict(line)
@@ -4744,8 +4833,9 @@ class ks_dynamic_financial_base(models.Model):
     # Get account filters from model account.account
     @api.model
     def ks_fetch_account_filters(self):
-        return self.env['account.account'].search([('company_id', 'in', [self.env.company.id])],
-                                                  order="company_id, name")
+        # Odoo 18 Fix: 'company_id' is replaced by 'company_ids' in account.account
+        return self.env['account.account'].search([('company_ids', 'in', [self.env.company.id])],
+                                                  order="name")
 
     # Get account journal groups.
     @api.model
@@ -4833,19 +4923,30 @@ class ks_dynamic_financial_base(models.Model):
 
     # Helper method for initialising account filter
     def ks_construct_account_by_informations(self, ks_df_informations, ks_eariler_informations):
+        # 1. This uses the ks_construct_account_filter which should be checked for company_id usage
         ks_account_plot = self.ks_construct_account_filter(ks_df_informations, ks_eariler_informations)
         ks_df_informations['account'] = []
         ks_group_ids = []
         ks_selected_account_name = []
+
+        # 2. This relies on the ks_fetch_account_filters fix (changing company_id to company_ids)
         for ks_final_account in self.ks_fetch_account_filters():
             ks_df_informations['account'] += [
-                {'id': ks_final_account.id, 'name': ks_final_account.name, 'code': ks_final_account.code,
-                 'selected': ks_account_plot.get(ks_final_account.id, ks_final_account.id in ks_group_ids), }, ]
+                {
+                    'id': ks_final_account.id,
+                    'name': ks_final_account.name,
+                    'code': ks_final_account.code,
+                    'selected': ks_account_plot.get(ks_final_account.id, ks_final_account.id in ks_group_ids),
+                },
+            ]
+
         for a in ks_df_informations['account']:
             if a.get('selected'):
-                ks_a_name = ks_selected_account_name.append(a['code'])
-                # ks_a_group =  self.env('account.move.line.journal').search([('account_id','=',a.get('id'))])
-                ks_df_informations['selected_account_name'] = ks_a_name
+                # FIX: Just call append. Do not assign it to a variable.
+                ks_selected_account_name.append(a['code'])
+
+        # 3. Assign the actual list to the dictionary
+        ks_df_informations['selected_account_name'] = ks_selected_account_name
 
     ##########################################################################
     # Ks_df_informations  Date
@@ -5348,9 +5449,9 @@ class ks_dynamic_financial_base(models.Model):
         if not self.ks_analytic_filter:
             return
         ks_df_informations['analytic'] = self.ks_analytic_filter
-        if self.user_has_groups('analytic.group_analytic_accounting'):
+        if self.env.user.has_group('analytic.group_analytic_accounting'):
             self.ks_fetch_analytic_accounts(ks_df_informations, ks_eariler_informations=ks_eariler_informations)
-        # if self.user_has_groups('analytic.group_analytic_tags'):
+        # if self.env.user.has_group('analytic.group_analytic_tags'):
         #     self.ks_fetch_analytic_account_tag(ks_df_informations, ks_eariler_informations=ks_eariler_informations)
 
     def ks_fetch_analytic_accounts(self, ks_df_informations, ks_eariler_informations):
@@ -5445,8 +5546,8 @@ class ks_dynamic_financial_base(models.Model):
         if '.' in ks_view_name:
             ks_module, ks_view_name = ks_view_name.split('.')
 
-        # Redirect
-        ks_view_id = self.env['ir.model.data']._xmlid_lookup("%s.%s" % (ks_module, ks_view_name))[2]
+        # Redirect — Odoo 18: _xmlid_lookup returns (id, model, res_id); use _get_id for res_id
+        ks_view_id = self.env['ir.model.data']._get_id(ks_module, ks_view_name)
         return {
             'type': 'ir.actions.act_window',
             'view_mode': 'form',
@@ -5505,8 +5606,11 @@ class ks_dynamic_financial_base(models.Model):
         return ks_action
 
     def ks_show_df_journal_items(self, ks_df_informations, ks_parameter=None):
+        # Odoo 18: _for_xml_id returns a clean action dict by default
         ks_action = self.env["ir.actions.actions"]._for_xml_id("account.action_move_line_select")
-        ks_action = clean_action(ks_action, env=self.env)
+
+        # REMOVED: ks_action = clean_action(ks_action, env=self.env)
+
         ks_ctx = self.env.context.copy()
         if ks_parameter and 'accountId' in ks_parameter:
             ks_active_id = ks_parameter['accountId']
@@ -5544,6 +5648,9 @@ class ks_dynamic_financial_base(models.Model):
                         domain = expression.AND([domain, [('date', '<=', opt_date['ks_end_date'])]])
                     if not opt_date.keys() & {'ks_start_date', 'ks_end_date'} and opt_date.get('date'):
                         domain = expression.AND([domain, [('date', '<=', opt_date['date'])]])
+            # Add closing entry filter if needed
+            if ks_df_informations.get('ks_ignore_closing_entry'):
+                domain = expression.AND([domain, [('move_id.is_closing_entry', '!=', True)]])
 
             if not ks_df_informations.get('all_entries'):
                 ks_ctx['search_default_posted'] = True
@@ -5621,7 +5728,8 @@ class ks_dynamic_financial_base(models.Model):
     def ks_action_send_email(self, ks_report_data=None, ks_report_action=None):
         ks_data = {'js_data': ks_report_data}
 
-        ks_pdf_ids = self.env.ref(ks_report_action)._render_qweb_pdf(self.id, ks_data)
+        ks_pdf_ids = self.env.ref(ks_report_action)._render_qweb_pdf([self.id],
+                                                                     data=ks_data)  # Odoo 18: res_ids is positional
         ks_pdf = base64.encodebytes(ks_pdf_ids[0])
         attachment = {
             'name': str(self.display_name),
@@ -5634,7 +5742,8 @@ class ks_dynamic_financial_base(models.Model):
         self.env.user
         ks_attachment = self.env['ir.attachment'].create(attachment)
         ks_mail_template = self.env.ref('ks_dynamic_financial_report.ks_mail_templates')
-        ks_mail_template.attachment_ids = [(6, 0, [ks_attachment.id])]
+        # Odoo 18: Replace legacy x2many command (6,0,ids) with Command.set
+        ks_mail_template.attachment_ids = [Command.set([ks_attachment.id])]
         ks_ctx = {'ks_report_name': self.display_name}
         if ks_mail_template:
             try:

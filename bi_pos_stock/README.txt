@@ -23,5 +23,5 @@ Version 16.0.0.6 : (29/08/23)
 
 Version 16.0.0.7 : (01/09/23)
    -Solved Issue while open pos restaurant.
-   
+
 => 16.0.0.8 : Add French, Spanish , Arabic and Dutch translation in module also improved an index.

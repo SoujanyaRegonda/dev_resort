@@ -79,6 +79,6 @@
             <field name="product_id" ref="acs_hms_hospitalization.hms_hospital_bed_product_4"/>
             <field name="bed_type">clinitron</field>
         </record>
-        
+
     </data>
 </odoo>

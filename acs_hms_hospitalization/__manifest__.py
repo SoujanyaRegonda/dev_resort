@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -23,7 +22,7 @@
     Hospitalization is include Inpatient Registration, Surgery, Care, Discharge. Hospital related Flows. ACS HMS
     """,
     'license': 'OPL-1',
-    'version': '1.0.11',
+    'version': "18.0.1.0.0",
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',
     'website': 'www.almightycs.com',

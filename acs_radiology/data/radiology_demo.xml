@@ -7,7 +7,7 @@
             <field name="type">service</field>
             <field name="hospital_product_type">radiology</field>
             <field name="list_price">500.0</field>
-            <field name="standard_price">500.0</field>       
+            <field name="standard_price">500.0</field>
         </record>
 
         <record id="acs_radiology_test_x_ray" model="acs.radiology.test">

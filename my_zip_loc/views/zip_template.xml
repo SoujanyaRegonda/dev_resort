@@ -1,9 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="auth_signup_form_inherit" inherit_id="auth_signup.fields">
+        <!-- We use mb-3 and form-label/form-select for Odoo 18 (Bootstrap 5) compatibility -->
         <xpath expr="//div" position="after">
-            <div class="form-group field-zip_code">
-                <label for="zip_code" class="control-label">ZIP Code</label>
-                <select class="form-control" name="zip_code" t-attf-id="zip_code" required="required">
+            <div class="mb-3 field-zip_code">
+                <label for="zip_code" class="form-label">ZIP Code</label>
+                <!-- The id="zip_code" must match your JS selector: '#zip_code' -->
+                <select id="zip_code" name="zip_code" class="form-select" required="required">
                     <option value="">Select ZIP Code...</option>
                 </select>
             </div>

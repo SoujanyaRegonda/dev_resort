@@ -1,7 +1,7 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # 	* mrp_plm
-# 
+#
 # Translators:
 # Susanna Pujol, 2022
 # Sandra Franch <sandra.franch@upc.edu>, 2022
@@ -22,7 +22,7 @@
 # Óscar Fonseca <tecnico@extreme-micro.com>, 2022
 # jabiri7, 2022
 # Albert Parera, 2023
-# 
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"

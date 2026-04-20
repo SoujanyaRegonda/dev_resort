@@ -1,11 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!-- TREE VIEW -->
     <record id="view_coupon_issue_trees" model="ir.ui.view">
-        <field name="name">coupon.issue.tree</field>
+        <field name="name">coupon.issue.list</field>
         <field name="model">coupon.issue</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name"/>
                 <field name="coupon_code"/>
                 <field name="customer_id"/>
@@ -15,7 +16,7 @@
                 <field name="expiry_date"/>
                 <field name="designation"/>
                 <field name="state"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -29,9 +30,7 @@
                 <header>
                     <field name="has_attachment" invisible="1"/>
                     <!-- Statusbar -->
-                    <field name="state" widget="statusbar"
-                           statusbar_visible="draft,level1,level2,level3,approved,rejected"
-                           clickable="true"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,level1,level2,level3,approved,rejected" clickable="true"/>
 
                     <!-- Hidden computed fields for button visibility -->
                     <field name="show_submit_button" invisible="1"/>
@@ -42,30 +41,18 @@
                     <field name="show_reset_button" invisible="1"/>
 
                     <!-- Action Buttons -->
-                    <button name="action_submit" string="Submit" type="object"
-                            class="btn-primary" attrs="{'invisible': [('show_submit_button', '=', False)]}"/>
+                    <button name="action_submit" string="Submit" type="object" class="btn-primary" invisible="not show_submit_button"/>
 
-                    <button name="action_approve_level1" string="Approve Level 1" type="object"
-                            class="btn-success"
-                            attrs="{'invisible': [('show_approve_level1_button', '=', False)]}"/>
+                    <button name="action_approve_level1" string="Approve Level 1" type="object" class="btn-success" invisible="not show_approve_level1_button"/>
 
-                    <button name="action_approve_level2" string="Approve Level 2" type="object"
-                            class="btn-success"
-                            attrs="{'invisible': [('show_approve_level2_button', '=', False)]}"/>
+                    <button name="action_approve_level2" string="Approve Level 2" type="object" class="btn-success" invisible="not show_approve_level2_button"/>
 
-                    <button name="action_approve_level3" string="Approve Level 3" type="object"
-                            class="btn-success"
-                            attrs="{'invisible': [('show_approve_level3_button', '=', False)]}"/>
+                    <button name="action_approve_level3" string="Approve Level 3" type="object" class="btn-success" invisible="not show_approve_level3_button"/>
 
                     <!-- Simple Reject Button -->
-                    <button name="action_reject" string="Reject" type="object"
-                            class="btn-danger"
-                            attrs="{'invisible': [('show_reject_button', '=', False)]}"
-                            confirm="Are you sure you want to reject this coupon issue?"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn-danger" confirm="Are you sure you want to reject this coupon issue?" invisible="not show_reject_button"/>
 
-                    <button name="action_reset_to_draft" string="Reset to Draft" type="object"
-                            class="btn-secondary"
-                            attrs="{'invisible': [('show_reset_button', '=', False)]}"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="not show_reset_button"/>
                 </header>
 
                 <sheet>
@@ -112,14 +99,10 @@
                         <page string="Attachments">
 
                             <field name="attachment_ids">
-                                <tree editable="bottom">
-                                    <field name="attachment_file"
-                                           filename="attachment_filename"/>
-                                    <button name="action_view_attachment"
-                                            type="object"
-                                            string="View"
-                                            class="btn-secondary"/>
-                                </tree>
+                                <list editable="bottom">
+                                    <field name="attachment_file" filename="attachment_filename"/>
+                                    <button name="action_view_attachment" type="object" string="View" class="btn-secondary"/>
+                                </list>
                             </field>
 
                         </page>
@@ -127,11 +110,7 @@
                 </sheet>
 
 
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -141,14 +120,10 @@
     <record id="action_coupon_issue" model="ir.actions.act_window">
         <field name="name">Coupon Issues</field>
         <field name="res_model">coupon.issue</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <!-- MENU -->
-    <menuitem id="menu_coupon_issue_sales"
-              name="Coupon Issues"
-              parent="sale.sale_order_menu"
-              action="action_coupon_issue"
-              sequence="30"/>
+    <menuitem id="menu_coupon_issue_sales" name="Coupon Issues" parent="sale.sale_order_menu" action="action_coupon_issue" sequence="30"/>
 
 </odoo>

@@ -10,7 +10,7 @@
                             <field name="name"/>
                             <field name="crop_id"/>
                             <field name="location_dest_id"/>
-                            <field name="damage_loss_type"/> 
+                            <field name="damage_loss_type"/>
                             <field name="damage_loss_date"/>
                             <field name="farmer_emp"/>
                         </group>

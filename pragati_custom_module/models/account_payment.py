@@ -16,6 +16,8 @@ class AccountPayment(models.Model):
         string='Bill File Name'
     )
 
+    narration = fields.Text(string='Narration')
+
     def action_view_bill(self):
         self.ensure_one()
         if not self.bill_attachment:
@@ -70,7 +72,7 @@ class AccountPayment(models.Model):
     #                 ('parent_state', '=', 'posted'),
     #             ]
     #
-    #             grouped = AccountMoveLine.read_group(
+    #             grouped = AccountMoveLine._read_group(
     #                 domain,
     #                 ['debit', 'credit'],
     #                 []

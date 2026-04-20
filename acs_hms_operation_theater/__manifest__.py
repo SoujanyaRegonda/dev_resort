@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -23,7 +22,7 @@
     Manage Operation Theater Advance booking in Hospital to utilize OT more efficiently
     """,
     'category': 'Industry',
-    'version': '1.0.3',
+    'version': "18.0.1.0.0",
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'website': 'https://www.almightycs.com',
     'license': 'OPL-1',

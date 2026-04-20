@@ -27,6 +27,6 @@
     <field name="type">ir.actions.act_window</field>
     <field name="usage" eval="False"/>
     <field name="view_id" ref="account.view_account_payment_tree"/>
-    <field name="view_mode">kanban,tree,form,graph</field>
+    <field name="view_mode">kanban,list,form,graph</field>
   </record>
 </odoo>

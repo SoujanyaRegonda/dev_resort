@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="view_damage_loss_tree" model="ir.ui.view">
-        <field name="name">damage.loss.tree</field>
+        <field name="name">damage.loss.list</field>
         <field name="model">damage.loss</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" optional="show"/>
                 <field name="user_id" optional="show"/>
                 <field name="crop_id" optional="show"/>
                 <field name="location_dest_id" optional="hide"/>
                 <field name="damage_loss_type" optional="show"/>
                 <field name="damage_loss_date" optional="show"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -41,11 +41,7 @@
                     </group>
                     <field name="note" placeholder="Damage/Loss Description"/>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids"/>
-                    <field name="activity_ids"/>
-                    <field name="message_ids"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>

@@ -6,34 +6,38 @@ import { useBus } from "@web/core/utils/hooks";
 
 import { formView } from "@web/views/form/form_view";
 import { FormController } from "@web/views/form/form_controller";
-import { makeContext } from "@web/core/context";
-
-const { useRef } = owl;
+import { useRef } from "@odoo/owl";
 
 export class WorkorderFormController extends FormController {
+    static props = {
+        ...FormController.props,
+        workorderBus: Object,
+        onRecordChanged: { optional: true, type: Function },
+    };
+
     setup() {
         super.setup();
         this.workorderBus = this.props.workorderBus;
         useBus(this.workorderBus, "force_save_workorder", async (ev) => {
             if (this.model.root.resModel === "mrp.workorder") {
-                await this.model.root.save({ stayInEdition: true });
+                await this.model.root.save();
                 ev.detail.resolve();
             }
         });
         useBus(this.workorderBus, "force_save_check", async (ev) => {
             if (this.model.root.resModel === "quality.check") {
-                await this.model.root.save({ stayInEdition: true });
+                await this.model.root.save();
                 ev.detail.resolve();
             }
         });
         const rootRef = useRef("root");
         // before executing button action
         const beforeExecuteAction = async (params) => {
-            params.context = makeContext([
-                params.context,
-                this.props.context
-            ]);
-            await this.model.root.save({ stayInEdition: true });
+            params.context = {
+                ...params.context,
+                ...this.props.context,
+            };
+            await this.model.root.save();
             if (params.type && params.type === "workorder_event") {
                 this.workorderBus.trigger("workorder_event", params.name);
                 return false;
@@ -53,7 +57,7 @@ export class WorkorderFormController extends FormController {
         };
         // after executing button action
         const reload = () => this.workorderBus.trigger("refresh");
-        useViewButtons(this.model, rootRef, { beforeExecuteAction, reload });
+        useViewButtons(rootRef, { beforeExecuteAction, reload });
 
         if (this.props.onRecordChanged) {
             const load = this.model.load.bind(this.model);
@@ -72,11 +76,6 @@ export class WorkorderFormController extends FormController {
     }
 }
 
-WorkorderFormController.props = {
-    ...FormController.props,
-    workorderBus: Object,
-    onRecordChanged: {"optional": true, "type": Function},
-};
 registry.category("views").add("workorder_form", {
     ...formView,
     Controller: WorkorderFormController,

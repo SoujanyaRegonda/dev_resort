@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -43,6 +42,22 @@ class AccountReportGeneralLedger(models.TransientModel):
                                    'account_report_general_ledger_journal_rel',
                                    'account_id', 'journal_id',
                                    string='Journals', required=True)
+
+    section_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_report_gl_section_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Sections"
+    )
+
+    section_main_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_report_gl_main_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Main Sections"
+    )
 
     def _print_report(self, data):
         data = self.pre_print_report(data)

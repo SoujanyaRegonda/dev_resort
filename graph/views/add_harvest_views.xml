@@ -20,7 +20,7 @@
                         <div class="just-form">
                             <div class="full-form">
                                 <div class="left-side-form">
-                                
+
                                     <div class="fields-style">
                                         <div class="label-style">
 
@@ -43,7 +43,7 @@
                                         </div>
                                         <div class="input-style">
                                             <input type="text" id="location_id" name="location_id" t-att-value="greenhouse_rec" readonly="readonly"/>
-                                            
+
                                         </div>
                                     </div>
                                     <div class="fields-style">
@@ -60,30 +60,30 @@
                                                 </t>
                                             </select>
 
-                                            
+
                                         </div>
 
                                     </div>
-                                 
-                                   
+
+
                                     <div class="fields-style">
                                         <div class="label-style">
 
                                             <label for="crop_id">Crop ID:</label>
                                         </div>
                                         <div class="input-style">
-                                            
+
                                              <select id="crop_id" name="crop_id" style="height:35px; width: 220px;background-color:#e1e7f0;" required="required" t-att-data-greenhouse="greenhouse">
                                                 <option value="">Select Crop</option>
-                                              
+
                                             </select>
 
                                         </div>
 
                                     </div>
-                                    
+
                                 </div>
-                                
+
                                 <div class="right-side-form">
                                     <div class="fields-style">
                                         <div class="label-style">
@@ -93,7 +93,7 @@
                                         <div class="input-style">
                                             <input type="text" id="harvest_zone" name="harvest_zone" t-att-value="harvest_zone" required="required" readonly="readonly"/>
 
-                                           
+
                                         </div>
                                     </div>
 
@@ -104,12 +104,12 @@
                                         </div>
                                         <div class="input-style">
                                             <input type="text" id="harvest_bed" name="harvest_bed" required="required" readonly="readonly"/>
-                                            
+
                                         </div>
-                                        
+
                                     </div>
 
-                                    
+
                                     <div class="fields-style">
                                         <div class="label-style">
                                             <label for="quantity">Quantity(Kg's):</label>
@@ -126,7 +126,7 @@
 
 
                         </div>
-                    </div>  
+                    </div>
 
                 </form>
             </div>
@@ -139,7 +139,7 @@
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/graph layout"><i class="fa fa-home"/></a></li>
                     <li class="breadcrumb-item"><a href="/graph">Net Houses</a></li>
-                    
+
 
 
                 </ol>

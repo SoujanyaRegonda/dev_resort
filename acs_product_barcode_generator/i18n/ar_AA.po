@@ -79,4 +79,3 @@ msgstr "التسلسل"
 #, python-format
 msgid "There next sequence is upper than 12 characters. This can't work.You will have to redefine the sequence or create a new one"
 msgstr ""
-

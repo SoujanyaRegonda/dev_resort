@@ -66,7 +66,7 @@ class HmsPatientProcedure(models.Model):
         return action
 
 
-class HmsAppointment(models.Model):
+class AcsBodyChartAppointment(models.Model):
     _inherit = 'hms.appointment'
 
     def acs_get_action(self):

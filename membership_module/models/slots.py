@@ -28,7 +28,7 @@ class ProductLine(models.Model):
     uom_name = fields.Char(string='UOMs', related='uom.name')
     price_unit = fields.Float(string="Unit price",copy=True)
     price_subtotal = fields.Float(string='SubTotal',compute='_compute_price_subtotal', store=True,copy=True)
-    slots_description_id = fields.Many2one('slots.description', string='Slots Description') 
+    slots_description_id = fields.Many2one('slots.description', string='Slots Description')
     editable = fields.Boolean(string="Editable", default=False)
 
     @api.onchange('product_id')
@@ -41,7 +41,3 @@ class ProductLine(models.Model):
     def _compute_price_subtotal(self):
         for line in self:
             line.price_subtotal = line.quantity*line.price_unit
-
-    
-
-

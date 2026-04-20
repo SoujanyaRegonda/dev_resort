@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -39,7 +38,7 @@ class ResCompany(models.Model):
             if draft_entries:
                 error_msg = _('There are still unposted entries in the period you want to lock. You should either post or delete them.')
                 action_error = {
-                    'view_mode': 'tree',
+                    'view_mode': 'list',
                     'name': 'Unposted Entries',
                     'res_model': 'account.move',
                     'type': 'ir.actions.act_window',
@@ -59,7 +58,7 @@ class ResCompany(models.Model):
                 error_msg = _("There are still unreconciled bank statement lines in the period you want to lock."
                             "You should either reconcile or delete them.")
                 action_error = {
-                    'view_mode': 'tree',
+                    'view_mode': 'list',
                     'name': 'Unreconciled Transactions',
                     'res_model': 'account.bank.statement.line',
                     'type': 'ir.actions.act_window',
@@ -70,5 +69,3 @@ class ResCompany(models.Model):
                 }
                 # action_error = self._get_fiscalyear_lock_statement_lines_redirect_action(unreconciled_statement_lines)
                 raise RedirectWarning(error_msg, action_error, _('Show Unreconciled Bank Statement Line'))
-
-

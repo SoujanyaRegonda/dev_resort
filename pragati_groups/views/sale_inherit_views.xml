@@ -1,19 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_sale_order_form_inherit" model="ir.ui.view">
         <field name="name">view.sale.order.form.inherit</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//page/field[@name='order_line']/tree/field[@name='product_id']" position = 'after'>
-                <field name = "loyalty_program_id" optional="show"/>
+            <xpath expr="//page/field[@name='order_line']/list/field[@name='product_id']" position="after">
+                <field name="loyalty_program_id" optional="show"/>
             </xpath>
             <xpath expr="//header/field[@name='state']" position="replace">
                 <field name="state" widget="statusbar" statusbar_visible="draft,sent,request,reject,approve,sale"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="salesperson_id" />
-                <field name="valid_until" />
-                <field name="mobile" />
+                <field name="salesperson_id"/>
+                <field name="valid_until"/>
+                <field name="mobile"/>
                 <field name="location"/>
             </xpath>
             <xpath expr="//form/sheet/group/group/field[@name='partner_invoice_id']" position="attributes">
@@ -29,10 +30,10 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//header/button[@name='action_confirm'][2]" position="replace">
-                <button name="action_confirm" data-hotkey="v" string="Confirm" type="object" context="{'validate_analytic': True}" attrs="{'invisible': ['|', ('state', 'not in', ['draft']),('is_program_available', '=', True)]}"/>
-                <button name="request_for_approval" data-hotkey="v" string="Request" type="object" context="{'validate_analytic': True}" attrs="{'invisible': ['|', ('state', 'not in', ['draft']), ('is_program_available', '=', False)]}"/>
-                <button name="request_for_reject" data-hotkey="v" string="Reject" type="object" context="{'validate_analytic': True}" attrs="{'invisible': ['|', '|', '|', ('state', 'not in', ['request']), ('is_admin_user', '=', False), ('is_program_available', '=', False), ('state', 'in', ['reject','sale','draft'])]}"/>
-                <button name="request_for_approve" data-hotkey="v" string="Approve" type="object" context="{'validate_analytic': True}" attrs="{'invisible': ['|', '|', '|', ('state', 'not in', ['request']), ('is_admin_user', '=', False), ('is_program_available', '=', False), ('state', 'in', ['approve', 'sale','draft'])]}"/>
+                <button name="action_confirm" data-hotkey="v" string="Confirm" type="object" context="{'validate_analytic': True}" invisible="(state not in ['draft'] or is_program_available)"/>
+                <button name="request_for_approval" data-hotkey="v" string="Request" type="object" context="{'validate_analytic': True}" invisible="(state not in ['draft'] or not is_program_available)"/>
+                <button name="request_for_reject" data-hotkey="v" string="Reject" type="object" context="{'validate_analytic': True}" invisible="(((state not in ['request'] or not is_admin_user) or not is_program_available) or state in ['reject', 'sale', 'draft'])"/>
+                <button name="request_for_approve" data-hotkey="v" string="Approve" type="object" context="{'validate_analytic': True}" invisible="(((state not in ['request'] or not is_admin_user) or not is_program_available) or state in ['approve', 'sale', 'draft'])"/>
                 <field name="is_admin_user" invisible="1"/>
                 <field name="is_program_available" invisible="1"/>
             </xpath>

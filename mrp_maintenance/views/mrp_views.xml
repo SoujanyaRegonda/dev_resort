@@ -9,14 +9,14 @@
             <xpath expr="//notebook" position="inside">
                 <page string="Equipment" name="equipment">
                     <field name="equipment_ids" widget="many2many">
-                        <tree string="Equipments">
+                        <list>
                             <field name="name"/>
                             <field name="technician_user_id"/>
                             <field name="category_id"/>
                             <field name="mtbf"/>
                             <field name="mttr"/>
                             <field name="estimated_next_failure" string="Est. Next Failure"/>
-                        </tree>
+                        </list>
                     </field>
                 </page>
             </xpath>
@@ -46,7 +46,7 @@
                 <button name="button_maintenance_req" type="object" string="Maintenance Request"/>
             </button>
             <div name="button_box" position="inside">
-                <button name="open_maintenance_request_mo" type="object" class="oe_stat_button" icon="fa-wrench" attrs="{'invisible': [('maintenance_count', '=', 0)]}" context="{'search_default_production_id': active_id}">
+                <button name="open_maintenance_request_mo" type="object" class="oe_stat_button" icon="fa-wrench" context="{'search_default_production_id': active_id}" invisible="maintenance_count == 0">
                     <div class="o_field_widget o_stat_info">
                         <span class="o_stat_value"><field name="maintenance_count"/></span>
                         <span class="o_stat_text">Maintenance</span>

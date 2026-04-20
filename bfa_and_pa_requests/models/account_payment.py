@@ -29,9 +29,3 @@ class AccountPayment(models.Model):
         if self.advice_id:
             self.advice_id.write({'state':'approve'})
         return super(AccountPayment,self).unlink()
-
-
-
-    
-
-

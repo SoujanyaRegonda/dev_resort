@@ -19,4 +19,3 @@ class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     acs_certificate_qrcode = fields.Boolean(related='company_id.acs_certificate_qrcode', string="Print Authetication QrCode on Certificate", readonly=False)
- 

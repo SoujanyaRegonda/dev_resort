@@ -1,5 +1,6 @@
 from odoo import models, fields, api, _
 import re
+from odoo.tools import SQL
 from odoo.addons.account.models.account_move import PAYMENT_STATE_SELECTION
 
 
@@ -46,7 +47,7 @@ class AccountTDSReport(models.Model):
                                  domain=[('deprecated', '=', False)])
     price_subtotal = fields.Float(string='Untaxed Total', readonly=True)
     price_total = fields.Float(string='Total in Currency', readonly=True)
-    price_average = fields.Float(string='Average Price', readonly=True, group_operator="avg")
+    price_average = fields.Float(string='Average Price', readonly=True, aggregator="avg")
     currency_id = fields.Many2one('res.currency', string='Currency', readonly=True)
 
     is_tds_line = fields.Boolean(store=True)
@@ -55,15 +56,14 @@ class AccountTDSReport(models.Model):
     net_tds = fields.Float(string='Net TDS', compute="_compute_tds_values")
     account_name = fields.Char(string='Name of Account/TDS Ledger Name', compute="_compute_tds_values")
     section_code = fields.Char(string='Section Code', compute="_compute_tds_values")
-    # tds_type = fields.Char(string='TDS Type')
-    pan_status = fields.Char(string="Pan Status",compute="_compute_tds_values")
-    pan_no = fields.Char(string='PAN No.',compute="_compute_tds_values")
+    pan_status = fields.Char(string="Pan Status", compute="_compute_tds_values")
+    pan_no = fields.Char(string='PAN No.', compute="_compute_tds_values")
     date = fields.Date(readonly=True, string='Accounting Date')
 
     _depends = {
         'account.move': [
             'name', 'state', 'move_type', 'partner_id', 'invoice_user_id', 'fiscal_position_id',
-            'invoice_date', 'invoice_date_due','date', 'invoice_payment_term_id', 'partner_bank_id',
+            'invoice_date', 'invoice_date_due', 'date', 'invoice_payment_term_id', 'partner_bank_id',
         ],
         'account.move.line': [
             'quantity', 'price_subtotal', 'price_total', 'amount_residual', 'balance', 'amount_currency',
@@ -94,22 +94,23 @@ class AccountTDSReport(models.Model):
                 tds_percentage += line_tds_tax.amount
                 section_code = line_tds_tax.name.split(' ')[-1]
                 account_name = line_tds_tax.mapped('invoice_repartition_line_ids.account_id')
-            rec.pan_status = 'Available' if rec.line_id.move_id.partner_id.l10n_in_pan else 'Applied',
+            rec.pan_status = 'Available' if rec.line_id.move_id.partner_id.l10n_in_pan else 'Applied'
             rec.pan_no = rec.line_id.move_id.partner_id.l10n_in_pan
             rec.tds_percentage = tds_percentage
             rec.section_code = section_code
-            rec.account_name = account_name[0].name if account_name else '',
+            rec.account_name = account_name[0].name if account_name else ''
             rec.net_tds = tds_amount
             rec.tds_amount = tds_amount
             rec.line_id.is_tds_line = True if tds_amount != 0.0 else False
 
     @property
     def _table_query(self):
-        return '%s %s %s' % (self._select(), self._from(), self._where())
+        return SQL('%s %s %s', self._select(), self._from(), self._where())
 
     @api.model
     def _select(self):
-        return '''
+        # MIGRATION UPDATE: Changed currency_table to account_currency_table
+        return SQL('''
             SELECT
                 line.id,
                 line.move_id,
@@ -134,7 +135,7 @@ class AccountTDSReport(models.Model):
                 template.categ_id                                           AS product_categ_id,
                 line.quantity / NULLIF(COALESCE(uom_line.factor, 1) / COALESCE(uom_template.factor, 1), 0.0) * (CASE WHEN move.move_type IN ('in_invoice','out_refund','in_receipt') THEN -1 ELSE 1 END)
                                                                             AS quantity,
-                -line.balance * currency_table.rate                         AS price_subtotal,
+                -line.balance * account_currency_table.rate                         AS price_subtotal,
                 line.price_total * (CASE WHEN move.move_type IN ('in_invoice','out_refund','in_receipt') THEN -1 ELSE 1 END)
                                                                             AS price_total,
                 -COALESCE(
@@ -142,14 +143,15 @@ class AccountTDSReport(models.Model):
                    (line.balance / NULLIF(line.quantity, 0.0)) * (CASE WHEN move.move_type IN ('in_invoice','out_refund','in_receipt') THEN -1 ELSE 1 END)
                    -- convert to template uom
                    * (NULLIF(COALESCE(uom_line.factor, 1), 0.0) / NULLIF(COALESCE(uom_template.factor, 1), 0.0)),
-                   0.0) * currency_table.rate                               AS price_average,
+                   0.0) * account_currency_table.rate                               AS price_average,
                 COALESCE(partner.country_id, commercial_partner.country_id) AS country_id,
                 line.currency_id                                            AS currency_id
-        '''
+        ''')
 
     @api.model
     def _from(self):
-        return '''
+        # MIGRATION UPDATE: Changed join condition to explicitly use account_currency_table
+        return SQL('''
             FROM account_move_line line
                 LEFT JOIN res_partner partner ON partner.id = line.partner_id
                 LEFT JOIN product_product product ON product.id = line.product_id
@@ -159,17 +161,14 @@ class AccountTDSReport(models.Model):
                 LEFT JOIN uom_uom uom_template ON uom_template.id = template.uom_id
                 INNER JOIN account_move move ON move.id = line.move_id
                 LEFT JOIN res_partner commercial_partner ON commercial_partner.id = move.commercial_partner_id
-                JOIN {currency_table} ON currency_table.company_id = line.company_id
-        '''.format(
-            currency_table=self.env['res.currency']._get_query_currency_table(
-                {'multi_company': True, 'date': {'date_to': fields.Date.today()}}),
-        )
+                JOIN %s ON account_currency_table.company_id = line.company_id
+        ''', self.env['res.currency']._get_simple_currency_table(self.env.companies))
 
     @api.model
     def _where(self):
-        return '''
+        return SQL('''
             WHERE move.move_type IN ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')
                 AND line.account_id IS NOT NULL
                 AND line.display_type = 'product'
                 AND line.is_tds_line = 't'
-        '''
+        ''')

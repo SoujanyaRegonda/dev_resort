@@ -1,19 +1,19 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!-- Patient Policy View -->
     <record id="view_hms_patient_insurance_tree" model="ir.ui.view">
-        <field name="name">hms.patient.insurance.tree</field>
+        <field name="name">hms.patient.insurance.list</field>
         <field name="model">hms.patient.insurance</field>
         <field name="arch" type="xml">
-            <tree string="Patient Insurance">
+            <list>
                 <field name="patient_id"/>
                 <field name="insurance_company_id"/>
                 <field name="policy_number"/>
                 <field name="insured_value"/>
                 <field name="validity"/>
                 <field name="active" optional="hide"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -23,7 +23,7 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
-                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '=', True)]}"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active"/>
                     <div class="oe_title">
                         <label for="patient_id" string="Patient"/>
                         <h1>
@@ -52,35 +52,35 @@
                                 <group name="appointment_insurance">
                                     <separator string="Appointment"/>
                                     <field name="allow_appointment_insurance"/>
-                                    <field name="app_insurance_type" attrs="{'invisible': [('allow_appointment_insurance', '=', False)]}"/>
-                                    <field name="app_insurance_percentage" attrs="{'invisible': ['|',('allow_appointment_insurance', '=', False),('app_insurance_type','=','fix')]}"/>
-                                    <field name="app_insurance_amount" attrs="{'invisible': ['|',('allow_appointment_insurance', '=', False),('app_insurance_type','=','percentage')]}"/>
-                                    <field name="app_insurance_limit" attrs="{'invisible': [('allow_appointment_insurance', '=', False)]}"/>
-                                    <field name="create_claim" attrs="{'invisible': [('allow_appointment_insurance', '=', False)]}"/>
+                                    <field name="app_insurance_type" invisible="not allow_appointment_insurance"/>
+                                    <field name="app_insurance_percentage" invisible="(not allow_appointment_insurance or app_insurance_type == 'fix')"/>
+                                    <field name="app_insurance_amount" invisible="(not allow_appointment_insurance or app_insurance_type == 'percentage')"/>
+                                    <field name="app_insurance_limit" invisible="not allow_appointment_insurance"/>
+                                    <field name="create_claim" invisible="not allow_appointment_insurance"/>
                                 </group>
 
                                 <group name="pharmacy_insurance">
                                     <separator string="Pharmacy"/>
                                     <field name="allow_pharmacy_insurance"/>
-                                    <field name="pha_insurance_type" attrs="{'invisible': [('allow_pharmacy_insurance', '=', False)]}"/>
-                                    <field name="pha_insurance_percentage" attrs="{'invisible': ['|',('allow_pharmacy_insurance', '=', False),('pha_insurance_type','=','fix')]}"/>
-                                    <field name="pha_insurance_amount" attrs="{'invisible': ['|',('allow_pharmacy_insurance', '=',False),('pha_insurance_type','=','percentage')]}"/>
-                                    <field name="pha_insurance_limit" attrs="{'invisible': [('allow_pharmacy_insurance', '=', False)]}"/>
-                                    <field name="pha_create_claim" attrs="{'invisible': [('allow_pharmacy_insurance', '=', False)]}"/>
+                                    <field name="pha_insurance_type" invisible="not allow_pharmacy_insurance"/>
+                                    <field name="pha_insurance_percentage" invisible="(not allow_pharmacy_insurance or pha_insurance_type == 'fix')"/>
+                                    <field name="pha_insurance_amount" invisible="(not allow_pharmacy_insurance or pha_insurance_type == 'percentage')"/>
+                                    <field name="pha_insurance_limit" invisible="not allow_pharmacy_insurance"/>
+                                    <field name="pha_create_claim" invisible="not allow_pharmacy_insurance"/>
                                 </group>
                             </group>
                         </page>
-                        <page name="patient_share" string="Patient Share Rules" attrs="{'invisible': [('patient_share_in_invoice','=',False)]}">
+                        <page name="patient_share" string="Patient Share Rules" invisible="not patient_share_in_invoice">
                             <field name="policy_rule_ids">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
                                     <field name="rule_on"/>
-                                    <field name="product_category_id" attrs="{'invisible': [('rule_on','!=','product_category')], 'required': [('rule_on','=','product_category')]}"/>
-                                    <field name="product_id" attrs="{'invisible': [('rule_on','!=','product')], 'required': [('rule_on','=','product')]}"/>
+                                    <field name="product_category_id" invisible="rule_on != 'product_category'" required="rule_on == 'product_category'"/>
+                                    <field name="product_id" invisible="rule_on != 'product'" required="rule_on == 'product'"/>
                                     <field name="rule_type"/>
-                                    <field name="percentage" attrs="{'invisible': [('rule_type','!=','percentage')], 'required': [('rule_type','=','percentage')]}"/>
-                                    <field name="amount" attrs="{'invisible': [('rule_type','!=','amount')], 'required': [('rule_type','=','amount')]}"/>
-                                </tree>
+                                    <field name="percentage" invisible="rule_type != 'percentage'" required="rule_type == 'percentage'"/>
+                                    <field name="amount" invisible="rule_type != 'amount'" required="rule_type == 'amount'"/>
+                                </list>
                             </field>
 
                             <div>
@@ -146,7 +146,7 @@
     <record id="action_hms_patient_insurance" model="ir.actions.act_window">
         <field name="name">Insurance Policy</field>
         <field name="res_model">hms.patient.insurance</field>
-        <field name="view_mode">tree,form,graph,pivot</field>
+        <field name="view_mode">list,form,graph,pivot</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Click to add a new Patient Insurance Policy.

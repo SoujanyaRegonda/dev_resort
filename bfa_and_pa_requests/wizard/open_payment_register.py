@@ -57,7 +57,7 @@ class OpenPaymentRegisterWizard(models.TransientModel):
                 'payment_method_line_id': self.payment_method_line_id.id,
                 'partner_bank_id': self.partner_bank_id.id,
                 'date': self.payment_date,
-                'ref': self.communication
+                'memo': self.communication
             })
             payment.action_post()
         return payment

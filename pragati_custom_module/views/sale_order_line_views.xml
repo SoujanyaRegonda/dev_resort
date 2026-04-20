@@ -4,7 +4,7 @@
         <field name="model">sale.report</field>
         <field name="inherit_id" ref="sale.sale_report_view_tree"/>
         <field name="arch" type="xml">
-            <xpath expr="//tree/field[@name='partner_id']" position="after">
+            <xpath expr="//list/field[@name='partner_id']" position="after">
                 <field name="product_id" string="Product"/>
                 <field name="warehouse_id" string="Warehouse"/>
                 <field name="qty_delivered"/>

@@ -1,87 +1,71 @@
-odoo.define('base_accounting_kit.account_asset', function(require) {
-"use strict";
+/** @odoo-module **/
+
+import { _t } from "@web/core/l10n/translation";
+import { registry } from "@web/core/registry";
+import { standardFieldProps } from "@web/views/fields/standard_field_props";
+import { Component } from "@odoo/owl";
 
 /**
- * The purpose of this widget is to shows a toggle button on depreciation and
- * installment lines for posted/unposted line. When clicked, it calls the method
- * create_move on the object account.asset.depreciation.line.
- * Note that this widget can only work on the account.asset.depreciation.line
- * model as some of its fields are harcoded.
+ * Modern Odoo 18 implementation of the Depreciation Lines Toggler.
+ * This component handles the visual state of posted/unposted lines
+ * and triggers the backend move creation.
  */
-
-var AbstractField = require('web.AbstractField');
-var core = require('web.core');
-var registry = require('web.field_registry');
-
-var _t = core._t;
-
-var AccountAssetWidget = AbstractField.extend({
-    events: _.extend({}, AbstractField.prototype.events, {
-        'click': '_onClick',
-    }),
-    description: "",
-
-    //--------------------------------------------------------------------------
-    // Public
-    //--------------------------------------------------------------------------
+export class AccountAssetWidget extends Component {
+    static template = "base_accounting_kit.AccountAssetWidget";
+    static props = {
+        ...standardFieldProps,
+    };
 
     /**
-     * @override
+     * Determine visual class and title based on record data.
      */
-    isSet: function () {
-        return true; // it should always be displayed, whatever its value
-    },
-
-    //--------------------------------------------------------------------------
-    // Private
-    //--------------------------------------------------------------------------
-
-    /**
-     * @override
-     * @private
-     */
-    _render: function () {
-        var className = '';
-        var disabled = true;
-        var title;
-        if (this.recordData.move_posted_check) {
-            className = 'o_is_posted';
-            title = _t('Posted');
-        } else if (this.recordData.move_check) {
-            className = 'o_unposted';
-            title = _t('Accounting entries waiting for manual verification');
+    get buttonInfo() {
+        const data = this.props.record.data;
+        if (data.move_posted_check) {
+            return {
+                className: 'o_is_posted',
+                title: _t('Posted'),
+                disabled: true
+            };
+        } else if (data.move_check) {
+            return {
+                className: 'o_unposted',
+                title: _t('Accounting entries waiting for manual verification'),
+                disabled: true
+            };
         } else {
-            disabled = false;
-            title = _t('Unposted');
+            return {
+                className: '',
+                title: _t('Unposted'),
+                disabled: false
+            };
         }
-        var $button = $('<button/>', {
-            type: 'button',
-            title: title,
-            disabled: disabled,
-        }).addClass('btn btn-sm btn-link fa fa-circle o_deprec_lines_toggler ' + className);
-        this.$el.html($button);
-    },
-
-    //--------------------------------------------------------------------------
-    // Handlers
-    //--------------------------------------------------------------------------
+    }
 
     /**
-     * @private
-     * @param {MouseEvent} event
+     * Handle the click event to trigger the 'create_move' method on the model.
      */
-    _onClick: function (event) {
-        event.stopPropagation();
-        this.trigger_up('button_clicked', {
+    async _onClick(ev) {
+        ev.stopPropagation();
+        if (this.buttonInfo.disabled) {
+            return;
+        }
+        
+        // Use the modern Odoo 'onButtonClick' flow or direct model call
+        await this.props.record.model.root.triggerUp("button_clicked", {
             attrs: {
                 name: 'create_move',
                 type: 'object',
             },
-            record: this.record,
+            record: this.props.record,
         });
-    },
-});
+    }
+}
 
-registry.add("deprec_lines_toggler", AccountAssetWidget);
+// Register as a modern Odoo 18 field
+export const accountAssetWidgetField = {
+    component: AccountAssetWidget,
+    supportedTypes: ["boolean", "integer"], // Adjust based on your technical field type
+};
 
-});
+registry.category("fields").add("deprec_lines_toggler", accountAssetWidgetField);

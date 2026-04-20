@@ -33,7 +33,7 @@ class MrpWorkorder(models.Model):
     check_ids = fields.One2many('mrp.check', 'workorder_id', string='Checks')  # Depends on 'mrp.check' model
     company_id = fields.Many2one(related='production_id.company_id', string='Company')
     consumption = fields.Selection(related='production_id.consumption', string='Consumption')
-    costs_hour = fields.Float(string='Cost per hour', default=0.0, group_operator="avg")
+    costs_hour = fields.Float(string='Cost per hour', default=0.0, aggregator="avg")
     create_date = fields.Datetime(string="Created on")
     create_uid = fields.Many2one('res.users', string="Created by")
 
@@ -159,5 +159,3 @@ class MrpWorkorder(models.Model):
         string='Quality State',
         default='none'
     )
-
-

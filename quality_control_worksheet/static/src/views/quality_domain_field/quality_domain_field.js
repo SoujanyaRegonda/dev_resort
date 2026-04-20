@@ -1,10 +1,16 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { DomainField } from '@web/views/fields/domain/domain_field';
+import { DomainField, domainField } from '@web/views/fields/domain/domain_field';
 
 
-export class QualityDomainField extends DomainField {}
+export class QualityDomainField extends DomainField {
+    static template = "quality_control_worksheet.QualityDomainField";
+}
 
-QualityDomainField.template = 'quality_control_worksheet.QualityDomainField';
-registry.category("fields").add("quality_domain_field", QualityDomainField);
+export const qualityDomainField = {
+    ...domainField,
+    component: QualityDomainField,
+};
+
+registry.category("fields").add("quality_domain_field", qualityDomainField);

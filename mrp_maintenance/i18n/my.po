@@ -1,7 +1,7 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # * mrp_maintenance
-# 
+#
 # Translators:
 # Myat Thu <myat90thu@gmail.com>, 2016
 # Hein Myat Phone <heinmyatphone@outlook.com>, 2016

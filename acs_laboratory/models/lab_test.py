@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 import uuid
@@ -7,7 +5,8 @@ import uuid
 
 class PatientLabTest(models.Model):
     _name = "patient.laboratory.test"
-    _inherit = ['mail.thread', 'mail.activity.mixin', 'acs.hms.mixin', 'portal.mixin', 'acs.documnt.mixin', 'acs.qrcode.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'acs.hms.mixin', 'portal.mixin', 'acs.documnt.mixin',
+                'acs.qrcode.mixin']
     _description = "Patient Laboratory Test"
     _order = 'date_analysis desc, id desc'
 
@@ -15,39 +14,46 @@ class PatientLabTest(models.Model):
     def _get_disclaimer(self):
         return self.env.user.sudo().company_id.acs_laboratory_disclaimer or ''
 
-    STATES = {'cancel': [('readonly', True)], 'done': [('readonly', True)]}
 
-    name = fields.Char(string='Test ID', help="Lab result ID", readonly="1",copy=False, index=True, tracking=True)
-    test_id = fields.Many2one('acs.lab.test', string='Test', required=True, ondelete='restrict', states=STATES, tracking=True)
-    patient_id = fields.Many2one('hms.patient', string='Patient', required=True, ondelete='restrict', states=STATES, tracking=True)
-    user_id = fields.Many2one('res.users',string='Lab User', default=lambda self: self.env.user, states=STATES)
-    physician_id = fields.Many2one('hms.physician',string='Prescribing Doctor', help="Doctor who requested the test", ondelete='restrict', states=STATES)
-    lab_physician_id = fields.Many2one('hms.physician',string='Pathology Doctor', help="Doctor who Approved the test", ondelete='restrict', states=STATES)
+    name = fields.Char(string='Test ID', help="Lab result ID", copy=False, index=True, tracking=True)
+    test_id = fields.Many2one('acs.lab.test', string='Test', required=True, ondelete='restrict',
+                              tracking=True)
+    patient_id = fields.Many2one('hms.patient', string='Patient', required=True, ondelete='restrict',
+                                 tracking=True)
+    user_id = fields.Many2one('res.users', string='Lab User', default=lambda self: self.env.user)
+    physician_id = fields.Many2one('hms.physician', string='Prescribing Doctor', help="Doctor who requested the test",
+                                   ondelete='restrict')
+    lab_physician_id = fields.Many2one('hms.physician', string='Pathology Doctor', help="Doctor who Approved the test",
+                                       ondelete='restrict')
 
-    diagnosis = fields.Text(string='Diagnosis', states=STATES)
-    critearea_ids = fields.One2many('lab.test.critearea', 'patient_lab_id', string='Test Cases', copy=True, states=STATES)
-    date_requested = fields.Datetime(string='Request Date', states=STATES)
-    date_analysis = fields.Datetime(string='Test Date', default=fields.Datetime.now, states=STATES)
-    request_id = fields.Many2one('acs.laboratory.request', string='Test Request', ondelete='restrict', states=STATES)
-    laboratory_id = fields.Many2one('acs.laboratory', related="request_id.laboratory_id", string='Laboratory', readonly=True, store=True)
-    report = fields.Text(string='Test Report', states=STATES)
-    note = fields.Text(string='Extra Info', states=STATES)
-    sample_ids = fields.Many2many('acs.patient.laboratory.sample', 'test_lab_sample_rel', 'test_id', 'sample_id', string='Test Samples', states=STATES)
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Company', default=lambda self: self.env.company, states=STATES)
+    diagnosis = fields.Text(string='Diagnosis')
+    critearea_ids = fields.One2many('lab.test.critearea', 'patient_lab_id', string='Test Cases', copy=True,
+                                    )
+    date_requested = fields.Datetime(string='Request Date')
+    date_analysis = fields.Datetime(string='Test Date', default=fields.Datetime.now)
+    request_id = fields.Many2one('acs.laboratory.request', string='Test Request', ondelete='restrict')
+    laboratory_id = fields.Many2one('acs.laboratory', related="request_id.laboratory_id", string='Laboratory',
+                                    readonly=True)
+    report = fields.Text(string='Test Report')
+    note = fields.Text(string='Extra Info')
+    sample_ids = fields.Many2many('acs.patient.laboratory.sample', 'test_lab_sample_rel', 'test_id', 'sample_id',
+                                  string='Test Samples')
+    company_id = fields.Many2one('res.company', ondelete='restrict',
+                                 string='Company', default=lambda self: self.env.company)
     state = fields.Selection([
-        ('draft','Draft'),
-        ('done','Done'),
-        ('cancel','Cancel'),
-    ], string='Status',readonly=True, default='draft', tracking=True)
+        ('draft', 'Draft'),
+        ('done', 'Done'),
+        ('cancel', 'Cancel'),
+    ], string='Status', readonly=True, default='draft', tracking=True)
     consumable_line_ids = fields.One2many('hms.consumable.line', 'patient_lab_test_id',
-        string='Consumable Line', states=STATES)
-    disclaimer = fields.Text("Dislaimer", states=STATES, default=_get_disclaimer)
-    collection_center_id = fields.Many2one('acs.laboratory', string='Collection Center', related="request_id.collection_center_id", states=STATES)
+                                          string='Consumable Line')
+    disclaimer = fields.Text("Dislaimer", default=_get_disclaimer)
+    collection_center_id = fields.Many2one('acs.laboratory', string='Collection Center',
+                                           related="request_id.collection_center_id")
     parent_test_id = fields.Many2one('patient.laboratory.test', string='Parent Test', ondelete='cascade', copy=False)
     child_test_ids = fields.One2many('patient.laboratory.test', 'parent_test_id', string='Child Tests', copy=False)
 
-    #Just to make object selectable in selction field this is required: Waiting Screen
+    # Just to make object selectable in selction field this is required: Waiting Screen
     acs_show_in_wc = fields.Boolean(default=True)
 
     _sql_constraints = [
@@ -72,7 +78,8 @@ class PatientLabTest(models.Model):
         comment_subtype = self.env.ref('mail.mt_comment').id
         for rec in self:
             if rec.physician_id.partner_id and rec.physician_id.partner_id.id not in rec.message_partner_ids.ids:
-                rec.message_subscribe(partner_ids=[rec.physician_id.partner_id.id], subtype_ids=[done_subtype,comment_subtype])
+                rec.message_subscribe(partner_ids=[rec.physician_id.partner_id.id],
+                                      subtype_ids=[done_subtype, comment_subtype])
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -108,7 +115,8 @@ class PatientLabTest(models.Model):
         This function opens a window to compose an email, with the template message loaded by default
         '''
         self.ensure_one()
-        template_id = self.env['ir.model.data']._xmlid_to_res_id('acs_laboratory.acs_lab_test_email', raise_if_not_found=False)
+        template_id = self.env['ir.model.data']._xmlid_to_res_id('acs_laboratory.acs_lab_test_email',
+                                                                 raise_if_not_found=False)
 
         ctx = {
             'default_model': 'patient.laboratory.test',
@@ -133,10 +141,10 @@ class PatientLabTest(models.Model):
         if self.test_id:
             gender = self.patient_id.gender
             for line in self.test_id.critearea_ids:
-                test_lines.append((0,0,{
+                test_lines.append((0, 0, {
                     'sequence': line.sequence,
                     'name': line.name,
-                    'normal_range': line.normal_range_female if gender=='female' else line.normal_range_male,
+                    'normal_range': line.normal_range_female if gender == 'female' else line.normal_range_male,
                     'lab_uom_id': line.lab_uom_id and line.lab_uom_id.id or False,
                     'remark': line.remark,
                     'display_type': line.display_type,
@@ -149,6 +157,7 @@ class PatientLabTest(models.Model):
                 raise UserError(_("Patient Lab Sample is not Examined yet."))
         self.consume_lab_material()
         self.state = 'done'
+
     #     self.notify_physician()
 
     # def notify_physician(self):
@@ -169,9 +178,9 @@ class PatientLabTest(models.Model):
     #                 # 'activity_type_icon': '<i class="fa fa-flask"/>',  # Example icon for the activity
     #                 # 'action_id': action_id,
     #             })
-    #             activity.action_done() 
+    #             activity.action_done()
     #             related_record = self.env[activity.res_model_id.model].browse(activity.res_id)
-    #             related_record.write({'active': False}) 
+    #             related_record.write({'active': False})
     def action_cancel(self):
         self.state = 'cancel'
 
@@ -180,12 +189,13 @@ class PatientLabTest(models.Model):
 
     def acs_get_consume_locations(self):
         if not self.company_id.laboratory_usage_location_id:
-            raise UserError(_('Please define a location where the consumables will be used during the Laboratory test in company.'))
+            raise UserError(
+                _('Please define a location where the consumables will be used during the Laboratory test in company.'))
         if not self.company_id.laboratory_stock_location_id:
             raise UserError(_('Please define a Laboratory location from where the consumables will be taken.'))
 
-        dest_location_id  = self.company_id.laboratory_usage_location_id.id
-        source_location_id  = self.company_id.laboratory_stock_location_id.id
+        dest_location_id = self.company_id.laboratory_usage_location_id.id
+        source_location_id = self.company_id.laboratory_stock_location_id.id
         return source_location_id, dest_location_id
 
     def consume_lab_material(self):
@@ -195,18 +205,21 @@ class PatientLabTest(models.Model):
                 if line.product_id.is_kit_product:
                     move_ids = []
                     for kit_line in line.product_id.acs_kit_line_ids:
-                        if kit_line.product_id.tracking!='none':
-                            raise UserError("In Consumable lines Kit product with component having lot/serial tracking is not allowed. Please remove such kit product from consumable lines.")
+                        if kit_line.product_id.tracking != 'none':
+                            raise UserError(
+                                "In Consumable lines Kit product with component having lot/serial tracking is not allowed. Please remove such kit product from consumable lines.")
                         move = self.consume_material(source_location_id, dest_location_id,
-                            {'product': kit_line.product_id, 'qty': kit_line.product_qty * line.qty})
+                                                     {'product': kit_line.product_id,
+                                                      'qty': kit_line.product_qty * line.qty})
                         move.lab_test_id = rec.id
                         move_ids.append(move.id)
-                    #Set move_id on line also to avoid issue
+                    # Set move_id on line also to avoid issue
                     line.move_id = move.id
-                    line.move_ids = [(6,0,move_ids)]
+                    line.move_ids = [(6, 0, move_ids)]
                 else:
                     move = self.consume_material(source_location_id, dest_location_id,
-                        {'product': line.product_id, 'qty': line.qty, 'lot_id': line.lot_id and line.lot_id.id or False,})
+                                                 {'product': line.product_id, 'qty': line.qty,
+                                                  'lot_id': line.lot_id and line.lot_id.id or False, })
                     move.lab_test_id = rec.id
                     line.move_id = move.id
 
@@ -217,7 +230,7 @@ class PatientLabTest(models.Model):
 
     def action_view_lab_samples(self):
         action = self.env["ir.actions.actions"]._for_xml_id("acs_laboratory.action_acs_patient_laboratory_sample")
-        action['domain'] = [('id','in',self.sample_ids.ids)]
+        action['domain'] = [('id', 'in', self.sample_ids.ids)]
         action['context'] = {'search_default_today': False}
         return action
 

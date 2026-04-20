@@ -1,7 +1,6 @@
-# # -*- coding: utf-8 -*-
-
+#
 from odoo import api, models
- 
+
 class ACSPharmacyLotBarcode(models.AbstractModel):
     _name = 'report.acs_pharmacy.report_product_barcode'
     _description = "ACS Product Barcode"

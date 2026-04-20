@@ -1,21 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import logging
-
 from markupsafe import Markup
 
-from odoo.addons.mrp.tests import common
-from odoo.tests import Form, HttpCase, tagged, loaded_demo_data
-from .test_workorder import TestWorkOrderCommon
-
-_logger = logging.getLogger(__name__)
+from odoo.addons.mrp_workorder.tests.common import TestMrpWorkorderCommon
+from odoo.tests import Form
 
 
-class TestWorkorderClientActionCommon(common.TestMrpCommon):
+class TestWorkorderClientActionCommon(TestMrpWorkorderCommon):
     @classmethod
     def _get_client_action_url(cls, workorder_id):
-        action = cls.env["ir.actions.actions"]._for_xml_id("mrp_workorder.tablet_client_action")
-        return '/web#action=%s&active_id=%s' % (action['id'], workorder_id)
+        return f'/odoo/{workorder_id}/action-mrp_workorder.tablet_client_action'
 
     @classmethod
     def setUpClass(cls):
@@ -25,7 +19,7 @@ class TestWorkorderClientActionCommon(common.TestMrpCommon):
         cls.user_admin = cls.env.ref('base.user_admin')
         cls.potion = cls.env['product.product'].create({
             'name': 'Magic Potion',
-            'type': 'product'})
+            'is_storable': True})
         cls.ingredient_1 = cls.env['product.product'].create({
             'name': 'Magic',
             'type': 'consu'})
@@ -80,27 +74,22 @@ class TestPickingWorkorderClientActionSuggestImprovement(TestWorkorderClientActi
         new_step_note = "Do extra magic"
 
         # add step with title + instructions
-        action = wo.action_add_step()
-        add_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
+        add_step_form = Form.from_action(self.env, wo.action_add_step())
         add_step_form.title = new_step_title
         add_step_form.note = new_step_note
         add_step = add_step_form.save()
         add_step.with_user(self.user_admin).add_check_in_chain()
 
         # add step with NO title or instructions
-        action = wo.action_add_step()
-        add_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
-        add_step = add_step_form.save()
-        add_step.with_user(self.user_admin).add_check_in_chain()
+        Form.from_action(self.env, wo.action_add_step())\
+            .save() \
+            .with_user(self.user_admin) \
+            .add_check_in_chain()
 
-        activities = mo.bom_id.activity_ids
-        self.assertEqual(len(activities), 2, 'should be 2 activities created on the BoM')
-        activity = activities[0]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (new_step_title, mo.name))
-        self.assertEqual(activity.note, Markup('<b>New Step suggested by Mitchell Admin</b><br><b>Instruction:</b><p>%s</p>' % new_step_note))
-        activity = activities[1]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (add_step.test_type, mo.name), "Title of step should have defaulted to its test_type")
-        self.assertEqual(activity.note, Markup('<b>New Step suggested by Mitchell Admin</b>'))
+        messages = mo.bom_id.message_ids
+        self.assertEqual(len(messages), 2, 'should be 2 messages created on the BoM')
+        self.assertEqual(messages[0].body, Markup('<p>BoM feedback (%s - %s)<br>New Step suggested by Mitchell Admin</p>') % (mo.name, wo.operation_id.name))
+        self.assertEqual(messages[1].body, Markup('<p>BoM feedback (%s - %s)<br>New Step suggested by Mitchell Admin<br><b>Title:</b> %s<br><b>Instruction:</b></p><p>%s</p>') % (mo.name, wo.operation_id.name, new_step_title, new_step_note))
 
     def test_remove_step(self):
         """ Removes steps in the tablet view via the 'suggest
@@ -121,40 +110,31 @@ class TestPickingWorkorderClientActionSuggestImprovement(TestWorkorderClientActi
         new_step_title = "Temporary Magical Step"
 
         # remove existing BoM step with a comment
-        action = wo.action_propose_change('remove_step', "Remove Step")
-        remove_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
+        action = wo.action_propose_change('remove_step', wo.check_ids[0].id)
+        remove_step_form = Form.from_action(self.env, action)
         remove_step_form.comment = remove_step_comment
         remove_step = remove_step_form.save()
         remove_step.with_user(self.user_admin).process()
 
         # add a temporary new step (via suggestion) => remove it
-        action = wo.action_add_step()
-        add_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
+        add_step_form = Form.from_action(self.env, wo.action_add_step())
         add_step_form.title = new_step_title
         add_step = add_step_form.save()
         add_step.with_user(self.user_admin).add_check_in_chain()
         wo.current_quality_check_id = add_step
-        action = wo.action_propose_change('remove_step', "Remove Step")
 
         # remove existing BoM step without a comment
         wo.current_quality_check_id = wo.check_ids[1]
-        action = wo.action_propose_change('remove_step', "Remove Step")
-        remove_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
+        action = wo.action_propose_change('remove_step', wo.check_ids[1].id)
+        remove_step_form = Form.from_action(self.env, action)
         remove_step = remove_step_form.save()
         remove_step.with_user(self.user_admin).process()
 
-        activities = mo.bom_id.activity_ids
-        self.assertEqual(len(activities), 3, 'should be 3 activities created on the BoM')
-        activity = activities[0]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (wo.check_ids[0].title, mo.name))
-        self.assertEqual(activity.note, Markup('<span><b>Mitchell Admin suggests to delete this instruction</b><br><b>Reason:</b> %s</span>' % remove_step_comment))
-        activity = activities[1]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (new_step_title, mo.name))
-        self.assertEqual(activity.note, Markup('<b>New Step suggested by Mitchell Admin</b>'))
-        # !! expected behavior: there is NO chatter message about the new step being removed !!
-        activity = activities[2]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (wo.check_ids[1].title, mo.name))
-        self.assertEqual(activity.note, Markup('<b>Mitchell Admin suggests to delete this instruction</b>'))
+        messages = mo.bom_id.message_ids
+        self.assertEqual(len(messages), 3, 'should be 3 messages created on the BoM')
+        self.assertEqual(messages[0].body, Markup('<p>BoM feedback %s (%s - %s)<br><b>Mitchell Admin suggests to delete this instruction</b></p>') % (wo.check_ids[1].title, mo.name, wo.operation_id.name))
+        self.assertEqual(messages[1].body, Markup('<p>BoM feedback (%s - %s)<br>New Step suggested by Mitchell Admin<br><b>Title:</b> %s</p>') % (mo.name, wo.operation_id.name, new_step_title))
+        self.assertEqual(messages[2].body, Markup('<p>BoM feedback %s (%s - %s)<br><b>Mitchell Admin suggests to delete this instruction</b><br><b>Reason:</b> %s</p>') % (wo.check_ids[0].title, mo.name, wo.operation_id.name, remove_step_comment))
 
     def test_update_instructions(self):
         """ 'Update Instructions' for a step in the tablet view via the 'suggest
@@ -178,16 +158,16 @@ class TestPickingWorkorderClientActionSuggestImprovement(TestWorkorderClientActi
         new_step_note = "Make it extra magical"
 
         # update existing BoM step with NO title + NO instruction + NO comment
-        action = wo.action_propose_change('update_step', "Update Current Step")
-        update_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
+        action = wo.action_propose_change('update_step', wo.check_ids[0].id)
+        update_step_form = Form.from_action(self.env, action)
         update_step_form.title = ""
         update_step = update_step_form.save()
         update_step.with_user(self.user_admin).process()
         self.assertEqual(wo.current_quality_check_id.title, original_title, "When no title provided, keep original title")
 
         # update existing BoM step with title + instruction + comment
-        action = wo.action_propose_change('update_step', "Update Current Step")
-        update_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
+        action = wo.action_propose_change('update_step', wo.check_ids[0].id)
+        update_step_form = Form.from_action(self.env, action)
         update_step_form.title = updated_title
         update_step_form.note = updated_note
         update_step_form.comment = update_comment
@@ -197,36 +177,25 @@ class TestPickingWorkorderClientActionSuggestImprovement(TestWorkorderClientActi
         self.assertEqual(wo.current_quality_check_id.note, Markup("<p>%s</p>" % updated_note), "Instruction didn't correctly update")
 
         # add a new step (via suggestion) => update it
-        action = wo.action_add_step()
-        add_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
+        add_step_form = Form.from_action(self.env, wo.action_add_step())
         add_step_form.title = new_step_title
         add_step = add_step_form.save()
         add_step.with_user(self.user_admin).add_check_in_chain()
         wo.current_quality_check_id = add_step
-        action = wo.action_propose_change('update_step', "Update Current Step")
-        update_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
+        action = wo.action_propose_change('update_step', add_step.id)
+        update_step_form = Form.from_action(self.env, action)
         update_step_form.title = ""
         update_step_form.note = new_step_note
         update_step = update_step_form.save()
         update_step.with_user(self.user_admin).process()
         self.assertEqual(add_step.note, Markup("<p>%s</p>" % new_step_note), "New step's note should have been updated")
 
-        activities = mo.bom_id.activity_ids
-        self.assertEqual(len(activities), 4, 'should be 4 activities created on the BoM')
-        # existing BoM step
-        activity = activities[0]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (original_title, mo.name))
-        self.assertEqual(activity.note, Markup('<b>New Instruction suggested by Mitchell Admin</b>'))
-        activity = activities[1]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (original_title, mo.name))
-        self.assertEqual(activity.note, Markup('<b>New Instruction suggested by Mitchell Admin</b><br><p>%s</p><br><b>Reason:</b> %s<br><b>New Title suggested: %s</b>') % (updated_note, update_comment, updated_title))
-        # suggested new step
-        activity = activities[2]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (new_step_title, mo.name))
-        self.assertEqual(activity.note, Markup('<b>New Step suggested by Mitchell Admin</b>'))
-        activity = activities[3]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (new_step_title, mo.name))
-        self.assertEqual(activity.note, Markup('<b>New Instruction suggested by Mitchell Admin</b><br><p>%s</p>') % new_step_note)
+        messages = mo.bom_id.message_ids
+        self.assertEqual(len(messages), 4, 'should be 4 messages created on the BoM')
+        self.assertEqual(messages[0].body, Markup('<p>BoM feedback %s (%s - %s)<br><b>New Instruction suggested by Mitchell Admin</b><br><b>Instruction:</b></p><p>%s</p>') % (new_step_title, mo.name, wo.operation_id.name, new_step_note))
+        self.assertEqual(messages[1].body, Markup('<p>BoM feedback (%s - %s)<br>New Step suggested by Mitchell Admin<br><b>Title:</b> %s</p>') % (mo.name, wo.operation_id.name, new_step_title))
+        self.assertEqual(messages[2].body, Markup('<p>BoM feedback %s (%s - %s)<br><b>New Instruction suggested by Mitchell Admin</b><br><b>Instruction:</b></p><p>%s</p><br><b>Reason:</b> %s<br><b>New Title suggested: %s</b>') % (original_title, mo.name, wo.operation_id.name, updated_note, update_comment, updated_title))
+        self.assertEqual(messages[3].body, Markup('<p>BoM feedback %s (%s - %s)<br><b>New Instruction suggested by Mitchell Admin</b></p>') % (original_title, mo.name, wo.operation_id.name))
 
     def test_update_instructions_w_images(self):
         """ 'Update Instructions' for a step in the tablet view via the 'suggest
@@ -248,8 +217,8 @@ class TestPickingWorkorderClientActionSuggestImprovement(TestWorkorderClientActi
         updated_image = Markup('<p><img src="/mrp/static/description/icon.png"></p>')
 
         # update existing BoM step containing only text instructions with only an image
-        action = wo.action_propose_change('update_step', "Update Current Step")
-        update_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
+        action = wo.action_propose_change('update_step', wo.check_ids[0].id)
+        update_step_form = Form.from_action(self.env, action)
         update_step_form.note = image
         update_step = update_step_form.save()
         update_step.with_user(self.user_admin).process()
@@ -257,85 +226,23 @@ class TestPickingWorkorderClientActionSuggestImprovement(TestWorkorderClientActi
 
         # update existing BoM step containing text + image instructions with only text
         wo.current_quality_check_id = wo.check_ids[1]
-        action = wo.action_propose_change('update_step', "Update Current Step")
-        update_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
+        action = wo.action_propose_change('update_step', wo.check_ids[1].id)
+        update_step_form = Form.from_action(self.env, action)
         update_step_form.note = updated_note
         update_step = update_step_form.save()
         update_step.with_user(self.user_admin).process()
         self.assertEqual(wo.current_quality_check_id.note, Markup("<p>%s</p>" % updated_note) + image, "Step's note should have been updated to updated text + original image")
 
         # update existing BoM step containing text + image instructions with image + text
-        action = wo.action_propose_change('update_step', "Update Current Step")
-        update_step_form = Form(self.env[action['res_model']].with_context(action['context']), view=action['views'][0][0])
+        action = wo.action_propose_change('update_step', wo.check_ids[1].id)
+        update_step_form = Form.from_action(self.env, action)
         update_step_form.note = updated_image + Markup("<p>%s</p>" % updated_note)
         update_step = update_step_form.save()
         update_step.with_user(self.user_admin).process()
         self.assertEqual(wo.current_quality_check_id.note, updated_image + Markup("<p>%s</p>" % updated_note), "Step's note should have been updated to updated image + updated text")
 
-        activities = mo.bom_id.activity_ids
-        self.assertEqual(len(activities), 3, 'should be 3 activities created on the BoM')
-        # existing BoM step
-        activity = activities[0]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (wo.check_ids[0].title, mo.name))
-        self.assertEqual(activity.note, Markup('<b>New Instruction suggested by Mitchell Admin</b><br>') + image)
-        activity = activities[1]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (wo.check_ids[1].title, mo.name))
-        self.assertEqual(activity.note, Markup('<b>New Instruction suggested by Mitchell Admin</b><br><p>%s</p>' % updated_note), "Only the updated text instructions should be in chatter message to avoid wasting db space with unnecessary images")
-        # suggested new step
-        activity = activities[2]
-        self.assertEqual(activity.summary, 'BoM feedback %s (%s)' % (wo.check_ids[1].title, mo.name))
-        self.assertEqual(activity.note, Markup('<b>New Instruction suggested by Mitchell Admin</b><br>') + updated_image + Markup('<p>%s</p>' % updated_note))
-
-
-@tagged('post_install', '-at_install')
-class TestPickingWorkorderClientAction(TestWorkOrderCommon, HttpCase):
-    def test_add_component(self):
-        if not loaded_demo_data(self.env):
-            _logger.warning("This test relies on demo data. To be rewritten independently of demo data for accurate and reliable results.")
-            return
-        self.bom_submarine.bom_line_ids.write({'operation_id': False})
-        self.bom_submarine.operation_ids = False
-        self.bom_submarine.write({
-            'operation_ids': [(0, 0, {
-                'workcenter_id': self.mrp_workcenter_3.id,
-                'name': 'Manual Assembly',
-                'time_cycle': 60,
-                })]
-            })
-        self.bom_submarine.consumption = 'flexible'
-        self.env['stock.lot'].create([{
-            'product_id': self.submarine_pod.id,
-            'name': 'sn1',
-            'company_id': self.env.company.id,
-        }])
-        mrp_order_form = Form(self.env['mrp.production'])
-        mrp_order_form.product_id = self.submarine_pod
-        production = mrp_order_form.save()
-        production.action_confirm()
-        production.action_assign()
-        production.button_plan()
-        self.assertEqual(len(production.workorder_ids.check_ids), 2)
-        wo = production.workorder_ids[0]
-        wo.button_start()
-        extra = self.env['product.product'].create({
-            'name': 'extra',
-            'type': 'product',
-            'tracking': 'lot',
-        })
-        extra_bp = self.env['product.product'].create({
-            'name': 'extra-bp',
-            'type': 'product',
-            'tracking': 'lot',
-        })
-        self.env['stock.lot'].create([{
-            'product_id': extra.id,
-            'name': 'lot1',
-            'company_id': self.env.company.id,
-        }, {
-            'product_id': extra_bp.id,
-            'name': 'lot2',
-            'company_id': self.env.company.id,
-        }])
-        action = self.env["ir.actions.actions"]._for_xml_id("mrp_workorder.tablet_client_action")
-        url = '/web#action=%s&active_id=%s' % (action['id'], wo.id)
-        self.start_tour(url, 'test_add_component', login='admin', timeout=80)
+        messages = mo.bom_id.message_ids
+        self.assertEqual(len(messages), 3, 'should be 3 messages created on the BoM')
+        self.assertEqual(messages[0].body, Markup('<p>BoM feedback %s (%s - %s)<br><b>New Instruction suggested by Mitchell Admin</b><br><b>Instruction:</b></p>%s<p>%s</p>') % (wo.check_ids[1].title, mo.name, wo.operation_id.name, updated_image, updated_note))
+        self.assertEqual(messages[1].body, Markup('<p>BoM feedback %s (%s - %s)<br><b>New Instruction suggested by Mitchell Admin</b><br><b>Instruction:</b></p><p>%s</p>') % (wo.check_ids[1].title, mo.name, wo.operation_id.name, updated_note))
+        self.assertEqual(messages[2].body, Markup('<p>BoM feedback %s (%s - %s)<br><b>New Instruction suggested by Mitchell Admin</b><br><b>Instruction:</b></p>') % (wo.check_ids[0].title, mo.name, wo.operation_id.name) + Markup(self.step_image_html))

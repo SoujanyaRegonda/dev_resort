@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-<data noupdate="0">
+<data>
 
 <record model="ir.rule" id="product_internal_trans_rule">
         <field name="name">Contra Rule rule</field>

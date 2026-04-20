@@ -8,12 +8,12 @@ from lxml import etree
 
 class ProductTemplate(models.Model):
     _inherit = "product.template"
-    
+
     state = fields.Selection([('draft', 'Draft'), ('approve', 'Approve')], string='Status', readonly=True, index=True, copy=False, tracking=True, default='draft')
 
     def button_draft(self):
         self.state = 'draft'
-        
+
     def button_approve(self):
         self.state = 'approve'
 
@@ -39,11 +39,11 @@ class ProductTemplate(models.Model):
 
 class Product(models.Model):
     _inherit = "product.product"
-    
+
     state = fields.Selection(related="product_tmpl_id.state")
 
     def button_draft(self):
         self.state ='draft'
-        
+
     def button_approve(self):
         self.state = 'approve'

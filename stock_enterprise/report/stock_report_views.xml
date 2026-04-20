@@ -12,7 +12,7 @@
                     <filter string="Done Deliveries" name="done_deliveries" domain="[('state', '=', 'done'), ('picking_type_code', '=', 'outgoing')]"/>
                     <filter string="Done Receipts" name="done_receipts" domain="[('state', '=', 'done'), ('picking_type_code', '=', 'incoming')]"/>
                     <separator/>
-                    <filter name="filter_date_done" date="date_done" default_period="this_month"/>
+                    <filter name="filter_date_done" date="date_done" default_period="month"/>
                 </search>
             </field>
         </record>
@@ -41,10 +41,10 @@
         </record>
 
         <record id="stock_report_tree_view" model="ir.ui.view">
-            <field name="name">stock.report.view.tree</field>
+            <field name="name">stock.report.view.list</field>
             <field name="model">stock.report</field>
             <field name="arch" type="xml">
-                <tree create="false" edit="false" delete="false">
+                <list create="false" edit="false" delete="false" duplicate="false">
                     <field name="reference"/>
                     <field name="operation_type_id"/>
                     <field name="product_id"/>
@@ -55,7 +55,7 @@
                     <field name="delay" optional="hide"/>
                     <field name="company_id" groups="base.group_multi_company"/>
                     <field name="state"/>
-                </tree>
+                </list>
             </field>
         </record>
 
@@ -67,7 +67,7 @@
                     <sheet>
                         <group>
                             <group>
-                                <field name="picking_id" attrs="{'invisible': [('picking_id', '=', False)]}"/>
+                                <field name="picking_id" invisible="not picking_id"/>
                                 <field name="product_id"/>
                                 <field name="product_qty"/>
                                 <field name="operation_type_id"/>
@@ -106,7 +106,7 @@
             <field name="res_model">stock.report</field>
             <field name="view_mode">graph,pivot</field>
             <field name="search_view_id" ref="stock_enterprise.stock_report_search_view"/>
-            <field name="domain" eval="[('picking_type_code', '!=', False)]"/>
+            <field name="domain">[('picking_type_code', '!=', False)]</field>
             <field name="context">{
                 'search_default_done_deliveries': 1,
                 'search_default_filter_date_done': 1}</field> <!-- Use context keys for cohort view -->
@@ -122,6 +122,7 @@
             name="Performance"
             parent="stock.menu_warehouse_report"
             action="stock_report_action_performance"
-            sequence="300"/>
+            sequence="300"
+            groups="base.group_no_one"/>
     </data>
 </odoo>

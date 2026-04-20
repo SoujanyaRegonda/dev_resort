@@ -15,14 +15,13 @@ class StockReport(models.Model):
     date_done = fields.Datetime("Transfer Date", readonly=True)
     creation_date = fields.Datetime("Creation Date", readonly=True)
     scheduled_date = fields.Datetime("Expected Date", readonly=True)
-    delay = fields.Float("Delay (Days)", readonly=True, group_operator="avg")
-    cycle_time = fields.Float("Cycle Time (Days)", readonly=True, group_operator="avg")
+    delay = fields.Float("Delay (Days)", readonly=True, aggregator="avg")
+    cycle_time = fields.Float("Cycle Time (Days)", readonly=True, aggregator="avg")
     picking_type_code = fields.Selection([
         ('incoming', 'Vendors'),
         ('outgoing', 'Customers'),
         ('internal', 'Internal')], string="Type", readonly=True)
-    operation_type = fields.Char("Operation Type", readonly=True, translate=True)
-    operation_type_id = fields.Many2one('stock.picking.type', string='Operation', readonly=True)
+    operation_type_id = fields.Many2one('stock.picking.type', string="Operation Type", readonly=True)
     product_id = fields.Many2one('product.product', "Product", readonly=True)
     picking_name = fields.Char("Picking Name", readonly=True)
     reference = fields.Char("Reference", readonly=True)
@@ -42,12 +41,9 @@ class StockReport(models.Model):
     categ_id = fields.Many2one('product.category', 'Product Category', readonly=True)
 
     @api.depends('reference', 'product_id.name')
-    def name_get(self):
-        res = []
+    def _compute_display_name(self):
         for report in self:
-            name = '%s - %s' % (report.reference, report.product_id.display_name)
-            res.append((report.id, name))
-        return res
+            report.display_name = f'{report.reference} - {report.product_id.display_name}'
 
     def _select(self):
         select_str = """
@@ -62,7 +58,6 @@ class StockReport(models.Model):
             sp.delay > 0 as is_late,
             sp.cycle_time as cycle_time,
             spt.code as picking_type_code,
-            spt.name as operation_type,
             spt.id as operation_type_id,
             p.id as product_id,
             sm.reference as reference,
@@ -104,7 +99,7 @@ class StockReport(models.Model):
             INNER JOIN product_product p ON sm.product_id = p.id
             INNER JOIN product_template t ON p.product_tmpl_id = t.id
             INNER JOIN product_category cat ON t.categ_id = cat.id
-            WHERE t.type = 'product'
+            WHERE t.is_storable = true
         """
 
         return from_str
@@ -126,7 +121,6 @@ class StockReport(models.Model):
             sp.delay,
             sp.cycle_time,
             spt.code,
-            spt.name,
             spt.id,
             p.id,
             is_late,

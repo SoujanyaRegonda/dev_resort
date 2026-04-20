@@ -1,36 +1,57 @@
-odoo.define('pos_extension.PaymentScreen', function (require) {
-    'use strict';
+/** @odoo-module **/
 
-    const PaymentScreen = require('point_of_sale.PaymentScreen');
-    const Registries = require('point_of_sale.Registries');
+import { patch } from "@web/core/utils/patch";
+import { _t } from "@web/core/l10n/translation";
+import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment_screen";
+import { onMounted } from "@odoo/owl";
 
-    const PosInvoiceRequired = (PaymentScreen) =>
-        class extends PaymentScreen {
+patch(PaymentScreen.prototype, {
 
-            async _isOrderValid(isForceValidate) {
-                // MUST always return true so popup can be shown later
-                return await super._isOrderValid(isForceValidate);
+    /**
+     * 1. Auto-check the invoice requirement the moment the payment screen loads.
+     */
+    setup() {
+        super.setup(...arguments);
+        onMounted(() => {
+            if (this.currentOrder && !this.currentOrder.is_to_invoice()) {
+                this.currentOrder.set_to_invoice(true);
             }
+        });
+    },
 
-            async _finalizeValidation() {
-                if (!this.currentOrder) {
-                    return false;
-                }
+    /**
+     * 2. Override the CORRECT Odoo 18 method attached to the Invoice checkbox.
+     * This prevents the cashier from unchecking it.
+     */
+    toggleIsToInvoice() {
+        // If it is already set to true, the user is trying to uncheck it. Block it.
+        if (this.currentOrder.is_to_invoice()) {
+            this.dialog.add(AlertDialog, {
+                title: _t('Invoice Mandatory'),
+                body: _t('Invoice generation is mandatory and cannot be disabled.'),
+            });
+        } else {
+            // If it is somehow false, allow the standard toggle to check it.
+            super.toggleIsToInvoice(...arguments);
+        }
+    },
 
-                if (!this.currentOrder.is_to_invoice()) {
-                    await this.showPopup('ErrorPopup', {
-                        title: this.env._t('Invoice Required'),
-                        body: this.env._t(
-                            'Invoice is mandatory before payment.\n\n' +
-                            'Please click the Invoice button to continue.'
-                        ),
-                    });
-                    return false; // BLOCK PAYMENT AFTER POPUP
-                }
+    /**
+     * 3. Final safeguard: Ensure the order is marked for invoice before validation.
+     * This catches any edge cases where the UI lock was somehow bypassed.
+     */
+    async _finalizeValidation() {
+        if (!this.currentOrder) {
+            return false;
+        }
 
-                return await super._finalizeValidation(...arguments);
-            }
-        };
+        // Auto-check invoice if it somehow bypassed the UI locks
+        if (!this.currentOrder.is_to_invoice()) {
+            this.currentOrder.set_to_invoice(true);
+        }
 
-    Registries.Component.extend(PaymentScreen, PosInvoiceRequired);
+        // Proceed with standard payment finalization
+        return await super._finalizeValidation(...arguments);
+    }
 });

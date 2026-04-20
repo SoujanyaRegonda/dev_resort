@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -28,12 +27,30 @@ class AccountPartnerLedger(models.TransientModel):
     _inherit = "account.common.partner.report"
     _description = "Account Partner Ledger"
 
-
     name = fields.Char(string="Partner Ledger Report", default="Partner Ledger Report", required=True, translate=True)
     amount_currency = fields.Boolean("With Currency",
                                      help="It adds the currency column on report if the "
                                           "currency differs from the company currency.")
     reconciled = fields.Boolean('Reconciled Entries')
+
+    # =========================================================================
+    # ODOO 18 FIX: Many2many Relation Overrides
+    # =========================================================================
+    section_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_report_partner_ledger_section_rel",  # Unique name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Sections"
+    )
+
+    section_main_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_report_partner_ledger_main_rel",  # Unique name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Main Sections"
+    )
 
     def _print_report(self, data):
         data = self.pre_print_report(data)

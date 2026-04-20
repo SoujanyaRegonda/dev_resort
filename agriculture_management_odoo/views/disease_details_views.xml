@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="view_disease_details_tree" model="ir.ui.view">
-        <field name="name">disease.details.tree</field>
+        <field name="name">disease.details.list</field>
         <field name="model">disease.details</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="farmer_emp" optional="show"/>
                 <field name="crop_id" optional="show"/>
                 <field name="name" optional="show"/>
                 <field name="location_dest_id" optional="show"/>
                 <field name="request_date" optional="show"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -34,11 +34,7 @@
                     </group>
                     <field name="note" placeholder="Add description for disease"/>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids"/>
-                    <field name="activity_ids"/>
-                    <field name="message_ids"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>

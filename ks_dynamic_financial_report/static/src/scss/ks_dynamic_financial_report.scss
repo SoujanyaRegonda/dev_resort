@@ -869,3 +869,33 @@ $ks_font_family: "Montserrat", sans-serif;
       }
     }
   }
+
+/* ============= Control Panel Header Layout (OWL Fix) =============== */
+.ks_report_header_wrapper {
+  /* Force filter dropdowns to act like plain text links instead of solid buttons */
+  .ks_filter_buttons {
+
+    /* FIX: Separate Zero Accounts and Options which share the same XML parent */
+    #extra_ks_df_informations_dropdown {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .btn-secondary {
+      background-color: transparent !important;
+      border: none !important;
+      color: #4c4c4c !important; /* Standard text color */
+      box-shadow: none !important;
+      font-weight: normal !important; /* Reverted from bold */
+      font-size: 13px !important;
+      padding: 0.25rem 0.5rem;
+
+      &:hover, &:focus, &:active, &[aria-expanded="true"] {
+        background-color: transparent !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+      }
+    }
+  }
+}

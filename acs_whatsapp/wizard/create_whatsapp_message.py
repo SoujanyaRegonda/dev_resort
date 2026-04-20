@@ -46,7 +46,7 @@ class AcsCreateWAMsg(models.TransientModel):
                 self.message = rendered[self.id]
             except Exception as e:
                 raise UserError("Something Went Wrong! Wrong template is selected or template format is not proper.")
-            
+
             self.file_name = self.template_id.body_file_name
 
     @api.onchange('partner_id')

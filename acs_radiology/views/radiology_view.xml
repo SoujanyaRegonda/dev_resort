@@ -3,16 +3,16 @@
 
     <!-- Radiology -->
     <record id="view_acs_radiology_tree" model="ir.ui.view">
-        <field name="name">acs.radiology.tree</field>
+        <field name="name">acs.radiology.list</field>
         <field name="model">acs.radiology</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="description"/>
                 <field name="is_collection_center"/>
                 <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -39,7 +39,7 @@
     <record id="action_acs_radiology" model="ir.actions.act_window">
         <field name="name">Radiology</field>
         <field name="res_model">acs.radiology</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('is_collection_center','=',False)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -51,7 +51,7 @@
     <record id="action_acs_collection_center" model="ir.actions.act_window">
         <field name="name">Collection Center</field>
         <field name="res_model">acs.radiology</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('is_collection_center','=',True)]</field>
         <field name="context">{'default_is_collection_center':True}</field>
         <field name="help" type="html">

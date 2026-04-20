@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -21,7 +20,7 @@
     'description': """
         This Module will add a Page in Patient for managing Vaccine for Paediatrics in HMS. acs hms
     """,
-    'version': '1.0.3',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'website': 'https://www.almightycs.com',
@@ -36,7 +35,7 @@
         'views/vaccination_view.xml',
         'views/menu_item.xml',
         'report/vaccination_report.xml',
-    ], 
+    ],
     'demo': [
         'demo/vaccine_demo.xml'
     ],

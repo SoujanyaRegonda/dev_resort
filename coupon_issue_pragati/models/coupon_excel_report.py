@@ -100,4 +100,3 @@ class CouponExcelReport(models.AbstractModel):
         sheet.write(summary_row + 3, 1, total_value, currency_format)
         sheet.write(summary_row + 4, 0, 'Report Date:', bold)
         sheet.write(summary_row + 4, 1, fields.Date.today(), date_format)
-

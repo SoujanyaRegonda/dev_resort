@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models,_
 from odoo.exceptions import UserError
@@ -13,7 +12,7 @@ class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
 
     acs_invoice_summary_id = fields.Many2one('acs.invoice.summary', string='Invoice Summary')
-    acs_product_category_id = fields.Many2one('product.category', related="product_id.categ_id", store=True, string='Product Category')
+    acs_product_category_id = fields.Many2one('product.category', related="product_id.categ_id", string='Product Category')
 
 class AccountPayment(models.Model):
     _inherit = 'account.payment'

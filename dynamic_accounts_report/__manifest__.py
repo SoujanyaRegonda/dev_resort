@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -22,7 +21,7 @@
 
 {
     'name': 'Dynamic Financial Reports V16',
-    'version': '16.0.2.0.14',
+    'version': "18.0.1.0.0",
     'category': 'Accounting',
     'live_test_url': 'https://www.youtube.com/watch?v=gVQi9q9Rs-E&t=5s',
     'summary': "Odoo 16 Accounting Financial Reports",

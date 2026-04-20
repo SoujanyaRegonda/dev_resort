@@ -14,11 +14,11 @@
                     </group>
                     <group>
                         <field name="template_id"/>
-                        <field name="message" attrs="{'invisible': [('message_type','!=','message')], 'required': [('message_type','=','message')]}"/>
-                        <field name="file" filename="file_name" attrs="{'invisible': [('message_type','!=','file')], 'required': [('message_type','=','file')]}"/>
+                        <field name="message" invisible="message_type != 'message'" required="message_type == 'message'"/>
+                        <field name="file" filename="file_name" invisible="message_type != 'file'" required="message_type == 'file'"/>
                         <field name="file_name" invisible="1"/>
-                        <field name="link" attrs="{'invisible': [('message_type','!=','link')], 'required': [('message_type','=','link')]}"/>
-                        <field name="file_url" attrs="{'invisible': [('message_type','!=','file_url')], 'required': [('message_type','=','file_url')]}"/>
+                        <field name="link" invisible="message_type != 'link'" required="message_type == 'link'"/>
+                        <field name="file_url" invisible="message_type != 'file_url'" required="message_type == 'file_url'"/>
                     </group>
                 </group>
                 <footer>

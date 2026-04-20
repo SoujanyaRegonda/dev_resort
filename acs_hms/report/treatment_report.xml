@@ -136,7 +136,7 @@
             <t t-set="doc" t-value="doc.with_context({'lang':doc.patient_id.lang})"/>
             <div class="page">
                 <style>
-                    .lower-table td 
+                    .lower-table td
                     {
                         padding: 10px;
                         border: 2px;
@@ -172,7 +172,7 @@
 
                         </t>
                         <strong>Gender :-</strong><span t-field="doc.gender"/><br/>
-  
+
                         <t t-if="doc.diagnosis_id">
                             <strong>Diagnosis :-</strong><span t-field="doc.diagnosis_id"/><br/>
                         </t>
@@ -187,7 +187,7 @@
                         </t>
                         <!-- <strong>Phone :-</strong><span t-field="doc.phone"/><br/> -->
                         <strong>Code :-</strong><span t-field="doc.code"/><br/>
-                        
+
                     </div>
                 </div>
                 <div style="border: 1px solid black;" class="mt8 mb16"/><br/>
@@ -197,15 +197,15 @@
                     I here by consent self / above mentioned details are correct.
                 </div>
                 <br/><br/>
-                
+
                 <div class="patient-details">
                     <strong> Name of the Therapy : </strong>
                     <t t-foreach="doc.patient_procedure_ids" t-as="line">
                         <t t-esc="line.product_id.name"/><t t-unless="line == doc.patient_procedure_ids[-1]">, </t>
-                    </t>   
+                    </t>
                 </div><br/><br/>
                 <div>
-                    
+
                     <p> I Authorise the therapists at SPARSH to perform the self choosen massage and any other therapy at my own well.</p>
                     <p>   I Recognise certain potential risk and benifs to procedures I am receiving as they were designed.</p>
                     <p><span style="font-weight:bold;text-decoration:underline;">  POTENTIAL RISK:-</span><strong> Pain, Discomfort, Blisters, Minor burns, Nausea, Vomiting, Fever, Dizziness.</strong></p>
@@ -214,17 +214,17 @@
                         authorise and consent to therapy.</p>
                     <p>  I ere by state I have read, understand and agree to abide of above policies. I authorise the therapist to perform therapy.</p>
                     <p>  I am in a agreement with and will abide by the SPARSH informed consent for therapy and general guidelines, Terms.</p>
-                    
+
                 </div>
                 <div>
-                    
+
                     <strong>Therpist :-</strong><span t-field="line.therapist_id"/>
                     <br/>
                 </div> <br/><br/>
-                
+
                 <div>
                     <table class="lower-table" >
-                   
+
                         <tr>
                             <td class ="td-style" >
                                 <t t-if="doc.physician_id">
@@ -247,7 +247,7 @@
                             <td class = "td-style">
                                 <strong> Date and Time</strong><br/>
                             </td>
-                            
+
                         </tr> -->
                         <tr>
                             <td class = "td-style">
@@ -276,7 +276,7 @@
                             <td class = "td-style">
                                 <strong> Date and Time</strong><br/>
                             </td>
-                            
+
                         </tr> -->
                         <tr>
                             <td class = "td-style">
@@ -287,7 +287,7 @@
                         </tr>
                     </table>
                 </div>
-                
+
 
             </div>
         </t>

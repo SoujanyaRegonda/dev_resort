@@ -1,31 +1,25 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, Command, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 
-from collections import defaultdict
-
 
 class ApprovalRequest(models.Model):
     _name = 'approval.request'
     _description = 'Approval Request'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ['mail.thread.main.attachment', 'mail.activity.mixin']
     _order = 'name'
     _mail_post_access = 'read'
 
     _check_company_auto = True
-
-    @api.model
-    def _read_group_request_status(self, stages, domain, order):
-        request_status_list = dict(self._fields['request_status'].selection).keys()
-        return request_status_list
 
     name = fields.Char(string="Approval Subject", tracking=True)
     category_id = fields.Many2one('approval.category', string="Category", required=True)
     category_image = fields.Binary(related='category_id.image')
     approver_ids = fields.One2many('approval.approver', 'request_id', string="Approvers", check_company=True,
         compute='_compute_approver_ids', store=True, readonly=False)
+    user_ids = fields.Many2many('res.users', string="Users",
+        compute='_compute_user_ids', readonly=True)
     company_id = fields.Many2one(
         string='Company', related='category_id.company_id',
         store=True, readonly=True, index=True)
@@ -44,21 +38,23 @@ class ApprovalRequest(models.Model):
         ('pending', 'Submitted'),
         ('approved', 'Approved'),
         ('refused', 'Refused'),
-        ('cancel', 'Cancel'),
+        ('cancel', 'Canceled'),
     ], default="new", compute="_compute_request_status",
-        store=True, tracking=True,
-        group_expand='_read_group_request_status')
+        store=True, index=True, tracking=True,
+        group_expand=True)
     request_owner_id = fields.Many2one('res.users', string="Request Owner",
-        check_company=True, domain="[('company_ids', 'in', company_id)]")
+        check_company=True, domain="[('company_ids', 'in', company_id)]",
+        default=lambda self: self.env.user)
     user_status = fields.Selection([
         ('new', 'New'),
         ('pending', 'To Approve'),
         ('waiting', 'Waiting'),
         ('approved', 'Approved'),
         ('refused', 'Refused'),
-        ('cancel', 'Cancel')], compute="_compute_user_status")
+        ('cancel', 'Canceled')], compute="_compute_user_status")
     has_access_to_request = fields.Boolean(string="Has Access To Request", compute="_compute_has_access_to_request")
     change_request_owner = fields.Boolean(string='Can Change Request Owner', compute='_compute_has_access_to_request')
+    attachment_ids = fields.One2many(comodel_name='ir.attachment', inverse_name='res_id', domain=[('res_model', '=', 'approval.request')], string='Attachments')
     attachment_number = fields.Integer('Number of Attachments', compute='_compute_attachment_number')
     product_line_ids = fields.One2many('approval.product.line', 'approval_request_id', check_company=True)
 
@@ -77,6 +73,11 @@ class ApprovalRequest(models.Model):
     approver_sequence = fields.Boolean(related="category_id.approver_sequence")
     automated_sequence = fields.Boolean(related="category_id.automated_sequence")
 
+    @api.depends('approver_ids')
+    def _compute_user_ids(self):
+        for request in self:
+            request.user_ids = request.approver_ids.user_id
+
     @api.depends('request_owner_id')
     @api.depends_context('uid')
     def _compute_has_access_to_request(self):
@@ -87,8 +88,8 @@ class ApprovalRequest(models.Model):
 
     def _compute_attachment_number(self):
         domain = [('res_model', '=', 'approval.request'), ('res_id', 'in', self.ids)]
-        attachment_data = self.env['ir.attachment']._read_group(domain, ['res_id'], ['res_id'])
-        attachment = dict((data['res_id'], data['res_id_count']) for data in attachment_data)
+        attachment_data = self.env['ir.attachment']._read_group(domain, ['res_id'], ['__count'])
+        attachment = dict(attachment_data)
         for request in self:
             request.attachment_number = attachment.get(request.id, 0)
 
@@ -104,7 +105,10 @@ class ApprovalRequest(models.Model):
             category = 'category_id' in vals and self.env['approval.category'].browse(vals['category_id'])
             if category and category.automated_sequence:
                 vals['name'] = category.sequence_id.next_by_id()
-        return super().create(vals_list)
+        created_requests = super().create(vals_list)
+        for request in created_requests:
+            request.message_subscribe(partner_ids=request.request_owner_id.partner_id.ids)
+        return created_requests
 
     @api.ondelete(at_uninstall=False)
     def unlink_attachments(self):
@@ -130,7 +134,7 @@ class ApprovalRequest(models.Model):
         # make sure that the manager is present in the list if he is required
         self.ensure_one()
         if self.category_id.manager_approval == 'required':
-            employee = self.env['hr.employee'].search([('user_id', '=', self.request_owner_id.id)], limit=1)
+            employee = self.env['hr.employee'].search([('user_id', '=', self.request_owner_id.id), ('company_id', '=', self.company_id.id)], limit=1)
             if not employee.parent_id:
                 raise UserError(_('This request needs to be approved by your manager. There is no manager linked to your employee profile.'))
             if not employee.parent_id.user_id:
@@ -198,6 +202,21 @@ class ApprovalRequest(models.Model):
                 lambda approver: approver.user_id == self.env.user
             )
         approver.write({'status': 'approved'})
+        # Send approval accepted message
+        for approval in self:
+            if approval.request_owner_id.partner_id:
+                body = _("The request created on %(create_date)s by %(request_owner)s has been accepted.",
+                         create_date=approval.create_date.date(),
+                         request_owner=approval.request_owner_id.name)
+                subject = _("The request %(request_name)s for %(request_owner)s has been accepted",
+                            request_name=approval.name,
+                            request_owner=approval.request_owner_id.name)
+                approval.message_notify(
+                    body=body,
+                    subject=subject,
+                    partner_ids=approval.request_owner_id.partner_id.ids,
+                )
+
         self.sudo()._update_next_approvers('pending', approver, only_next_approver=True)
         self.sudo()._get_user_approval_activities(user=self.env.user).action_feedback()
 
@@ -207,6 +226,22 @@ class ApprovalRequest(models.Model):
                 lambda approver: approver.user_id == self.env.user
             )
         approver.write({'status': 'refused'})
+
+        # Send approval refused message
+        for approval in self:
+            if approval.request_owner_id.partner_id:
+                body = _("The request created on %(create_date)s by %(request_owner)s has been refused.",
+                         create_date=approval.create_date.date(),
+                         request_owner=approval.request_owner_id.name)
+                subject = _("The request %(request_name)s for %(request_owner)s has been refused",
+                            request_name=approval.name,
+                            request_owner=approval.request_owner_id.name)
+                approval.message_notify(
+                    body=body,
+                    subject=subject,
+                    partner_ids=approval.request_owner_id.partner_id.ids,
+                )
+
         self.sudo()._update_next_approvers('refused', approver, only_next_approver=False, cancel_activities=True)
         self.sudo()._get_user_approval_activities(user=self.env.user).action_feedback()
 
@@ -254,42 +289,69 @@ class ApprovalRequest(models.Model):
 
         self.filtered_domain([('request_status', 'in', ['approved', 'refused', 'cancel'])])._cancel_activities()
 
+    @api.model
+    def _update_approver_vals(self, approver_id_vals, approver, new_required, new_sequence):
+        if approver.required != new_required or approver.sequence != new_sequence:
+            approver_id_vals.append(Command.update(approver.id, {'required': new_required, 'sequence': new_sequence}))
+
+    @api.model
+    def _create_or_update_approver(self, user_id, users_to_approver, approver_id_vals, required, sequence):
+        if user_id not in users_to_approver.keys():
+            approver_id_vals.append(Command.create({
+                'user_id': user_id,
+                'status': 'new',
+                'required': required,
+                'sequence': sequence,
+            }))
+        else:
+            current_approver = users_to_approver.pop(user_id)
+            self._update_approver_vals(approver_id_vals, current_approver, required, sequence)
+
     @api.depends('category_id', 'request_owner_id')
     def _compute_approver_ids(self):
         for request in self:
-            #Don't remove manually added approvers
-            users_to_approver = defaultdict(lambda: self.env['approval.approver'])
+            users_to_approver = {}
             for approver in request.approver_ids:
-                users_to_approver[approver.user_id.id] |= approver
-            users_to_category_approver = defaultdict(lambda: self.env['approval.category.approver'])
+                users_to_approver[approver.user_id.id] = approver
+
+            users_to_category_approver = {}
             for approver in request.category_id.approver_ids:
-                users_to_category_approver[approver.user_id.id] |= approver
-            new_users = request.category_id.user_ids
-            manager_user = 0
+                users_to_category_approver[approver.user_id.id] = approver
+
+            approver_id_vals = []
+
             if request.category_id.manager_approval:
                 employee = self.env['hr.employee'].search([('user_id', '=', request.request_owner_id.id)], limit=1)
                 if employee.parent_id.user_id:
-                    new_users |= employee.parent_id.user_id
-                    manager_user = employee.parent_id.user_id.id
-            approver_id_vals = []
-            for user in new_users:
-                # Force require on the manager if he is explicitely in the list
-                required = users_to_category_approver[user.id].required or (request.category_id.manager_approval == 'required' if manager_user == user.id else False)
-                current_approver = users_to_approver[user.id]
-                if current_approver and current_approver.required != required:
-                    approver_id_vals.append(Command.update(current_approver.id, {'required': required}))
-                elif not current_approver:
-                    sequence = (users_to_category_approver[user.id].sequence or 1000) if request.approver_sequence else 10
-                    approver_id_vals.append(Command.create({
-                        'user_id': user.id,
-                        'status': 'new',
-                        'required': required,
-                        'sequence': sequence,
-                    }))
+                    manager_user_id = employee.parent_id.user_id.id
+                    manager_required = request.category_id.manager_approval == 'required'
+                    # We set the manager sequence to be lower than all others (9) so they are the first to approve.
+                    self._create_or_update_approver(manager_user_id, users_to_approver, approver_id_vals, manager_required, 9)
+                    if manager_user_id in users_to_category_approver.keys():
+                        users_to_category_approver.pop(manager_user_id)
+
+            for user_id in users_to_category_approver:
+                self._create_or_update_approver(user_id, users_to_approver, approver_id_vals,
+                                                users_to_category_approver[user_id].required,
+                                                users_to_category_approver[user_id].sequence)
+
+            for current_approver in users_to_approver.values():
+                # Reset sequence and required for the remaining approvers that are no (longer) part of the category approvers or managers.
+                # Set the sequence of these manually added approvers to 1000, so that they always appear after the category approvers.
+                self._update_approver_vals(approver_id_vals, current_approver, False, 1000)
+
             request.update({'approver_ids': approver_id_vals})
 
     def write(self, vals):
+        if 'request_owner_id' in vals:
+            for approval in self:
+                approval.message_unsubscribe(partner_ids=approval.request_owner_id.partner_id.ids)
+
         res = super().write(vals)
+
+        if 'request_owner_id' in vals:
+            for approval in self:
+                approval.message_subscribe(partner_ids=approval.request_owner_id.partner_id.ids)
 
         if 'approver_ids' in vals:
             to_resequence = self.filtered_domain([('approver_sequence', '=', True), ('request_status', '=', 'pending')])
@@ -301,6 +363,12 @@ class ApprovalRequest(models.Model):
                         approver[0]._create_activity()
 
         return res
+
+    def _track_subtype(self, init_values):
+        self.ensure_one()
+        if 'request_status' in init_values:
+            return self.env.ref('approvals.mt_approval_request_status')
+        return super()._track_subtype(init_values)
 
     @api.constrains('approver_ids')
     def _check_approver_ids(self):
@@ -317,7 +385,7 @@ class ApprovalApprover(models.Model):
     _check_company_auto = True
 
     sequence = fields.Integer('Sequence', default=10)
-    user_id = fields.Many2one('res.users', string="User", required=True, check_company=True, domain="[('id', 'not in', existing_request_user_ids)]")
+    user_id = fields.Many2one('res.users', string="User", required=True, check_company=True, domain="['|', ('id', 'not in', existing_request_user_ids), ('id', '=', user_id)]")
     existing_request_user_ids = fields.Many2many('res.users', compute='_compute_existing_request_user_ids')
     status = fields.Selection([
         ('new', 'New'),
@@ -334,6 +402,7 @@ class ApprovalApprover(models.Model):
     required = fields.Boolean(default=False, readonly=True)
     category_approver = fields.Boolean(compute='_compute_category_approver')
     can_edit = fields.Boolean(compute='_compute_can_edit')
+    can_edit_user_id = fields.Boolean(compute='_compute_can_edit', help="Simple users should not be able to remove themselves as approvers because they will lose access to the record if they misclick.")
 
     def action_approve(self):
         self.request_id.action_approve(self)
@@ -365,3 +434,4 @@ class ApprovalApprover(models.Model):
         is_user = self.env.user.has_group('approvals.group_approval_user')
         for approval in self:
             approval.can_edit = not approval.user_id or not approval.category_approver or is_user
+            approval.can_edit_user_id = is_user or approval.request_id.request_owner_id == self.env.user or not approval.user_id

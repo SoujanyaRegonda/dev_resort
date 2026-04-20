@@ -6,5 +6,3 @@ class MemberShip(models.Model):
     _rec_name = 'membership_name'
 
     membership_name = fields.Char(string="Membership Name")
-    
-    

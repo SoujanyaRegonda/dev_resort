@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <record id="patient_radiology_test_request_form" model="ir.ui.view">
@@ -7,53 +7,74 @@
         <field name="arch" type="xml">
             <form string="Radiology Requests">
                 <header>
-                    <button name="button_requested" states="draft" string="Submit Request" class="oe_highlight" type="object"/>
-                    <button name="button_accept" states="requested" string="Accept" type="object" class="oe_highlight" groups="acs_radiology.group_hms_radiology_user"/>
-                    <button name="button_in_progress" states="accepted" string="In Progress" class="oe_highlight" type="object" groups="acs_radiology.group_hms_radiology_user"/>
-                    <button name="button_done" states="in_progress" string="Done" class="oe_highlight" type="object" groups="acs_radiology.group_hms_radiology_user"/>
-                    <button name="create_invoice" string="Create Invoice" attrs="{'invisible': ['|','|','|',('state', 'in', ['cancel','to_invoice']),('invoice_exempt', '=', True),('invoice_id', '!=', False),('acs_radiology_invoice_policy','!=','any_time')]}" type="object" class="oe_highlight" groups="account.group_account_invoice"/>
-                    <button name="create_invoice" string="Create Invoice" attrs="{'invisible': ['|','|','|',('state', '!=', 'requested'),('invoice_exempt', '=', True),('invoice_id', '!=', False),('acs_radiology_invoice_policy','!=','in_advance')]}" type="object" class="oe_highlight" groups="account.group_account_invoice"/>
-                    <button name="create_invoice" string="Create Invoice" attrs="{'invisible': ['|','|',('state', '!=', 'to_invoice'),('invoice_exempt', '=', True),('invoice_id', '!=', False)]}" type="object" class="oe_highlight" groups="account.group_account_invoice"/>
-                    <button name="button_cancel" states="requested,accepted,in_progress" string="Cancel" type="object" groups="acs_radiology.group_hms_radiology_user"/>
-                    <button name="button_draft" states="cancel" string="Reset To Draft" type="object" groups="acs_radiology.group_hms_radiology_user"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,requested,accepted,in_progress,done"/>
+                    <button name="button_requested" invisible="state != 'draft'" string="Submit Request"
+                            class="oe_highlight" type="object"/>
+                    <button name="button_accept" invisible="state != 'requested'" string="Accept" type="object"
+                            class="oe_highlight" groups="acs_radiology.group_hms_radiology_user"/>
+                    <button name="button_in_progress" invisible="state != 'accepted'" string="In Progress"
+                            class="oe_highlight" type="object" groups="acs_radiology.group_hms_radiology_user"/>
+                    <button name="button_done" invisible="state != 'in_progress'" string="Done" class="oe_highlight"
+                            type="object" groups="acs_radiology.group_hms_radiology_user"/>
+
+                    <button name="create_invoice" string="Create Invoice" type="object" class="oe_highlight"
+                            groups="account.group_account_invoice"
+                            invisible="state in ['cancel', 'to_invoice'] or invoice_exempt or invoice_id or acs_radiology_invoice_policy != 'any_time'"/>
+                    <button name="create_invoice" string="Create Invoice" type="object" class="oe_highlight"
+                            groups="account.group_account_invoice"
+                            invisible="state != 'requested' or invoice_exempt or invoice_id or acs_radiology_invoice_policy != 'in_advance'"/>
+                    <button name="create_invoice" string="Create Invoice" type="object" class="oe_highlight"
+                            groups="account.group_account_invoice"
+                            invisible="state != 'to_invoice' or invoice_exempt or invoice_id"/>
+
+                    <button name="button_cancel" invisible="state not in ['requested','accepted','in_progress']"
+                            string="Cancel" type="object" groups="acs_radiology.group_hms_radiology_user"/>
+                    <button name="button_draft" invisible="state != 'cancel'" string="Reset To Draft" type="object"
+                            groups="acs_radiology.group_hms_radiology_user"/>
+
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,requested,accepted,in_progress,done"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button type="object" class="oe_stat_button" icon="fa-money" name="view_invoice" groups="account.group_account_invoice" attrs="{'invisible': [('invoice_id', '=', False)]}">
+                        <button type="object" class="oe_stat_button" icon="fa-money" name="view_invoice"
+                                groups="account.group_account_invoice" invisible="not invoice_id">
                             <field string="Invoices" name="invoice_count" widget="statinfo"/>
                         </button>
-                        <button name="action_view_test_results" string="Test Results" class="oe_stat_button" icon="fa-flask" type="object" attrs="{'invisible': [('state', 'not in', ['in_progress','to_invoice','done'])]}"/>
+                        <button name="action_view_test_results" string="Test Results" class="oe_stat_button"
+                                icon="fa-flask" type="object"
+                                invisible="state not in ['in_progress', 'to_invoice', 'done']"/>
                     </div>
                     <h1>
                         <field name="name" class="oe_inline"/>
                     </h1>
                     <group>
                         <group>
-                            <field name="patient_id"/>
+                            <field name="patient_id" readonly="state not in ['draft', 'to_invoice']"/>
                             <field name="patient_age"/>
-                            <field name="date"/>
-                            <field name="physician_id"/>
-                            <field name="radiology_group_id"/>
-                            <field name="is_group_request"/>
-                            <field name="group_patient_ids" widget="many2many_tags" attrs="{'invisible': [('is_group_request','=',False)], 'required': [('is_group_request','=',True)]}"/>
-                        </group>
-                        <group>
+                            <field name="date" readonly="state not in ['draft', 'to_invoice']"/>
+                            <field name="physician_id" readonly="state not in ['draft', 'to_invoice']"/>
+                            <field name="radiology_group_id" readonly="state not in ['draft', 'to_invoice']"/>
+                            <field name="is_group_request" readonly="state not in ['draft', 'to_invoice']"/>
+                            <field name="group_patient_ids" widget="many2many_tags"
+                                   invisible="not is_group_request"
+                                   required="is_group_request"
+                                   readonly="state not in ['draft', 'to_invoice']"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Lines" name="lines">
                             <group>
-                                <field name="line_ids" nolabel="1" colspan="2" >
-                                    <tree string="Lines" editable="bottom">
+                                <field name="line_ids" nolabel="1" colspan="2"
+                                       readonly="state not in ['draft', 'to_invoice']">
+                                    <list editable="bottom">
                                         <field name="test_id" string="Test"/>
                                         <field name="acs_tat" optional="show"/>
-                                        <field name="sale_price" force_save="1" attrs="{'readonly': [('is_manager','=',False)]}"/>
-                                        <field name="quantity" attrs="{'column_invisible': ([('parent.is_group_request','=', False)])}"/>
+                                        <field name="sale_price" force_save="1" readonly="not is_manager"/>
+                                        <field name="quantity" column_invisible="not parent.is_group_request"/>
                                         <field name="instruction"/>
-                                        <field name="amount_total"  attrs="{'column_invisible': ([('parent.is_group_request','=', False)])}"/>
+                                        <field name="amount_total" column_invisible="not parent.is_group_request"/>
                                         <field name="is_manager" invisible="1"/>
-                                    </tree>
+                                    </list>
                                 </field>
                                 <group class="oe_subtotal_footer oe_right">
                                     <field name="total_price"/>
@@ -64,33 +85,38 @@
                             <group>
                                 <group>
                                     <label for="invoice_exempt"/>
-                                    <div name='invoice_exemption'>
-                                        <field name='invoice_exempt' class="oe_inline" nolabel="1"/>
-                                        <button name="acs_apply_invoice_exemption" string="Apply/Remove" type="object" class="oe_inline fa fa-arrow-right oe_link" attrs="{'invisible': [('invoice_id','!=', False)]}" groups="acs_hms_base.group_acs_invoice_exemption"/>
+                                    <div name="invoice_exemption">
+                                        <field name="invoice_exempt" class="oe_inline" nolabel="1"/>
+                                        <button name="acs_apply_invoice_exemption" string="Apply/Remove" type="object"
+                                                class="oe_inline fa fa-arrow-right oe_link"
+                                                groups="acs_hms_base.group_acs_invoice_exemption"
+                                                invisible="invoice_id"/>
                                     </div>
                                     <field name="invoice_id" invisible="1"/>
+                                    <field name="radiology_bill_id" readonly="state not in ['draft', 'to_invoice']"/>
                                 </group>
                                 <group>
                                     <field name="acs_radiology_invoice_policy" invisible="1"/>
-                                    <field name="payment_state" invisible="1"/>                    
-                                    <label for="pricelist_id" groups="product.group_product_pricelist" />
-                                    <div name='pricelist_id' groups="product.group_product_pricelist" >
-                                        <field name="pricelist_id" options="{'no_open':True, 'no_create': True}" class="oe_inline"/>
-                                        <button name="acs_update_price" string="Update Price" type="object" class="oe_inline fa fa-arrow-right oe_link" attrs="{'invisible': [('pricelist_id','=', False)]}"/>
+                                    <field name="payment_state" invisible="1"/>
+                                    <label for="pricelist_id" groups="product.group_product_pricelist"/>
+                                    <div name="pricelist_id" groups="product.group_product_pricelist">
+                                        <field name="pricelist_id" options="{'no_open':True, 'no_create': True}"
+                                               class="oe_inline" readonly="state not in ['draft', 'to_invoice']"/>
+                                        <button name="acs_update_price" string="Update Price" type="object"
+                                                class="oe_inline fa fa-arrow-right oe_link"
+                                                invisible="not pricelist_id or state not in ['draft', 'to_invoice']"/>
                                     </div>
-                                    <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
-                                    <field name="company_id" invisible="1"/>
+                                    <field name="company_id" groups="base.group_multi_company"
+                                           options="{'no_create': True}"
+                                           readonly="state not in ['draft', 'to_invoice']"/>
                                 </group>
                             </group>
                         </page>
                     </notebook>
-                    <field name="notes" placeholder="Notes" nolabel="1" colspan="2"/>
+                    <field name="notes" placeholder="Notes" nolabel="1" colspan="2"
+                           readonly="state not in ['draft', 'to_invoice']"/>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -99,15 +125,18 @@
         <field name="name">Test Requests</field>
         <field name="model">acs.radiology.request</field>
         <field name="arch" type="xml">
-            <tree string="Test Requests" decoration-info="state=='draft'" decoration-muted="state=='cancel'" decoration-danger="state=='waiting'" name="request_tree">
+            <list decoration-info="state=='draft'" decoration-muted="state=='cancel'"
+                  decoration-danger="state=='waiting'" name="request_tree">
                 <field name="name"/>
                 <field name="patient_id"/>
                 <field name="date"/>
                 <field name="physician_id"/>
                 <field name="activity_ids" widget="list_activity" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company"/>
-                <field name="state" string="Status" decoration-info="state=='draft'" decoration-danger="state=='cancel'" decoration-success="state=='done'" decoration-primary="state=='in_progress'" decoration-warning="state=='requested'" decoration-it="state=='accepted'" widget="badge"/>
-            </tree>
+                <field name="state" string="Status" decoration-info="state=='draft'" decoration-danger="state=='cancel'"
+                       decoration-success="state=='done'" decoration-primary="state=='in_progress'"
+                       decoration-warning="state=='requested'" decoration-it="state=='accepted'" widget="badge"/>
+            </list>
         </field>
     </record>
 
@@ -123,8 +152,10 @@
                 <filter name="done" string="Done" domain="[('state','=','done')]"/>
                 <filter name="invoiced" string="Invoiced" domain="[('state','=','invoiced')]"/>
                 <filter name="invoice_exempt" string="Invoice Exempt" domain="[('state','=','invoice_exempt')]"/>
-                <filter name="today" string="Today's Investigation" domain="[('date','&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0))), ('date','&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)))]"/>
-                <filter name="tomorrow" string="Tomorrow's Investigation" domain="[('date','&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0))+relativedelta(days=1)), ('date','&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59))+relativedelta(days=1))]"/>
+                <filter name="today" string="Today's Investigation"
+                        domain="[('date','&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0))), ('date','&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)))]"/>
+                <filter name="tomorrow" string="Tomorrow's Investigation"
+                        domain="[('date','&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0))+relativedelta(days=1)), ('date','&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59))+relativedelta(days=1))]"/>
                 <separator/>
                 <group expand="0" string="Group By">
                     <filter name="group_by_patient_id" string="Patient" context="{'group_by':'patient_id'}"/>
@@ -166,7 +197,7 @@
         <field name="name">Radiology Requests</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">acs.radiology.request</field>
-        <field name="view_mode">tree,form,calendar,pivot</field>
+        <field name="view_mode">list,form,calendar,pivot</field>
         <field name="context">{'search_default_today': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -180,12 +211,12 @@
 
     <!-- Radiology Request Group -->
     <record id="view_radiology_group_tree" model="ir.ui.view">
-        <field name="name">radiology.group.tree</field>
+        <field name="name">radiology.group.list</field>
         <field name="model">radiology.group</field>
         <field name="arch" type="xml">
-            <tree string="Line">
+            <list>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -204,12 +235,12 @@
                     <group>
                     </group>
                     <field name="line_ids">
-                        <tree string="Lines" editable="bottom">
+                        <list editable="bottom">
                             <field name="test_id" string="Test"/>
                             <field name="acs_tat" optional="show"/>
                             <field name="sale_price"/>
                             <field name="instruction"/>
-                        </tree>
+                        </list>
                     </field>
                 </sheet>
             </form>
@@ -220,7 +251,7 @@
         <field name="name">Radiology Group</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">radiology.group</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found

@@ -5,6 +5,7 @@ from odoo.tests import Form
 
 from .test_common import TestQualityMrpCommon
 
+
 class TestQualityCheck(TestQualityMrpCommon):
 
     def test_00_production_quality_check(self):
@@ -36,13 +37,14 @@ class TestQualityCheck(TestQualityMrpCommon):
         mo_form = Form(self.mrp_production_qc_test1)
         mo_form.qty_producing = self.mrp_production_qc_test1.product_qty - 1
         mo_form.lot_producing_id = self.lot_product_27_0
-        details_operation_form = Form(self.mrp_production_qc_test1.move_raw_ids[0], view=self.env.ref('stock.view_stock_move_operations'))
-        with details_operation_form.move_line_ids.new() as ml:
-            ml.qty_done = self.mrp_production_qc_test1.product_qty - 1
-            ml.lot_id = self.lot_product_product_drawer_drawer_0
-        details_operation_form.save()
+        for move in self.mrp_production_qc_test1.move_raw_ids:
+            details_operation_form = Form(move, view=self.env.ref('stock.view_stock_move_operations'))
+            with details_operation_form.move_line_ids.edit(0) as ml:
+                ml.lot_id = self.lot_product_product_drawer_drawer_0 if ml.product_id == self.product_product_drawer_drawer else self.lot_product_product_drawer_case_0
+            details_operation_form.save()
 
         self.mrp_production_qc_test1 = mo_form.save()
+        self.mrp_production_qc_test1.move_raw_ids[0].picked = True
         # Check Quality Check for Production is created and check it's state is 'none'.
         self.assertEqual(len(self.mrp_production_qc_test1.check_ids), 1)
         self.assertEqual(self.mrp_production_qc_test1.check_ids.quality_state, 'none')
@@ -61,61 +63,6 @@ class TestQualityCheck(TestQualityMrpCommon):
         self.assertEqual(self.mrp_production_qc_test1.check_ids.quality_state, 'pass')
         # Check that the Quality Check was created on the backorder
         self.assertEqual(len(self.mrp_production_qc_test1.procurement_group_id.mrp_production_ids[-1].check_ids), 1)
-
-    def test_01_production_quality_check_product(self):
-        """ Test quality check on production order with type move_line for tracked and non-tracked manufactured product
-        """
-
-        product_without_tracking = self.env['product.product'].create({
-            'name': 'Product not tracked',
-            'type': 'product',
-            'tracking': 'none',
-        })
-
-        # Create Quality Point for product Drawer with Manufacturing Operation Type.
-        self.env['quality.point'].create({
-            'product_ids': [self.product_id],
-            'picking_type_ids': [self.picking_type_id],
-            'measure_on': 'move_line',
-            'is_lot_tested_fractionally': True,
-            'testing_percentage_within_lot': 50,
-        })
-        # Create Quality Point for component Drawer Case Black with Manufacturing Operation Type.
-        self.env['quality.point'].create({
-            'product_ids': [self.product.bom_ids.bom_line_ids[0].product_id.id],
-            'picking_type_ids': [self.picking_type_id],
-            'measure_on': 'move_line',
-        })
-        # Create Quality Point for all products with Manufacturing Operation Type.
-        # This should apply for all products but not to the components of a MO
-        self.env['quality.point'].create({
-            'picking_type_ids': [self.picking_type_id],
-            'measure_on': 'move_line',
-        })
-
-        # Create Production Order of Drawer to produce 5.0 Unit.
-        production_form = Form(self.env['mrp.production'])
-        production_form.product_id = self.product
-        production_form.product_qty = 5.0
-        production = production_form.save()
-        production.action_confirm()
-        production.qty_producing = 4.0
-        production.action_generate_serial()
-
-        # Check that the Quality Check were created and has correct values
-        self.assertEqual(len(production.move_raw_ids[0].move_line_ids.check_ids), 1)
-        self.assertEqual(len(production.check_ids), 3)
-        self.assertEqual(production.check_ids.filtered(lambda qc: qc.product_id == production.product_id)[0].qty_to_test, 2)
-
-        # Create Production Order of non-tracked product
-        production2_form = Form(self.env['mrp.production'])
-        production2_form.product_id = product_without_tracking
-        production2 = production2_form.save()
-        production2.action_confirm()
-        production2.qty_producing = 1.0
-
-        # Check that the Quality Check was created
-        self.assertEqual(len(production2.check_ids), 1)
 
     def test_02_quality_check_scrapped(self):
         """
@@ -172,11 +119,12 @@ class TestQualityCheck(TestQualityMrpCommon):
         production.check_ids.do_pass()
         production.qty_producing = 3.0
         production.lot_producing_id = self.lot_product_27_0
-        details_operation_form = Form(production.move_raw_ids[1], view=self.env.ref('stock.view_stock_move_operations'))
-        with details_operation_form.move_line_ids.new() as ml:
-            ml.qty_done = 3.0
-            ml.lot_id = self.lot_product_product_drawer_case_0
-        details_operation_form.save()
+        for move in production.move_raw_ids:
+            details_operation_form = Form(move, view=self.env.ref('stock.view_stock_move_operations'))
+            with details_operation_form.move_line_ids.edit(0) as ml:
+                ml.lot_id = self.lot_product_product_drawer_drawer_0 if ml.product_id == self.product_product_drawer_drawer else self.lot_product_product_drawer_case_0
+            details_operation_form.save()
+        production.move_raw_ids[1].picked = True
         action = production.button_mark_done()
         consumption_warning = Form(self.env['mrp.consumption.warning'].with_context(**action['context']))
         action = consumption_warning.save().action_confirm()
@@ -194,16 +142,16 @@ class TestQualityCheck(TestQualityMrpCommon):
         # Set up Products
         product_to_build = self.env['product.product'].create({
             'name': 'Young Tom',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'serial',
         })
         product_to_use_1 = self.env['product.product'].create({
             'name': 'Botox',
-            'type': 'product',
+            'is_storable': True,
         })
         product_to_use_2 = self.env['product.product'].create({
             'name': 'Old Tom',
-            'type': 'product',
+            'is_storable': True,
         })
         bom_1 = self.env['mrp.bom'].create({
             'product_id': product_to_build.id,
@@ -237,20 +185,17 @@ class TestQualityCheck(TestQualityMrpCommon):
                 'location_id': mo.location_src_id.id,
             })._apply_inventory()
         mo.action_assign()
-        action = mo.action_serial_mass_produce_wizard()
-        wizard = Form(self.env['stock.assign.serial'].with_context(**action['context']))
-        wizard.next_serial_number = "sn#1"
-        wizard.next_serial_count = mo.product_qty - 1
-        action = wizard.save().generate_serial_numbers_production()
-
         # 'Pass' Quality Checks of production order.
         self.assertEqual(len(mo.check_ids), 1)
         mo.check_ids.do_pass()
 
-        # Reload the wizard to create backorder (applying generated serial numbers)
-        wizard = Form(self.env['stock.assign.serial'].browse(action['res_id']))
-        wizard.save().create_backorder()
-
+        action = mo.action_mass_produce()
+        wizard = Form(self.env['mrp.batch.produce'].with_context(**action['context']))
+        wizard.lot_name = "sn#1"
+        wizard.lot_qty = mo.product_qty - 1
+        wizard = wizard.save()
+        wizard.action_generate_production_text()
+        wizard.action_prepare()
         # Last MO in sequence is the backorder
         bo = mo.procurement_group_id.mrp_production_ids[-1]
         self.assertEqual(len(bo.check_ids), 1)
@@ -278,13 +223,14 @@ class TestQualityCheck(TestQualityMrpCommon):
         mo_form = Form(self.mrp_production_qc_test1)
         mo_form.qty_producing = self.mrp_production_qc_test1.product_qty
         mo_form.lot_producing_id = self.lot_product_27_0
-        details_operation_form = Form(self.mrp_production_qc_test1.move_raw_ids[0], view=self.env.ref('stock.view_stock_move_operations'))
-        with details_operation_form.move_line_ids.new() as ml:
-            ml.qty_done = self.mrp_production_qc_test1.product_qty
-            ml.lot_id = self.lot_product_product_drawer_drawer_0 if ml.product_id == self.product_product_drawer_drawer else self.lot_product_product_drawer_case_0
-        details_operation_form.save()
+        for move in self.mrp_production_qc_test1.move_raw_ids:
+            details_operation_form = Form(move, view=self.env.ref('stock.view_stock_move_operations'))
+            with details_operation_form.move_line_ids.edit(0) as ml:
+                ml.lot_id = self.lot_product_product_drawer_drawer_0 if ml.product_id == self.product_product_drawer_drawer else self.lot_product_product_drawer_case_0
+            details_operation_form.save()
 
         self.mrp_production_qc_test1 = mo_form.save()
+        self.mrp_production_qc_test1.move_raw_ids[0].picked = True
         # Check Quality Check for Production is created.
         self.assertEqual(len(self.mrp_production_qc_test1.check_ids), 1)
 

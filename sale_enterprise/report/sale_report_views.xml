@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-
     <record id="sale_report_view_pivot" model="ir.ui.view">
-        <field name="name">sale.report.pivot</field>
+        <field name="name">sale.report.pivot.inherit</field>
         <field name="model">sale.report</field>
         <field name="arch" type="xml">
             <pivot string="Sales Analysis" display_quantity="1" sample="1">
@@ -15,7 +14,7 @@
     </record>
 
     <record id="sale_report_view_tree" model="ir.ui.view">
-        <field name="name">sale.report.view.tree.inherit.sale.enterprise</field>
+        <field name="name">sale.report.view.list.inherit.sale.enterprise</field>
         <field name="model">sale.report</field>
         <field name="inherit_id" ref="sale.sale_report_view_tree"/>
         <field name="arch" type="xml">
@@ -37,5 +36,4 @@
             </field>
         </field>
     </record>
-
 </odoo>

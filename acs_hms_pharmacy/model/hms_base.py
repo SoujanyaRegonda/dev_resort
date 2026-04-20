@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -111,7 +110,7 @@ class Prescription(models.Model):
         if not self.prescription_line_ids:
             raise UserError(_("Please add prescription lines first."))
         product_data = self.get_prescription_invoice_data()
-        
+
         inv_data = {
             'physician_id': self.physician_id and self.physician_id.id or False,
             'hospital_invoice_type': 'pharmacy',
@@ -131,8 +130,8 @@ class Prescription(models.Model):
         installed_acs_hms_insurance = self.env['ir.module.module'].sudo().search([('name','=','acs_hms_insurance'),('state','=','installed')])
         if installed_acs_hms_insurance:
             if self.invoice_id and self.insurance_id and (self.insurance_id.pha_insurance_limit >= self.invoice_id.amount_total or self.insurance_id.pha_insurance_limit==0):
-                insurace_invoice = self.invoice_id.acs_create_insurace_invoice(self.insurance_id, self.insurance_id.pha_insurance_type, 
-                    self.insurance_id.pha_insurance_amount, self.insurance_id.pha_insurance_percentage, 
+                insurace_invoice = self.invoice_id.acs_create_insurace_invoice(self.insurance_id, self.insurance_id.pha_insurance_type,
+                    self.insurance_id.pha_insurance_amount, self.insurance_id.pha_insurance_percentage,
                     self, 'pharmacy', 'prescription_id', self.insurance_id.pha_create_claim)
                 if insurace_invoice and insurace_invoice.claim_id:
                     self.claim_id = insurace_invoice.claim_id.id
@@ -155,7 +154,7 @@ class Prescription(models.Model):
             'partner_id': self.patient_id.partner_id.id,
             'patient_id': self.patient_id.id,
             'prescription_id': self.id,
-            'date': fields.datetime.now(), 
+            'date': fields.datetime.now(),
             'company_id': self.company_id.id,
             'picking_type_id': picking_type_id.id,
             'location_id': location_id.id,
@@ -209,7 +208,7 @@ class Prescription(models.Model):
             action['views'] = [(self.env.ref('stock.view_picking_form').id, 'form')]
             action['res_id'] = self.picking_ids[0].id
         return action
-    
+
     #method to create get invoice data and set passed invoice id.
     def acs_common_invoice_prescription_data(self, invoice_id=False):
         data = []
@@ -226,7 +225,7 @@ class AccountMove(models.Model):
     prescription_id = fields.Many2one('prescription.order',  string='Prescription')
 
     #ACS: Stock move is not linked with related prescription line becase line is not even linked with invoice
-    @api.model 
+    @api.model
     def move_line_from_invoice_lines(self, picking, location_id, location_dest_id):
         StockMoveL = self.env['stock.move.line']
         for line in self.invoice_line_ids:
@@ -238,13 +237,13 @@ class AccountMove(models.Model):
                             StockMoveL.with_context(default_immediate_transfer=True).create({
                                 'product_id': kit_line.product_id.id,
                                 'product_uom_id': kit_line.product_id.uom_id.id,
-                                'date': fields.datetime.now(),                    
+                                'date': fields.datetime.now(),
                                 'picking_id': picking.id,
                                 'picking_type_id': picking.picking_type_id.id,
                                 'state': 'assigned',
                                 'location_id': location_id.id,
                                 'location_dest_id': location_dest_id.id,
-                                'acs_account_move_line_id': line.id, 
+                                'acs_account_move_line_id': line.id,
                                 'qty_done': kit_line.product_qty,
                                 'company_id': picking.company_id.id,
                                 'package_level_id': False,
@@ -254,15 +253,15 @@ class AccountMove(models.Model):
                         'product_id': line.product_id.id,
                         #'product_uom_qty': line.quantity,
                         'product_uom_id': line.product_uom_id.id,
-                        'date': fields.datetime.now(),                    
+                        'date': fields.datetime.now(),
                         'picking_id': picking.id,
                         'picking_type_id': picking.picking_type_id.id,
                         'state': 'assigned',
                         'location_id': location_id.id,
                         'location_dest_id': location_dest_id.id,
-                        'lot_id': line.acs_lot_id and line.acs_lot_id.id or False, 
-                        'lot_name': line.acs_lot_id and line.acs_lot_id.name or '', 
-                        'acs_account_move_line_id': line.id, 
+                        'lot_id': line.acs_lot_id and line.acs_lot_id.id or False,
+                        'lot_name': line.acs_lot_id and line.acs_lot_id.name or '',
+                        'acs_account_move_line_id': line.id,
                         'qty_done': line.quantity,
                         'company_id': picking.company_id.id,
                         'package_level_id': False,
@@ -276,7 +275,7 @@ class StockPicking(models.Model):
     patient_id = fields.Many2one('hms.patient', string='Patient')
 
 
-class HmsAppointment(models.Model):
+class AcsPharmacyAppointment(models.Model):
     _inherit = "hms.appointment"
 
     #Method to collect common invoice related records data

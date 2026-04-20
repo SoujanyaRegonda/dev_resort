@@ -1,108 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Migration Notes (Odoo 16 → Odoo 18) — report/report_invoice_in_pos_extend.xml
 
-<!--<odoo> -->
+    CHANGES:
+    1. Wrapped with proper <odoo><data>...</data></odoo> tags.
+       The original file had the <odoo> root tag itself commented out, making the
+       file invalid XML if included in manifest 'data'. Now properly structured.
 
-<!--    <template id="report_invoice_adding_mrp_column" inherit_id="account.report_invoice_document">-->
-<!--        -->
-<!--        <xpath expr="//table/thead/tr/th[@name='th_quantity']" position="after">-->
-<!--            <th name="th_mrp_price" class="text-start"><span>MRP</span></th>-->
-<!--        </xpath>-->
-<!--        <xpath expr="//table/tbody/t/tr/t/td[@class='text-end']" position="after">-->
-<!--            <td name="td_mrp_price" class="text-start">-->
-<!--                <t t-esc="line.mrp_price"/>-->
-<!--            </td>-->
-<!--        </xpath>-->
-<!--        <xpath expr="//table/thead/tr/th[@name='th_priceunit']" position="replace">-->
-<!--            <th name="th_priceunit" t-attf-class="text-end {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}"><span>TAXABLE VALUE</span></th>-->
-<!--           -->
+    2. All template content remains commented out exactly as in Odoo 16.
+       The report customizations extend 'account.report_invoice_document' with:
+       - An MRP column in the invoice line table
+       - Custom column headers (TAXABLE VALUE, TAX%)
+       - Phone and Mobile fields in the partner address
+       - Place of Supply from partner state
+       - Customer label before partner address
+       - Removal of Source and Reference sections
+       - GST name/description reversal (shows description instead of name for taxes)
+       - Branch address from POS config receipt_header
 
-<!--        </xpath>-->
-<!--        <xpath expr="//table/thead/tr/th[@name='th_taxes']" position="replace">-->
-<!--            -->
-<!--            <th name="th_taxes" t-attf-class="text-start {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}"><span>TAX%</span></th>-->
+    TO ACTIVATE in Odoo 18:
+    1. Uncomment the <template> block
+    2. Add 'report/report_invoice_in_pos_extend.xml' to __manifest__.py 'data' list
+    3. Verify all xpaths against the Odoo 18 account.report_invoice_document template:
+       - th[@name='th_quantity'] xpath may have changed
+       - div[@name='address_not_same_as_shipping'] may have changed
+       - div[@name='origin'] and div[@name='reference'] may have changed
+       Note: Odoo 18 invoice report uses Bootstrap 5 — check class names are still valid.
 
-<!--        </xpath>-->
-<!--        -->
-<!--        &lt;!&ndash; Adding phone number after address &ndash;&gt;-->
-<!--        <xpath expr="//div[@name='address_not_same_as_shipping']//t[@t-set='address']" position="inside">-->
-<!--            <div t-if="o.partner_id.phone">-->
-<!--                <strong>Phone:</strong> <span t-field="o.partner_id.phone"/>-->
-<!--                -->
-<!--            </div>-->
-<!--          -->
-<!--        </xpath>-->
-<!--        <xpath expr="//div[@name='address_same_as_shipping']//t[@t-set='address']" position="inside">-->
-<!--            <div t-if="o.partner_id.phone">-->
-<!--                <strong>Phone:</strong> <span t-field="o.partner_id.phone"/>-->
-<!--            </div>-->
-<!--           -->
-<!--        </xpath>-->
-<!--        <xpath expr="//div[@name='no_shipping']//t[@t-set='address']" position="inside">-->
-<!--            <div t-if="o.partner_id.phone">-->
-<!--                <strong>Phone:</strong> <span t-field="o.partner_id.phone"/>-->
-<!--            </div>-->
-<!--            -->
-<!--        </xpath>-->
-<!--        <xpath expr="//div[@name='address_not_same_as_shipping']//t[@t-set='address']" position="inside">-->
-<!--            <div t-if="o.partner_id.mobile">-->
-<!--                <strong>Mobile:</strong> <span t-field="o.partner_id.mobile"/>-->
-<!--            </div>-->
-<!--            <div t-if="o.partner_id.state_id">-->
-<!--                <strong>Place Of Supply:</strong><span t-field="o.partner_id.state_id"/>-->
-<!--            </div>-->
-<!--        </xpath>-->
-<!--        <xpath expr="//div[@name='address_same_as_shipping']//t[@t-set='address']" position="inside">-->
-<!--            <div t-if="o.partner_id.mobile">-->
-<!--                <strong>Mobile:</strong> <span t-field="o.partner_id.mobile"/>-->
-<!--            </div>-->
-<!--             <div t-if="o.partner_id.state_id">-->
-<!--                <strong>Place Of Supply:</strong><span t-field="o.partner_id.state_id"/>-->
-<!--            </div>-->
-<!--        </xpath>-->
-<!--        <xpath expr="//div[@name='no_shipping']//t[@t-set='address']" position="inside">-->
-<!--            <div t-if="o.partner_id.mobile">-->
-<!--                <strong>Mobile:</strong> <span t-field="o.partner_id.mobile"/>-->
-<!--            </div>-->
-<!--            <div t-if="o.partner_id.state_id">-->
-<!--                <strong>Place Of Supply:</strong><span t-field="o.partner_id.state_id"/>-->
-<!--            </div>-->
-<!--        </xpath>-->
-<!--        &lt;!&ndash; Adding customer lable &ndash;&gt;-->
-<!--        <xpath expr="//div[@name='address_not_same_as_shipping']//address[@t-field='o.partner_id']" position="before">-->
-<!--                <strong>Customer:</strong>-->
-<!--        </xpath>-->
+    ODOO 18 XPATH VERIFICATION NEEDED:
+    - 'account.report_invoice_document' template name: verify it still exists
+    - th[@name='th_mrp_price'] insertion: verify table header structure
+    - address/partner xpath structure: verify in Odoo 18 invoice report template
+-->
+<odoo>
+    <data>
 
-<!--        <xpath expr="//div[@name='address_same_as_shipping']//address[@t-field='o.partner_id']" position="before">-->
-<!--            <strong>Customer:</strong>-->
-<!--        </xpath>-->
+        <!--
+        <template id="report_invoice_adding_mrp_column"
+                  inherit_id="account.report_invoice_document">
 
-<!--        <xpath expr="//div[@name='no_shipping']//address[@t-field='o.partner_id']" position="before">-->
-<!--            <strong>Customer:</strong>       -->
-<!--        </xpath>-->
-<!--        -->
-<!--        &lt;!&ndash; Removing the Source and Reference in POS &ndash;&gt;-->
-<!--        <xpath expr="//div[@name='origin']" position="replace">-->
+            <!- - Add MRP column header after Quantity header - ->
+            <xpath expr="//table/thead/tr/th[@name='th_quantity']" position="after">
+                <th name="th_mrp_price" class="text-start"><span>MRP</span></th>
+            </xpath>
 
-<!--        </xpath>-->
+            <!- - Add MRP column data cell after the price cell - ->
+            <xpath expr="//table/tbody/t/tr/t/td[@class='text-end']" position="after">
+                <td name="td_mrp_price" class="text-start">
+                    <t t-esc="line.mrp_price"/>
+                </td>
+            </xpath>
 
-<!--        <xpath expr="//div[@name='reference']" position="replace">-->
+            <!- - Rename "Unit Price" column to "TAXABLE VALUE" - ->
+            <xpath expr="//table/thead/tr/th[@name='th_priceunit']" position="replace">
+                <th name="th_priceunit"
+                    t-attf-class="text-end {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}">
+                    <span>TAXABLE VALUE</span>
+                </th>
+            </xpath>
 
-<!--        </xpath>-->
+            <!- - Rename "Taxes" column to "TAX%" - ->
+            <xpath expr="//table/thead/tr/th[@name='th_taxes']" position="replace">
+                <th name="th_taxes"
+                    t-attf-class="text-start {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}">
+                    <span>TAX%</span>
+                </th>
+            </xpath>
 
-<!--        &lt;!&ndash; changing the GSt name reversing the description & name vice versa &ndash;&gt;-->
+            <!- - Add phone number after address (address different from shipping) - ->
+            <xpath expr="//div[@name='address_not_same_as_shipping']//t[@t-set='address']" position="inside">
+                <div t-if="o.partner_id.phone">
+                    <strong>Phone:</strong> <span t-field="o.partner_id.phone"/>
+                </div>
+            </xpath>
 
-<!--        <xpath expr="//span[@id='line_tax_ids']" position="replace">-->
-<!--            <span t-esc="', '.join(map(lambda x: (x.name or x.description), line.tax_ids))" id="line_tax_ids"/>-->
-<!--        </xpath>-->
-<!--        -->
-<!--        &lt;!&ndash; Adding the Branch field  &ndash;&gt;-->
+            <!- - Add phone number after address (address same as shipping) - ->
+            <xpath expr="//div[@name='address_same_as_shipping']//t[@t-set='address']" position="inside">
+                <div t-if="o.partner_id.phone">
+                    <strong>Phone:</strong> <span t-field="o.partner_id.phone"/>
+                </div>
+            </xpath>
 
-<!--        <xpath expr="//div[@class='row']" position="before">-->
-<!--            <div class="row">-->
-<!--                <div class="col-6" style = "margin-top:-120px;">-->
-<!--                  <h4> Branch Address:</h4>  <span t-field="o.pos_order_ids.config_id.receipt_header"/>-->
-<!--                </div>-->
-<!--            </div>-->
-<!--         </xpath>-->
-<!--   -->
-<!--    </template>-->
-<!--</odoo>-->
+            <!- - Add phone number after address (no shipping) - ->
+            <xpath expr="//div[@name='no_shipping']//t[@t-set='address']" position="inside">
+                <div t-if="o.partner_id.phone">
+                    <strong>Phone:</strong> <span t-field="o.partner_id.phone"/>
+                </div>
+            </xpath>
+
+            <!- - Add mobile + Place of Supply (address different from shipping) - ->
+            <xpath expr="//div[@name='address_not_same_as_shipping']//t[@t-set='address']" position="inside">
+                <div t-if="o.partner_id.mobile">
+                    <strong>Mobile:</strong> <span t-field="o.partner_id.mobile"/>
+                </div>
+                <div t-if="o.partner_id.state_id">
+                    <strong>Place Of Supply:</strong>
+                    <span t-field="o.partner_id.state_id"/>
+                </div>
+            </xpath>
+
+            <!- - Add mobile + Place of Supply (address same as shipping) - ->
+            <xpath expr="//div[@name='address_same_as_shipping']//t[@t-set='address']" position="inside">
+                <div t-if="o.partner_id.mobile">
+                    <strong>Mobile:</strong> <span t-field="o.partner_id.mobile"/>
+                </div>
+                <div t-if="o.partner_id.state_id">
+                    <strong>Place Of Supply:</strong>
+                    <span t-field="o.partner_id.state_id"/>
+                </div>
+            </xpath>
+
+            <!- - Add mobile + Place of Supply (no shipping) - ->
+            <xpath expr="//div[@name='no_shipping']//t[@t-set='address']" position="inside">
+                <div t-if="o.partner_id.mobile">
+                    <strong>Mobile:</strong> <span t-field="o.partner_id.mobile"/>
+                </div>
+                <div t-if="o.partner_id.state_id">
+                    <strong>Place Of Supply:</strong>
+                    <span t-field="o.partner_id.state_id"/>
+                </div>
+            </xpath>
+
+            <!- - Add "Customer:" label before partner address (each address variant) - ->
+            <xpath expr="//div[@name='address_not_same_as_shipping']//address[@t-field='o.partner_id']"
+                   position="before">
+                <strong>Customer:</strong>
+            </xpath>
+
+            <xpath expr="//div[@name='address_same_as_shipping']//address[@t-field='o.partner_id']"
+                   position="before">
+                <strong>Customer:</strong>
+            </xpath>
+
+            <xpath expr="//div[@name='no_shipping']//address[@t-field='o.partner_id']"
+                   position="before">
+                <strong>Customer:</strong>
+            </xpath>
+
+            <!- - Remove Source document section from POS-originated invoices - ->
+            <xpath expr="//div[@name='origin']" position="replace">
+            </xpath>
+
+            <!- - Remove Reference section from POS-originated invoices - ->
+            <xpath expr="//div[@name='reference']" position="replace">
+            </xpath>
+
+            <!- - Swap GST tax name/description display (show description instead of name) - ->
+            <xpath expr="//span[@id='line_tax_ids']" position="replace">
+                <span t-esc="', '.join(map(lambda x: (x.name or x.description), line.tax_ids))"
+                      id="line_tax_ids"/>
+            </xpath>
+
+            <!- - Add Branch Address from POS config receipt header - ->
+            <xpath expr="//div[@class='row']" position="before">
+                <div class="row">
+                    <div class="col-6" style="margin-top:-120px;">
+                        <h4>Branch Address:</h4>
+                        <span t-field="o.pos_order_ids.config_id.receipt_header"/>
+                    </div>
+                </div>
+            </xpath>
+
+        </template>
+        -->
+
+    </data>
+</odoo>

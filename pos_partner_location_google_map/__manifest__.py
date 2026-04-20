@@ -3,7 +3,7 @@
 
 {
     "name": "POS Partner Location Google Map",
-    "version": "16.0.1.0.0",
+    "version": "18.0.1.0.0",
     "category": "Point Of Sale",
     "summary": "POS Partner Location Google Map",
     "author": "Cetmix, Odoo Community Association (OCA)",
@@ -12,7 +12,7 @@
     "depends": ["pos_partner_location_abstract"],
     "data": [],
     "assets": {
-        "point_of_sale.assets": [
+        "point_of_sale._assets_pos": [
             "pos_partner_location_google_map/static/src/js/*.js",
         ],
     },

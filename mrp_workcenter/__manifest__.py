@@ -1,9 +1,9 @@
 {
     'name': 'MRP Workcenter Community Patch',
-    'version': '1.0',
+    'version': "18.0.1.0.0",
     'license': 'LGPL-3',
     'category': 'Manufacturing',
-    'depends': ['mrp', 'hr'],
+    'depends': ['mrp', 'hr','account'],
     'data': ['security/ir.model.access.csv',
              'views/mrp_workcenter.xml',
              'views/production.xml',

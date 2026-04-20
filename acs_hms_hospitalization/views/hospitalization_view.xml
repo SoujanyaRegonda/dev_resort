@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_acs_hospitalization_form" model="ir.ui.view">
         <field name="name">acs.hospitalization.form</field>
@@ -6,49 +6,98 @@
         <field name="arch" type="xml">
             <form string="Inpatient Registration Information">
                 <header>
-                    <button name="action_confirm" string="Confirm" class="oe_highlight" type="object" states="draft" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"/>
-                    <button name="action_hospitalize" string="Hospitalize" class="oe_highlight" type="object" attrs="{'invisible':['|',('state','!=','confirm'),('allow_bed_reservation','=',True)]}" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"/>
-                    <button name="action_hospitalize" string="Hospitalize" class="oe_highlight" type="object" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive" attrs="{'invisible':['|',('state','!=','reserved'),('allow_bed_reservation','=',False)]}"/>
-                    <button name="action_reserve" type="object" string="Reserve" class="oe_highlight" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive" attrs="{'invisible':['|',('state','!=','confirm'),('allow_bed_reservation','=',False)]}"/>
-                    <button name="action_discharge" type="object" string="Discharge" class="oe_highlight" states="hosp" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"/>
-                    <button name="action_cancel" string="Cancel" states="reserved,confirm" type="object" class="oe_highlight" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"/>
-                    <button name="action_create_invoice" string="Create Invoice" class="oe_highlight" type="object" attrs="{'invisible': ['|', ('state', '!=', 'discharged'),('invoice_exempt', '=', True)]}" groups="account.group_account_invoice"/>
-                    <button name="%(transfer_accommodation_action)d" string="Transfer" class="oe_highlight" type='action' states="reserved,hosp" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"/>
-                    <button name="button_indoor_medication" string="IP Medicine Request" type="object" states="hosp" class="oe_highlight" groups="acs_hms.group_hms_jr_doctor"/>
-                    <button name="action_done" string="Done" type="object" class="oe_highlight" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive,acs_hms.group_hms_medical_officer" attrs="{'invisible':['|','|',('state','!=','discharged'),('invoice_count','=',0),('invoice_exempt','=',True)]}"/>
-                    <button name="action_done" string="Done" type="object" class="oe_highlight" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive,acs_hms.group_hms_medical_officer" attrs="{'invisible':['|',('state','!=','discharged'),('invoice_exempt','=',False)]}"/>
-                    <button name="action_draft" string="Draft" states="cancel" type="object" class="oe_highlight" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,hosp,discharged,done" statusbar_colors='{"cancel":"red"}'/>
+                    <button name="action_confirm" string="Confirm" class="oe_highlight" type="object"
+                            invisible="state != 'draft'"
+                            groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"/>
+
+                    <button name="action_hospitalize" string="Hospitalize" class="oe_highlight" type="object"
+                            groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"
+                            invisible="state != 'confirm' or allow_bed_reservation"/>
+
+                    <button name="action_hospitalize" string="Hospitalize" class="oe_highlight" type="object"
+                            groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"
+                            invisible="state != 'reserved' or not allow_bed_reservation"/>
+
+                    <button name="action_reserve" type="object" string="Reserve" class="oe_highlight"
+                            groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"
+                            invisible="state != 'confirm' or not allow_bed_reservation"/>
+
+                    <button name="action_discharge" type="object" string="Discharge" class="oe_highlight"
+                            invisible="state != 'hosp'"
+                            groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"/>
+
+                    <button name="action_cancel" string="Cancel" type="object" class="oe_highlight"
+                            invisible="state not in ['reserved', 'confirm']"
+                            groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"/>
+
+                    <button name="action_create_invoice" string="Create Invoice" class="oe_highlight" type="object"
+                            groups="account.group_account_invoice"
+                            invisible="state != 'discharged' or invoice_exempt"/>
+
+                    <button name="%(transfer_accommodation_action)d" string="Transfer" class="oe_highlight"
+                            type="action" invisible="state not in ['reserved', 'hosp']"
+                            groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"/>
+
+                    <button name="button_indoor_medication" string="IP Medicine Request" type="object"
+                            invisible="state != 'hosp'"
+                            class="oe_highlight" groups="acs_hms.group_hms_jr_doctor"/>
+
+                    <button name="action_done" string="Done" type="object" class="oe_highlight"
+                            groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive,acs_hms.group_hms_medical_officer"
+                            invisible="state != 'discharged' or invoice_count == 0 or invoice_exempt"/>
+
+                    <button name="action_done" string="Done" type="object" class="oe_highlight"
+                            groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive,acs_hms.group_hms_medical_officer"
+                            invisible="state != 'discharged' or not invoice_exempt"/>
+
+                    <button name="action_draft" string="Draft" type="object" class="oe_highlight"
+                            invisible="state != 'cancel'"
+                            groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,hosp,discharged,done"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button type="object" class="oe_stat_button" icon="fa-money" name="acs_invoice_forecast" attrs="{'invisible': [('state', 'not in', ['hosp','discharged'])]}" groups="account.group_account_invoice" string="Invoice Forecast"/>
-                        <button type="object" class="oe_stat_button" icon="fa-pencil-square-o" name="view_invoice" attrs="{'invisible': [('state', 'not in', ['hosp','discharged','done'])]}" groups="account.group_account_invoice">
-`                            <field string="Invoices" name="invoice_count" widget="statinfo"/>
-`                        </button>
+                        <button type="object" class="oe_stat_button" icon="fa-money" name="acs_invoice_forecast"
+                                groups="account.group_account_invoice" string="Invoice Forecast"
+                                invisible="state not in ['hosp', 'discharged']"/>
+                        <button type="object" class="oe_stat_button" icon="fa-pencil-square-o" name="view_invoice"
+                                groups="account.group_account_invoice"
+                                invisible="state not in ['hosp', 'discharged', 'done']">
+                            `
+                            <field string="Invoices" name="invoice_count" widget="statinfo"/>
+                            `
+                        </button>
                         <!-- <button type="object" class="oe_stat_button" icon="fa-bed" name="action_view_surgery">
                             <field string="Surgery" name="surgery_count" widget="statinfo"/>
                         </button> -->
                         <button name="action_treatment" type="object" class="oe_stat_button" icon="fa-user-md">
                             <field string="Treatments" name="treatment_count" widget="statinfo"/>
                         </button>
-                        <button name="action_payment" type="object" class="oe_stat_button" icon="fa-money" string="Register Payments">
+                        <button name="action_payment" type="object" class="oe_stat_button" icon="fa-money"
+                                string="Register Payments">
                             <!-- <field string="Registger Payments" name="payment_count" widget="statinfo"/> -->
                         </button>
-                        <button name="action_prescription" class="oe_stat_button" icon="fa-wpforms" type="object" states="confirm,hosp,discharged,done">
+                        <button name="action_prescription"
+                                class="oe_stat_button"
+                                icon="fa-wpforms"
+                                type="object"
+                                invisible="state not in ('confirm', 'hosp', 'discharged', 'done')">
                             <field string="IPM Requests" name="prescription_count" widget="statinfo"/>
                         </button>
-                        <button type="object" class="oe_stat_button" icon="fa-bed" name="action_accommodation_history" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive">
+                        <button type="object" class="oe_stat_button" icon="fa-bed" name="action_accommodation_history"
+                                groups="acs_hms_hospitalization.group_acs_hms_hospitalization_executive">
                             <field string="Bed Allocation" name="accommodation_count" widget="statinfo"/>
                         </button>
-                        <button type="object" class="oe_stat_button" icon="fa-stethoscope" name="action_view_evaluation" groups="acs_hms.group_hms_doctor">
+                        <button type="object" class="oe_stat_button" icon="fa-stethoscope" name="action_view_evaluation"
+                                groups="acs_hms.group_hms_doctor">
                             <field string="Evaluations" name="evaluation_count" widget="statinfo"/>
                         </button>
                     </div>
-                    <field name="image_128" widget='image' class="oe_avatar"/>
+                    <field name="image_128" widget="image" class="oe_avatar"/>
                     <h1>
-                        <label for="name" string="Hospitalization #" attrs="{'invisible': [('state','not in',['draft'])]}"/>
-                        <field name="name" readonly="1" class="oe_inline" attrs="{'invisible': [('state','in',['draft'])]}"/>
+                        <label for="name" string="Hospitalization #" invisible="state not in ['draft']"/>
+                        <field name="name" readonly="1" class="oe_inline" invisible="state in ['draft']"/>
                     </h1>
 
                     <group>
@@ -58,17 +107,19 @@
                             <field name="display_name" invisible="1"/>
                             <field name="pan_number" required="1"/>
                             <field name="aadhar_number" required="1"/>
-                            <field name="physician_id" required="1"/>
-                            <field name="attending_physician_ids" widget="many2many_tags"/>
-                            <field name="diseases_ids" widget="many2many_tags"/>
+                            <field name="physician_id" required="1" readonly="state in ['cancel', 'done']"/>
+                            <field name="attending_physician_ids" widget="many2many_tags"
+                                   readonly="state in ['cancel', 'done']"/>
+                            <field name="diseases_ids" widget="many2many_tags" readonly="state in ['cancel', 'done']"/>
                         </group>
                         <group>
-                            <field name="hospitalization_date" required="1"/>
-                            <field name="discharge_date"/>
-                            <field name="department_id" groups="acs_hms.group_allow_multi_department"/>
+                            <field name="hospitalization_date" required="1" readonly="state in ['cancel', 'done']"/>
+                            <field name="discharge_date" readonly="state in ['cancel', 'done']"/>
+                            <field name="department_id" groups="acs_hms.group_allow_multi_department"
+                                   readonly="state in ['cancel', 'done']"/>
                             <!-- Invisible Fields -->
                             <field name="invoice_count" invisible="1"/>
-                            <field name="department_id" invisible="1"/>
+                            <field name="department_id" invisible="1" readonly="state in ['cancel', 'done']"/>
                             <field name="discharge_type"/>
                             <field name="survey_id"/>
                         </group>
@@ -78,86 +129,98 @@
                         <page name="general" string="General Information">
                             <group>
                                 <group>
-                                    <field name="relative_id"/>
-                                    <field name="relative_number"/>
-                                    <field name="appointment_id" invisible="1"/>
-                                    <field name="ref_physician_id" domain="[('is_referring_doctor','=',True)]" invisible="1"/>
-                                    <label for="invoice_exempt" invisible="1"/>
-                                    <div name='invoice_exemption'>
-                                        <field name='invoice_exempt' class="oe_inline" nolabel="1" invisible="1"/>
-                                        <button name="acs_apply_invoice_exemption" string="Apply/Remove" type="object" class="oe_inline fa fa-arrow-right oe_link" attrs="{'invisible': [('state','!=', 'done')]}" groups="acs_hms_base.group_acs_invoice_exemption" invisible="1"/>
+                                    <field name="relative_id" readonly="state in ['cancel', 'done']"/>
+                                    <field name="relative_number" readonly="state in ['cancel', 'done']"/>
+                                    <field name="appointment_id" invisible="1" readonly="state in ['cancel', 'done']"/>
+                                    <field name="ref_physician_id" domain="[('is_referring_doctor','=',True)]"
+                                           invisible="1"/>
+                                    <label for="invoice_exempt" invisible="1" readonly="state in ['cancel', 'done']"/>
+                                    <div name="invoice_exemption">
+                                        <field name="invoice_exempt" class="oe_inline" nolabel="1" invisible="1"/>
+                                        <button name="acs_apply_invoice_exemption" string="Apply/Remove" type="object"
+                                                class="oe_inline fa fa-arrow-right oe_link"
+                                                groups="acs_hms_base.group_acs_invoice_exemption"
+                                                invisible="state != 'done'"/>
                                     </div>
                                 </group>
                                 <group>
                                     <field name="allow_bed_reservation" invisible="1"/>
-                                    <field name="ward_id" widget="selection" attrs="{'required': [('state','in',('confirm'))]}"/>
-                                    <field name="bed_id"  domain="[('ward_id', '=', ward_id), ('state', '=', 'free')]"  attrs="{'required': [('state','in',('confirm'))]}" force_save ="1"/>
-                                    <field name="extra_bed_id"  domain="[('ward_id', '=', ward_id), ('state', '=', 'free')]" force_save ="1"/>
-                                    <field name="admission_type" required="1"/>
-                                    <field name="company_id" required="1" groups="base.group_multi_company" options="{'no_create': True}"/>
+                                    <field name="ward_id" widget="selection" required="state in 'confirm'"
+                                           readonly="state in ['cancel', 'done']"/>
+                                    <field name="bed_id" domain="[('ward_id', '=', ward_id), ('state', '=', 'free')]"
+                                           force_save="1" required="state in 'confirm'"
+                                           readonly="state in ['cancel', 'done']"/>
+                                    <field name="extra_bed_id"
+                                           domain="[('ward_id', '=', ward_id), ('state', '=', 'free')]" force_save="1"
+                                           readonly="state in ['cancel', 'done']"/>
+                                    <field name="admission_type" required="1" readonly="state in ['cancel', 'done']"/>
+                                    <field name="company_id" required="1" groups="base.group_multi_company"
+                                           options="{'no_create': True}" readonly="state in ['cancel', 'done']"/>
                                 </group>
                             </group>
                         </page>
-                        <page name="hospitalization_checklist" string="Checklist" groups="acs_hms.group_hms_nurse,acs_hms_hospitalization.group_acs_hms_hospitalization_executive">
+                        <page name="hospitalization_checklist" string="Checklist"
+                              groups="acs_hms.group_hms_nurse,acs_hms_hospitalization.group_acs_hms_hospitalization_executive">
                             <separator string="Admission Checklist"/>
                             <div class="oe_right mt16" name="check_progress">
                                 <field name="checklist_done" widget="percentpie" string="Checked"/>
                             </div>
-                            <field name="checklist_ids">
-                                <tree editable="top">
+                            <field name="checklist_ids" readonly="state in ['cancel', 'done']">
+                                <list editable="top">
                                     <field name="name"/>
                                     <field name="is_done"/>
                                     <field name="remark"/>
-                                </tree>
+                                </list>
                             </field>
 
                             <!-- <separator string="Pre Ward Checklist"/>
                             <div class="oe_right mt16" name="pre_operative_check_progress">
                                 <field name="pre_ward_checklist_done" widget="percentpie" string="Checked"/>
                             </div>
-                            <field name="pre_ward_checklist_ids" invisible="1">
-                                <tree editable="top">
+                            <field name="pre_ward_checklist_ids" invisible="1" readonly="state in ['cancel', 'done']">
+                                <list editable="top">
                                     <field name="name"/>
                                     <field name="is_done"/>
                                     <field name="remark"/>
-                                </tree>
+                                </list>
                             </field> -->
                         </page>
                         <!-- < treatment Plan > -->
                         <page name="basic_treatmentplan" string="Treatments Plan">
-                            <field name="treatment_line_ids" nolabel="1" colspan="2">
-                                <tree string="Line" editable="top">
+                            <field name="treatment_line_ids" nolabel="1" colspan="2"
+                                   readonly="state in ['cancel', 'done']">
+                                <list editable="top">
                                     <field name="date" required="1"/>
                                     <field name="product_id" expand="1" required="1"/>
                                     <field name="session"/>
                                     <!-- <field name="price_unit" readonly="1" force_save="1"/>
                                     <field name="subtotal" readonly="1" sum="Total" optional="show"/> -->
-                                    
-                                    <!-- 
+
+                                    <!--
                                     <field name="end_date"/> -->
-                                </tree>
+                                </list>
                             </field>
                         </page>
-                        <page name="histor_illness" string="Illness History"  groups="acs_hms.group_hms_jr_doctor,acs_hms.group_hms_medical_officer" attrs="{'invisible': [('state', 'not in', ['hosp','discharged','done'])]}">
+                        <page name="histor_illness" string="Illness History"
+                              groups="acs_hms.group_hms_jr_doctor,acs_hms.group_hms_medical_officer"
+                              invisible="state not in ['hosp', 'discharged', 'done']">
                             <separator string="CHIEF COMPLAINT"/>
-                            <field name="chief_complaint"/>
+                            <field name="chief_complaint" readonly="state in ['cancel', 'done']"/>
                             <separator string="HISTORY OF PRESENT COMPLAINTS:"/>
-                            <field name="observations_during_admission"/>
+                            <field name="observations_during_admission" readonly="state in ['cancel', 'done']"/>
                             <separator string="PAST HISTORY:"/>
-                            <field name="past_history"/>
+                            <field name="past_history" readonly="state in ['cancel', 'done']"/>
                             <separator string="FAMILY HISTORY"/>
                             <field name="family_history"/>
                             <separator string="PAST TREATMENT HISTORY PRESENT MEDICATION:"/>
                             <field name="pth_pm"/>
-                            
-                            <separator string="FINAL DIAGNOSIS"/>
+
+                            <separator string="FINAL DIAGNOSIS" readonly="state in ['cancel', 'done']"/>
                             <field name="final_dd"/>
                             <separator string="PROVISANAL DIAGNOSIS"/>
-                            <field name="reason_for_admission"/>
-                            
-                            
-                            
-                            
+                            <field name="reason_for_admission" readonly="state in ['cancel', 'done']"/>
+
+
                             <separator string="PERSONAL HISTORY"/>
                             <group>
                                 <group>
@@ -174,18 +237,23 @@
                             <group>
                                 <group>
                                     <field name="temp"/>
-                                    <field name="pulse"/>
+                                    <field name="pulse" readonly="state in ['cancel', 'done']"/>
                                     <field name="bp"/>
                                 </group>
                                 <group>
-                                    <field name="rr"/>
-                                    <field name="spo2"/>
+                                    <field name="rr" readonly="state in ['cancel', 'done']"/>
+                                    <field name="spo2" readonly="state in ['cancel', 'done']"/>
                                 </group>
                             </group>
                         </page>
-                        <!-- <page name="histor_illness" string="personal/family History"  groups="acs_hms.group_hms_jr_doctor,acs_hms.group_hms_medical_officer" attrs="{'invisible': [('state', 'not in', ['hosp','discharged','done'])]}">
-                        </page> -->
-                        <page name="histor_illness" string="Examination"  groups="acs_hms.group_hms_jr_doctor,acs_hms.group_hms_medical_officer" attrs="{'invisible': [('state', 'not in', ['hosp','discharged','done'])]}">
+                        <!--                        <page name="histor_illness"-->
+                        <!--                              string="personal/family History"-->
+                        <!--                              groups="acs_hms.group_hms_jr_doctor,acs_hms.group_hms_medical_officer"-->
+                        <!--                              invisible="state not in ['hosp','discharged','done']">-->
+                        <!--                        </page>-->
+                        <page name="histor_illness" string="Examination"
+                              groups="acs_hms.group_hms_jr_doctor,acs_hms.group_hms_medical_officer"
+                              invisible="state not in ['hosp', 'discharged', 'done']">
                             <separator string="PHYSICAL EXAMINATION"/>
                             <group>
                                 <group>
@@ -226,8 +294,8 @@
                             </group>
                             <label for="gh_oh" string="GYNECOLOGICAL HISTORY  OBSTETRICS HISTORY:"/>
                             <field name="gh_oh"/>
-                            <label for="assessment"  string="ASSESSMENT"/>
-                            <field name="assessment" />
+                            <label for="assessment" string="ASSESSMENT"/>
+                            <field name="assessment"/>
                             <div>
                                 <label for="dd" string="DIFFERENTIAL DIAGNOSIS/AYURVEDA/NATUROPATHY/UNANI/SIDDHA"/>
                                 <field name="dd"/>
@@ -240,13 +308,21 @@
                             <field name="ut"/>
                             <separator string="SIDDA TREATMENT"/>
                             <field name="st"/> -->
-                            
+
                         </page>
                         <page name="clinical_ass" string="Clinical Assesment" groups="acs_hms.group_hms_nurse">
-                            <div>NOTE: Details are shown based on last Completed Patient Evaluation: <t attrs="{'invisible': [('last_evaluation_id','=',False)]}"><field name="last_evaluation_id" nolabel="1" class="oe_link"/></t><t attrs="{'invisible': [('state','=','done')]}"><button name="action_create_evaluation" type="object" string="Create Evaluation" class=" oe_link"/></t></div>
+                            <div>NOTE: Details are shown based on last Completed Patient Evaluation:
+                                <t invisible="not last_evaluation_id">
+                                    <field name="last_evaluation_id" nolabel="1" class="oe_link"/>
+                                </t>
+                                <t invisible="state == 'done'">
+                                    <button name="action_create_evaluation" type="object" string="Create Evaluation"
+                                            class=" oe_link"/>
+                                </t>
+                            </div>
                             <group>
                                 <field name="evaluation_ids" string="" widget="one2many_list">
-                                    <tree editable="bottom" class="oe_list_expandable">
+                                    <list editable="bottom" class="oe_list_expandable">
                                         <field name="name" readonly="1"/>
                                         <field name="date" readonly="1"/>
                                         <field name="patient_id" readonly="1"/>
@@ -261,14 +337,14 @@
                                         <field name="bmi_state" string="BMI_STATE" readonly="1"/>
                                         <field name="state" readonly="1"/>
                                         <button name="action_done" type="object" string="Done" class="oe_highlight"/>
-                                    </tree>
+                                    </list>
                                 </field>
                             </group>
 
                             <!-- <group>
                                 <group>
                                     <field name="evaluation_ids" string="" widget="one2many_list">
-                                        <tree editable="bottom">
+                                        <list editable="bottom">
                                             <field name="name" readonly="1"/>
                                             <field name="date" readonly ="1"/>
                                             <field name="patient_id" readonly ="1"/>
@@ -282,11 +358,11 @@
                                             <field name="bmi" string="BMI" readonly ="1"/>
                                             <field name="bmi_state" string="BMI_STATE" readonly ="1"/>
                                             <field name="state" readonly ="1"/>
-                                            
-                                            <button name="action_done" type="object" string="Done" class="oe_highlight"/>
-                                            
 
-                                        </tree>
+                                            <button name="action_done" type="object" string="Done" class="oe_highlight"/>
+
+
+                                        </list>
                                     </field>
                                 </group>
                             </group> -->
@@ -306,22 +382,23 @@
                                     </div>
                                     <label for="tempr"/>
                                     <div class="o_row">
-                                        <field name="tempr"/>
+                                        <field name="tempr" readonly="state in ['cancel', 'done']"/>
                                         <field name="acs_temp_name"/>
                                     </div>
                                     <label for="puls"/>
                                     <div>
                                         <field name="puls"/>
                                     </div>
-                                   
+
                                 </group>
 
                                 <group>
                                     <field name="rr"/>
                                     <label string="Systolic/Diastolic BP" for="systolic_bp"/>
                                     <div name="systolic_bp">
-                                        <div class="oe_inline" style="display: inline;" >
-                                            <field name="systolic_bp" class="oe_inline"/>/<field name="diastolic_bp" class="oe_inline"/>
+                                        <div class="oe_inline" style="display: inline;">
+                                            <field name="systolic_bp" class="oe_inline"/>/
+                                            <field name="diastolic_bp" class="oe_inline"/>
                                         </div>
                                     </div>
                                     <label for="spoo2"/>
@@ -330,14 +407,14 @@
                                         <field name="acs_spo2_name"/>
                                     </div>
                                     <div>
-                                        <field name="slep"/>
+                                        <field name="slep" readonly="state in ['cancel', 'done']"/>
                                     </div>
                                     <div>
                                         <field name="bow"/>
                                     </div>
                                 </group>
                                 <group>
-                                     <label for="apt"/>
+                                    <label for="apt"/>
                                     <div>
                                         <field name="apt"/>
                                     </div>
@@ -355,10 +432,9 @@
                                     <field name="bmi_state"/>
                                 </group>
                             </group>
-                               
-                                
-                             
-                            <div class="oe_inline" style="display: flex; flex-direction:row;" >
+
+
+                            <div class="oe_inline" style="display: flex; flex-direction:row;">
                                 <label string="ANY NEW COMPLIANTS:" for="anc"/>
                                 <div name="anc" class="oe_inline">
                                     <span style="margin-left: 70px; margin-right: 2px;">Yes</span>
@@ -367,9 +443,9 @@
                                     <field name="no_box1" class="oe_inline"/>
                                 </div>
                             </div>
-                            <field name="anc" attrs="{'invisible': [('yes_box1', '=', False)]}"/>
+                            <field name="anc" invisible="not yes_box1"/>
 
-                            <div class="oe_inline" style="display: flex; flex-direction:row;" >
+                            <div class="oe_inline" style="display: flex; flex-direction:row;">
                                 <label string="ANY CHANGES IN MEDICATION:" for="anc"/>
                                 <div name="anc" class="oe_inline">
                                     <span style="margin-left: 26px; margin-right: 2px;">Yes</span>
@@ -378,8 +454,8 @@
                                     <field name="no_box2" class="oe_inline"/>
                                 </div>
                             </div>
-                            <field name="anm" attrs="{'invisible': [('yes_box2', '=', False)]}"/>
-                            <div class="oe_inline" style="display: flex; flex-direction:row;" >
+                            <field name="anm" invisible="not yes_box2"/>
+                            <div class="oe_inline" style="display: flex; flex-direction:row;">
                                 <label string="ANY IMPROVEMENT" for="anc"/>
                                 <div name="anc" class="oe_inline">
                                     <span style="margin-left: 93px; margin-right: 2px;">Yes</span>
@@ -388,20 +464,23 @@
                                     <field name="no_box3" class="oe_inline"/>
                                 </div>
                             </div>
-                            <field name="ai" attrs="{'invisible': [('yes_box3', '=', False)]}"/>
+                            <field name="ai" invisible="not yes_box3"/>
                             <group>
                                 <group>
                                     <label for="pain_level"/>
                                     <div class="o_row">
                                         <field name="pain_level"/>
-                                        <span><button name="%(acs_hms.action_acs_pain_level)d" type="action" icon="fa-question-circle" title="Pain Level"/></span>
+                                        <span>
+                                            <button name="%(acs_hms.action_acs_pain_level)d" type="action"
+                                                    icon="fa-question-circle" title="Pain Level"/>
+                                        </span>
                                     </div>
                                     <field name="pain" colspan="2" nolabel="1"/>
                                 </group>
                             </group>
                             <!-- <group>
                                 <field name="evaluation_ids" widget="one2many_list">
-                                    <tree editable="bottom">
+                                    <list editable="bottom">
                                         <field name="name" readonly="1"/>
                                         <field name="date" readonly ="1"/>
                                         <field name="patient_id" readonly ="1"/>
@@ -414,17 +493,18 @@
                                         <field name="apt" readonly ="1"/>
                                         <field name="bmi" readonly ="1"/>
                                         <field name="bmi_state" readonly ="1"/>
-                                        
+
                                         <field name="company_id" readonly="1"/>
 
-                                    </tree>
+                                    </list>
                                 </field>
                             </group> -->
                         </page>
 
                         <!-- <diet assesment> -->
 
-                        <page name="diet_assesment" string="Diet Assesment" attrs="{'invisible': [('state', 'not in', ['hosp','discharged','done'])]}">
+                        <page name="diet_assesment" string="Diet Assesment"
+                              invisible="state not in ['hosp', 'discharged', 'done']">
                             <group>
                                 <group>
                                     <field name="name"/>
@@ -434,7 +514,7 @@
                                     <field name="special_diet"/>
                                     <field name="diet_name"/>
                                     <field name="outside_food_frequency"/>
-                                    
+
                                 </group>
                                 <group string="Food Items">
                                     <!-- Change these fields to display as boolean checkboxes -->
@@ -447,14 +527,14 @@
                                     <field name="aftrificial" widget="boolean_button"/>
                                     <field name="water_consumption"/>
                                 </group>
-                                
+
                                 <field name="food_category">
-                                    <tree editable="bottom">
+                                    <list editable="bottom">
                                         <field name="food_category"/>
                                         <field name="timing"/>
                                         <field name="usual_items"/>
                                         <field name="regularity"/>
-                                    </tree>
+                                    </list>
                                 </field>
                                 <separator string="Nutrition protocol"/>
                                 <group>
@@ -480,41 +560,43 @@
                         </page>
 
                         <!-- Start Basic Care Plan -->
-                        <page name="basic_careplan" string="Diet Plan" groups="acs_hms.group_hms_medical_officer,acs_hms.group_hms_nurse,acs_hms.group_hms_dietician" attrs="{'invisible': [('state', 'not in', ['hosp','discharged','done'])]}">
+                        <page name="basic_careplan" string="Diet Plan"
+                              groups="acs_hms.group_hms_medical_officer,acs_hms.group_hms_nurse,acs_hms.group_hms_dietician"
+                              invisible="state not in ['hosp', 'discharged', 'done']">
                             <group>
                                 <group>
-                                    <field name="nurse_id"/>
+                                    <field name="nurse_id" readonly="state in ['cancel', 'done']"/>
                                 </group>
                                 <group>
-                                    <field name="care_plan_template_id"/>
+                                    <field name="care_plan_template_id" readonly="state in ['cancel', 'done']"/>
                                 </group>
                             </group>
                             <!-- <label for="nursing_plan"/>
                             <field name="nursing_plan" colspan="4"/> -->
                             <group>
                                 <field name="plan_diet_ids" widget="one2many_list">
-                                    <tree editable="bottom">
+                                    <list editable="bottom">
                                         <field name="name" readonly="1"/>
-                                        <field name="quantity" readonly ="1"/>
+                                        <field name="quantity" readonly="1"/>
                                         <field name="calories_count" readonly="1"/>
-                                        <field name="uom_id" readonly ="1"/>
+                                        <field name="uom_id" readonly="1"/>
                                         <field name="time" readonly="1"/>
-                                    </tree>
+                                    </list>
                                 </field>
                             </group>
                             <!-- <group string="Follow UP" name="physician_ward_rounds">
                                 <field name="physician_ward_round_ids" nolabel="1" colspan="2">
-                                    <tree string="Line" editable="top">
+                                    <list editable="top">
                                         <field name="date"/>
                                         <field name="instruction" required="1"/>
                                         <field name="physician_id" required="1"/>
                                         <field name="remarks" required="1"/>
-                                    </tree>
+                                    </list>
                                 </field>
                             </group> -->
                             <group>
                                 <field name="body_chart_ids" nolabel="1" colspan="2">
-                                    <tree string="Line" editable="top">
+                                    <list editable="top">
                                         <field name="date"/>
                                         <field name="pre_post" string="Pre/Post"/>
                                         <field name="weight"/>
@@ -531,12 +613,12 @@
                                         <field name="hip"/>
                                         <field name="lt_thigh"/>
                                         <field name="rt_thigh"/>
-                                    </tree>
+                                    </list>
                                 </field>
                             </group>
                             <group string="Daily Nutritional progress">
                                 <field name="diet_plan_ids" nolabel="1" colspan="2">
-                                    <tree string="Line" editable="top">
+                                    <list editable="top">
                                         <field name="date"/>
                                         <field name="food_quantity"/>
                                         <field name="food_quality"/>
@@ -544,13 +626,15 @@
                                         <field name="indigestion"/>
                                         <field name="complaints"/>
                                         <field name="fcr"/>
-                                    </tree>
+                                    </list>
                                 </field>
                             </group>
                         </page>
-                <!-- ***************************diet chart page view************** -->
+                        <!-- ***************************diet chart page view************** -->
 
-                        <page name="diet_chart" string="Diet Chart" groups="acs_hms.group_hms_medical_officer,acs_hms.group_hms_nurse,acs_hms.group_hms_dietician" attrs="{'invisible': [('state', 'not in', ['hosp','discharged','done'])]}">
+                        <page name="diet_chart" string="Diet Chart"
+                              groups="acs_hms.group_hms_medical_officer,acs_hms.group_hms_nurse,acs_hms.group_hms_dietician"
+                              invisible="state not in ['hosp', 'discharged', 'done']">
                             <group>
                                 <group>
                                     <field name="patient_weight_check_in"/>
@@ -567,7 +651,7 @@
                             </group>
                             <group>
                                 <field name="diet_chart_ids" widget="one2many_list">
-                                    <tree editable="bottom">
+                                    <list editable="bottom">
                                         <field name="timings"/>
                                         <field name="sunday"/>
                                         <field name="monday"/>
@@ -575,11 +659,11 @@
                                         <field name="wednesday"/>
                                         <field name="thursday"/>
                                         <field name="friday"/>
-                                        <field name="saturday"/>                                        
-                                    </tree>
+                                        <field name="saturday"/>
+                                    </list>
                                 </field>
                             </group>
-                            <separator string="FOODS TO BE AVOIDED"/> 
+                            <separator string="FOODS TO BE AVOIDED"/>
                             <group>
                                 <!-- <field name="saturday"/>  -->
                                 <group>
@@ -592,10 +676,10 @@
                                     <field name="drinks" placeholder=" cool drinks, ,etc..."/>
                                     <field name="fast_or_oil_foods" placeholder="ried rice, noodles,etc..."/>
                                     <field name="refined_products" placeholder=" corn flour, custard powder,etc..."/>
-                                    
+
                                 </group>
                             </group>
-                            <separator string="RECOMMENDED DAILY ALLOWANCES"/> 
+                            <separator string="RECOMMENDED DAILY ALLOWANCES"/>
                             <group>
                                 <group>
                                     <field name="water" placeholder="ex:4-5 liters per day "/>
@@ -608,7 +692,7 @@
 
                                 </group>
                             </group>
-                            <separator string="FOOD PORTION SIZE"/> 
+                            <separator string="FOOD PORTION SIZE"/>
                             <group>
                                 <group>
                                     <field name="millet_rice" placeholder="ex:150-200 grams"/>
@@ -622,70 +706,76 @@
 
                                 </group>
                             </group>
-                            
-                        </page>
-  <!-- **************************************diet chart complete*********************** -->
 
-                        <page name="consumable_lines" string="Consumed Products/Services/Diet" attrs="{'invisible': [('state', 'not in', ['hosp','discharged','done'])]}" groups="acs_hms.group_hms_medical_officer,acs_hms.group_hms_nurse,acs_hms_hospitalization.group_acs_hms_hospitalization_user">
-                            <field name="consumable_line_ids" nolabel="1" colspan="2" context="{'default_patient_id': patient_id, 'default_department_id': department_id, 'default_physician_id': physician_id}">
-                                <tree string="Line" editable="top">
+                        </page>
+                        <!-- **************************************diet chart complete*********************** -->
+
+                        <page name="consumable_lines" string="Consumed Products/Services/Diet"
+                              groups="acs_hms.group_hms_medical_officer,acs_hms.group_hms_nurse,acs_hms_hospitalization.group_acs_hms_hospitalization_user"
+                              invisible="state not in ['hosp', 'discharged', 'done']">
+                            <field name="consumable_line_ids" nolabel="1" colspan="2"
+                                   context="{'default_patient_id': patient_id, 'default_department_id': department_id, 'default_physician_id': physician_id}"
+                                   readonly="state in ['cancel', 'done']">
+                                <list editable="top">
                                     <field name="product_id" expand="1" required="1"/>
                                     <field name="product_uom_id" required="1" groups="uom.group_uom"/>
                                     <field name="product_uom_category_id" invisible="1"/>
                                     <field name="qty" required="1"/>
                                     <field name="tracking" invisible="1"/>
-                                    <field name="lot_id" context="{'acs_product_id': product_id}" options="{'no_create': True}" attrs="{'readonly': [('tracking','=','none')], 'required': [('tracking','!=','none')]}"/>
+                                    <field name="lot_id" context="{'acs_product_id': product_id}"
+                                           options="{'no_create': True}" readonly="tracking == 'none'"
+                                           required="tracking != 'none'"/>
                                     <field name="price_unit" readonly="1" force_save="1"/>
                                     <field name="subtotal" readonly="1" sum="Total" optional="show"/>
                                     <field name="date" required="1"/>
                                     <field name="move_id" invisible="1"/>
-                                    <field name="physician_id" optional="show"/>
-                                    <field name="department_id" invisible="1"/>
-                                    <field name="patient_id" invisible="1"/>
-                                </tree>
+                                    <field name="physician_id" optional="show" readonly="state in ['cancel', 'done']"/>
+                                    <field name="department_id" invisible="1" readonly="state in ['cancel', 'done']"/>
+                                    <field name="patient_id" invisible="1" readonly="state in ['cancel', 'done']"/>
+                                </list>
                             </field>
                         </page>
-                        <page string="Discharge Summary" groups="acs_hms.group_hms_jr_doctor,acs_hms.group_hms_medical_officer" name="discharged" attrs="{'invisible': [('state', 'not in', ['hosp','discharged','done'])]}">
+                        <page string="Discharge Summary"
+                              groups="acs_hms.group_hms_jr_doctor,acs_hms.group_hms_medical_officer" name="discharged"
+                              invisible="state not in ['hosp', 'discharged', 'done']">
                             <group>
                                 <group>
-                                    <field name="death_register_id" invisible = "1"/>
+                                    <field name="death_register_id" invisible="1"
+                                           readonly="state in ['cancel', 'done']"/>
                                 </group>
                             </group>
                             <separator string="CHIEF COMPLAINT"/>
-                            <field name="chief_complaint"/>
+                            <field name="chief_complaint" readonly="state in ['cancel', 'done']"/>
                             <separator string="REASON FOR HOSPITALIZATION"/>
-                            <field name="reason_for_hospitalization"/>
+                            <field name="reason_for_hospitalization" readonly="state in ['cancel', 'done']"/>
                             <separator string="CLINICAL FINDINGS ON EXAMINATION"/>
-                            <field name="ho"/>
+                            <field name="ho" readonly="state in ['cancel', 'done']"/>
                             <separator string="INVESTIGATIN RESULTS AT THE TIME OF ADDMISSION"/>
                             <field name="ivestigaing_addmision"/>
                             <!-- <separator string="Diet Advice At the time of Discharge"/>
-                            <field name="discharge_plan"/> -->
+                            <field name="discharge_plan" readonly="state in ['cancel', 'done']"/> -->
                             <separator string="INVESTIGATIN RESULTS DURING DISCHARGE"/>
-                            <field name="examination_at_discharge"/>
+                            <field name="examination_at_discharge" readonly="state in ['cancel', 'done']"/>
                             <separator string="ADVISE DURING DISCHARGE"/>
-                            <field name="adv_on_dis"/>
+                            <field name="adv_on_dis" readonly="state in ['cancel', 'done']"/>
                             <separator string="REVIEW"/>
-                            <field name="instructions"/>
+                            <field name="instructions" readonly="state in ['cancel', 'done']"/>
                         </page>
                         <page name="legal_data" string="Legal Details" groups="acs_hms.group_hms_medical_officer">
                             <group>
-                                <field name="legal_case"/>
+                                <field name="legal_case" readonly="state in ['cancel', 'done']"/>
                             </group>
                             <group>
-                                <field name="reported_to_police" widget="radio"/>
-                                <field name="fir_no" attrs="{'invisible': [('reported_to_police', '!=', 'yes')]}"/>
-                                <field name="fir_reason" attrs="{'invisible': [('reported_to_police', '!=', 'no')]}"/>
+                                <field name="reported_to_police" widget="radio" readonly="state in ['cancel', 'done']"/>
+                                <field name="fir_no" invisible="reported_to_police != 'yes'"
+                                       readonly="state in ['cancel', 'done']"/>
+                                <field name="fir_reason" invisible="reported_to_police != 'no'"
+                                       readonly="state in ['cancel', 'done']"/>
                             </group>
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"
-                        groups="base.group_user"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -693,9 +783,8 @@
     <record model="ir.ui.view" id="view_acs_hospitalization_kanban_view">
         <field name="name">acs.hospitalization.kanban</field>
         <field name="model">acs.hospitalization</field>
-        <field name="type">kanban</field>
         <field name="arch" type="xml">
-            <kanban> 
+            <kanban sample="1">
                 <field name="patient_id"/>
                 <field name="image_128"/>
                 <field name="bed_id"/>
@@ -706,29 +795,64 @@
                 <field name="age"/>
                 <field name="pain_level"/>
                 <field name="state"/>
+
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div class="oe_kanban_global_click o_kanban_record_has_image_fill">
-                            <t t-set="placeholder" t-value="'/base/static/img/avatar_grey.png'"/>
-                            <div class="o_kanban_image_fill_left o_kanban_image_full" t-attf-style="background-image: url(#{kanban_image('hms.patient', 'image_128', record.patient_id.raw_value, placeholder)})" role="img"/>
-                            <div class="oe_kanban_details">
-                                <strong class="oe_partner_heading"><field name="display_name"/> [<field name="patient_id"/>]</strong>
-                                <ul>
-                                    <li t-if="record.age.raw_value"><b>Age:</b> <field name="age"/></li>
-                                    <li t-if="record.physician_id.raw_value"><b>Physician:</b> <field name="physician_id"/></li>
-                                    <li t-if="record.diseases_ids.raw_value"><b>Diseas:</b> <field name="diseases_ids" widget="many2many_tags"/></li>
-                                </ul>
-                                <div class="o_row">
-                                    <span class="badge badge-pill" t-if="record.ward_id.raw_value or record.bed_id.raw_value">
-                                        <i class="fa fa-bed" aria-label="Ward/Bed" role="img" title="Ward/Bed"/>
-                                        <t t-esc="record.ward_id.value"/><t t-if="record.ward_id.raw_value and record.bed_id.raw_value">/</t><t t-esc="record.bed_id.value"/>
+                            <!-- Accessing the patient's image_128 from the related hms.patient model -->
+                            <div class="o_kanban_image_fill_left d-none d-md-block">
+                                <img t-attf-src="/web/image/hms.patient/#{record.patient_id.raw_value}/image_128"
+                                     t-att-alt="record.patient_id.value"
+                                     class="o_kanban_image_inner_pic"
+                                     onerror="this.src='/base/static/img/avatar_grey.png';"/>
+                            </div>
+
+                            <div class="oe_kanban_details d-flex flex-column ms-2">
+                                <strong class="o_kanban_record_title oe_partner_heading">
+                                    <field name="display_name"/>
+                                    <span class="text-muted ms-1">[<field name="patient_id"/>]
                                     </span>
-                                    <span class="badge badge-pill" t-if="record.pain_level.raw_value">
-                                        😨 <t t-esc="record.pain_level.value"/>
-                                    </span>
-                                    <span class="float-end">
-                                        <field name="state" widget="label_selection" options="{'classes': {'draft': 'default', 'hosp': 'success'}}"/>
-                                    </span>
+                                </strong>
+
+                                <div class="o_kanban_record_body">
+                                    <ul class="mb-1">
+                                        <li t-if="record.age.raw_value">
+                                            <b class="me-1">Age:</b>
+                                            <field name="age"/>
+                                        </li>
+                                        <li t-if="record.physician_id.raw_value">
+                                            <b class="me-1">Physician:</b>
+                                            <field name="physician_id"/>
+                                        </li>
+                                        <li t-if="record.diseases_ids.raw_value">
+                                            <b class="me-1">Disease:</b>
+                                            <field name="diseases_ids" widget="many2many_tags"
+                                                   options="{'color_field': 'color'}"/>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div class="o_kanban_record_bottom mt-auto">
+                                    <div class="oe_kanban_bottom_left d-flex align-items-center">
+                                        <!-- MIGRATION FIX: Updated badge classes to Bootstrap 5/Odoo 18 standards -->
+                                        <span class="badge rounded-pill text-bg-info me-1"
+                                              t-if="record.ward_id.raw_value or record.bed_id.raw_value">
+                                            <i class="fa fa-bed me-1" title="Ward/Bed"/>
+                                            <t t-out="record.ward_id.value"/>
+                                            <t t-if="record.ward_id.raw_value and record.bed_id.raw_value">/</t>
+                                            <t t-out="record.bed_id.value"/>
+                                        </span>
+
+                                        <span class="badge rounded-pill text-bg-warning"
+                                              t-if="record.pain_level.raw_value">
+                                            <span class="me-1">&#128552;</span>
+                                            <t t-out="record.pain_level.value"/>
+                                        </span>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right">
+                                        <field name="state" widget="label_selection"
+                                               options="{'classes': {'draft': 'secondary', 'hosp': 'success'}}"/>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -739,20 +863,23 @@
     </record>
 
     <record model="ir.ui.view" id="acs_hospitalization_tree">
-        <field name="name">acs.hospitalization.tree</field>
+        <field name="name">acs.hospitalization.list</field>
         <field name="model">acs.hospitalization</field>
         <field name="arch" type="xml">
-            <tree string="Inpatient Registration Info">
-                <field name="name"></field>
-                <field name="patient_id"></field>
-                <field name="hospitalization_date"></field>
-                <field name="discharge_date"></field>
+            <list>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="hospitalization_date"/>
+                <field name="discharge_date"/>
                 <field name="ward_id"/>
-                <field name="bed_id"></field>
+                <field name="bed_id"/>
                 <field name="activity_ids" widget="list_activity" optional="show"/>
-                <field name="state" decoration-info="state=='draft'" decoration-muted="state=='hosp'" decoration-danger="state=='cancel'" decoration-success="state=='done'" decoration-primary="state=='reserved'" decoration-warning="state=='confirm'" decoration-it="state=='discharged'" widget="badge"/>
+                <field name="state" decoration-info="state=='draft'" decoration-muted="state=='hosp'"
+                       decoration-danger="state=='cancel'" decoration-success="state=='done'"
+                       decoration-primary="state=='reserved'" decoration-warning="state=='confirm'"
+                       decoration-it="state=='discharged'" widget="badge"/>
                 <field name="company_id" groups="base.group_multi_company"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -774,7 +901,7 @@
                 <field name="patient_id"/>
                 <field name="attending_physician_ids"/>
                 <field name="name"/>
-                <field name="ref_physician_id"/>
+                <field name="ref_physician_id" readonly="state in ['cancel', 'done']"/>
                 <field name="relative_id"/>
                 <field name="ward_id"/>
                 <field name="bed_id"/>
@@ -795,7 +922,8 @@
         <field name="model">acs.hospitalization</field>
         <field name="type">calendar</field>
         <field name="arch" type="xml">
-            <calendar string="Hospitalizations" color="patient_id" date_start="hospitalization_date" date_stop="discharge_date" quick_add="False">
+            <calendar string="Hospitalizations" color="patient_id" date_start="hospitalization_date"
+                      date_stop="discharge_date">
                 <field name="bed_id"/>
                 <field name="patient_id"/>
                 <field name="state"/>
@@ -819,7 +947,7 @@
         <field name="name">Hospitalization</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">acs.hospitalization</field>
-        <field name="view_mode">calendar,kanban,tree,form,pivot</field>
+        <field name="view_mode">calendar,kanban,list,form,pivot</field>
         <field name="context">{'search_default_hospitalize': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

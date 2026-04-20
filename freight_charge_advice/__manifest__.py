@@ -1,6 +1,6 @@
 {
     'name': 'Freight Charge Advice',
-    'version': '1.0',
+    'version': "18.0.1.0.0",
     'category': 'Accounting',
     'summary': 'Module for managing Freight Charge Advice with multi-level approvals',
     'depends': ['base', 'mail', 'account','stock','product','approvals','purchase', 'account', 'purchase_requisition','base_accounting_kit','delivery','web'],

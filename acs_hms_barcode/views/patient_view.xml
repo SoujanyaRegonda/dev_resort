@@ -1,16 +1,16 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_patient_barcode_form" model="ir.ui.view">
         <field name="name">ACS Patient</field>
         <field name="model">hms.patient</field>
-        <field name="inherit_id" ref="acs_hms.view_patient_form" />
+        <field name="inherit_id" ref="acs_hms.view_patient_form"/>
         <field name="arch" type="xml">
             <group name="corporate_tieup" position="after">
                 <group name="barcode">
                     <label for="barcode"/>
-                    <div name='barcode'>
-                        <field name='barcode' class="oe_inline" nolabel="1"/>
-                        <button name="generate_barcode" string="Generate Barcode" class="oe_highlight oe_inline" attrs="{'invisible': [('barcode', '!=', False)]}" type="object"/>
+                    <div name="barcode">
+                        <field name="barcode" class="oe_inline" nolabel="1"/>
+                        <button name="generate_barcode" string="Generate Barcode" class="oe_highlight oe_inline" type="object" invisible="barcode"/>
                     </div>
                 </group>
             </group>

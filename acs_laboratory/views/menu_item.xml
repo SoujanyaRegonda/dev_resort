@@ -2,7 +2,7 @@
 <odoo>
 
     <!-- Laboratory Root Menu -->
-    <menuitem id="menu_laboratory" name="Laboratory" sequence="35" web_icon="acs_laboratory,static/description/icon.png" groups="acs_laboratory.group_hms_lab_user,acs_laboratory.group_hms_lab_sample_user"/> 
+    <menuitem id="menu_laboratory" name="Laboratory" sequence="35" web_icon="acs_laboratory,static/description/icon.png" groups="acs_laboratory.group_hms_lab_user,acs_laboratory.group_hms_lab_sample_user"/>
     <menuitem id='menu_lab_request' parent='menu_laboratory' action='hms_action_lab_test_request' sequence="10"/>
     <menuitem id='menu_lab_test_result' action='action_lab_result' parent='menu_laboratory' sequence="20" groups="acs_laboratory.group_hms_lab_user"/>
     <menuitem id='menu_lab_sample' action='action_acs_patient_laboratory_sample' parent='menu_laboratory' sequence="30"/>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    
+
     <menuitem name="Hospitalization" id="acs_inpatient_menu" parent="acs_hms.menu_hms" sequence="2" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"/>
     <menuitem id="acs_conf_inpatient_add" name="Hospitalization" action="acs_action_form_inpatient" parent="acs_hms_hospitalization.acs_inpatient_menu" sequence="1"/>
 
-    <!-- Hospitalization --> 
+    <!-- Hospitalization -->
     <menuitem id="main_menu_hospitalization" name="Hospitalization" sequence="26" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user" web_icon="acs_hms_hospitalization,static/description/icon.png"/>
 
     <menuitem id="menu_hospitalization" name="Hospitalization" action="acs_action_form_inpatient" parent="main_menu_hospitalization"/>
@@ -32,6 +32,6 @@
 
     <!-- Surgery -->
     <!-- <menuitem id="acs_health_surgery_template" name="Surgery Template" action="acs_hms_surgery.action_hms_surgery_template" parent="menu_hospitalization_cofig" sequence="27" /> -->
-    <menuitem id="acs_care_plan_template" name="Diet Plan Template" action="acs_hms_hospitalization.view_acs_care_plan_action" parent="menu_hospitalization_cofig" sequence="30" />    
+    <menuitem id="acs_care_plan_template" name="Diet Plan Template" action="acs_hms_hospitalization.view_acs_care_plan_action" parent="menu_hospitalization_cofig" sequence="30" />
 
 </odoo>

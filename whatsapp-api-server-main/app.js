@@ -297,7 +297,7 @@ const init = function(socket) {
   if (savedSessions.length > 0) {
     if (socket) {
       socket.emit('init', savedSessions);
-      
+
       socket.on('disconnected-session', function(data) {
         console.log('Disconnected session: ' + data.id);
         disconnectedSession(data.id);
@@ -418,7 +418,7 @@ app.post('/send-media', [
   const file = req.body.file;
   const filename = req.body.filename;
   const document = req.body.document;
-  
+
   const get_ext = filename.split(".");
   const ext = get_ext[get_ext.length - 1];
 
@@ -436,7 +436,7 @@ app.post('/send-media', [
   // const media = MessageMedia.fromFilePath(filedirectory);
   // const file = req.files.file;
   // const media = new MessageMedia(file.mimetype, file.data.toString('base64'), file.name);
-  
+
   // let media;
   // if (fileurl) {
   //     console.log("fileurl", fileurl);
@@ -455,7 +455,7 @@ app.post('/send-media', [
   //     console.log("filedirectory", filedirectory);
   //     media = MessageMedia.fromFilePath(filedirectory);
   // }
-  
+
   // Cek Session / Koneksi WA
   const id = sender
   const path_session_file = `./whatsapp-session-${id}.json`;

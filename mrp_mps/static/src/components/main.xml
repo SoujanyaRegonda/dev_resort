@@ -19,7 +19,7 @@
                                 </th>
                             </tr>
                         </thead>
-                        
+
                         <t t-foreach="lines" t-as="productionSchedule" t-key="productionSchedule.id">
                             <MpsLineComponent data="productionSchedule" groups="groups"/>
                         </t>

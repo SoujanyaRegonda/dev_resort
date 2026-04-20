@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import http, fields, _
 from odoo.http import request
@@ -49,7 +48,7 @@ class HMSPortal(CustomerPortal):
 
         order = sortings.get(sortby, sortings['date'])['order']
         count = RadiologyTest.search_count([])
- 
+
         pager = portal_pager(
             url="/my/radiology_results",
             url_args={},
@@ -101,7 +100,7 @@ class HMSPortal(CustomerPortal):
 
         order = sortings.get(sortby, sortings['date'])['order']
         count = RadiologyReq.search_count([])
- 
+
         pager = portal_pager(
             url="/my/radiology_requests",
             url_args={},

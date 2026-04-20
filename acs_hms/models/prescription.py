@@ -3,58 +3,91 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 import uuid
+from datetime import datetime
 
 
 class ACSPrescriptionOrder(models.Model):
-    _name='prescription.order'
+    _name = 'prescription.order'
     _description = "Prescription Order"
     _inherit = ['mail.thread', 'mail.activity.mixin', 'acs.hms.mixin', 'acs.qrcode.mixin']
     _order = 'id desc'
 
     @api.model
     def _current_user_doctor(self):
-        physician_id =  False
-        ids = self.env['hms.physician'].search([('user_id', '=', self.env.user.id)])
+        physician_id = False
+        ids = self.env['hms.physician'].search([('user_id', '=', self.env.user.id)], limit=1)
         if ids:
-            physician_id = ids[0].id
+            physician_id = ids.id
         return physician_id
-
 
     @api.depends('medical_alert_ids')
     def _get_alert_count(self):
         for rec in self:
             rec.alert_count = len(rec.medical_alert_ids)
 
-    READONLY_STATES={'cancel': [('readonly', True)], 'prescription': [('readonly', True)]}
-    treatment_line_ids = fields.One2many('hms.treatment.line', 'prescription_id',
-        string='Treatments Line')
-    follow_up = fields.Date(string="Follow Up")
-    name = fields.Char(size=256, string='Number', help='Prescription Number of this prescription', readonly=True, copy=False, tracking=True)
-    diseases_ids = fields.Many2many('hms.diseases', 'diseases_prescription_rel', 'diseas_id', 'prescription_id', 
-        string='Diseases', states=READONLY_STATES, tracking=True)
-    group_id = fields.Many2one('medicament.group', ondelete="set null", string='Medicaments Group', states=READONLY_STATES, copy=False)
-    patient_id = fields.Many2one('hms.patient', ondelete="restrict", string='Patient', required=True, states=READONLY_STATES, tracking=True)
-    pregnancy_warning = fields.Boolean(string='Pregnancy Warning', states=READONLY_STATES)
-    notes = fields.Text(string='Notes', states=READONLY_STATES)
-    prescription_line_ids = fields.One2many('prescription.line', 'prescription_id', string='Prescription line', states=READONLY_STATES, copy=True)
-    company_id = fields.Many2one('res.company', ondelete="cascade", string='Hospital',default=lambda self: self.env.user.company_id, states=READONLY_STATES)
-    prescription_date = fields.Datetime(string='Prescription Date', required=True, default=fields.Datetime.now, states=READONLY_STATES, tracking=True, copy=False)
-    physician_id = fields.Many2one('hms.physician', ondelete="restrict", string='Prescribing Doctor',
-        states=READONLY_STATES, default=_current_user_doctor, tracking=True)
+    name = fields.Char(size=256, string='Number', readonly=True, copy=False, tracking=True)
+
     state = fields.Selection([
         ('draft', 'Draft'),
         ('prescription', 'Prescribed'),
-        ('canceled', 'Cancelled')], string='Status', default='draft', tracking=True)
-    appointment_id = fields.Many2one('hms.appointment', ondelete="restrict", 
-        string='Appointment', states=READONLY_STATES)
-    patient_age = fields.Char(related='patient_id.age', string='Age', store=True, readonly=True)
-    treatment_id = fields.Many2one('hms.treatment', 'Treatment', states=READONLY_STATES)
-    medical_alert_ids = fields.Many2many('acs.medical.alert', 'prescription_medical_alert_rel','prescription_id', 'alert_id',
-        string='Medical Alerts', related="patient_id.medical_alert_ids")
+        ('cancel', 'Cancelled')], string='Status', default='draft', tracking=True)
+
+    patient_id = fields.Many2one('hms.patient', ondelete="restrict", string='Patient', required=True, tracking=True)
+    patient_age = fields.Char(related='patient_id.age', string='Age', readonly=True)
+
+    physician_id = fields.Many2one('hms.physician', ondelete="restrict", string='Prescribing Doctor',
+                                   default=_current_user_doctor, tracking=True)
+
+    prescription_date = fields.Datetime(string='Prescription Date', required=True,
+                                        default=fields.Datetime.now, tracking=True, copy=False)
+
+    # diseases_ids = fields.Many2many('hms.diseases', 'diseases_prescription_rel', 'prescription_id', 'disease_id',
+    #                                 string='Diseases')
+
+    group_id = fields.Many2one('medicament.group', ondelete="set null", string='Medicaments Group', copy=False)
+
+    prescription_line_ids = fields.One2many('prescription.line', 'prescription_id', string='Prescription line',
+                                            copy=True)
+
+    treatment_id = fields.Many2one('hms.treatment', 'Treatment')
+    appointment_id = fields.Many2one('hms.appointment', ondelete="restrict", string='Appointment')
+
+    medical_alert_ids = fields.Many2many('acs.medical.alert', 'prescription_medical_alert_rel', 'prescription_id',
+                                         'alert_id',
+                                         string='Medical Alerts', related="patient_id.medical_alert_ids")
+
     alert_count = fields.Integer(compute='_get_alert_count', default=0)
-    old_prescription_id = fields.Many2one('prescription.order', 'Old Prescription', copy=False, states=READONLY_STATES)
-    acs_kit_id = fields.Many2one('acs.product.kit', string='Kit', states=READONLY_STATES)
-    acs_kit_qty = fields.Integer("Kit Qty", states=READONLY_STATES, default=1)
+
+    pregnancy_warning = fields.Boolean(string='Pregnancy Warning')
+    notes = fields.Text(string='Notes')
+
+    old_prescription_id = fields.Many2one('prescription.order', 'Old Prescription', copy=False)
+
+    acs_kit_id = fields.Many2one('acs.product.kit', string='Kit')
+    acs_kit_qty = fields.Integer("Kit Qty", default=1)
+
+    company_id = fields.Many2one('res.company', ondelete="cascade", string='Hospital',
+                                 default=lambda self: self.env.user.company_id)
+
+    follow_up = fields.Date(string="Follow Up")
+    treatment_line_ids = fields.One2many('hms.treatment.line', 'prescription_id', string='Treatments Line')
+
+    def action_prescribe(self):
+        """Mark prescription as prescribed/confirmed"""
+        self.state = 'prescribed'  # or 'confirmed', match your state machine
+        return True
+
+    def action_cancel(self):
+        """Cancel the prescription"""
+        for rec in self:
+            rec.state = 'cancel'
+        return True
+
+    def action_draft(self):
+        """Reset to draft"""
+        for rec in self:
+            rec.state = 'draft'
+        return True
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -69,13 +102,13 @@ class ACSPrescriptionOrder(models.Model):
         for rec in self:
             appointment_id = rec.appointment_id and rec.appointment_id.id or False
             for line in rec.group_id.medicament_group_line_ids:
-                product_lines.append((0,0,{
+                product_lines.append((0, 0, {
                     'product_id': line.product_id.id,
                     'common_dosage_id': line.common_dosage_id and line.common_dosage_id.id or False,
                     'dose': line.dose,
                     'dosage_uom_id': line.dosage_uom_id,
                     'active_component_ids': [(6, 0, [x.id for x in line.product_id.active_component_ids])],
-                    'form_id' : line.product_id.form_id.id,
+                    'form_id': line.product_id.form_id.id,
                     'qty_per_day': line.dose,
                     'days': line.days,
                     'short_comment': line.short_comment,
@@ -113,7 +146,8 @@ class ACSPrescriptionOrder(models.Model):
     @api.onchange('patient_id')
     def onchange_patient(self):
         if self.patient_id:
-            prescription = self.search([('patient_id', '=', self.patient_id.id),('state','=','prescription')], order='id desc', limit=1)
+            prescription = self.search([('patient_id', '=', self.patient_id.id), ('state', '=', 'prescription')],
+                                       order='id desc', limit=1)
             self.old_prescription_id = prescription.id if prescription else False
 
     @api.onchange('pregnancy_warning')
@@ -139,12 +173,12 @@ class ACSPrescriptionOrder(models.Model):
         appointment_id = self.appointment_id and self.appointment_id.id or False
         product_lines = []
         for line in self.old_prescription_id.prescription_line_ids:
-            product_lines.append((0,0,{
+            product_lines.append((0, 0, {
                 'product_id': line.product_id.id,
                 'common_dosage_id': line.common_dosage_id and line.common_dosage_id.id or False,
                 'dose': line.dose,
                 'active_component_ids': [(6, 0, [x.id for x in line.active_component_ids])],
-                'form_id' : line.form_id.id,
+                'form_id': line.form_id.id,
                 'qty_per_day': line.qty_per_day,
                 'days': line.days,
                 'short_comment': line.short_comment,
@@ -160,13 +194,13 @@ class ACSPrescriptionOrder(models.Model):
         lines = []
         appointment_id = self.appointment_id and self.appointment_id.id or False
         for line in self.acs_kit_id.acs_kit_line_ids:
-            lines.append((0,0,{
+            lines.append((0, 0, {
                 'product_id': line.product_id.id,
                 'common_dosage_id': line.product_id.common_dosage_id and line.product_id.common_dosage_id.id or False,
                 'dose': line.product_id.dosage,
                 'dosage_uom_id': line.uom_id.id,
                 'active_component_ids': [(6, 0, [x.id for x in line.product_id.active_component_ids])],
-                'form_id' : line.product_id.form_id.id,
+                'form_id': line.product_id.form_id.id,
                 'qty_per_day': line.product_id.common_dosage_id and line.product_id.common_dosage_id.qty_per_day or 1,
                 'days': line.product_id.common_dosage_id and line.product_id.common_dosage_id.days or 1,
                 'appointment_id': appointment_id,
@@ -178,7 +212,8 @@ class ACSPrescriptionOrder(models.Model):
         This function opens a window to compose an email, with the template message loaded by default
         '''
         self.ensure_one()
-        template_id = self.env['ir.model.data']._xmlid_to_res_id('acs_hms.acs_prescription_email', raise_if_not_found=False)
+        template_id = self.env['ir.model.data']._xmlid_to_res_id('acs_hms.acs_prescription_email',
+                                                                 raise_if_not_found=False)
         ctx = {
             'default_model': 'prescription.order',
             'default_res_id': self.ids[0],
@@ -199,10 +234,11 @@ class ACSPrescriptionOrder(models.Model):
 
 class ACSPrescriptionLine(models.Model):
     _name = 'prescription.line'
-    _description = "Prescription Order Line" 
+    _description = "Prescription Order Line"
     _order = "sequence"
 
-    @api.depends('qty_per_day','days','bbf_qty','af_qty','bl_qty', 'manual_quantity','manual_prescription_qty','state')
+    @api.depends('qty_per_day', 'days', 'bbf_qty', 'af_qty', 'bl_qty', 'manual_quantity', 'manual_prescription_qty',
+                 'state')
     def _get_total_qty(self):
         for rec in self:
             if rec.manual_prescription_qty:
@@ -215,48 +251,57 @@ class ACSPrescriptionLine(models.Model):
 
                 rec.quantity = rec.days * rec.qty_per_day * (bbf_qty + af_qty + bl_qty)
 
-    
-
     name = fields.Char()
     sequence = fields.Integer("Sequence", default=10)
     prescription_id = fields.Many2one('prescription.order', ondelete="cascade", string='Prescription')
-    product_id = fields.Many2one('product.product', ondelete="cascade", string='Product', domain=[('hospital_product_type', '=', 'medicament')])
+    product_id = fields.Many2one('product.product', ondelete="cascade", string='Product',
+                                 domain=[('hospital_product_type', '=', 'medicament')])
     allow_substitution = fields.Boolean(string='Allow Substitution')
-    prnt = fields.Boolean(string='Print', help='Check this box to print this line of the prescription.',default=True)
-    manual_prescription_qty = fields.Boolean(related="product_id.manual_prescription_qty", string="Enter Prescription Qty Manually.", store=True)
-    quantity = fields.Float(string='Units', compute="_get_total_qty", inverse='_inverse_total_qty', compute_sudo=True, store=True, help="Number of units of the medicament. Example : 30 capsules of amoxicillin",default=1.0) 
+    prnt = fields.Boolean(string='Print', help='Check this box to print this line of the prescription.', default=True)
+    manual_prescription_qty = fields.Boolean(related="product_id.manual_prescription_qty",
+                                             string="Enter Prescription Qty Manually.")
+    quantity = fields.Float(string='Units', compute="_get_total_qty", inverse='_inverse_total_qty', compute_sudo=True,
+                            store=True, help="Number of units of the medicament. Example : 30 capsules of amoxicillin",
+                            default=1.0)
     manual_quantity = fields.Float(string='Manual Total Qty', default=1)
-    active_component_ids = fields.Many2many('active.comp','product_pres_comp_rel','product_id','pres_id','Active Component')
-    dose = fields.Float('Dosage', help="Amount of medication (eg, 250 mg) per dose",default=1.0)
+    active_component_ids = fields.Many2many('active.comp', 'product_pres_comp_rel', 'product_id', 'pres_id',
+                                            'Active Component')
+    dose = fields.Float('Dosage', help="Amount of medication (eg, 250 mg) per dose", default=1.0)
     product_uom_category_id = fields.Many2one('uom.category', related='product_id.uom_id.category_id')
-    dosage_uom_id = fields.Many2one('uom.uom', string='Unit of Dosage', help='Amount of Medicine (eg, mg) per dose', domain="[('category_id', '=', product_uom_category_id)]")
-    form_id = fields.Many2one('drug.form',related='product_id.form_id', string='Form',help='Drug form, such as tablet or gel')
-    route_id = fields.Many2one('drug.route', ondelete="cascade", string='Route', help='Drug form, such as tablet or gel')
-    common_dosage_id = fields.Many2one('medicament.dosage', ondelete="cascade", string='Dosage/Frequency', help='Drug form, such as tablet or gel')
+    dosage_uom_id = fields.Many2one('uom.uom', string='Unit of Dosage', help='Amount of Medicine (eg, mg) per dose',
+                                    domain="[('category_id', '=', product_uom_category_id)]")
+    form_id = fields.Many2one('drug.form', related='product_id.form_id', string='Form',
+                              help='Drug form, such as tablet or gel')
+    route_id = fields.Many2one('drug.route', ondelete="cascade", string='Route',
+                               help='Drug form, such as tablet or gel')
+    common_dosage_id = fields.Many2one('medicament.dosage', ondelete="cascade", string='Dosage/Frequency',
+                                       help='Drug form, such as tablet or gel')
     short_comment = fields.Char(string='Comment', help='Short comment on the specific drug')
     appointment_id = fields.Many2one('hms.appointment', ondelete="restrict", string='Appointment')
-    treatment_id = fields.Many2one('hms.treatment', related='prescription_id.treatment_id', string='Treatment', store=True)
-    company_id = fields.Many2one('res.company', ondelete="cascade", string='Hospital', related='prescription_id.company_id')
+    treatment_id = fields.Many2one('hms.treatment', related='prescription_id.treatment_id', string='Treatment')
+    company_id = fields.Many2one('res.company', ondelete="cascade", string='Hospital',
+                                 related='prescription_id.company_id')
     qty_available = fields.Float(related='product_id.qty_available', string='Available Qty')
-    days = fields.Float("Days",default=1.0)
+    days = fields.Float("Days", default=1.0)
     qty_per_day = fields.Float(string='Qty Per Day', default=1.0)
-    state = fields.Selection(related="prescription_id.state", store=True)
+    state = fields.Selection(related="prescription_id.state")
     display_type = fields.Selection([
         ('line_section', "Section"),
         ('line_note', "Note")], help="Technical field for UX purpose.")
-    befr_breakfast = fields.Selection([('br',"Before BreakFast"),('af',"After BreakFast")],string="Dosage 1")
+    befr_breakfast = fields.Selection([('br', "Before BreakFast"), ('af', "After BreakFast")], string="Dosage 1")
     bbf_qty = fields.Float(string="QTY")
-    aft_bf = fields.Selection([('bl',"Before Lunch"),('al',"After Lunch")],string="Dosage 2")
+    aft_bf = fields.Selection([('bl', "Before Lunch"), ('al', "After Lunch")], string="Dosage 2")
     af_qty = fields.Float(string="QTY")
-    befr_lunch = fields.Selection([('bd',"Before Dinner"),('ad',"After Dinner")],string="Dosage 3")
+    befr_lunch = fields.Selection([('bd', "Before Dinner"), ('ad', "After Dinner")], string="Dosage 3")
     bl_qty = fields.Float(string="QTY")
+
     # befr_breakfast = fields.Selection([('br',"Before BreakFast"),('af',"After BreakFast"),('bl',"Before Lunch"),('al',"After Lunch"),('nig',"Night")],string="Dosage 1")
     # bbf_qty = fields.Float(string="QTY")
     # aft_bf = fields.Selection([('br',"Before BreakFast"),('af',"After BreakFast"),('bl',"Before Lunch"),('al',"After Lunch"),('nig',"Night")],string="Dosage 2")
     # af_qty = fields.Float(string="QTY")
     # befr_lunch = fields.Selection([('br',"Before BreakFast"),('af',"After BreakFast"),('bl',"Before Lunch"),('al',"After Lunch"),('nig',"Night")],string="Dosage 3")
     # bl_qty = fields.Float(string="QTY")
-    
+
     @api.onchange('product_id')
     def onchange_product(self):
         if self.product_id:
@@ -290,8 +335,6 @@ class ACSPrescriptionLine(models.Model):
         if self.common_dosage_id:
             self.qty_per_day = self.common_dosage_id.qty_per_day or 1
             self.days = self.common_dosage_id.days or 1
-
-    
 
     @api.onchange('quantity')
     def _inverse_total_qty(self):

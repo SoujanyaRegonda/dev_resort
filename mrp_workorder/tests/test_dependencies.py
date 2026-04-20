@@ -2,11 +2,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import Command
-from odoo.addons.mrp.tests import common
+from odoo.addons.mrp_workorder.tests.common import TestMrpWorkorderCommon
 from odoo.tests import Form
 
 
-class TestWorkOrderDependencies(common.TestMrpCommon):
+class TestWorkOrderDependencies(TestMrpWorkorderCommon):
 
     @classmethod
     def setUpClass(cls):
@@ -23,15 +23,15 @@ class TestWorkOrderDependencies(common.TestMrpCommon):
         })
         cls.finished = cls.env['product.product'].create({
             'name': 'Finished Product',
-            'type': 'product',
+            'is_storable': True,
         })
         cls.component1 = cls.env['product.product'].create({
             'name': 'Component#1',
-            'type': 'product',
+            'is_storable': True,
         })
         cls.component2 = cls.env['product.product'].create({
             'name': 'Component#2',
-            'type': 'product',
+            'is_storable': True,
         })
         cls.bom = cls.env['mrp.bom'].create({
             'product_id': cls.finished.id,

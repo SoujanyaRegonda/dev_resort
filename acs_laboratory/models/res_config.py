@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of AlmightyCS See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models, SUPERUSER_ID, _
@@ -7,9 +6,9 @@ from odoo import api, fields, models, SUPERUSER_ID, _
 class ResCompany(models.Model):
     _inherit = "res.company"
 
-    laboratory_usage_location_id = fields.Many2one('stock.location', 
+    laboratory_usage_location_id = fields.Many2one('stock.location',
         string='Usage Location for Consumed Laboratory Test Material.')
-    laboratory_stock_location_id = fields.Many2one('stock.location', 
+    laboratory_stock_location_id = fields.Many2one('stock.location',
         string='Stock Location for Consumed Laboratory Test Material')
     acs_labresult_qrcode = fields.Boolean(string="Print Authetication QrCode on Laboratory Result", default=True)
     acs_auto_create_lab_sample = fields.Boolean(string="Auto Create Lab Sample", default=True)
@@ -22,11 +21,11 @@ class ResCompany(models.Model):
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
-    laboratory_usage_location_id = fields.Many2one('stock.location', 
+    laboratory_usage_location_id = fields.Many2one('stock.location',
         related='company_id.laboratory_usage_location_id',
         domain=[('usage','=','customer')],
         string='Usage Location for Consumed Laboratory Test Material', readonly=False)
-    laboratory_stock_location_id = fields.Many2one('stock.location', 
+    laboratory_stock_location_id = fields.Many2one('stock.location',
         related='company_id.laboratory_stock_location_id',
         domain=[('usage','=','internal')],
         string='Stock Location for Consumed Laboratory Test Material', readonly=False)

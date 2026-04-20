@@ -51,7 +51,3 @@ class ResUsers(models.Model):
 #         'workorder_id',
 #         string='Related Work Orders'
 #     )
-
-
-
-

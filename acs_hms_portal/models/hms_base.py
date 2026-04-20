@@ -1,10 +1,9 @@
-# -*- coding: utf-8 -*-
 from odoo import api, fields, models
 
 
-class HmsAppointment(models.Model):
-    _name = "hms.appointment"
-    _inherit = ['portal.mixin', 'hms.appointment']
+class AcsPortalAppointment(models.Model):
+    _name = 'hms.appointment'
+    _inherit = ['hms.appointment', 'portal.mixin']
 
     def _compute_access_url(self):
         super(HmsAppointment, self)._compute_access_url()
@@ -21,8 +20,8 @@ class HmsAppointment(models.Model):
 
 
 class PrescriptionOrder(models.Model):
-    _name = "prescription.order"
-    _inherit = ['portal.mixin', 'prescription.order']
+    _name = 'prescription.order'
+    _inherit = ['prescription.order', 'portal.mixin']
 
     def _compute_access_url(self):
         super(PrescriptionOrder, self)._compute_access_url()
@@ -39,8 +38,8 @@ class PrescriptionOrder(models.Model):
 
 
 class AcsPatientEvaluation(models.Model):
-    _name = "acs.patient.evaluation"
-    _inherit = ['portal.mixin', 'acs.patient.evaluation']
+    _name = 'acs.patient.evaluation'
+    _inherit = ['acs.patient.evaluation', 'portal.mixin']
 
     def _compute_access_url(self):
         super(AcsPatientEvaluation, self)._compute_access_url()

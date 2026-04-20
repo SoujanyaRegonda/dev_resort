@@ -1,8 +1,8 @@
-$(document).ready(function () { 
+$(document).ready(function () {
 
     var acs_doc_id = $("input[name='acs_doc_id']").val();
     var acs_home_action = $("input[name='acs_home_action']").val();
-    
+
     // Image editor
     var imageEditor = new tui.ImageEditor('#tui-image-editor-container', {
         includeUI: {

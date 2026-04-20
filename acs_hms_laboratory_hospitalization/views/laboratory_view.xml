@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!--Patient Test Results-->
@@ -8,8 +8,8 @@
         <field name="inherit_id" ref="acs_laboratory.patient_laboratory_test_view"/>
         <field name="arch" type="xml">
             <field name="request_id" position="after">
-                <field name="hospitalization_id" domain="[('patient_id','=',patient_id)]"/>
-                <field name="print_in_discharge" attrs="{'invisible': [('hospitalization_id', '=', False)]}"/>
+                <field name="hospitalization_id" domain="[('patient_id','=',patient_id)]" readonly="state in ['cancel', 'done']"/>
+                <field name="print_in_discharge" invisible="not hospitalization_id"/>
             </field>
         </field>
     </record>

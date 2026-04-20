@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -42,6 +41,25 @@ class AccountingReport(models.TransientModel):
         required=True,
         default=lambda self: self.env['account.journal'].search([('company_id', '=', self.company_id.id)]),
         domain="[('company_id', '=', company_id)]",
+    )
+
+    # =========================================================================
+    # ODOO 18 FIX: Many2many Relation Overrides
+    # =========================================================================
+    section_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="cash_flow_report_section_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Sections"
+    )
+
+    section_main_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="cash_flow_report_main_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Main Sections"
     )
 
     @api.model

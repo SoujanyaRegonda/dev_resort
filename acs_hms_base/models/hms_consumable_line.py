@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 
@@ -17,8 +16,8 @@ class ACSAppointmentConsumable(models.Model):
     product_uom_category_id = fields.Many2one('uom.category', related='product_id.uom_id.category_id')
     product_uom_id = fields.Many2one('uom.uom', string='Unit of Measure', help='Amount of medication (eg, 250 mg) per dose', domain="[('category_id', '=', product_uom_category_id)]")
     qty = fields.Float(string='Quantity', default=1.0)
-    tracking = fields.Selection(related='product_id.tracking', store=True)
-    lot_id = fields.Many2one('stock.lot', string='Lot/Serial Number', 
+    tracking = fields.Selection(related='product_id.tracking')
+    lot_id = fields.Many2one('stock.lot', string='Lot/Serial Number',
         domain="[('product_id', '=', product_id),('product_qty','>',0),'|',('expiration_date','=',False),('expiration_date', '>', context_today().strftime('%Y-%m-%d'))]")
     price_unit = fields.Float(string='Unit Price', readonly=True)
     subtotal = fields.Float(compute=acs_get_total_price, string='Subtotal', readonly=True, store=True)

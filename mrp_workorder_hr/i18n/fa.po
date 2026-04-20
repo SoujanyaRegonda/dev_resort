@@ -1,14 +1,14 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # 	* mrp_workorder_hr
-# 
+#
 # Translators:
 # Martin Trigaux, 2023
 # Hanna Kheradroosta, 2023
 # Mohsen Mohammadi <iammohsen.123@gmail.com>, 2023
 # Faraz Sadri Alamdari <ifarazir@gmail.com>, 2023
 # Hamed Mohammadi <hamed@dehongi.com>, 2023
-# 
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"

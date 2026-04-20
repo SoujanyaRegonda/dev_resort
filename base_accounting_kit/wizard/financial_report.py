@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -41,6 +40,24 @@ class FinancialReport(models.TransientModel):
         default='vertical',
         string="Format")
 
+    # =========================================================================
+    # ODOO 18 FIX: Many2many Relation Overrides
+    # =========================================================================
+    section_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="financial_report_section_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Sections"
+    )
+
+    section_main_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="financial_report_main_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Main Sections"
+    )
 
     def _build_contexts(self, data):
         result = {}
@@ -211,15 +228,18 @@ class FinancialReport(models.TransientModel):
                 ])
                 if report.name == "Expenses":
                     accounts = self.env['account.account'].search([
-                        ('account_type', 'in', ["expense","expense_depreciation","expense_direct_cost"])
+                        ('account_type', 'in', ["expense", "expense_depreciation", "expense_direct_cost"])
                     ])
                 if report.name == "Liability":
                     accounts = self.env['account.account'].search([
-                        ('account_type', 'in', ["liability_payable","equity","liability_current","liability_non_current"])
+                        ('account_type', 'in',
+                         ["liability_payable", "equity", "liability_current", "liability_non_current"])
                     ])
                 if report.name == "Assets":
                     accounts = self.env['account.account'].search([
-                        ('account_type', 'in', ["asset_receivable","asset_cash","asset_current","asset_non_current","asset_prepayments","asset_fixed"])
+                        ('account_type', 'in',
+                         ["asset_receivable", "asset_cash", "asset_current", "asset_non_current", "asset_prepayments",
+                          "asset_fixed"])
                     ])
 
                 res[report.id]['account'] = self._compute_account_balance(

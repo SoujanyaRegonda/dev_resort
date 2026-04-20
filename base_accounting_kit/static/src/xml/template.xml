@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<template id="template" xml:space="preserve">
-    <t t-name="Invoicedashboard">
-        <div class="accounts-dashboard-wrap">
+<!-- FIX 1: Changed <template> to <templates> -->
+<templates id="template" xml:space="preserve">
+    <!-- FIX 2: Added base_accounting_kit namespace -->
+    <t t-name="base_accounting_kit.Invoicedashboard">
+        <!-- CRITICAL FIX: Added t-ref="root" so the JS can find this element and bind click events -->
+        <div class="accounts-dashboard-wrap" t-ref="root">
             <div class="o_dashboards col-xs-12 col-sm-12 col-lg-12 col-md-12"
                  style="background-color: #e1e1e1;overflow: scroll; !important; ">
                 <div class="content-header">
@@ -10,10 +13,10 @@
                             <div class="col-sm-12">
                                 <div class="dash-header">
                                     <h1 class="custom-h1 dashboard-h1">Dashboard </h1>
+                                    <!-- FIX 3: Properly closed the input tags. Inputs cannot contain other inputs -->
                                     <input type="checkbox" style="display:none" data-toggle="toggle" data-on=""
-                                           data-off="">
-                                        <input type="checkbox" id="toggle-two"/>
-                                    </input>
+                                           data-off=""/>
+                                    <input type="checkbox" id="toggle-two"/>
                                 </div>
                             </div>
                         </div>
@@ -315,31 +318,33 @@
                     </div>
                 </div>
             </div>
-          <div class="row">
-    <div class="col-md-2">
-        <!--Today Income - NEW-->
-        <div class="tile wide invoice box-5">
-            <div class="header">
-                <div class="main-title" style="color: black !important; color:black; font-weight: bold;">Today Income</div>
-            </div>
-            <div id="todayincome">
-                <div class="count"><span id="today_income_value" style="color: #28a745;">0</span></div>
-            </div>
-        </div>
-    </div>
+            <div class="row">
+                <div class="col-md-2">
+                    <!--Today Income - NEW-->
+                    <div class="tile wide invoice box-5">
+                        <div class="header">
+                            <div class="main-title"
+                                 style="color: black !important; color:black; font-weight: bold;">Today Income</div>
+                        </div>
+                        <div id="todayincome">
+                            <div class="count"><span id="today_income_value" style="color: #28a745;">0</span></div>
+                        </div>
+                    </div>
+                </div>
 
-    <div class="col-md-2">
-        <!--Today Expense - NEW-->
-        <div class="tile wide invoice box-6">
-            <div class="header">
-                <div class="main-title" style="color: black !important; font-weight: bold;">Today Expense</div>
+                <div class="col-md-2">
+                    <!--Today Expense - NEW-->
+                    <div class="tile wide invoice box-6">
+                        <div class="header">
+                            <div class="main-title"
+                                 style="color: black !important; font-weight: bold;">Today Expense</div>
+                        </div>
+                        <div id="todayexpense">
+                            <div class="count"><span id="today_expense_value" style="color: #dc3545;">0</span></div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div id="todayexpense">
-                <div class="count"><span id="today_expense_value" style="color: #dc3545;">0</span></div>
-            </div>
-        </div>
-    </div>
-</div>
             <div class="container-fluid o_hr_dashboard">
                 <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3" id="invoice_grapg"/>
                 <div class="dashboard-header-filter">
@@ -349,4 +354,4 @@
             <div id="chart-container"/>
         </div>
     </t>
-</template>
+</templates>

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -19,13 +18,19 @@
     'name' : 'HMS Online Appointment',
     'summary' : 'Allow patients to Book an Appointment on-line from portal',
     'description' : """HMS Website Portal to Book an Appointment online. acs hms medical Allow patients to Book an Appointment online from portal""",
-    'version': '1.1.14',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'website': 'https://www.almightycs.com',
     'license': 'OPL-1',
-    'depends' : ['acs_hms_portal','website_payment','account_payment'],
-    'data' : [
+    'depends': [
+        'web',
+        'payment',
+        'website_payment',
+        'account_payment',
+        'acs_hms_portal',
+    ],
+    'data': [
         'security/security.xml',
         'security/ir.model.access.csv',
         'data/data.xml',
@@ -40,7 +45,7 @@
         'views/menu_item.xml',
     ],
     'assets': {
-        'web.assets_frontend': [        
+        'web.assets_frontend': [
             'acs_hms_online_appointment/static/src/js/payment_form.js',
             'acs_hms_online_appointment/static/src/js/hms_portal.js',
             'acs_hms_online_appointment/static/src/scss/custom.scss',

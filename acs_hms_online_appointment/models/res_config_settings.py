@@ -28,6 +28,5 @@ class ResConfigSettings(models.TransientModel):
         string='Allowed Advance Booking Payment', readonly=False)
     acs_appointment_tc = fields.Char(related='company_id.acs_appointment_tc',
         string='Terms & Conditions Page link', readonly=False)
-    acs_allowed_video_consultation = fields.Boolean(related='company_id.acs_allowed_video_consultation', 
+    acs_allowed_video_consultation = fields.Boolean(related='company_id.acs_allowed_video_consultation',
         string="Allowed Online Consultation", help="Allowed Online Consultation", readonly=False)
-

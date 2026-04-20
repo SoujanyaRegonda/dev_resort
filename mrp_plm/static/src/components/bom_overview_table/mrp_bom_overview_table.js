@@ -14,7 +14,7 @@ patch(BomOverviewTable.prototype, "mrp_plm", {
 patch(BomOverviewTable, "mrp_plm", {
     props: {
         ...BomOverviewTable.props,
-        showOptions: { 
+        showOptions: {
             ...BomOverviewTable.showOptions,
             ecos: Boolean,
             ecoAllowed: Boolean,

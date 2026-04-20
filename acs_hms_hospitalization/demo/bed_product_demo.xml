@@ -32,6 +32,6 @@
             <field name="hospital_product_type">bed</field>
             <field name="list_price">10000</field>
         </record>
-        
+
     </data>
 </odoo>

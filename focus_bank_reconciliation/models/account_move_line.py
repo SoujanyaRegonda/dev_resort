@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import models, fields, api
 
 
@@ -10,9 +9,9 @@ class AccountMoveLine(models.Model):
     # =========================================================
     is_brs_cleared = fields.Boolean(string='BRS Cleared?', default=False, copy=False)
     brs_clearance_date = fields.Date(string='Clearance Date')
-    narration = fields.Char(related='move_id.payment_narration', store=True, string='Narration',
+    narration = fields.Char(related='move_id.payment_narration', string='Narration',
                             readonly=True)
-    cheque_number = fields.Char(related='move_id.cheque_number', store=True, string='Cheque Number', readonly=True)
+    cheque_number = fields.Char(related='move_id.cheque_number', string='Cheque Number', readonly=True)
     brs_document_type = fields.Char(string="Document Type", compute='_compute_brs_document_type')
     brs_counterpart_account = fields.Char(string="Counterpart Account", compute='_compute_brs_counterpart_account')
     brs_reconciled_str = fields.Char(string="Reconciled", compute='_compute_brs_reconciled_str')

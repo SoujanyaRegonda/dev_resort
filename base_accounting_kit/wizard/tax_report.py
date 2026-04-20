@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -20,15 +19,17 @@
 #
 #############################################################################
 
-from odoo import models,fields
+from odoo import models, fields
 from odoo.tools.misc import get_lang
+
 
 class AccountTaxReport(models.TransientModel):
     _inherit = "account.report"
     _name = 'kit.account.tax.report'
     _description = 'Tax Report'
-    company_id = fields.Many2one('res.company', string='Company', required=True, readonly=True, default=lambda self: self.env.company)
-    name = fields.Char(string="Tax Report", default = "Tax Report" ,required=True, translate=True)
+    company_id = fields.Many2one('res.company', string='Company', required=True, readonly=True,
+                                 default=lambda self: self.env.company)
+    name = fields.Char(string="Tax Report", default="Tax Report", required=True, translate=True)
     date_from = fields.Date(string='Start Date')
     date_to = fields.Date(string='End Date')
     journal_ids = fields.Many2many(
@@ -41,6 +42,24 @@ class AccountTaxReport(models.TransientModel):
     target_move = fields.Selection([('posted', 'All Posted Entries'),
                                     ('all', 'All Entries'),
                                     ], string='Target Moves', required=True, default='posted')
+
+    # ODOO 18 FIX: Many2many Relation Overrides
+    # =========================================================================
+    section_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="kit_tax_report_section_rel",  # Unique name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Sections"
+    )
+
+    section_main_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="kit_tax_report_main_rel",  # Unique name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Main Sections"
+    )
 
     def _build_contexts(self, data):
         result = {}

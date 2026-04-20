@@ -43,7 +43,7 @@
               parent="menu_crop_root"
               action="action_crop_details"
               sequence="20"/>
-              
+
     <menuitem id="menu_yeild_details"
               name="Harvest Details"
               parent="menu_crop_root"

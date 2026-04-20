@@ -29,4 +29,3 @@ odoo.define("sh_pos_rounding.OrderWidget", function (require) {
 
     return OrderSummary;
 });
-

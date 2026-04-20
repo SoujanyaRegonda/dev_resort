@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo Module Developed by CandidRoot Solutions Pvt. Ltd.
 # See LICENSE file for full copyright and licensing details.
 from odoo import fields, models, api, _
@@ -81,16 +80,16 @@ class ReportWizard(models.TransientModel):
             domain_in = domain + [('location_dest_id.usage', '=', 'internal')]
             domain_out = domain + [('location_id.usage', '=', 'internal')]
 
-        incoming_moves = self.env['stock.move.line'].read_group(domain_in,
-                                                                ['product_id', 'location_dest_id', 'qty_done:sum'],
-                                                                ['product_id', 'location_dest_id'], lazy=False)
+        incoming_moves = self.env['stock.move.line']._read_group(domain_in,
+                                                                ['product_id:sum', 'location_dest_id:sum'],
+                                                                ['qty_done:sum'])
         for move in incoming_moves:
             key = (move['location_dest_id'][0], move['product_id'][0])
             initial_stock_dict[key] = initial_stock_dict.get(key, 0) + move['qty_done']
 
-        outgoing_moves = self.env['stock.move.line'].read_group(domain_out,
-                                                                ['product_id', 'location_id', 'qty_done:sum'],
-                                                                ['product_id', 'location_id'], lazy=False)
+        outgoing_moves = self.env['stock.move.line']._read_group(domain_out,
+                                                                ['product_id:sum', 'location_id:sum'],
+                                                                ['qty_done:sum'])
         for move in outgoing_moves:
             key = (move['location_id'][0], move['product_id'][0])
             initial_stock_dict[key] = initial_stock_dict.get(key, 0) - move['qty_done']
@@ -112,17 +111,17 @@ class ReportWizard(models.TransientModel):
             domain_in.append(('location_dest_id.usage', '=', 'internal'))
             domain_out.append(('location_id.usage', '=', 'internal'))
 
-        incoming_moves = self.env['stock.move.line'].read_group(domain_in,
-                                                                ['product_id', 'location_dest_id', 'qty_done:sum'],
-                                                                ['product_id', 'location_dest_id'], lazy=False)
+        incoming_moves = self.env['stock.move.line']._read_group(domain_in,
+                                                                ['product_id:sum', 'location_dest_id:sum'],
+                                                                ['qty_done:sum'])
         incoming_dict = {}
         for move in incoming_moves:
             key = (move['location_dest_id'][0], move['product_id'][0])
             incoming_dict[key] = incoming_dict.get(key, 0) + move['qty_done']
 
-        outgoing_moves = self.env['stock.move.line'].read_group(domain_out,
-                                                                ['product_id', 'location_id', 'qty_done:sum'],
-                                                                ['product_id', 'location_id'], lazy=False)
+        outgoing_moves = self.env['stock.move.line']._read_group(domain_out,
+                                                                ['product_id:sum', 'location_id:sum'],
+                                                                ['qty_done:sum'])
         outgoing_dict = {}
         for move in outgoing_moves:
             key = (move['location_id'][0], move['product_id'][0])
@@ -148,8 +147,8 @@ class ReportWizard(models.TransientModel):
         if self.products:
             val_domain.append(('product_id', 'in', self.products.ids))
 
-        valuation_data = self.env['stock.valuation.layer'].read_group(
-            val_domain, ['product_id', 'value:sum'], ['product_id']
+        valuation_data = self.env['stock.valuation.layer']._read_group(
+            val_domain, ['product_id:sum'], ['value:sum']
         )
         valuation_lookup = {v['product_id'][0]: v['value'] or 0.0 for v in valuation_data}
 

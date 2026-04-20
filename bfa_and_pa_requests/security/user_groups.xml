@@ -70,5 +70,5 @@
         <field name="model_id" search="[('model','=','payment.advice.line')]" model="ir.model"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
-    
+
 </odoo>

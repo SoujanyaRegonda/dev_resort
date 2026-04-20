@@ -16,7 +16,7 @@ patch(BomOverviewDisplayFilter.prototype, "mrp_plm", {
 patch(BomOverviewDisplayFilter, "mrp_plm", {
     props: {
         ...BomOverviewDisplayFilter.props,
-        showOptions: { 
+        showOptions: {
             ...BomOverviewDisplayFilter.showOptions,
             ecos: Boolean,
             ecoAllowed: Boolean,

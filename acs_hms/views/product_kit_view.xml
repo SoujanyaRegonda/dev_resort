@@ -1,11 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <record id="view_acs_product_kit_line_tree" model="ir.ui.view">
-        <field name="name">acs.product.kit.line.tree</field>
+        <field name="name">acs.product.kit.line.list</field>
         <field name="model">acs.product.kit.line</field>
         <field name="arch" type="xml">
-            <tree string="Kit Components" editable="bottom">
+            <list editable="bottom">
                 <field name="sequence" widget="handle"/>
                 <field name="product_id"/>
                 <field name="uom_id"/>
@@ -14,7 +14,7 @@
                 <field name="total_standard_price" sum="Total" optional="hide"/>
                 <field name="unit_price"/>
                 <field name="total_price" sum="Total"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -28,7 +28,7 @@
                         <group>
                             <field name="product_id"/>
                             <field name="product_qty"/>
-                            <field name="uom_id"/>
+                                <field name="uom_id"   readonly="True"/>
                             <field name="unit_price"/>
                             <field name="total_price" sum="Total"/>
                         </group>
@@ -43,13 +43,13 @@
     </record>
 
     <record id="view_acs_product_kit_tree" model="ir.ui.view">
-        <field name="name">acs.product.kit.tree</field>
+        <field name="name">acs.product.kit.list</field>
         <field name="model">acs.product.kit</field>
         <field name="arch" type="xml">
-            <tree string="Product Kits">
+            <list>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -62,18 +62,14 @@
                     <div class="oe_title">
                         <label for="name" string="Name" class="oe_edit_only"/>
                         <h1>
-                            <field name="name" placeholder="Product Kit Name"/>
+                            <field name="name" placeholder="Product Kit Name" readonly="True"/>
                         </h1>
                     </div>
                     <field name="acs_kit_line_ids"/>
                     <separator string="Description"/>
                     <field name="description" placeholder="Description..."/>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -82,7 +78,7 @@
         <field name="name">Product Kits</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">acs.product.kit</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found
@@ -105,7 +101,7 @@
                 </span>
             </div>
             <xpath expr="//notebook" position="inside">
-                <page name="acs_kit_components" string="Kit Components" attrs="{'invisible': [('is_kit_product','=',False)]}">
+                <page name="acs_kit_components" string="Kit Components" invisible="not is_kit_product">
                     <field name="acs_kit_line_ids"/>
                 </page>
             </xpath>
@@ -118,8 +114,7 @@
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='variants']" position="attributes">
-                <attribute name="attrs">{'invisible': [('is_kit_product','=',True)]}</attribute>
-            </xpath>
+                <attribute name="invisible">is_kit_product</attribute></xpath>
         </field>
     </record>
 

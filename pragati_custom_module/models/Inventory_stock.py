@@ -1,8 +1,4 @@
-from odoo import models, fields, api
-# from babel.numbers import format_currency
-
-
-from odoo import models, fields, api
+from odoo import models, fields, api, _
 
 class StockQuant(models.Model):
     _inherit = 'stock.quant'
@@ -14,12 +10,12 @@ class StockQuant(models.Model):
         store=False
     )
 
-    location_id = fields.Many2one(
-        'stock.location', "To Location",
-        compute="_compute_location_id", store=True, precompute=True, readonly=False,
-        check_company=True, required=True,
-        states={'done': [('readonly', True)]})
+    # MIGRATION FIX: Completely removed the custom override of `location_id`.
+    # Just like in the previous file, it was calling a non-existent method '_compute_location_id'
+    # which crashes Odoo 18 during stock quant creation.
 
+    # You can keep your custom field name as 'qty_done' on this model,
+    # but the logic fetching data from move lines must change.
     qty_done = fields.Float(
         string='Total Quantity Done',
         compute='_compute_qty_done',
@@ -27,7 +23,7 @@ class StockQuant(models.Model):
         readonly=True
     )
 
-    date_done = fields.Text(  # Show only move dates
+    date_done = fields.Text(
         'Move History (Date)',
         copy=False,
         readonly=True,
@@ -39,6 +35,7 @@ class StockQuant(models.Model):
     @api.depends('location_id', 'product_id')
     def _compute_move_location_id(self):
         for quant in self:
+            # Odoo 18 Fix: Standard search on stock.move.line
             move_line = self.env['stock.move.line'].search(
                 [
                     ('location_dest_id', '=', quant.location_id.id),
@@ -59,7 +56,8 @@ class StockQuant(models.Model):
                     ('state', '=', 'done'),
                 ]
             )
-            quant.qty_done = sum(move_lines.mapped('qty_done'))
+            # Odoo 18 uses 'quantity' instead of 'qty_done' on stock.move.line
+            quant.qty_done = sum(move_lines.mapped('quantity'))
 
     @api.depends('location_id', 'product_id')
     def _compute_date_done(self):
@@ -81,11 +79,11 @@ class StockQuant(models.Model):
             result += "-" * 20 + "\n"
 
             for ml in move_lines:
+                # Odoo 18 Fix: Ensure we use 'quantity' if you decide to show it here
                 date_str = ml.date.strftime('%Y-%m-%d %H:%M') if ml.date else ''
                 result += f"{date_str}\n"
 
             quant.date_done = result
-
 
 # class StockQuant(models.Model):
 #     _inherit = 'stock.quant'
@@ -101,7 +99,7 @@ class StockQuant(models.Model):
 #         'stock.location', "To Location",
 #         compute="_compute_location_id", store=True, precompute=True, readonly=False,
 #         check_company=True, required=True,
-#         states={'done': [('readonly', True)]})
+#         )
 #
 #     qty_done = fields.Float(
 #         string='Total Quantity Done',

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 
@@ -66,7 +65,7 @@ class product_template(models.Model):
         ('fdrinks', 'Food & Drinks'),
         ('os', 'Other Service'),
         ('not_medical', 'Not Medical'),], string="Hospital Product Type", default='medicament')
-    indications = fields.Text(string='Indication', help='Indications') 
+    indications = fields.Text(string='Indication', help='Indications')
     therapeutic_effect_ids = fields.Many2many('hms.therapeutic.effect', 'therapeutic_action_rel', 'therapeutic_effect_id', 'effect_id', string='Therapeutic Effect', help='Therapeutic action')
     pregnancy_warning = fields.Boolean(string='Pregnancy Warning',
         help='The drug represents risk to pregnancy')
@@ -81,9 +80,9 @@ class product_template(models.Model):
     dosage = fields.Float(string='Dosage', help='Dosage')
     product_uom_category_id = fields.Many2one('uom.category', related='uom_id.category_id')
     dosage_uom_id = fields.Many2one('uom.uom', string='Unit of Dosage', domain="[('category_id', '=', product_uom_category_id)]")
-    route_id = fields.Many2one('drug.route', ondelete='cascade', 
+    route_id = fields.Many2one('drug.route', ondelete='cascade',
         string='Route', help='')
-    form_id = fields.Many2one('drug.form', ondelete='cascade', 
+    form_id = fields.Many2one('drug.form', ondelete='cascade',
         string='Form',help='Drug form, such as tablet or gel')
 
 

@@ -1,5 +1,5 @@
-<?xml version="1.0"?>
-<odoo>        
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
 
     <record id="view_patient_form" model="ir.ui.view">
         <field name="name">view.hms.patient</field>
@@ -7,8 +7,10 @@
         <field name="inherit_id" ref="acs_hms.view_patient_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="action_insurance_policy" type="object" class="oe_stat_button" icon="fa-medkit" string="Insurance Policy" groups="acs_hms_insurance.group_hms_insurance_officer"/>
-                <button name="action_claim_view" type="object" class="oe_stat_button" icon="fa-ticket" title="Claims" groups="acs_hms_insurance.group_hms_insurance_officer">
+                <button name="action_insurance_policy" type="object" class="oe_stat_button" icon="fa-medkit"
+                        string="Insurance Policy" groups="acs_hms_insurance.group_hms_insurance_officer"/>
+                <button name="action_claim_view" type="object" class="oe_stat_button" icon="fa-ticket" title="Claims"
+                        groups="acs_hms_insurance.group_hms_insurance_officer">
                     <field string="Claims" name="claim_count" widget="statinfo"/>
                 </button>
             </div>
@@ -25,9 +27,9 @@
                 <group string="Insurance Details" name="insurance">
                     <field name="insurance_id" domain="[('patient_id','=', patient_id)]"/>
                     <field name="claim_id" domain="[('patient_id','=', patient_id)]"/>
-                    <field name="insurance_company_id" attrs="{'invisible': [('claim_id', '=', False)]}"/>
+                    <field name="insurance_company_id" invisible="not claim_id"/>
                     <field name="patient_invoice_id" domain="[('patient_id','=', patient_id)]"/>
-                    <field name="patient_invoice_amount" readonly="1" attrs="{'invisible': [('patient_invoice_id','=',False)]}"/>
+                    <field name="patient_invoice_amount" readonly="1" invisible="not patient_invoice_id"/>
                 </group>
             </group>
         </field>
@@ -41,21 +43,21 @@
         <field name="arch" type="xml">
             <field name="partner_bank_id" position="after">
                 <field name="claim_id" domain="[('patient_id.partner_id','=', partner_id)]"/>
-                <field name="insurance_company_id" attrs="{'invisible': [('claim_id', '=', False)]}"/>
+                <field name="insurance_company_id" invisible="not claim_id"/>
             </field>
         </field>
     </record>
 
     <!-- Product View -->
     <record id="view_product_simple_tree" model="ir.ui.view">
-        <field name="name">product.simple.tree</field>
+        <field name="name">product.simple.list</field>
         <field name="model">product.template</field>
         <field name="priority">18</field>
         <field name="arch" type="xml">
-            <tree string="Product">
+            <list>
                 <field name="name"/>
                 <field name="list_price" class="oe_list_field_cell oe_list_field_char oe_required" string="Price"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -65,21 +67,23 @@
         <field name="model">hms.appointment</field>
         <field name="inherit_id" ref="acs_hms.view_hms_appointment_form"/>
         <field name="arch" type="xml">
-            <field name='refer_reason' position="before">
-                <field name="insurance_id" domain="[('patient_id','=', patient_id), ('allow_appointment_insurance', '=', True)]" invisible="1"/>
+            <field name="refer_reason" position="before">
+                <field name="insurance_id"
+                       domain="[('patient_id','=', patient_id), ('allow_appointment_insurance', '=', True)]"
+                       invisible="1" readonly="state in ['cancel', 'done']"/>
                 <field name="insurance_company_id" invisible="1"/>
-                <field name="claim_id" invisible="1"/>
+                <field name="claim_id" invisible="1" readonly="state in ['cancel', 'done']"/>
             </field>
         </field>
     </record>
 
     <record id="view_hms_appointment_tree" model="ir.ui.view">
-        <field name="name">hms.appointment.tree</field>
+        <field name="name">hms.appointment.list</field>
         <field name="model">hms.appointment</field>
         <field name="inherit_id" ref="acs_hms.view_hms_appointment_tree"/>
         <field name="arch" type="xml">
-            <field name='date_end' position="after">
-                <field name="insurance_id" optional="hide"/>
+            <field name="date_end" position="after">
+                <field name="insurance_id" optional="hide" readonly="state in ['cancel', 'done']"/>
                 <field name="insurance_company_id" optional="hide"/>
                 <field name="claim_id" optional="hide"/>
             </field>
@@ -95,8 +99,10 @@
                 <filter name="is_insured" string="Insured" domain="[('insurance_id','!=',False)]"/>
                 <field name="insurance_id"/>
                 <group expand="0" string="Group By...">
-                    <filter string="Insurance Company" name="insurance_company_groupby" domain="[]" context="{'group_by':'insurance_company_id'}"/>
-                    <filter string="Insurance Policy" name="insurance_policy_groupby" domain="[]" context="{'group_by':'insurance_id'}"/>
+                    <filter string="Insurance Company" name="insurance_company_groupby" domain="[]"
+                            context="{'group_by':'insurance_company_id'}"/>
+                    <filter string="Insurance Policy" name="insurance_policy_groupby" domain="[]"
+                            context="{'group_by':'insurance_id'}"/>
                 </group>
             </search>
         </field>
@@ -109,7 +115,8 @@
         <field name="inherit_id" ref="acs_hms.view_hms_prescription_order_form"/>
         <field name="arch" type="xml">
             <field name="company_id" position="after">
-                <field name="insurance_id" domain="[('patient_id','=', patient_id), ('allow_pharmacy_insurance', '=', True)]"/>
+                <field name="insurance_id"
+                       domain="[('patient_id','=', patient_id), ('allow_pharmacy_insurance', '=', True)]"/>
                 <field name="insurance_company_id"/>
                 <field name="claim_id"/>
             </field>
@@ -117,11 +124,11 @@
     </record>
 
     <record id="view_hms_prescription_order_tree" model="ir.ui.view">
-        <field name="name">prescription.order.tree</field>
+        <field name="name">prescription.order.list</field>
         <field name="model">prescription.order</field>
         <field name="inherit_id" ref="acs_hms.view_hms_prescription_order_tree"/>
         <field name="arch" type="xml">
-            <field name='physician_id' position="after">
+            <field name="physician_id" position="after">
                 <field name="insurance_id" optional="hide"/>
                 <field name="insurance_company_id" optional="hide"/>
                 <field name="claim_id" optional="hide"/>
@@ -138,8 +145,10 @@
                 <filter name="is_insured" string="Insured" domain="[('insurance_id','!=',False)]"/>
                 <field name="insurance_id"/>
                 <group expand="0" string="Group By...">
-                    <filter string="Insurance Company" name="insurance_company_groupby" domain="[]" context="{'group_by':'insurance_company_id'}"/>
-                    <filter string="Insurance Policy" name="insurance_policy_groupby" domain="[]" context="{'group_by':'insurance_id'}"/>
+                    <filter string="Insurance Company" name="insurance_company_groupby" domain="[]"
+                            context="{'group_by':'insurance_company_id'}"/>
+                    <filter string="Insurance Policy" name="insurance_policy_groupby" domain="[]"
+                            context="{'group_by':'insurance_id'}"/>
                 </group>
             </search>
         </field>

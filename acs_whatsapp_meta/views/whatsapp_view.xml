@@ -7,8 +7,11 @@
         <field name="inherit_id" ref="acs_whatsapp.acs_whatsapp_template_form"/>
         <field name="arch" type="xml">
             <button name="action_approve" position="before">
-                <button name="acs_send_template_for_approval" states="draft" type="object" string="Send For Approval" class="oe_highlight"/>
-            </button>
+<button name="acs_send_template_for_approval"
+        type="object"
+        string="Send For Approval"
+        class="oe_highlight"
+        invisible="state != 'draft'"/>            </button>
         </field>
     </record> -->
 

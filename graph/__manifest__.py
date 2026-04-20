@@ -1,5 +1,6 @@
 {
     'name': 'Graph Plotting',
+    'version': '18.0.1.0.0',
     'license': 'LGPL-3',
     'depends': ['base', 'website', 'portal', 'web', 'agriculture_management_odoo', 'product', 'stock', 'website_sale'],
     'data': [
@@ -17,9 +18,6 @@
             'graph/static/src/js/add_menure.js',
             'graph/static/src/js/add_pest.js',
             'graph/static/src/js/add_harvest.js',
-
         ],
-
     },
-
 }

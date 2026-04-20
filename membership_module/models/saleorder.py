@@ -9,7 +9,7 @@ class SaleAdvancePaymentInv(models.TransientModel):
 
         for order in self:
             for sale_order in order.sale_order_ids:
-                invoice_date = False 
+                invoice_date = False
                 if sale_order.invoice_date:
                     invoice_date =sale_order.invoice_date
 
@@ -18,8 +18,8 @@ class SaleAdvancePaymentInv(models.TransientModel):
                 slot_ids = []  # List to store repeated slot_ids
                 membership_ids = []
                 slot_names = []
-               
-            
+
+
                 for line in sale_order.order_line:
                     if line.product_template_id and line.product_template_id.plan_id:
                         plan_id = line.product_template_id.plan_id
@@ -29,8 +29,8 @@ class SaleAdvancePaymentInv(models.TransientModel):
 
                 slot_descriptions = self.env["slots.description"].search([("plan_id.membership_id", "in", membership_ids)])
                 print(slot_descriptions)
-               
-                
+
+
 
                 slot_ids.extend(slot_descriptions.ids * int(plan_duration_total))
 
@@ -38,14 +38,14 @@ class SaleAdvancePaymentInv(models.TransientModel):
                 slot_date = invoice_date
                 for slot_id in slot_ids:
                     slot = self.env['slots.description'].browse(slot_id)
-            
+
                     if slot:
                         slot_date = slot_date + timedelta(days=3) if slot_date else False
-                        ownslots.append((0, 0, {'slot_id': slot_id,'slot_name': slot.slot_name,'slot_date': slot_date}))    
+                        ownslots.append((0, 0, {'slot_id': slot_id,'slot_name': slot.slot_name,'slot_date': slot_date}))
 
                 existing_plan_count = sale_order.partner_id.plan_count
                 existing_allocated_slots = sale_order.partner_id.allocated_slots
-                
+
                 sale_order.partner_id.write({
                     'plan_ids': [(6, 0, plan_ids)],  # Replace existing plan_ids
                     'plan_count': existing_plan_count + plan_duration_total,
@@ -69,7 +69,7 @@ class SaleOrder(models.Model):
                 order.invoice_date = order.invoice_ids.invoice_date
                 if order.invoice_date:
                     order.update_slot_dates()
-                 
+
             else:
                 order.invoice_date = False
 
@@ -83,4 +83,3 @@ class SaleOrder(models.Model):
                         if not slot_line.slot_date:
                             invoice_date += timedelta(days=3)
                             slot_line.slot_date = invoice_date
-

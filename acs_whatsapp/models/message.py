@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 from odoo.tools import format_datetime
@@ -9,49 +8,46 @@ class AcsWhatsAppMessage(models.Model):
     _description = 'whatsapp'
     _order = 'id desc'
 
-    READONLY_STATES = {'sent': [('readonly', True)], 'error': [('readonly', True)]}
 
     @api.depends('file_name','message','message_type')
     def _get_name(self):
         for rec in self:
-            if rec.message and rec.message_type=='message':
-                if len(rec.message)>100:
-                    rec.name = rec.message[:100]
-                else:
-                    rec.name = rec.message or 'Message'
-            elif rec.message_type in ['file','file_url']:
-                name = "File"
-            elif rec.message_type=='link':
-                name = "Link"
+            if rec.message and rec.message_type == 'message':
+                rec.name = rec.message[:100] if len(rec.message) > 100 else (rec.message or 'Message')
+            elif rec.message_type in ['file', 'file_url']:
+                rec.name = "File"
+            elif rec.message_type == 'link':
+                rec.name = "Link"
             else:
-                name = rec.file_name or 'Message'
+                rec.name = rec.file_name or 'Message'
 
     name = fields.Char(string="Name", compute="_get_name", store=True)
-    partner_id = fields.Many2one('res.partner', 'Contact', states=READONLY_STATES, ondelete="cascade")
-    file =  fields.Binary(string='File', states=READONLY_STATES, attachment=True)
-    file_name =  fields.Char(string='File Name')
-    file_url =  fields.Char(string='File URL')
-    message =  fields.Text(string='WhatsApp Text', states=READONLY_STATES)
-    mobile =  fields.Char(string='Destination Number', required=True, states=READONLY_STATES)
-    state =  fields.Selection([
+    partner_id = fields.Many2one('res.partner', 'Contact', ondelete="cascade")
+    file = fields.Binary(string='File', attachment=True)
+    file_name = fields.Char(string='File Name')
+    file_url = fields.Char(string='File URL')
+    message = fields.Text(string='WhatsApp Text')
+    mobile = fields.Char(string='Destination Number', required=True)
+    state = fields.Selection([
         ('draft', 'Queued'),
         ('sent', 'Sent'),
         ('error', 'Error'),
-    ], string='Message Status', index=True, default='draft', states=READONLY_STATES)
-    message_type =  fields.Selection([
+    ], string='Message Status', index=True, default='draft')
+    message_type = fields.Selection([
         ('message', 'Message'),
         ('file', 'File'),
         ('file_url', 'File URL'),
         ('link', 'Link'),
-    ], string='Message Type', default='message', states=READONLY_STATES)
+    ], string='Message Type', default='message')
     company_id = fields.Many2one('res.company', string='Company', required=True,
-        default=lambda self: self.env.company, states=READONLY_STATES)
-    error_message = fields.Char("Error Message", states=READONLY_STATES)
-    template_id = fields.Many2one("acs.whatsapp.template", string="Template", states=READONLY_STATES)
-    whatsapp_announcement_id = fields.Many2one("acs.whatsapp.announcement", string="Announcement", states=READONLY_STATES)
-    reply_data = fields.Text(copy=False, states=READONLY_STATES)
-    mimetype = fields.Char('Mime Type', readonly=True, states=READONLY_STATES)
-    link = fields.Char('Link', states=READONLY_STATES)
+                                 default=lambda self: self.env.company)
+    error_message = fields.Char("Error Message")
+    template_id = fields.Many2one("acs.whatsapp.template", string="Template")
+    whatsapp_announcement_id = fields.Many2one("acs.whatsapp.announcement", string="Announcement",
+                                               )
+    reply_data = fields.Text(copy=False)
+    mimetype = fields.Char('Mime Type', readonly=True)
+    link = fields.Char('Link')
     res_model = fields.Char('Resource Model', readonly=True, help="The database object this sms will be attached to.")
     res_id = fields.Many2oneReference('Resource ID', model_field='res_model',
                                       readonly=True, help="The record id this is attached to.")
@@ -84,11 +80,12 @@ class AcsWhatsAppMessage(models.Model):
     def onchange_template(self):
         if self.template_id:
             message_type = 'message'
-            if self.template_id.body_message_type=='DOCUMENT' or self.template_id.body_message_type=='IMAGE':
+            if self.template_id.body_message_type == 'DOCUMENT' or self.template_id.body_message_type == 'IMAGE':
                 message_type = 'file'
             self.message_type = message_type
             try:
-                rendered = self.env['mail.render.mixin']._render_template(self.template_id.body_message, self._name, [self.id])
+                rendered = self.env['mail.render.mixin']._render_template(self.template_id.body_message, self._name,
+                                                                          [self.id])
                 self.message = rendered[self.id]
             except Exception as e:
                 raise UserError("Something Went Wrong! Wrong template is selected or template format is not proper.")
@@ -130,9 +127,12 @@ class ACSwhatsappMixin(models.AbstractModel):
     def acs_eval_message(self, object, message_exp):
         message = ''
         try:
-            message = eval(message_exp, {'object': object, 
-                'format_datetime': lambda dt, tz=False, dt_format=False, lang_code=False: format_datetime(self.env, dt, tz, dt_format, lang_code)
-            })
+            message = eval(message_exp, {'object': object,
+                                         'format_datetime': lambda dt, tz=False, dt_format=False,
+                                                                   lang_code=False: format_datetime(self.env, dt, tz,
+                                                                                                    dt_format,
+                                                                                                    lang_code)
+                                         })
         except:
             raise UserError(_("Configured Message fromat is wrong please contact administrator correct it first."))
         return message
@@ -149,8 +149,8 @@ class ACSwhatsappMixin(models.AbstractModel):
             'message_type': 'message',
             'company_id': company_id,
             'template_id': template and template.id or False,
-            'res_model':res_model,
-            'res_id':res_id,
+            'res_model': res_model,
+            'res_id': res_id,
         })
         if self.env.context.get('force_send'):
             record.send_whatsapp_message()
@@ -168,15 +168,16 @@ class ACSwhatsappMixin(models.AbstractModel):
             'message_type': 'file_url',
             'company_id': company_id,
             'template_id': template and template.id or False,
-            'res_model':res_model,
-            'res_id':res_id,
+            'res_model': res_model,
+            'res_id': res_id,
         })
         if self.env.context.get('force_send'):
             record.send_whatsapp_message()
         return record
 
     @api.model
-    def send_whatsapp_file(self, filedata, file_name, mobile, partner=False, template=False, res_model=False, res_id=False):
+    def send_whatsapp_file(self, filedata, file_name, mobile, partner=False, template=False, res_model=False,
+                           res_id=False):
         company_id = self._context.get('force_company')
         if not company_id:
             company_id = self.env.user.sudo().company_id.id
@@ -188,8 +189,8 @@ class ACSwhatsappMixin(models.AbstractModel):
             'mobile': mobile,
             'company_id': company_id,
             'template_id': template and template.id or False,
-            'res_model':res_model,
-            'res_id':res_id,
+            'res_model': res_model,
+            'res_id': res_id,
         })
         if self.env.context.get('force_send'):
             record.send_whatsapp_message()

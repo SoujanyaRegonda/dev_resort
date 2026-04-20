@@ -15,16 +15,16 @@
                     <group>
                         <field name="split_selection"/>
                         <field name="partner_id"/>
-                        <field name="line_split_selection" attrs="{'invisible':[('split_selection','=','invoice')]}"/>
-                        <field name="invoice_split_type" attrs="{'invisible':[('split_selection','!=','invoice')]}"/>
-                        <field name="invoice_split_by" attrs="{'invisible':[('split_selection','!=','invoice')]}"/>
-                        <field name="percentage" attrs="{'invisible':['|',('split_selection','!=','invoice'),('invoice_split_by','!=','percentage')], 'required':[('split_selection','=','invoice'),('invoice_split_by','=','percentage')]}"/>
-                        <field name="fixamount" attrs="{'invisible':['|',('split_selection','!=','invoice'),('invoice_split_by','!=','fixamount')], 'required':[('split_selection','=','invoice'),('invoice_split_by','=','fixamount')]}"/>
-                        <field name="split_product_id" attrs="{'invisible':['|',('split_selection','!=','invoice'),('invoice_split_by','!=','fixamount')], 'required':[('split_selection','=','invoice'),('invoice_split_by','=','fixamount')]}"/>
+                        <field name="line_split_selection" invisible="split_selection == 'invoice'"/>
+                        <field name="invoice_split_type" invisible="split_selection != 'invoice'"/>
+                        <field name="invoice_split_by" invisible="split_selection != 'invoice'"/>
+                        <field name="percentage" invisible="(split_selection != 'invoice' or invoice_split_by != 'percentage')" required="split_selection == 'invoice' and invoice_split_by == 'percentage'"/>
+                        <field name="fixamount" invisible="(split_selection != 'invoice' or invoice_split_by != 'fixamount')" required="split_selection == 'invoice' and invoice_split_by == 'fixamount'"/>
+                        <field name="split_product_id" invisible="(split_selection != 'invoice' or invoice_split_by != 'fixamount')" required="split_selection == 'invoice' and invoice_split_by == 'fixamount'"/>
                         <field name="update_partner" invisible="1"/>
                     </group>
-                    <field name="line_ids" nolabel="1" colspan="2" attrs="{'invisible':[('split_selection','=','invoice')]}" widget="section_and_note_one2many">
-                        <tree string="Lines" editable="bottom" create='false'>
+                    <field name="line_ids" nolabel="1" colspan="2" widget="section_and_note_one2many" invisible="split_selection == 'invoice'">
+                        <list editable="bottom" create="false">
                             <control>
                                 <create string="Add a line"/>
                                 <create string="Add a section" context="{'default_display_type': 'line_section'}"/>
@@ -35,10 +35,10 @@
                             <field name="name" widget="section_and_note_text" readonly="1"/>
                             <field name="price" readonly="1"/>
                             <field name="quantity" readonly="1"/>
-                            <field name="qty_to_split" attrs="{'column_invisible':[('parent.line_split_selection','!=','qty')]}"/>
-                            <field name="price_to_split" attrs="{'column_invisible':[('parent.line_split_selection','!=','price')]}"/>
-                            <field name="percentage_to_split" attrs="{'column_invisible':[('parent.line_split_selection','!=','percentage')]}"/>
-                        </tree> 
+                            <field name="qty_to_split" column_invisible="parent.line_split_selection != 'qty'"/>
+                            <field name="price_to_split" column_invisible="parent.line_split_selection != 'price'"/>
+                            <field name="percentage_to_split" column_invisible="parent.line_split_selection != 'percentage'"/>
+                        </list>
                     </field>
                 </group>
                 <footer>
@@ -54,7 +54,7 @@
         <field name="name">Split Invoice</field>
         <field name="res_model">split.invoice.wizard</field>
         <field name="binding_model_id" ref="account.model_account_move"/>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_split_invoice_wizard"/>
         <field name="target">new</field>
     </record>

@@ -1,156 +1,174 @@
 /** @odoo-module */
 
-import { SelectionPopup } from '@mrp_workorder_hr/components/popup';
-import { PinPopup } from '@mrp_workorder_hr/components/pin_popup';
+import { SelectionPopup } from "@mrp_workorder_hr/components/popup";
+import { PinPopup } from "@mrp_workorder_hr/components/pin_popup";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
-import {MrpWorkorderKanbanController} from '@mrp_workorder/views/kanban/mrp_workorder_kanban_controller';
-
-const {onWillStart, useState, onMounted} = owl;
+import { MrpWorkorderKanbanController } from "@mrp_workorder/views/kanban/mrp_workorder_kanban_controller";
+import { onWillStart, onMounted, useState } from "@odoo/owl";
 
 MrpWorkorderKanbanController.components = {
     ...MrpWorkorderKanbanController.components,
     SelectionPopup,
     PinPopup,
-}
+};
 
-patch(MrpWorkorderKanbanController.prototype, 'mrp_workorder_hr', {
+patch(MrpWorkorderKanbanController.prototype, {
     setup() {
-        this._super();
+        super.setup(...arguments);
+
+        this.orm = this.orm || useService("orm");
+        this.notification = useService("notification");
+        this.barcode = useService("barcode");
+
+        this.workcenter = null;
+        this.employees = [];
+        this.pendingOpenRecord = null;
+        this.workcenterId = this.props.context.default_workcenter_id;
+
         this.popup = useState({
-            PinPopup: {
-                isShown: false,
-                data: {},
-            },
-            SelectionPopup: {
-                isShown: false,
-                data: {},
+            PinPopup: { isShown: false, data: {} },
+            SelectionPopup: { isShown: false, data: {} },
+        });
+
+        this.employee = useState({
+            name: this.props.context.employee_name || false,
+            id: this.props.context.employee_id || 0,
+        });
+
+        useBus(this.barcode.bus, "barcode_scanned", (event) =>
+            this._onBarcodeScanned(event.detail.barcode)
+        );
+
+        onWillStart(async () => {
+            if (!this.workcenterId) {
+                return;
+            }
+
+            const [workcenter] = await this.orm.read(
+                "mrp.workcenter",
+                [this.workcenterId],
+                ["allow_employee", "employee_ids"]
+            );
+            this.workcenter = workcenter;
+
+            if (this.workcenter?.allow_employee) {
+                const domain = this.workcenter.employee_ids.length
+                    ? [["id", "in", this.workcenter.employee_ids]]
+                    : [];
+                this.employees = await this.orm.searchRead(
+                    "hr.employee",
+                    domain,
+                    ["id", "name"]
+                );
             }
         });
-        this.notification = useService('notification');
-        this.barcode = useService("barcode");
-        useBus(this.barcode.bus, 'barcode_scanned', (event) => this._onBarcodeScanned(event.detail.barcode));
-        this.workcenterId = this.props.context.default_workcenter_id;
-        this.workcenter = false;
-        this.employee = useState({
-            name: false || this.props.context.employee_name,
-            id: 0 || this.props.context.employee_id,
-        });
-        onWillStart(async () => {
-            await this.onWillStart();
-        });
+
         onMounted(() => {
-             this.onMount();
+            if (this.employee.id) {
+                this.selectEmployee(this.employee.id);
+            }
         });
     },
 
-    async onWillStart() {
-        if (!this.workcenterId) {
+    async openRecord(record, mode) {
+        if (this.workcenter?.allow_employee && !this.employee.name) {
+            this.pendingOpenRecord = { record, mode };
+            this.openEmployeeSelection();
             return;
         }
-        const workcenter = await this.orm.read(
-            "mrp.workcenter", [this.workcenterId], ['allow_employee', 'employee_ids']
-        );
-        this.workcenter = workcenter[0];
-        if (!this.workcenter.allow_employee) {
+
+        return super.openRecord(...arguments);
+    },
+
+    async selectEmployee(employeeId, pin) {
+        const employee = (this.employees || []).find((e) => e.id === employeeId);
+        if (!employee) {
+            this.notification.add(this.env._t("Employee not found."), {
+                type: "danger",
+            });
             return;
         }
-        const fieldsToRead = ['id', 'name'];
-        const employees_domain = [];
-        if (this.workcenter.employee_ids.length) {
-            employees_domain.push(['id', 'in', this.workcenter.employee_ids]);
-        }
-        this.employees = await this.orm.searchRead(
-             "hr.employee", employees_domain, fieldsToRead,
-        );
-    },
 
-    onMount() {
-        if (this.employeeId) {
-            this.selectEmployee(this.employeeId);
+        const action =
+            this.employee.name && this.employee.id === employeeId
+                ? "logout"
+                : "login";
+
+        const pinValid = await this.orm.call("hr.employee", action, [employeeId, pin]);
+
+        if (!pinValid) {
+            if (this.popup.PinPopup.isShown) {
+                this.notification.add(this.env._t("Wrong password !"), {
+                    type: "danger",
+                });
+            } else {
+                this._askPin(employee);
+            }
+            return;
+        }
+
+        if (action === "login") {
+            this.notification.add(this.env._t("Logged in!"), {
+                type: "success",
+            });
+            this.employee.name = employee.name;
+            this.employee.id = employee.id;
+
+            if (this.pendingOpenRecord) {
+                const { record, mode } = this.pendingOpenRecord;
+                this.pendingOpenRecord = null;
+                return this.openRecord(record, mode);
+            }
+        } else {
+            this.employee.name = false;
+            this.employee.id = 0;
+            this.pendingOpenRecord = null;
         }
     },
-
-    // destroy: function () {
-    //     core.bus.off('barcode_scanned', this, this._onBarcodeScanned);
-    //     this._super();
-    // },
 
     openEmployeeSelection() {
-        const employeeList = this.employees.map(employee => Object.create({
-            id: employee.id,
-            item: employee,
-            label: employee.name,
-            isSelected: employee === this.employee.id,
+        const list = (this.employees || []).map((e) => ({
+            id: e.id,
+            item: e,
+            label: e.name,
+            isSelected: e.id === this.employee.id,
         }));
+
         this.popup.SelectionPopup = {
-            data: { title: this.env._t('Select Employee'), list: employeeList },
+            data: {
+                title: this.env._t("Select Employee"),
+                list,
+            },
             isShown: true,
         };
     },
 
-    async selectEmployee(employeeId, pin) {
-        const employee = this.employees.find(e => e.id === employeeId);
-        const employee_function = this.employee.name && this.employee.id === employeeId ? 'logout' : 'login';
-        const pinValid = await this.orm.call(
-            "hr.employee", employee_function, [employeeId, pin],
-        );
-        if (!pinValid && this.popup.PinPopup.isShown) {
-            this.notification.add(this.env._t('Wrong password !'), {type: 'danger'});
-            return;
-        }
-        if (!pinValid) {
-            this._askPin(employee);
-            return;
-        }
-
-        if (employee_function === 'login') {
-            this.notification.add(this.env._t('Logged in!'), {type: 'success'});
-            this.employee = {
-                name: employee.name,
-                id: employee.id,
-            };
-            if (this.context.openRecord) {
-                this.openRecord(...this.context.openRecord);
-
-            }
-        } else {
-            this.employee = {
-                name: false,
-                id: 0,
-            };
-        }
-        this.render(true);
-    },
-
-    closePopup(popupName) {
-        this.popup[popupName].isShown = false;
-    },
-
     _askPin(employee) {
         this.popup.PinPopup = {
-            data: {employee: employee},
+            data: { employee },
             isShown: true,
         };
     },
 
     async _onBarcodeScanned(barcode) {
-        const employee = await this.orm.call("mrp.workcenter", "get_employee_barcode", [this.workcenterId, barcode])
-        if (employee) {
-            this.selectEmployee(employee);
+        const employeeId = await this.orm.call(
+            "mrp.workcenter",
+            "get_employee_barcode",
+            [this.workcenterId, barcode]
+        );
+
+        if (employeeId) {
+            this.selectEmployee(employeeId);
         } else {
-            this.notification.add(this.env._t('This employee is not allowed on this workcenter'), {type: 'danger'});
+            this.notification.add(
+                this.env._t("This employee is not allowed on this workcenter"),
+                { type: "danger" }
+            );
         }
     },
 
-    async openRecord(record, mode) {
-        if (this.employees && !this.employee.name) {
-            this.context.openRecord = [record, mode];
-            this.openEmployeeSelection();
-            return;
-        }
-        delete this.context.openRecord;
-        Object.assign(this.context, {employee_id: this.employee.id});
-        this._super(...arguments);
+    closePopup(popupName) {
+        this.popup[popupName].isShown = false;
     },
 });

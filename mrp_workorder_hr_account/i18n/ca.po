@@ -3,18 +3,18 @@
 # 	* mrp_workorder_hr_account
 # 
 # Translators:
-# Martin Trigaux, 2022
-# Ivan Espinola, 2023
-# Quim - eccit <quim@eccit.com>, 2023
+# Martin Trigaux, 2024
 # Manel Fernandez Ramirez <manelfera@outlook.com>, 2024
+# Quim - coopdevs <quim.rebull@coopdevs.org>, 2024
+# Ivan Espinola, 2025
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-02-06 13:25+0000\n"
-"PO-Revision-Date: 2022-09-22 05:47+0000\n"
-"Last-Translator: Manel Fernandez Ramirez <manelfera@outlook.com>, 2024\n"
+"POT-Creation-Date: 2024-09-25 09:27+0000\n"
+"PO-Revision-Date: 2024-09-25 09:44+0000\n"
+"Last-Translator: Ivan Espinola, 2025\n"
 "Language-Team: Catalan (https://app.transifex.com/odoo/teams/41243/ca/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -26,6 +26,11 @@ msgstr ""
 #: model:ir.model,name:mrp_workorder_hr_account.model_account_analytic_line
 msgid "Analytic Line"
 msgstr "Línia analítica"
+
+#. module: mrp_workorder_hr_account
+#: model:ir.model.fields,field_description:mrp_workorder_hr_account.field_mrp_report__unit_employee_cost
+msgid "Average Employee Cost / Unit"
+msgstr ""
 
 #. module: mrp_workorder_hr_account
 #: model:ir.model.fields,help:mrp_workorder_hr_account.field_account_analytic_line__employee_id
@@ -46,6 +51,12 @@ msgid "Employee Analytic Account Line"
 msgstr "Línia de compte analític del treballador"
 
 #. module: mrp_workorder_hr_account
+#: model:ir.model.fields,help:mrp_workorder_hr_account.field_mrp_report__unit_employee_cost
+msgid ""
+"Employee Cost per unit produced (in product UoM) of manufacturing order"
+msgstr ""
+
+#. module: mrp_workorder_hr_account
 #: model:ir.model,name:mrp_workorder_hr_account.model_report_mrp_account_enterprise_mrp_cost_structure
 msgid "MRP Cost Structure Report"
 msgstr "Informe d'estructura de costos MRP"
@@ -56,9 +67,14 @@ msgid "Manufacturing Report"
 msgstr "Informe de fabricació"
 
 #. module: mrp_workorder_hr_account
-#: model:ir.model,name:mrp_workorder_hr_account.model_mrp_production
-msgid "Production Order"
-msgstr "Ordre de producció"
+#: model:ir.model.fields,field_description:mrp_workorder_hr_account.field_mrp_report__employee_cost
+msgid "Total Employee Cost"
+msgstr ""
+
+#. module: mrp_workorder_hr_account
+#: model:ir.model.fields,help:mrp_workorder_hr_account.field_mrp_report__employee_cost
+msgid "Total cost of employees for manufacturing order"
+msgstr ""
 
 #. module: mrp_workorder_hr_account
 #: model:ir.model,name:mrp_workorder_hr_account.model_mrp_routing_workcenter
@@ -78,6 +94,5 @@ msgstr "Registre de productivitat del centre de treball"
 #. module: mrp_workorder_hr_account
 #. odoo-python
 #: code:addons/mrp_workorder_hr_account/models/mrp_workorder.py:0
-#, python-format
-msgid "[EMPL] %s - %s"
-msgstr "[EMPL] %s - %s"
+msgid "[EMPL] %(work_order)s - %(employee)s"
+msgstr "[EMPL] %(work_order)s - %(employee)s"

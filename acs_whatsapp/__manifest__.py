@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -19,7 +18,7 @@
     'name' : 'WhatsApp Integration',
     'summary': 'Odoo WhatsApp Integration to send Watsapp messages from Odoo.',
     'category' : 'Extra-Addons',
-    'version': '1.0.8',
+    'version': "18.0.1.0.0",
     'license': 'OPL-1',
     'depends' : ['hr'],
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',

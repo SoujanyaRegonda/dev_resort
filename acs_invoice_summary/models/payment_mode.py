@@ -1,10 +1,8 @@
 from odoo import models, fields, api
 
 
-
 class AccountPayment(models.Model):
     _inherit = 'account.payment'
-
 
     payment_mode_id = fields.Many2one('payment.mode.sample', string='Payment Mode')
     bank_account_number = fields.Integer(string='Account Number')
@@ -13,23 +11,18 @@ class AccountPayment(models.Model):
 
 class PaymentModeSample(models.Model):
     _name = 'payment.mode.sample'
-
+    _description = 'Sample Payment Mode'
 
     name = fields.Char(string='Payment Mode')
-
-
 
 
 class AccountPaymentRegister(models.TransientModel):
     _inherit = 'account.payment.register'
 
-
     payment_mode_id = fields.Many2one('payment.mode.sample', string='Payment Mode')
     bank_account_number = fields.Integer(string='Account Number')
     ifsc_code_register = fields.Char(string='IFSC Code')
     is_netbanking = fields.Boolean(string='Is Netbanking', default=False)
-
-
 
     @api.onchange('payment_mode_id')
     def _onchange_payment_mode_id(self):
@@ -40,7 +33,6 @@ class AccountPaymentRegister(models.TransientModel):
             else:
                 record.is_netbanking = False
 
-
     def _create_payment_vals_from_wizard(self, batch_result):
         payment_vals = super(AccountPaymentRegister, self)._create_payment_vals_from_wizard(batch_result)
 
@@ -50,9 +42,7 @@ class AccountPaymentRegister(models.TransientModel):
         payment_vals['bank_account_number'] = self.bank_account_number
         payment_vals['ifsc_code_register'] = self.ifsc_code_register
 
-
         return payment_vals
-
 
     def _create_payments(self):
         # Call the parent class method to create payments
@@ -71,6 +61,7 @@ class AccountPaymentRegister(models.TransientModel):
         account_move.payment_process_id = [(6, 0, all_payment_ids)]
 
         return payments
+
 
 class AccountMove(models.Model):
     _inherit = 'account.move'
@@ -92,4 +83,3 @@ class AccountMove(models.Model):
     # def approve_invoice(self):
     #     self.ensure_one()
     #     self.is_approved = True
-

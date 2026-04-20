@@ -4,12 +4,12 @@
 function UGTiles(){
 
 	var t = this, g_objThis = jQuery(this);
-	var g_gallery = new UniteGalleryMain(), g_objGallery, g_objWrapper, g_objParent;	
+	var g_gallery = new UniteGalleryMain(), g_objGallery, g_objWrapper, g_objParent;
 	var g_functions = new UGFunctions(), g_arrItems, g_objTileDesign = new UGTileDesign();
 	var g_thumbs = new UGThumbsGeneral(), g_vars = {};
     var g_arrNestedGridRow, g_arrNestedItems;
-	
-	
+
+
 	var g_options = {
 		 tiles_type: "columns",					//columns / justified - tiles layout type
 		 tiles_col_width: 250,					//column width - exact or base according the settings
@@ -22,23 +22,23 @@ function UGTiles(){
 		 tiles_max_columns: 0,					//max columns (0 for unlimited)
 		 tiles_keep_order: false,				//keep order - slower algorytm
 		 tiles_set_initial_height: true,		//set some estimated height before images show
-		 
+
 		 tiles_justified_row_height: 150,		//base row height of the justified type
 		 tiles_justified_space_between: 3,		//space between the tiles justified type
 
 		 tiles_nested_optimal_tile_width: 250,	// tiles optimal width
 	     tiles_nested_col_width: null,			// nested tiles column width
 	     tiles_nested_debug: false,
-	     
+
 		 tiles_enable_transition: true			//enable transition when screen width change
 	};
-	
+
 	this.events = {
 			THUMB_SIZE_CHANGE: "thumb_size_change",
 			TILES_FIRST_PLACED: "tiles_first_placed",		//only in case of justified
 			ALL_TILES_LOADED: "all_tiles_loaded"
 	};
-	
+
 	var g_temp = {
 			isFirstTimeRun:true,   //if run once
 			handle:null,		   //interval handle
@@ -47,7 +47,7 @@ function UGTiles(){
 			isFirstPlaced: true,   //is first time placed
 			isAllLoaded: false
 	};
-	
+
     var g_nestedWork = {
     		colWidth: null,
             nestedOptimalCols: 5,
@@ -60,173 +60,173 @@ function UGTiles(){
 	        optimalTileWidth: null,
 	        maxGridY:0
     }
-	
-	
+
+
 	function __________GENERAL_________(){};
-	
-	
+
+
 	/**
 	 * init the gallery
 	 */
 	function init(gallery, customOptions){
-		
+
 		g_objects = gallery.getObjects();
 		g_gallery = gallery;
 		g_objGallery = jQuery(gallery);
 		g_objWrapper = g_objects.g_objWrapper;
 		g_arrItems = g_objects.g_arrItems;
-		
+
 		g_options = jQuery.extend(g_options, customOptions);
 
 		modifyOptions();
-		
+
 		g_objTileDesign.init(gallery, g_options);
-		
+
 		g_thumbs = g_objTileDesign.getObjThumbs();
-		
+
 	}
-	
-	
+
+
 	/**
 	 * modify options
 	 */
 	function modifyOptions(){
-		
+
 		if(g_options.tiles_min_columns < 1)
 			g_options.tiles_min_columns = 1;
-		
+
 		//protection of max columns, can't be more then min columns
 		if(g_options.tiles_max_columns != 0 && g_options.tiles_max_columns < g_options.tiles_min_columns){
 			g_options.tiles_max_columns = g_options.tiles_min_columns;
 		}
-		
+
 	}
-	
-	
+
+
 	/**
 	 * set the grid panel html
 	 */
 	function setHtml(objParent){
-		
+
 		if(!objParent){
 			if(g_objParent)
 				objParent = g_objParent;
 			else
 				var objParent = g_objWrapper;
 		}
-		
+
 		g_objParent = objParent;
-		
+
 		var tilesType = g_options.tiles_type;
 		objParent.addClass("ug-tiletype-"+tilesType);
-		
+
 		g_objTileDesign.setHtml(objParent);
-		
+
 		objParent.children(".ug-thumb-wrapper").hide();
 	}
-	
-	
+
+
 	/**
 	 * set class that enables transition
 	 */
 	function setTransition(){
-		
+
 		//set the tiles in resting mode, to activate their own transitions
 		g_objParent.addClass("ug-tiles-rest-mode");
-		
+
 		g_temp.isTransInited = true;
-		
+
 		//add css tansition
 		if(g_options.tiles_enable_transition == true){
 			g_objParent.addClass("ug-tiles-transit");
-			
+
 			//add image overlay transition
 			var optionsTile = g_objTileDesign.getOptions();
-			
+
 			if(optionsTile.tile_enable_image_effect == true && optionsTile.tile_image_effect_reverse == false)
 				g_objParent.addClass("ug-tiles-transit-overlays");
-			
+
 			g_temp.isTransActive = true;
 		}
-		
+
 	}
-	
-	
+
+
 	/**
 	 * get parent width
 	 */
 	function getParentWidth(){
 		return g_functions.getElementSize(g_objParent).width;
 	}
-	
-	
+
+
 	/**
 	 * do some actions before transition
 	 */
 	function doBeforeTransition(){
-		
+
 		if(g_temp.isTransInited == false)
 			return(false);
-			
+
 		g_objParent.addClass("ug-tiles-transition-active");
 		g_objParent.removeClass("ug-tiles-rest-mode");
-		
+
 		//prepare for transition
 		if(g_temp.isTransActive == false)
 			return(false);
-				
+
 		g_objTileDesign.disableEvents();
 	}
-	
-	
+
+
 	/**
 	 * set after transition classes
 	 */
 	function doAfterTransition_setClasses(){
-		
+
 		if(g_temp.isTransInited == false)
 			return(false);
-		
+
 		g_objParent.removeClass("ug-tiles-transition-active");
 		g_objParent.addClass("ug-tiles-rest-mode");
 	}
-	
-	
+
+
 	/**
 	 * do some actions after transition
 	 */
 	function doAfterTransition(){
 
-		
+
 		if(g_temp.isTransActive == true){
-						
+
 			//trigger size change after transition
 			setTimeout(function(){
-				
+
 				g_objTileDesign.enableEvents();
 				g_objTileDesign.triggerSizeChangeEventAllTiles();
-				
+
 				doAfterTransition_setClasses();
-				
+
 
 			}, 800);
-			
-			//control size change 
+
+			//control size change
 			if(g_temp.handle)
 				clearTimeout(g_temp.handle);
-				
+
 			g_temp.handle = setTimeout(function(){
-				
+
 				doAfterTransition_setClasses();
-				
+
 				g_objTileDesign.triggerSizeChangeEventAllTiles();
 				g_temp.handle = null;
-								
+
 			}, 2000);
-			
-			
+
+
 		}else{
-						
+
 			g_objTileDesign.triggerSizeChangeEventAllTiles();
 
 			doAfterTransition_setClasses();
@@ -235,9 +235,9 @@ function UGTiles(){
 
 	}
 
-	
+
 	function __________COLUMN_TYPE_RELATED_________(){};
-	
+
 	/**
 	 * count width by number of columns
 	 */
@@ -247,37 +247,37 @@ function UGTiles(){
 		g_vars.colWidth = Math.floor(g_vars.colWidth);
 
 		g_vars.totalWidth = g_functions.getSpaceByNumItems(g_vars.numCols, g_vars.colWidth, g_vars.colGap);
-		
+
 	}
-	
-	
-	
+
+
+
 	/**
 	 * fill common tiles vars
 	 */
 	function fillTilesVars(){
-		
+
 		g_vars.colWidth = g_options.tiles_col_width;
 		g_vars.minCols = g_options.tiles_min_columns;
 		g_vars.maxCols = g_options.tiles_max_columns;
-		
+
 		if(g_gallery.isMobileMode() == false){
 			g_vars.colGap = g_options.tiles_space_between_cols;
 		} else {
 			g_vars.colGap = g_options.tiles_space_between_cols_mobile;
 		}
-		
+
 		//set gallery width
 		g_vars.galleryWidth = getParentWidth();
-		
+
 		g_vars.availWidth = g_vars.galleryWidth;
-		
+
 		if(g_options.tiles_include_padding == true)
 			g_vars.availWidth = g_vars.galleryWidth - g_vars.colGap*2;
-		
+
 		//set the column number by exact width
 		if(g_options.tiles_exact_width == true){
-			
+
 			g_vars.numCols = g_functions.getNumItemsInSpace(g_vars.availWidth, g_vars.colWidth, g_vars.colGap);
 
 			if(g_vars.maxCols > 0 && g_vars.numCols > g_vars.maxCols)
@@ -288,17 +288,17 @@ function UGTiles(){
 				g_vars.numCols = g_vars.minCols;
 
 				fillTilesVars_countWidthByCols();
-				
+
 			}else{
 				g_vars.totalWidth = g_vars.numCols * (g_vars.colWidth + g_vars.colGap) - g_vars.colGap;
 			}
-			
+
 		} else {
-			
+
 			//set dynamic column number
-			
+
 			var numCols = g_functions.getNumItemsInSpaceRound(g_vars.availWidth, g_vars.colWidth, g_vars.colGap);
-						
+
 			if(numCols < g_vars.minCols)
 				numCols = g_vars.minCols;
 			else
@@ -306,9 +306,9 @@ function UGTiles(){
 					numCols = g_vars.maxCols;
 
 			g_vars.numCols = numCols;
-			
+
 			fillTilesVars_countWidthByCols();
-			
+
 		}
 
 		switch(g_options.tiles_align){
@@ -324,135 +324,135 @@ function UGTiles(){
 				g_vars.addX = g_vars.galleryWidth - g_vars.totalWidth;
 			break;
 		}
-				
+
 		//get posx array (constact to all columns)
-		g_vars.arrPosx = [];		
+		g_vars.arrPosx = [];
 		for(col = 0; col < g_vars.numCols; col++){
 			var colX = g_functions.getColX(col, g_vars.colWidth, g_vars.colGap);
 			g_vars.arrPosx[col] = colX + g_vars.addX;
 		}
-		
+
 	}
-	
-	
+
+
 	/**
 	 * init col heights
 	 */
 	function initColHeights(){
-		
+
 		g_vars.maxColHeight = 0;
-		
+
 		//empty heights array
 		g_vars.colHeights = [0];
-		
+
 	}
-	
-	
-	
+
+
+
 	/**
 	 * get column with minimal height
 	 */
 	function getTilesMinCol(){
 		var numCol = 0;
-		
+
 		var minHeight = 999999999;
-		
+
 		for(col = 0; col < g_vars.numCols; col++){
-			
+
 			if(g_vars.colHeights[col] == undefined || g_vars.colHeights[col] == 0)
 				return col;
-			
+
 			if(g_vars.colHeights[col] < minHeight){
 				numCol = col;
 				minHeight = g_vars.colHeights[col];
 			}
-		
+
 		}
-		
+
 		return(numCol);
 	}
-	
-	
+
+
 	/**
 	 * place tile as it loads
 	 */
 	function placeTile(objTile, toShow, setGalleryHeight, numCol){
-		
+
 		if(numCol === null || typeof numCol == "undefined")
 			var numCol = getTilesMinCol();
-		
+
 		//set posy
 		var posy = 0;
 		if(g_vars.colHeights[numCol] !== undefined)
 			posy = g_vars.colHeights[numCol];
-		
+
 		var itemHeight = g_objTileDesign.getTileHeightByWidth(g_vars.colWidth, objTile);
-		
+
 		if(itemHeight === null){	//for custom html tile
 			if(g_options.tiles_enable_transition == true)
 				throw new Error("Can't know tile height, please turn off transition");
-			
+
 			var itemSize = g_functions.getElementSize(objTile);
 			itemHeight = itemSize.height;
 		}
-		
+
 		var posx = g_vars.arrPosx[numCol];
-		
+
 		g_functions.placeElement(objTile, posx, posy);
-		
+
 		var realHeight = posy + itemHeight;
-				
+
 		g_vars.colHeights[numCol] = realHeight + g_vars.colGap;
-		
+
 		//set max height
 		if(g_vars.maxColHeight < realHeight)
 			g_vars.maxColHeight = realHeight;
 
 		if(toShow == true)
 			objTile.show().fadeTo(0,1);
-		
+
 		if(setGalleryHeight == true){
-			g_objParent.height(g_vars.maxColHeight);			
+			g_objParent.height(g_vars.maxColHeight);
 		}
-		
+
 	}
-	
-	
+
+
 	/**
 	 * place the tiles
 	 */
 	function placeTiles(toShow){
-		
+
 		if(!toShow)
 			toShow = false;
-		
+
 		fillTilesVars();
 		initColHeights();
-		
+
 		var objThumbs = g_thumbs.getThumbs(g_thumbs.type.GET_THUMBS_RATIO);
-				
+
 		//do some operation before the transition
 		doBeforeTransition();
-		
+
 		//resize all thumbs
 		g_objTileDesign.resizeAllTiles(g_vars.colWidth, g_objTileDesign.resizemode.VISIBLE_ELEMENTS, objThumbs);
-		
+
 		//place elements
 		for(var index = 0; index < objThumbs.length; index++){
 			var objTile = jQuery(objThumbs[index]);
 			var col = undefined;
 			if(g_options.tiles_keep_order == true)
 				col = g_functions.getColByIndex(g_vars.numCols, index);
-			
+
 			placeTile(objTile, toShow, false, col);
 		}
-		
+
 		//bring back the state after transition
 		doAfterTransition();
-		
+
 		//set gallery height, according the transition
 		var galleryHeight = g_objParent.height();
-		
+
 		if(g_temp.isTransActive == true && galleryHeight > g_vars.maxColHeight)
 			setTimeout(function(){
 				g_objParent.height(g_vars.maxColHeight);
@@ -460,13 +460,13 @@ function UGTiles(){
 		else
 			g_objParent.height(g_vars.maxColHeight);
 	}
-	
-	
+
+
 	/**
 	 * check if alowed to place ordered tile
 	 */
 	function isOrderedTilePlaceAlowed(objTile){
-		
+
 		var index = objTile.index();
 
 		//don't allow double put items
@@ -474,271 +474,271 @@ function UGTiles(){
 		if(currentItem.ordered_placed === true)
 			return(false);
 
-		
+
 		var prevIndex = g_functions.getPrevRowSameColIndex(index, g_vars.numCols);
 
 		//put first item in the column
 		if(prevIndex < 0)
 			return(true);
-				
+
 		//check if previous tile in column is placed
 		var objPrevItem = g_gallery.getItem(prevIndex);
 		if(objPrevItem.ordered_placed === true)
 			return(true);
-		
+
 		return(false);
 	}
-	
-	
+
+
 	/**
 	 * place ordered tile
 	 */
 	function placeOrderedTile(objTile, isForce){
-		
+
 		if(isForce !== true){
 
 			var isAlowed = isOrderedTilePlaceAlowed(objTile);
-			
+
 			if(isAlowed == false)
 				return(false);
 		}
-			
+
 		var index = objTile.index();
-				
+
 		var col = g_functions.getColByIndex(g_vars.numCols, index);
 
 		var objItem = g_gallery.getItem(index);
-		
+
 		g_objTileDesign.resizeTile(objTile, g_vars.colWidth);
-		
+
 		placeTile(objTile, true, true, col);
-		
+
 		objItem.ordered_placed = true;
-		
+
 		//check by recursion and place next items in column
 		var numItems = g_gallery.getNumItems();
 		var nextIndex = g_functions.getNextRowSameColIndex(index, g_vars.numCols);
 		if(nextIndex >= numItems)
 			return(false);
-		
+
 		var nextTile = g_thumbs.getThumbByIndex(nextIndex);
 		var nextItem = g_gallery.getItem(nextIndex);
-		
+
 		var isLoaded = g_thumbs.isThumbLoaded(nextTile);
-		
+
 		if(g_thumbs.isThumbLoaded(nextTile) && !nextItem.ordered_placed)
 			placeOrderedTile(nextTile, true);
 	}
-	
-	
+
+
 	/**
 	 * on single image load
 	 */
 	function onSingleImageLoad(objImage, isError){
-		
+
 		if(isError == true)
 			return(false);
-		
+
 		objImage = jQuery(objImage);
 		var objTile = jQuery(objImage).parent();
-		
+
 		g_thumbs.triggerImageLoadedEvent(objTile, objImage);
-		
+
 		if(g_options.tiles_keep_order == true){
 
 			placeOrderedTile(objTile);
-		
+
 		}else{
-						
+
 			g_objTileDesign.resizeTile(objTile, g_vars.colWidth);
 			placeTile(objTile, true, true);
 		}
-	
+
 	}
-	
-	
+
+
 	/**
 	 * run columns type - place tiles that are not loaded yet
 	 */
 	function runColumnsType(){
-		
+
 		//get thumbs only when the ratio not set
 		var objThumbs = g_thumbs.getThumbs(g_thumbs.type.GET_THUMBS_NO_RATIO);
-		
+
 		if(!objThumbs || objThumbs.length == 0)
 			return(false);
-		
+
 		g_temp.isAllLoaded = false;
-				
+
 		if(g_temp.isFirstPlaced == true){
-			
+
 			fillTilesVars();
 			initColHeights();
-			
+
 			var diffWidth = Math.abs(g_vars.galleryWidth - g_vars.totalWidth);
-			
+
 			//set initial height of the parent by estimation
 			if(g_options.tiles_set_initial_height == true && g_functions.isScrollbarExists() == false && diffWidth < 25){
-				
+
 				var numThumbs = objThumbs.length;
 				var numRows = Math.ceil(objThumbs.length / g_vars.numCols);
 				var estimateHeight = numRows * g_options.tiles_col_width * 0.75;
-				
+
 				g_objParent.height(estimateHeight);
 				fillTilesVars();
 			}
-			
+
 		}
-		
-		
+
+
 		objThumbs.fadeTo(0,0);
 		var objImages = objThumbs.find("img.ug-thumb-image");
-		
+
 		var initNumCols = g_vars.numCols;
 		var initWidth = g_vars.galleryWidth;
-		
+
 		//on place the tile as it loads. After all tiles loaded,check position again.
 		g_functions.checkImagesLoaded(objImages, function(){
-						
+
 			fillTilesVars();
-			
+
 			if(initNumCols != g_vars.numCols || initWidth != g_vars.galleryWidth){
 				placeTiles(false);
 			}
-			
+
 			setTransition();
 			g_objThis.trigger(t.events.ALL_TILES_LOADED);
-			
+
 		} ,function(objImage, isError){
-			
+
 			if(g_temp.isFirstPlaced == true)
 				g_gallery.triggerEvent(t.events.TILES_FIRST_PLACED);	//set to false
-			
+
 			onSingleImageLoad(objImage, isError);
-		
+
 		});
-					
-		
+
+
 	}
-	
-	
+
+
 	function __________JUSTIFIED_TYPE_RELATED_________(){};
 
 	/**
 	 * ------------ JUSTIFIED TYPE RELATED FUNCTIONS ----------------
 	 */
-	
+
 	function getJustifiedData(){
-		
+
 		var galleryWidth = getParentWidth();
-		
+
 		var objTiles = g_thumbs.getThumbs(true);
 		var rowHeightOpt = g_options.tiles_justified_row_height;
 		var arrWidths = [];
 		var totalWidth = 0;
 		var gap = g_options.tiles_justified_space_between;
 		var numTiles = objTiles.length;
-		
+
 		//get arr widths and total width
 		jQuery.each(objTiles, function(index, objTile){
 			objTile = jQuery(objTile);
-			
+
 			var objItem = g_thumbs.getItemByThumb(objTile);
-			
+
 			var tileWidth = objItem.thumbWidth;
 			var tileHeight = objItem.thumbHeight;
-			
-			if (tileHeight !== rowHeightOpt) 
+
+			if (tileHeight !== rowHeightOpt)
 				tileWidth = Math.floor(objItem.thumbRatioByWidth * rowHeightOpt);
-			
+
 			arrWidths[index] = tileWidth;
-			
+
 			totalWidth += tileWidth;
 		});
 
-		
+
 		var numRows = Math.ceil(totalWidth / galleryWidth);
-		
+
 		if(numRows > numTiles)
 			numRows = numTiles;
-		
+
 		var finalRowWidth = totalWidth / numRows;
-		
+
 		//fill rows array, break tiles to rows
 		var arrRows = [], eachRowWidth = 0;
 		var rowsWidths = [], rowsTiles = [], row = [];
 		var progressWidth = 0, numRow = 0;
-		
+
 		jQuery.each(objTiles, function(index, objTile){
 			var tileWidth = arrWidths[index];
-						
+
 			if( (progressWidth + tileWidth / 2) > (numRow+1) * finalRowWidth){
-				
-				rowsWidths[arrRows.length] = eachRowWidth;				
+
+				rowsWidths[arrRows.length] = eachRowWidth;
 				arrRows.push(row);
 				row = [];
 				eachRowWidth = 0;
 				numRow++;
 			}
-			
+
 			progressWidth += tileWidth;
 			eachRowWidth += tileWidth;
-			
+
 			row.push(objTile);
 		});
-		
+
 		rowsWidths[arrRows.length] = eachRowWidth;
 		arrRows.push(row);
-				
-		
-		//set heights and position images:	
+
+
+		//set heights and position images:
 		var arrRowWidths = [];
 		var arrRowHeights = [];
 		var totalHeight = 0;
-		
+
 		jQuery.each(arrRows, function(index, row){
-			
+
 			var numTiles = row.length;
 			var rowWidth = rowsWidths[index];
-			
+
 			var gapWidth = (row.length-1) * gap;
 
 			var ratio = (galleryWidth - gapWidth) / rowWidth;
 			var rowHeight = Math.round(rowHeightOpt * ratio);
-			
+
 			//count total height
 			totalHeight += rowHeight;
 			if(index > 0)
 				totalHeight += gap;
-			
+
 			arrRowHeights.push(rowHeight);
-			
+
 			//ratio between 2 heights for fixing image width:
             var ratioHeights = rowHeight / rowHeightOpt;
-			
+
             //set tiles sizes:
             var arrRowTileWidths = [];
             var actualRowWidth = gapWidth;
-            
+
             jQuery.each(row, function(indexInRow, tile){
             	var objTile = jQuery(tile);
             	var tileIndex = objTile.index();
             	var tileWidth = arrWidths[tileIndex];
             	var newWidth = Math.round(tileWidth * ratioHeights);
-            	
+
             	arrRowTileWidths[indexInRow] = newWidth;
-            	actualRowWidth += newWidth;            	
+            	actualRowWidth += newWidth;
             });
-        	
+
             //fix images widths by adding or reducing 1 pixel
             var diff = actualRowWidth - galleryWidth;
-            
+
             var newTotal = 0;
             jQuery.each(arrRowTileWidths, function(indexInRow, width){
-            	
-            	if(diff == 0)            		
+
+            	if(diff == 0)
             		return(false);
-            	
+
             	if(diff < 0){
             		arrRowTileWidths[indexInRow] = width + 1;
             		diff++;
@@ -746,16 +746,16 @@ function UGTiles(){
             		arrRowTileWidths[indexInRow] = width - 1;
             		diff--;
             	}
-            	
+
             	//if at last item diff stays, add all diff
             	if(indexInRow == (arrRowTileWidths.length-1) && diff != 0)
             		arrRowTileWidths[indexInRow] -= diff;
             });
-            
+
             arrRowWidths[index] = arrRowTileWidths;
 		});
-		
-		
+
+
 		var objData = {
 				arrRows: arrRows,
 				arrRowWidths: arrRowWidths,
@@ -763,112 +763,112 @@ function UGTiles(){
 				gap: gap,
 				totalHeight: totalHeight
 		};
-		
+
 		return(objData);
 	}
 
-	
+
 	/**
 	 * put justified images
 	 */
 	function placeJustified(toShow){
-		
+
 		if(!toShow)
 			var toShow = false;
-		
+
 		var parentWidth = getParentWidth();
 
 		var objData = getJustifiedData();
-		
+
 		//if the width changed after height change (because of scrollbar), recalculate
 		g_objParent.height(objData.totalHeight);
-	
+
 		var parentWidthAfter = getParentWidth();
 		if(parentWidthAfter != parentWidth)
 			objData = getJustifiedData();
-		
+
 		doBeforeTransition();
-		
+
 		var posy = 0;
 		var totalWidth = 0;		//just count total widht for check / print
 		jQuery.each(objData.arrRows, function(index, row){
-        	
+
 			var arrRowTileWidths = objData.arrRowWidths[index];
 			var rowHeight = objData.arrRowHeights[index];
-			
+
 			//resize and place tiles
             var posx = 0;
             jQuery.each(row, function(indexInRow, tile){
-            	            	            	
+
             	var objTile = jQuery(tile);
             	var tileHeight = rowHeight;
             	var tileWidth = arrRowTileWidths[indexInRow];
-            	
+
             	g_objTileDesign.resizeTile(objTile, tileWidth, tileHeight, g_objTileDesign.resizemode.VISIBLE_ELEMENTS);
             	g_functions.placeElement(objTile, posx, posy);
-            	
+
             	posx += tileWidth;
-            	
+
             	if(posx > totalWidth)
             		totalWidth = posx;
-            	
+
             	posx += objData.gap;
-            	
+
             	if(toShow == true)
             		jQuery(tile).show();
-            
+
             });
-            
+
             posy += (rowHeight + objData.gap);
-            
+
 		});
-		
+
 		doAfterTransition();
-		
+
 	}
-	
-	
-	
+
+
+
 	/**
 	 * run justified type gallery
 	 */
 	function runJustifiedType(){
-		
+
 		var objImages = jQuery(g_objWrapper).find("img.ug-thumb-image");
 		var objTiles = g_thumbs.getThumbs();
-		
+
 		g_temp.isAllLoaded = false;
-		
-		objTiles.fadeTo(0,0);				
-		
+
+		objTiles.fadeTo(0,0);
+
 		g_functions.checkImagesLoaded(objImages, function(){
-			
+
 			setTimeout(function(){
 				placeJustified(true);
 				objTiles.fadeTo(0,1);
 				g_gallery.triggerEvent(t.events.TILES_FIRST_PLACED);
 				setTransition();
-				
+
 				g_objThis.trigger(t.events.ALL_TILES_LOADED);
-				
+
 			});
-			
+
 		}, function(objImage, isError){
 
 			objImage = jQuery(objImage);
 			var objTile = jQuery(objImage).parent();
 			g_thumbs.triggerImageLoadedEvent(objTile, objImage);
-		
-		});
-				
-	}
-	
 
-	
-		
+		});
+
+	}
+
+
+
+
     function __________NESTED_TYPE_RELATED_________() {    };
-    
-    
+
+
     /**
      * ------------ NESTED TYPE RELATED FUNCTIONS ----------------
      */
@@ -876,19 +876,19 @@ function UGTiles(){
 
         var objImages = jQuery(g_objWrapper).find("img.ug-thumb-image");
         var objTiles = g_thumbs.getThumbs();
-        
+
         g_temp.isAllLoaded = false;
-        
+
         objTiles.fadeTo(0, 0);
-        
+
         g_functions.checkImagesLoaded(objImages, function () {
-        	
+
         	if(g_gallery.isMobileMode() == true){
         		placeTiles(true);
         	}
         	else
         		placeNestedImages(true);
-            
+
         	g_gallery.triggerEvent(t.events.TILES_FIRST_PLACED);
             setTransition();
             g_objThis.trigger(t.events.ALL_TILES_LOADED);
@@ -903,7 +903,7 @@ function UGTiles(){
 
     }
 
-    
+
     /**
      * fill nested vars
      */
@@ -911,16 +911,16 @@ function UGTiles(){
 
     	var galleryWidth = getParentWidth();
     	g_nestedWork.galleryWidth = galleryWidth;
-        
+
         g_arrNestedGridRow = {};
     	g_nestedWork.colWidth = g_options.tiles_nested_col_width;
     	g_nestedWork.optimalTileWidth = g_options.tiles_nested_optimal_tile_width;
-    	
+
     	g_nestedWork.currentGap = g_options.tiles_space_between_cols;
 
     	if(g_gallery.isMobileMode() == true)
             g_nestedWork.currentGap = g_options.tiles_space_between_cols_mobile;
-    	
+
         if(g_nestedWork.colWidth == null){
 			g_nestedWork.colWidth = Math.floor(g_nestedWork.optimalTileWidth/g_nestedWork.nestedOptimalCols);
 		} else if (g_nestedWork.optimalTileWidth > g_nestedWork.colWidth) {
@@ -928,28 +928,28 @@ function UGTiles(){
         } else {
             g_nestedWork.nestedOptimalCols = 1;
         }
-    	
+
     	g_nestedWork.maxColumns = g_functions.getNumItemsInSpace(galleryWidth, g_nestedWork.colWidth, g_nestedWork.currentGap);
-    	
+
         //fix col width - justify tiles
         g_nestedWork.colWidth = g_functions.getItemSizeInSpace(galleryWidth, g_nestedWork.maxColumns, g_nestedWork.currentGap);
-        
+
         g_nestedWork.gridY = 0;
         g_arrNestedItems = []
-        
+
     	var objTiles = g_thumbs.getThumbs(true);
 		objTiles.each(function(){
 			var objTile = jQuery(this);
 		    var sizes = setNestedSize(objTile);
 		    g_arrNestedItems.push(sizes);
 		 });
-        
+
         if (g_nestedWork.optimalTileWidth > g_nestedWork.colWidth) {
             g_nestedWork.nestedOptimalCols = Math.ceil(g_nestedWork.optimalTileWidth / g_nestedWork.colWidth);
         } else {
             g_nestedWork.nestedOptimalCols = 1;
         }
-        
+
         g_nestedWork.totalWidth = g_nestedWork.maxColumns*(g_nestedWork.colWidth+g_nestedWork.currentGap)-g_nestedWork.currentGap;
 
         switch(g_options.tiles_align){
@@ -965,40 +965,40 @@ function UGTiles(){
 				g_nestedWork.addX = g_nestedWork.galleryWidth - g_nestedWork.totalWidth;
 			break;
 		}
-        
-        
+
+
         g_nestedWork.maxGridY = 0;
     }
-    
-    
+
+
     /**
      * place Nested type images
      */
     function placeNestedImages(toShow){
-    	
+
     	var parentWidth = getParentWidth();
-    	
+
     	fillNestedVars();
         placeNestedImagesCycle();
-    	
+
         var totalHeight = g_nestedWork.maxGridY * (g_nestedWork.colWidth + g_nestedWork.currentGap) - g_nestedWork.currentGap;
 
     	//if the width changed after height change (because of scrollbar), recalculate
 		g_objParent.height(totalHeight);
-		
+
 		var parentWidthAfter = getParentWidth();
-		
+
 		if(parentWidthAfter != parentWidth){
     		fillNestedVars();
         	placeNestedImagesCycle();
         }
-        
+
         if(g_options.tiles_nested_debug == false)
         	drawNestedImages(toShow);
 
     }
 
-    
+
     /**
      * set Nested size
      */
@@ -1006,20 +1006,20 @@ function UGTiles(){
 
         var dimWidth, dimHeight;
         var output = {};
-        
+
         var colWidth = g_nestedWork.colWidth;
         var gapWidth = g_nestedWork.currentGap;
-        
+
         var objImageSize = g_objTileDesign.getTileImageSize(objTile);
         var index = objTile.index();
-        
+
         var maxDim = Math.ceil(getPresettedRandomByWidth(index)*(g_nestedWork.nestedOptimalCols*1/3) + g_nestedWork.nestedOptimalCols * 2/3);
-        
+
         var imgWidth = objImageSize.width;
         var imgHeight = objImageSize.height;
-        
+
         var ratio = imgWidth/imgHeight;
-        
+
         if(imgWidth>imgHeight){
             dimWidth = maxDim;
             dimHeight = Math.round(dimWidth/ratio);
@@ -1045,7 +1045,7 @@ function UGTiles(){
         return output;
     }
 
-    
+
     /**
      *  get presetted random [0,1] from int
      */
@@ -1053,12 +1053,12 @@ function UGTiles(){
         return Math.abs(Math.sin(Math.abs(Math.sin(index)*1000)));
     }
 
-    
+
     /**
      * place nested images debug
      */
     function placeNestedImagesDebug(toShow, placeOne){
-        
+
     	if(placeOne == false){
             for(var i = g_nestedWork.currentItem; i<g_arrNestedItems.length; i++){
                 placeNestedImage(i, true);
@@ -1067,34 +1067,34 @@ function UGTiles(){
         } else {
             placeNestedImage(g_nestedWork.currentItem, true);
         }
-        
+
     	for(var i = 0; i<=g_nestedWork.currentItem; i++){
             drawNestedImage(i, true);
         }
 
         g_nestedWork.currentItem++;
-    	
+
     }
-    
-    
+
+
     /**
      * start cycle of placing imgaes
      */
     function placeNestedImagesCycle(placeOne){
-                
+
         if(g_options.tiles_nested_debug == true){
 
         	if(typeof placeOne === 'undefined')
                 placeOne = true;
-        	
+
         	placeNestedImagesDebug(true, placeOne);
-        	
+
         	return(false);
-        } 
-                
+        }
+
         for(var i = 0; i < g_arrNestedItems.length; i++)
                 placeNestedImage(i, true);
-    
+
     }
 
 
@@ -1105,7 +1105,7 @@ function UGTiles(){
 
         if(!toShow)
             var toShow = false;
-                
+
         g_nestedWork.maxColHeight = 0;
 
         var rowsValue = g_functions.getObjectLength(g_arrNestedGridRow);
@@ -1115,16 +1115,16 @@ function UGTiles(){
                 if (isGridRowExists(g_nestedWork.gridY) == false || isGridCellTaken(g_nestedWork.gridY, column) == false) {
                     var totalFree = getTotalFreeFromPosition(column);
                     calculateOptimalStretchAndPosition(tileID, totalFree, column);
-                                        
+
                     return;
                 }
             }
             g_nestedWork.gridY++;
         }
-        
+
     }
 
-    
+
     /**
      * calculate optimal stretch of tile
      */
@@ -1205,9 +1205,9 @@ function UGTiles(){
         sizes.top = g_nestedWork.gridY;
         g_arrNestedItems[tileID] = sizes;
         putImageToGridRow(tileID, sizes, column, g_nestedWork.gridY);
-        
+
         g_nestedWork.maxGridY = sizes.top + sizes.dimHeight;
-        
+
     }
 
     /**
@@ -1440,7 +1440,7 @@ function UGTiles(){
         if(!toReturn){
             toReturn = false;
         }
-        
+
         var colWidth = g_nestedWork.colWidth;
         var gapWidth = g_nestedWork.currentGap;
         var currentTile = g_arrNestedItems[tileID];
@@ -1483,7 +1483,7 @@ function UGTiles(){
             sizes.dimHeight = newDimHeight;
             sizes.width = dimWidth * colWidth + gapWidth * (dimWidth - 1);
             sizes.height = newDimHeight * colWidth + gapWidth * (newDimHeight - 1);
-            
+
             return sizes;
         }
 
@@ -1557,18 +1557,18 @@ function UGTiles(){
         return true;
     }
 
-    
+
     /**
      * put image to grid row
      */
     function putImageToGridRow(id, sizes, gridX, gridY){
-        
+
     	for (var y = 0; y < sizes.dimHeight; y++) {
             for (var x = 0; x < sizes.dimWidth; x++) {
                 if (isGridRowExists(gridY+y) == 0) {
                     addGridRow(gridY+y);
                 }
-                
+
                 setGridCellValue(gridY+y, gridX+x, id);
             }
         }
@@ -1603,62 +1603,62 @@ function UGTiles(){
      * draw nested images
      */
     function drawNestedImages(toShow){
-    	
+
         if(!toShow)
             var toShow = false;
-        
+
         doBeforeTransition();
-        
+
         for(var i = 0; i<g_arrNestedItems.length; i++){
             drawNestedImage(i, toShow);
         }
 
         g_objParent.height(g_nestedWork.maxColHeight);
-        
+
         doAfterTransition();
     }
 
-    
+
     /**
      * draw nested image
      */
     function drawNestedImage(i, toShow){
-    	
+
         var objTile = g_thumbs.getThumbByIndex(i);
 
         var sizes = g_arrNestedItems[i];
         var newY = sizes.top * (g_nestedWork.colWidth + g_nestedWork.currentGap);
         var newX = g_nestedWork.addX + sizes.left * (g_nestedWork.colWidth + g_nestedWork.currentGap);
-        
+
         g_objTileDesign.resizeTile(objTile, sizes.width, sizes.height, g_objTileDesign.resizemode.VISIBLE_ELEMENTS);
-        
+
         g_functions.placeElement(objTile, newX, newY);
-                
+
         if(newY + sizes.height > g_nestedWork.maxColHeight){
             g_nestedWork.maxColHeight = newY + sizes.height;
         };
-        
+
         if(toShow == true){
             objTile.fadeTo(0, 1);
         }
-        
+
     }
-	
-	
+
+
 	function __________COMMON_AND_EVENTS_______(){};
-	
-	
+
+
 	/**
 	 * on resize event
 	 */
 	function onResize(){
-		
+
 		if(g_temp.isFirstTimeRun == true)
 			return(true);
-		
+
 		if(g_temp.isAllLoaded == false)
 			return(false);
-		
+
 		switch(g_options.tiles_type){
 			case "columns":
 				placeTiles(false);
@@ -1667,56 +1667,56 @@ function UGTiles(){
 				placeJustified(false);
 			break;
             case "nested":
-            	
+
             	var isMobileMode = g_gallery.isMobileMode();
             	if(isMobileMode == true){
             		placeTiles(false);
             	}
             	else
             		placeNestedImages(false);
-            
+
             break;
 		}
-		
+
 	}
 
-	
+
 	/**
 	 * init panel events
 	 */
 	function initEvents(){
-		
+
 		g_objThis.on(t.events.ALL_TILES_LOADED, function(){
-			
+
 			g_temp.isAllLoaded = true;
-			
+
 		});
-		
+
 		g_objGallery.on(g_gallery.events.SIZE_CHANGE, onResize);
-		
+
 		g_objGallery.on(t.events.TILES_FIRST_PLACED,function(){
 			g_temp.isFirstPlaced = false;
 		});
-		
+
 		g_objTileDesign.initEvents();
-				
+
 	}
 
-	
+
 	/**
 	 * run the gallery after init and set html
 	 */
 	function run(){
-				
+
 		//show tiles
 		g_objWrapper.children(".ug-tile").show();
 
 		if(g_temp.isFirstTimeRun == true){
 			initEvents();
 		}
-		
+
 		g_objTileDesign.run();
-		
+
 		switch(g_options.tiles_type){
 			default:
 			case "columns":
@@ -1729,74 +1729,74 @@ function UGTiles(){
 				runNestedType();
 			break;
 		}
-		
-		
+
+
 		g_temp.isFirstTimeRun = false;
 	}
-	
-	
+
+
 	/**
 	 * destroy the events
 	 */
 	this.destroy = function(){
-		
+
 		g_objGallery.off(g_gallery.events.SIZE_CHANGE);
 		g_objTileDesign.destroy();
 		g_objGallery.off(t.events.TILES_FIRST_PLACED);
-		
+
 	}
-	
-		
-	
+
+
+
 	/**
 	 * init function for avia controls
 	 */
 	this.init = function(gallery, customOptions){
-		
+
 		init(gallery, customOptions);
 	}
 
-	
+
 	/**
 	 * set html
 	 */
 	this.setHtml = function(objParent){
 		setHtml(objParent);
 	}
-	
+
 	/**
 	 * get tile design object
 	 */
 	this.getObjTileDesign = function(){
 		return(g_objTileDesign);
 	}
-	
+
 	/**
 	 * set html and properties
-	 */	
+	 */
 	this.run = function(){
 		run();
 	}
-	
-	
+
+
 	/**
 	 * run the new items
 	 */
 	this.runNewItems = function(){
-		
+
 		if(!g_objParent)
 			throw new Error("Can't run new items - parent not set");
-		
+
 		g_objTileDesign.setHtml(g_objParent, true);
-		
+
 		g_objTileDesign.run(true);
-		
-		
+
+
 		switch(g_options.tiles_type){
 			case "columns":
-				
+
 				runColumnsType();
-				
+
 			break;
 			default:
 			case "justified":
@@ -1804,9 +1804,7 @@ function UGTiles(){
 				throw new Error("Tiles type: "+g_options.tiles_type+" not support load more yet");
 			break;
 		}
-		
+
 	}
-	
+
 }
-
-

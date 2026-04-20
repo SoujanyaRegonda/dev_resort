@@ -7,6 +7,6 @@ class PestRequestController(http.Controller):
     def submit_pest(self, **Kw):
         print("LLLLLLLLLLLLLLL",Kw)
         new_request = request.env['pest.request'].sudo().create(Kw)
-        
 
-        return request.render("graph.successful_pest_record_template", {}) 
+
+        return request.render("graph.successful_pest_record_template", {})

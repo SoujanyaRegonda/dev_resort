@@ -37,7 +37,7 @@
                 <group name="barode" colspan="2">
                     <field name="barcode_sequence_id" domain="[('barcode_sequence', '=', 1)]" context="{'default_name': name and 'Barcode ' + name or 'Barcode', 'default_barcode_sequence': 1}"/>
                 </group>
-            </xpath> 
+            </xpath>
         </field>
     </record>
 
@@ -47,8 +47,8 @@
         <field name="inherit_id" ref="product.product_normal_form_view"/>
         <field name="arch" type="xml">
             <field name="barcode" position="after">
-                <button string="Generate the Barcode" name="generate_barcode" attrs="{'invisible': [('barcode', '!=', False)]}" type="object" colspan="2"/>
-                <field name="barcode_sequence_id" attrs="{'invisible': [('barcode', '!=', False)]}" domain="[('barcode_sequence', '=', 1)]" context="{'default_name': name and 'Barcode ' + name or 'Barcode', 'default_barcode_sequence': 1}" class="oe_edit_only"/>
+                <button string="Generate the Barcode" name="generate_barcode" type="object" colspan="2" invisible="barcode"/>
+                <field name="barcode_sequence_id" domain="[('barcode_sequence', '=', 1)]" context="{'default_name': name and 'Barcode ' + name or 'Barcode', 'default_barcode_sequence': 1}" class="oe_edit_only" invisible="barcode"/>
             </field>
         </field>
     </record>
@@ -59,8 +59,8 @@
         <field name="inherit_id" ref="product.product_variant_easy_edit_view"/>
         <field name="arch" type="xml">
             <field name="barcode" position="after">
-                <button string="Generate the Barcode" name="generate_barcode" attrs="{'invisible': [('barcode', '!=', False)]}" type="object" colspan="2"/>
-                <field name="barcode_sequence_id" attrs="{'invisible': [('barcode', '!=', False)]}" domain="[('barcode_sequence', '=', 1)]" context="{'default_name': name and 'Barcode ' + name or 'Barcode', 'default_barcode_sequence': 1}" class="oe_edit_only"/>
+                <button string="Generate the Barcode" name="generate_barcode" type="object" colspan="2" invisible="barcode"/>
+                <field name="barcode_sequence_id" domain="[('barcode_sequence', '=', 1)]" context="{'default_name': name and 'Barcode ' + name or 'Barcode', 'default_barcode_sequence': 1}" class="oe_edit_only" invisible="barcode"/>
             </field>
         </field>
     </record>
@@ -71,8 +71,8 @@
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
             <field name="barcode" position="after">
-                <button string="Generate the Barcode" name="generate_barcode" attrs="{'invisible': ['|',('barcode', '!=', False), ('product_variant_count', '>', 1)]}" type="object" colspan="2"/>
-                <field name="barcode_sequence_id" domain="[('barcode_sequence', '=', 1)]" context="{'default_name': name and 'Barcode ' + name or 'Barcode', 'default_barcode_sequence': 1}" attrs="{'invisible': ['|',('barcode', '!=', False),('product_variant_count', '>', 1)]}"/>
+                <button string="Generate the Barcode" name="generate_barcode" type="object" colspan="2" invisible="(barcode or product_variant_count &gt; 1)"/>
+                <field name="barcode_sequence_id" domain="[('barcode_sequence', '=', 1)]" context="{'default_name': name and 'Barcode ' + name or 'Barcode', 'default_barcode_sequence': 1}" invisible="(barcode or product_variant_count &gt; 1)"/>
             </field>
         </field>
     </record>

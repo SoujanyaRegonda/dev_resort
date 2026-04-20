@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║                                                                      ║
 # ║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -25,14 +24,14 @@
         This module helps you to manage your hospitals and clinics which includes managing
         Patient details, Doctor details, Prescriptions, Treatments, Appointments with concerned doctors,
         Invoices for the patients. You can also define the medical alerts of a patient and get warining in appointment,treatments and prescriptions. It includes all the basic features required in Health Care industry.
-        
-        healthcare services healthcare administration healthcare management health department 
+
+        healthcare services healthcare administration healthcare management health department
         hospital management information system hospital management odoo hms odoo medical alert
 
         Ce module vous aide à gérer vos hôpitaux et vos cliniques, ce qui inclut la gestion
          Détails du patient, détails du médecin, prescriptions, traitements, rendez-vous avec les médecins concernés,
          Factures pour les patients. Il comprend toutes les fonctionnalités de base requises dans l'industrie des soins de santé.
-        
+
         services de santé administration des soins de santé gestion des soins de santé département de la santé
          système d'information de gestion hospitalière gestion hospitalière odoo hms odoo
 
@@ -59,7 +58,7 @@
         Gesundheitsdienste Gesundheitsverwaltung Gesundheitsmanagement Gesundheitsabteilung
          Krankenhaus-Management-Informationssystem Krankenhaus-Management odoo hms odoo
 
-        
+
         Sistema de gestión hospitalaria para la gestión de flujos hospitalarios e instalaciones médicas.
          Flujos medicos ACS HMS
 
@@ -70,7 +69,7 @@
         servicios de salud administración de la salud administración de la salud departamento de salud
          gestión hospitalaria sistema de información gestión hospitalaria odoo hms odoo
     """,
-    'version': '1.3.37',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',

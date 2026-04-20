@@ -1,18 +1,21 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import base64
 from markupsafe import Markup
-from odoo import SUPERUSER_ID, api, fields, models, _
+
+from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 from odoo.fields import Command
-from odoo.tools import float_compare, float_round, is_html_empty, float_is_zero
+from odoo.tools import float_compare, float_round, is_html_empty
 
 
 class TestType(models.Model):
     _inherit = "quality.point.test_type"
 
-    allow_registration = fields.Boolean(search='_get_domain_from_allow_registration',
-            store=False, default=False)
+    allow_registration = fields.Boolean(
+        search='_get_domain_from_allow_registration',
+        store=False, default=False)
 
     def _get_domain_from_allow_registration(self, operator, value):
         if value:
@@ -27,13 +30,19 @@ class MrpRouting(models.Model):
     quality_point_ids = fields.One2many('quality.point', 'operation_id', copy=True)
     quality_point_count = fields.Integer('Instructions', compute='_compute_quality_point_count')
 
+    employee_ratio = fields.Float("Employee Capacity", default=1, help="Number of employees needed to complete operation.")
+
+    def _compute_operation_cost(self):
+        expected_employee_cost = (self.time_cycle / 60) * self.workcenter_id.employee_costs_hour * (self.employee_ratio or 1)
+        return super()._compute_operation_cost() + expected_employee_cost
+
     @api.depends('quality_point_ids')
     def _compute_quality_point_count(self):
-        read_group_res = self.env['quality.point'].sudo().read_group(
+        read_group_res = self.env['quality.point'].sudo()._read_group(
             [('id', 'in', self.quality_point_ids.ids)],
-            ['operation_id'], 'operation_id'
+            ['operation_id'], ['__count']
         )
-        data = dict((res['operation_id'][0], res['operation_id_count']) for res in read_group_res)
+        data = {operation.id: count for operation, count in read_group_res}
         for operation in self:
             operation.quality_point_count = data.get(operation.id, 0)
 
@@ -44,10 +53,11 @@ class MrpRouting(models.Model):
         return res
 
     def copy(self, default=None):
-        res = super().copy(default)
+        new_workcenters = super().copy(default)
         if default and "bom_id" in default:
-            res.quality_point_ids._change_product_ids_for_bom(res.bom_id)
-        return res
+            for new_workcenter in new_workcenters:
+                new_workcenter.quality_point_ids._change_product_ids_for_bom(new_workcenter.bom_id)
+        return new_workcenters
 
     def toggle_active(self):
         self.with_context(active_test=False).quality_point_ids.toggle_active()
@@ -98,7 +108,7 @@ class QualityPoint(models.Model):
     component_ids = fields.One2many('product.product', compute='_compute_component_ids')
     product_ids = fields.Many2many(
         default=_default_product_ids,
-        domain="operation_id and [('id', 'in', bom_product_ids)] or [('type', 'in', ('product', 'consu')), '|', ('company_id', '=', False), ('company_id', '=', company_id)]")
+        domain="operation_id and [('id', 'in', bom_product_ids)] or [('type', '=', 'consu'), '|', ('company_id', '=', False), ('company_id', '=', company_id)]")
     bom_product_ids = fields.One2many('product.product', compute="_compute_bom_product_ids")
     test_type_id = fields.Many2one(
         'quality.point.test_type',
@@ -110,14 +120,14 @@ class QualityPoint(models.Model):
         default='operation')
     worksheet_page = fields.Integer('Worksheet Page', default=1)
     worksheet_document = fields.Binary('Image/PDF')
-    worksheet_url = fields.Char('Google doc URL')
+    worksheet_url = fields.Char('Google doc URL', tracking=True)
     # Used with type register_consumed_materials the product raw to encode.
     component_id = fields.Many2one('product.product', 'Product To Register', check_company=True)
 
     @api.onchange('bom_product_ids', 'is_workorder_step')
     def _onchange_bom_product_ids(self):
         if self.is_workorder_step and self.bom_product_ids:
-            self.product_ids = self.product_ids._origin & self.bom_product_ids
+            self.product_ids = self.product_ids & self.bom_product_ids
             self.product_category_ids = False
 
     @api.depends('bom_id.product_id', 'bom_id.product_tmpl_id.product_variant_ids', 'is_workorder_step', 'bom_id')
@@ -156,12 +166,6 @@ class QualityPoint(models.Model):
         products = bom_id.product_id or bom_id.product_tmpl_id.product_variant_ids
         self.product_ids = [Command.set(products.ids)]
 
-    def _get_comparison_values(self):
-        if not self:
-            return False
-        self.ensure_one()
-        return tuple(self[key] for key in ('test_type_id', 'title', 'component_id', 'sequence'))
-
     @api.onchange('operation_id')
     def _onchange_operation_id(self):
         if self.operation_id:
@@ -171,6 +175,12 @@ class QualityPoint(models.Model):
     def _onchange_test_type_id(self):
         if self.test_type_id.technical_name not in ('register_byproducts', 'register_consumed_materials'):
             self.component_id = False
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'picking_type_ids' in vals:
+            self.filtered(lambda p: not p.is_workorder_step).operation_id = False
+        return res
 
 
 class QualityAlert(models.Model):
@@ -185,10 +195,11 @@ class QualityCheck(models.Model):
     _inherit = "quality.check"
 
     workorder_id = fields.Many2one(
-        'mrp.workorder', 'Operation', check_company=True)
+        'mrp.workorder', 'Operation', check_company=True, index='btree_not_null')
     workcenter_id = fields.Many2one('mrp.workcenter', related='workorder_id.workcenter_id', store=True, readonly=True)  # TDE: necessary ?
     production_id = fields.Many2one(
-        'mrp.production', 'Production Order', check_company=True)
+        'mrp.production', 'Production Order', check_company=True, index='btree_not_null')
+    product_tracking = fields.Selection(related='production_id.product_tracking')
 
     # doubly linked chain for tablet view navigation
     next_check_id = fields.Many2one('quality.check')
@@ -198,7 +209,7 @@ class QualityCheck(models.Model):
     move_id = fields.Many2one(
         'stock.move', 'Stock Move', check_company=True)
     move_line_id = fields.Many2one(
-        'stock.move.line', 'Stock Move Line', check_company=True)
+        'stock.move.line', 'Stock Move Line', check_company=True, index='btree_not_null')
     component_id = fields.Many2one(
         'product.product', 'Component', check_company=True)
     component_uom_id = fields.Many2one('uom.uom', related='move_id.product_uom', readonly=True)
@@ -224,7 +235,12 @@ class QualityCheck(models.Model):
     # We use a float because it is actually filled in by the produced quantity at the step creation.
     finished_product_sequence = fields.Float('Finished Product Sequence Number')
     worksheet_document = fields.Binary('Image/PDF')
+    worksheet_url = fields.Char(related='point_id.worksheet_url')
     worksheet_page = fields.Integer(related='point_id.worksheet_page')
+    source_document = fields.Selection(related='point_id.source_document')
+
+    # Employees
+    employee_id = fields.Many2one('hr.employee', string="Employee")
 
     @api.model_create_multi
     def create(self, values):
@@ -284,13 +300,14 @@ class QualityCheck(models.Model):
     def _compute_component_data(self):
         self.component_remaining_qty = False
         for check in self:
-            if check.test_type in ('register_byproducts', 'register_consumed_materials') and check.quality_state == 'none':
-                completed_lines = check.workorder_id.move_line_ids.filtered(lambda l: l.lot_id) if check.component_id.tracking != 'none' else check.workorder_id.move_line_ids
-                if check.move_id.additional:
-                    qty = check.workorder_id.qty_remaining
-                else:
-                    qty = check.workorder_id.qty_producing
-                check.component_remaining_qty = self._prepare_component_quantity(check.move_id, qty) - sum(completed_lines.mapped('qty_done'))
+            if check.test_type in ('register_byproducts', 'register_consumed_materials'):
+                if check.quality_state == 'none':
+                    completed_lines = check.workorder_id.move_line_ids.filtered(lambda l: l.picked and (check.component_id.tracking == 'none' or l.lot_id))
+                    if check.move_id.additional:
+                        qty = check.workorder_id.qty_remaining
+                    else:
+                        qty = check.workorder_id.qty_producing or check.workorder_id.qty_remaining
+                    check.component_remaining_qty = self._prepare_component_quantity(check.move_id, qty) - sum(completed_lines.mapped('quantity'))
 
     def action_print(self):
         quality_point_id = self.point_id
@@ -345,26 +362,25 @@ class QualityCheck(models.Model):
         self.ensure_one()
         self._next(continue_production=True)
 
-    def add_check_in_chain(self, activity=True):
+    def add_check_in_chain(self, notify_bom=True):
         self.ensure_one()
         if self.workorder_id.current_quality_check_id:
             self._insert_in_chain('after', self.workorder_id.current_quality_check_id)
         else:
             self.workorder_id.current_quality_check_id = self
-        if self.workorder_id.production_id.bom_id and activity:
-            tl_text = _("New Step suggested by %(user_name)s", user_name=self.env.user.name)
-            body = Markup("<b>%s</b>") % tl_text
+        if notify_bom and self.workorder_id.production_id.bom_id:
+            body = _('BoM feedback (%(production)s - %(operation)s)', production=self.workorder_id.production_id.name, operation=self.workorder_id.operation_id.name)
+            body += Markup("<br/>%s") % _("New Step suggested by %(user_name)s", user_name=self.env.user.name)
+            if self.title:
+                body += Markup("<br/><b>%s</b> %s") % (_("Title:"), self.title)
             if self.note and not is_html_empty(self.note):
-                tl_text = _("Instruction:")
-                body += Markup("<br/><b>%s</b>%s") % (tl_text, self.note)
-            self.env['mail.activity'].sudo().create({
-                'res_model_id': self.env.ref('mrp.model_mrp_bom').id,
-                'res_id': self.workorder_id.production_id.bom_id.id,
-                'user_id': self.workorder_id.product_id.responsible_id.id or SUPERUSER_ID,
-                'activity_type_id': self.env.ref('mail.mail_activity_data_todo').id,
-                'summary': _('BoM feedback %s (%s)', self.title or self.test_type, self.workorder_id.production_id.name),
-                'note': body,
-            })
+                body += Markup("<br/><b>%s</b>%s") % (_("Instruction:"), self.note)
+            attachments = []
+            if self.worksheet_document:
+                attachments = [('document', base64.b64decode(self.worksheet_document))]
+            if self.worksheet_url:
+                body += Markup("<br/><a href='%s'>%s</a>") % (self.worksheet_url, _("Google Doc"))
+            self.workorder_id.production_id.bom_id.message_post(body=body, attachments=attachments)
 
     @api.model
     def _prepare_component_quantity(self, move, qty_producing):
@@ -395,7 +411,6 @@ class QualityCheck(models.Model):
             'move_id': self.move_id.id,
             'product_id': self.move_id.product_id.id,
             'location_dest_id': location_dest_id.id,
-            'reserved_uom_qty': 0,
             'product_uom_id': move_uom.id,
             'lot_id': self.lot_id.id,
             'company_id': self.move_id.company_id.id,
@@ -411,11 +426,12 @@ class QualityCheck(models.Model):
                 continue
             vals.update({
                 'location_id': quant.location_id.id,
-                'qty_done': min(quantity, qty_done),
+                'quantity': min(quantity, qty_done),
+                'picked': True,
             })
 
             vals_list.append(vals)
-            qty_done -= vals['qty_done']
+            qty_done -= vals['quantity']
             # If all the qty_done is distributed, we can close the loop
             if float_compare(qty_done, 0, precision_rounding=self.product_id.uom_id.rounding) <= 0:
                 break
@@ -424,11 +440,25 @@ class QualityCheck(models.Model):
             vals = shared_vals.copy()
             vals.update({
                 'location_id': self.move_id.location_id.id,
-                'qty_done': qty_done,
+                'quantity': qty_done,
+                'picked': True,
             })
 
             vals_list.append(vals)
         return vals_list
+
+    def action_generate_serial(self):
+        self.ensure_one()
+        self.production_id.action_generate_serial()
+        self.lot_id = self.production_id.lot_producing_id
+
+    def action_generate_serial_number_and_pass(self):
+        self.action_generate_serial()
+        if self.product_tracking == 'serial':
+            self.qty_done = 1
+        elif self.product_tracking == 'lot' and self.qty_done == 0:
+            self.qty_done = self.production_id.product_qty
+        return self._next()
 
     def _next(self, continue_production=False):
         """ This function:
@@ -438,9 +468,16 @@ class QualityCheck(models.Model):
         - third: Pass to the next check or return a failure message.
         """
         self.ensure_one()
+        self.workorder_id.current_quality_check_id = self.id
         rounding = self.workorder_id.product_uom_id.rounding
-        if float_compare(self.workorder_id.qty_producing, 0, precision_rounding=rounding) <= 0:
-            raise UserError(_('Please ensure the quantity to produce is greater than 0.'))
+        if self.test_type == 'register_production':
+            if self.product_tracking != 'none':
+                if not self.lot_id and self.qty_done != 0:
+                    raise UserError(_('Please enter a Lot/SN.'))
+                self.production_id.lot_producing_id = self.lot_id
+            if float_compare(self.qty_done, 0, precision_rounding=rounding) <= 0:
+                raise UserError(_('Please enter a positive quantity.'))
+            self.workorder_id.production_id.qty_producing = self.qty_done
         elif self.test_type in ('register_byproducts', 'register_consumed_materials'):
             # Form validation
             # in case we use continue production instead of validate button.
@@ -451,37 +488,67 @@ class QualityCheck(models.Model):
             if float_compare(self.qty_done, 0, precision_rounding=rounding) < 0:
                 raise UserError(_('Please enter a positive quantity.'))
 
+            def _find_quant(lot, location):
+                quants = lot.quant_ids.filtered(lambda quant:
+                    float_compare(quant.quantity, 0, precision_rounding=rounding) > 0
+                    and float_compare(quant.quantity, quant.reserved_quantity, precision_rounding=rounding) > 0
+                    and quant.location_id.usage in ['internal', 'transit']
+                    and (quant.location_id._child_of(self.move_id.location_id) if self.move_id else True)
+                )
+                if not location:
+                    return quants[0] if quants else quants
+                lot_quant = self.env['stock.quant']
+                for quant in quants:
+                    if not lot_quant or quant.location_id._child_of(location):
+                        lot_quant = quant
+                        if quant.location_id == location:
+                            break
+                return lot_quant
+
             # Write the lot and qty to the move line
             if self.move_line_id:
+                sml_vals = {}
                 # In case of a tracked component, another SML may already exists for
                 # the reservation of self.lot_id, so let's try to find and use it
                 if self.move_line_id.product_id.tracking != 'none':
                     self.move_line_id = next((sml
                                               for sml in self.move_line_id.move_id.move_line_ids
-                                              if sml.lot_id == self.lot_id and float_is_zero(sml.qty_done, precision_rounding=sml.product_uom_id.rounding)),
+                                              if sml.lot_id == self.lot_id and not sml.picked),
                                              self.move_line_id)
+                    # in case the lot of the quality check does not match any reserved lot
+                    if self.test_type == 'register_consumed_materials' and self.move_line_id.lot_id != self.lot_id:
+                        quant = _find_quant(lot=self.lot_id, location=self.move_line_id.location_id)
+                        if quant:
+                            sml_vals.update({'quant_id': quant.id})
+                        else:
+                            sml_vals.update({'location_id': self.move_id.location_id})
                 rounding = self.move_line_id.product_uom_id.rounding
-                if float_compare(self.qty_done, self.move_line_id.reserved_uom_qty, precision_rounding=rounding) >= 0:
-                    self.move_line_id.write({
-                        'qty_done': self.qty_done,
+                if float_compare(self.qty_done, self.move_line_id.quantity, precision_rounding=rounding) >= 0:
+                    sml_vals.update({
+                        'quantity': self.qty_done,
                         'lot_id': self.lot_id.id,
+                        'picked': True,
                     })
-                elif float_compare(self.qty_done, self.component_remaining_qty, precision_rounding=rounding) <= 0:
-                    new_qty_reserved = self.move_line_id.reserved_uom_qty - self.qty_done
-                    default = {
-                        'reserved_uom_qty': new_qty_reserved,
-                        'qty_done': 0,
-                    }
-                    self.move_line_id.copy(default=default)
-                    self.move_line_id.with_context(bypass_reservation_update=True).write({
-                        'reserved_uom_qty': self.qty_done,
-                        'qty_done': self.qty_done,
-                    })
-                    self.move_line_id.lot_id = self.lot_id
+                    self.move_line_id.write(sml_vals)
                 else:
-                    self.move_line_id.with_context(bypass_reservation_update=True).qty_done = self.qty_done
+                    new_qty_reserved = self.move_line_id.quantity - self.qty_done
+                    new_picked = self.move_line_id.picked
+                    sml_vals.update({
+                        'quantity': self.qty_done,
+                        'lot_id': self.lot_id.id,
+                        'picked': True,
+                    })
+                    self.move_line_id.write(sml_vals)
+                    if continue_production and float_compare(new_qty_reserved, 0, precision_rounding=rounding) >= 0:
+                        self.move_line_id.copy(default={'quantity': new_qty_reserved, 'picked': new_picked})
             else:
-                line = self.env['stock.move.line'].create(self._create_extra_move_lines())
+                sml_vals = self._create_extra_move_lines()
+                if self.test_type == 'register_consumed_materials' and self.lot_id:
+                    quant = _find_quant(lot=self.lot_id, location=self.env['stock.location'])
+                    if quant:
+                        for val in sml_vals:
+                            val.update({'quant_id': quant.id})
+                line = self.env['stock.move.line'].create(sml_vals)
                 self.move_line_id = line[:1]
             if continue_production:
                 self.workorder_id._create_subsequent_checks()
@@ -503,11 +570,11 @@ class QualityCheck(models.Model):
         rounding = move.product_uom.rounding
         new_qty = self._prepare_component_quantity(move, self.workorder_id.qty_producing)
         qty_todo = float_round(new_qty, precision_rounding=rounding)
-        qty_todo = qty_todo - move.quantity_done
+        if (move.picked and self.quality_state != 'pass'):
+            qty_todo = qty_todo - move.quantity
         if self.move_line_id and self.move_line_id.lot_id:
-            qty_todo = min(self.move_line_id.reserved_uom_qty, qty_todo)
+            qty_todo = min(self.move_line_id.quantity, qty_todo)
         self.qty_done = qty_todo
-
 
     def _insert_in_chain(self, position, relative):
         """Insert the quality check `self` in a chain of quality checks.
@@ -535,37 +602,17 @@ class QualityCheck(models.Model):
             new_next.previous_check_id = self
             relative.next_check_id = self
 
-    @api.model
-    def _get_fields_list_for_tablet(self):
-        return [
-            'lot_id',
-            'move_id',
-            'move_line_id',
-            'note',
-            'additional_note',
-            'title',
-            'quality_state',
-            'qty_done',
-            'test_type_id',
-            'test_type',
-            'user_id',
-            'picture',
-            'additional',
-            'worksheet_document',
-            'worksheet_page',
-            'is_deleted',
-            'point_id',
-        ]
+    def _update_lots(self):
+        for check in self:
+            if check.component_tracking:
+                check.lot_id = check.move_line_id.lot_id
 
-    def _get_fields_for_tablet(self, sorted_check_list):
-        """ List of fields on the quality check object that are needed by the tablet
-        client action. The purpose of this function is to be overridden in order
-        to inject new fields to the client action.
-        """
-        if sorted_check_list:
-            self = self.browse(sorted_check_list)
-        values = self.read(self._get_fields_list_for_tablet(), load=False)
-        for check in values:
-            check['worksheet_url'] = self.env['quality.check'].browse(check['id']).point_id.worksheet_url
-            check['source_document'] = self.env['quality.check'].browse(check['id']).point_id.source_document
-        return values
+    def do_pass(self):
+        res = super().do_pass()
+        for check in self:
+            if check.workorder_id:
+                if check.workorder_id.employee_id:
+                    check.employee_id = self.workorder_id.employee_id
+                if check.workorder_id.state == 'ready':
+                    check.workorder_id.button_start(bypass=True)
+        return res

@@ -1,11 +1,10 @@
-# -*- coding: utf-8 -*-
 {
     'name': 'Focus Style Bank Reconciliation',
-    'version': '16.0.1.0.0',
+    'version': "18.0.1.0.0",
     'category': 'Accounting/Accounting',
     'summary': 'Custom Bank Receipts, Payments, and Manual Reconciliation Console',
     'description': """
-        This module implements a professional, high-UI bank reconciliation workflow 
+        This module implements a professional, high-UI bank reconciliation workflow
         similar to Focus ERP software.
 
         Key Features:
@@ -18,7 +17,7 @@
     'author': 'Your Company Name',
     'website': 'https://www.yourcompany.com',
     'license': 'LGPL-3',
-    'depends': ['base', 'account'],
+    'depends': ['base', 'account', 'product','sale'],
     'data': [
         'security/ir.model.access.csv',
 

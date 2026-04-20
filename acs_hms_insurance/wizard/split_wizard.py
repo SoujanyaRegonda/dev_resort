@@ -1,6 +1,5 @@
-# -*- coding: utf-8 -*-
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning, Warning
+from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning
 
 
 class SplitInvoiceWizard(models.TransientModel):
@@ -32,8 +31,8 @@ class SplitInvoiceWizard(models.TransientModel):
                 if insurance_id.patient_share_in_invoice:
                     for values in vals_list:
                         values.update({
-                            'split_selection': 'invoice', 
-                            'invoice_split_type': 'new_line', 
+                            'split_selection': 'invoice',
+                            'invoice_split_type': 'new_line',
                             'invoice_split_by': 'fixamount',
                             'partner_id': insurance_id.insurance_company_id.partner_id.id if insurance_id.insurance_company_id.partner_id else self.partner_id.id,
                             'fixamount': insurance_amount,
@@ -68,8 +67,8 @@ class SplitInvoiceWizard(models.TransientModel):
                                 'display_type': line.display_type,
                             }))
                         values.update({
-                            'split_selection': 'lines', 
-                            'line_split_selection': 'price', 
+                            'split_selection': 'lines',
+                            'line_split_selection': 'price',
                             'line_ids': lines,
                             'partner_id': insurance_id.insurance_company_id.partner_id.id if insurance_id.insurance_company_id.partner_id else self.partner_id.id,
                             'split_product_id': split_product_id,

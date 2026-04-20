@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -183,18 +182,18 @@ class AccountCasgFlow(models.TransientModel):
                 'target_move') == 'Posted' else ''
             state2 = ' AND aml.company_id IN %s' % str(
                 tuple(self.env.companies.ids) + tuple([0]))
-            query3 = """SELECT to_char(am.date, 'Month') as month_part, 
+            query3 = """SELECT to_char(am.date, 'Month') as month_part,
                      extract(YEAR from am.date) as year_part,
-                     sum(aml.debit) AS total_debit, sum(aml.credit) AS 
+                     sum(aml.debit) AS total_debit, sum(aml.credit) AS
                      total_credit,
-                     sum(aml.balance) AS total_balance FROM (SELECT am.date, 
+                     sum(aml.balance) AS total_balance FROM (SELECT am.date,
                      am.id, am.state FROM account_move as am
                      LEFT JOIN account_move_line aml ON aml.move_id = am.id
                      LEFT JOIN account_account aa ON aa.id = aml.account_id
                      WHERE am.date BETWEEN '""" + str(
                 data.get('date_from')) + """' and '""" + str(
                 data.get('date_to')) + """' AND aa.account_type='""" + str(
-                account_type_id) + """' """ + state + state2 + """) am  
+                account_type_id) + """' """ + state + state2 + """) am
                                  LEFT JOIN account_move_line aml ON aml.move_id = am.id
                                  LEFT JOIN account_account aa ON aa.id = aml.account_id
                                  GROUP BY month_part,year_part"""
@@ -384,7 +383,7 @@ class AccountCasgFlow(models.TransientModel):
             'target_move') == 'Posted' else """AND am.state in ('draft','posted') """
         state2 = ' AND aml.company_id IN %s' % str(
             tuple(self.env.companies.ids) + tuple([0]))
-        query = """SELECT aml.account_id,aj.id as j_id,aj.name,am.id, am.name as move_name, sum(aml.debit) AS total_debit, 
+        query = """SELECT aml.account_id,aj.id as j_id,aj.name,am.id, am.name as move_name, sum(aml.debit) AS total_debit,
                     sum(aml.credit) AS total_credit, COALESCE(SUM(aml.debit - aml.credit),0) AS balance FROM (SELECT am.* FROM account_move as am
                     LEFT JOIN account_move_line aml ON aml.move_id = am.id
                     LEFT JOIN account_account aa ON aa.id = aml.account_id

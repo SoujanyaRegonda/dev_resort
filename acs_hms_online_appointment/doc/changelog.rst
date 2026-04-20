@@ -4,7 +4,7 @@
 
 `1.1.13                                                       [12/08/2023]`
 ***************************************************************************
-- Add option to allow booking appointment of family memeber from website. 
+- Add option to allow booking appointment of family memeber from website.
 
 `1.1.12                                                       [28/07/2023]`
 ***************************************************************************
@@ -46,7 +46,7 @@ Imoroved code for Views and allow to book 0 fee appointments also.
 
 `1.0.3                                                        [29/10/2022]`
 ***************************************************************************
-Added option for allowing user to book video call from booking screen 
+Added option for allowing user to book video call from booking screen
 If videocall option is selected create and send link.
 
 `1.0.2                                                        [22/10/2022]`

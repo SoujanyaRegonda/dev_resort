@@ -22,12 +22,12 @@
     </record>
 
     <record model="ir.ui.view" id="ward_check_list_conf_tree_view">
-        <field name="name">pre.ward.check.list.template.tree</field>
+        <field name="name">pre.ward.check.list.template.list</field>
         <field name="model">pre.ward.check.list.template</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" nolabel="0" required="True" string="Ward Check List Item" />
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -35,7 +35,7 @@
         <field name="name">Pre-Ward Checklist</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">pre.ward.check.list.template</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Click to add a Pre-Ward Checklist.
@@ -67,17 +67,17 @@
         <field name="name">Admission Checklist Tree</field>
         <field name="model">inpatient.checklist.template</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name" nolabel="0" required="True" string="Check List Item" />
                 <field name="remark" string="Remarks" />
-            </tree>
+            </list>
         </field>
     </record>
     <record model="ir.actions.act_window" id="action_check_list_conf_view12">
         <field name="name">Admission Checklist</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">inpatient.checklist.template</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="view_id" ref="check_list_conf_tree_view12" />
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

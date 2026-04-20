@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
 from collections import defaultdict
 from datetime import datetime
 
 from odoo import Command, models, fields, api
-from odoo.addons.resource.models.resource import Intervals
+from odoo.addons.resource.models.utils import Intervals
 from odoo.osv import expression
 from odoo.http import request
 
@@ -32,7 +31,8 @@ class MrpWorkorder(models.Model):
             wo.duration = duration
             wo.duration_unit = round(wo.duration / max(wo.qty_produced, 1), 2)
             if wo.duration_expected:
-                wo.duration_percent = max(-2147483648, min(2147483647, 100 * (wo.duration_expected - wo.duration) / wo.duration_expected))
+                wo.duration_percent = max(-2147483648, min(2147483647, 100 * (
+                            wo.duration_expected - wo.duration) / wo.duration_expected))
             else:
                 wo.duration_percent = 0
         return super(MrpWorkorder, self.env['mrp.workorder'].browse(wo_ids_without_employees))._compute_duration()
@@ -52,7 +52,8 @@ class MrpWorkorder(models.Model):
 
     def start_employee(self, employee_id):
         self.ensure_one()
-        if not self.allow_employee or employee_id in self.employee_ids.ids and any(not t.date_end for t in self.time_ids if t.employee_id.id == employee_id):
+        if not self.allow_employee or employee_id in self.employee_ids.ids and any(
+                not t.date_end for t in self.time_ids if t.employee_id.id == employee_id):
             return
         self.employee_ids = [Command.link(employee_id)]
         time_data = self._prepare_timeline_vals(self.duration, fields.Datetime.now())
@@ -106,10 +107,10 @@ class MrpWorkorder(models.Model):
             return domain
         return expression.AND([domain, [
             '|',
-                ('workorder_id.allow_employee', '=', False),
-                '&',
-                    ('workorder_id.allow_employee', '=', True),
-                    ('employee_id', 'in', employee_ids)
+            ('workorder_id.allow_employee', '=', False),
+            '&',
+            ('workorder_id.allow_employee', '=', True),
+            ('employee_id', 'in', employee_ids)
         ]])
 
     def action_back(self):

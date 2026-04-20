@@ -9,7 +9,7 @@ class StockPicking(models.Model):
     @api.model
     def _create_picking_from_pos_order_lines(self, location_dest_id, lines, picking_type, partner=False):
         """We'll create some picking based on order_lines"""
-        
+
         pickings = self.env['stock.picking']
         stockable_lines = lines.filtered(lambda l: l.product_id.type in ['product', 'consu'] and not float_is_zero(l.qty, precision_rounding=l.product_id.uom_id.rounding))
         if not stockable_lines:
@@ -33,7 +33,7 @@ class StockPicking(models.Model):
                         return_pick_type = warehouse.picking_type_id.return_picking_type_id or warehouse.picking_type_id
                     else:
                         generate_picking_type = picking_type
-                
+
                 else:
                         generate_picking_type = picking_type
 
@@ -43,9 +43,9 @@ class StockPicking(models.Model):
                 )
                 if positive_picking:
                     for line in positive_lines.filtered(lambda l: l.product_id.type in ['product', 'consu'] and not float_is_zero(l.qty, precision_rounding=l.product_id.uom_id.rounding)):
-                    
+
                         if(int(line.location_id.id) == location):
-                            
+
                             positive_picking._create_move_from_pos_order_lines(
                                 line)
                             picking_list.append(positive_picking)

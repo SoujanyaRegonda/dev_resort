@@ -78,22 +78,22 @@
                                             <td class="mon_fld">
                                                 <t t-esc="currency[0]"/>
                                                 <t t-out="Math.round(account['Init_balance']['debit'] * Math.pow(10, currency[3])) / Math.pow(10, currency[3])"/>
-                                                <!--                                                <t t-raw="account['Init_balance']['debit']"/>-->
+                                                <!--                                                <t t-out="account['Init_balance']['debit']"/>-->
                                             </td>
                                             <td class="mon_fld">
                                                 <t t-esc="currency[0]"/>
-                                                <!--                                                <t t-raw="account['Init_balance']['credit']"/>-->
+                                                <!--                                                <t t-out="account['Init_balance']['credit']"/>-->
                                                 <t t-out="Math.round(account['Init_balance']['credit'] * Math.pow(10, currency[3])) / Math.pow(10, currency[3])"/>
                                             </td>
                                         </t>
                                         <t t-else="">
                                             <td class="mon_fld">
-                                                <!--                                                <t t-raw="account['Init_balance']['debit']"/>-->
+                                                <!--                                                <t t-out="account['Init_balance']['debit']"/>-->
                                                 <t t-out="Math.round(account['Init_balance']['debit'] * Math.pow(10, currency[3])) / Math.pow(10, currency[3])"/>
                                                 <t t-esc="currency[0]"/>
                                             </td>
                                             <td class="mon_fld">
-                                                <!--                                                <t t-raw="account['Init_balance']['credit']"/>-->
+                                                <!--                                                <t t-out="account['Init_balance']['credit']"/>-->
                                                 <t t-out="Math.round(account['Init_balance']['credit'] * Math.pow(10, currency[3])) / Math.pow(10, currency[3])"/>
                                                 <t t-esc="currency[0]"/>
                                             </td>
@@ -125,21 +125,21 @@
                                 <t t-if="currency[1] == 'before'">
                                     <td class="mon_fld">
                                         <t t-esc="currency[0]"/>
-                                        <t t-raw="account['debit']"/>
+                                        <t t-out="account['debit']"/>
                                     </td>
                                     <td class="mon_fld">
                                         <t t-esc="currency[0]"/>
-                                        <t t-raw="account['credit']"/>
+                                        <t t-out="account['credit']"/>
                                     </td>
 
                                 </t>
                                 <t t-else="">
                                     <td class="mon_fld">
-                                        <t t-raw="account['debit']"/>
+                                        <t t-out="account['debit']"/>
                                         <t t-esc="currency[0]"/>
                                     </td>
                                     <td class="mon_fld">
-                                        <t t-raw="account['credit']"/>
+                                        <t t-out="account['credit']"/>
                                         <t t-esc="currency[0]"/>
                                     </td>
 
@@ -164,14 +164,14 @@
                             <td class="mon_fld" style="">
                                 <strong>
                                     <t t-esc="currency[0]"/>
-                                    <!--                                    <t t-raw="Math.round(debit_total * Math.pow(10, 2)) / Math.pow(10, 2)"/>-->
+                                    <!--                                    <t t-out="Math.round(debit_total * Math.pow(10, 2)) / Math.pow(10, 2)"/>-->
                                     <t t-esc="debit_total"/>
                                 </strong>
                             </td>
                             <td class="mon_fld" style="">
                                 <strong>
                                     <t t-esc="currency[0]"/>
-                                    <!--                                    <t t-raw="Math.round(credit_total * Math.pow(10, 2)) / Math.pow(10, 2)"/>-->
+                                    <!--                                    <t t-out="Math.round(credit_total * Math.pow(10, 2)) / Math.pow(10, 2)"/>-->
                                     <t t-esc="credit_total"/>
                                 </strong>
                             </td>
@@ -180,13 +180,13 @@
 
                             <td class="mon_fld" style="">
                                 <strong>
-                                    <t t-raw="Math.round(debit_total * Math.pow(10,currency[3] )) / Math.pow(10, currency[3])"/>
+                                    <t t-out="Math.round(debit_total * Math.pow(10,currency[3] )) / Math.pow(10, currency[3])"/>
                                     <t t-esc="currency[0]"/>
                                 </strong>
                             </td>
                             <td class="mon_fld" style="">
                                 <strong>
-                                    <t t-raw="Math.round(credit_total * Math.pow(10, currency[3])) / Math.pow(10, currency[3])"/>
+                                    <t t-out="Math.round(credit_total * Math.pow(10, currency[3])) / Math.pow(10, currency[3])"/>
                                     <t t-esc="currency[0]"/>
                                 </strong>
                             </td>

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, ValidationError, MissingError, UserError
@@ -25,7 +24,7 @@ class DocumentDirectory(models.Model):
     children_ids = fields.One2many('document.directory', 'parent_id', string='Children', copy=True)
     user_ids = fields.Many2many('res.users', 'document_user_rel', 'user_id', 'doc_id', string="Users")
     description = fields.Text(string='Description')
-    tag_ids = fields.Many2many('acs.document.tag', 'directory_tag_rel', 'directory_id', 'tag_id', 
+    tag_ids = fields.Many2many('acs.document.tag', 'directory_tag_rel', 'directory_id', 'tag_id',
         string='Tags', help="Classify and analyze your Document")
     department_id = fields.Many2one('hr.department', string='Department', ondelete='restrict')
     attchement_count = fields.Integer(compute='_get_attachment_count', string="Number of documents attached")
@@ -37,7 +36,7 @@ class DocumentDirectory(models.Model):
             directories = self.search([('id', '!=', self.id),('res_model', '=',self.res_model.id)])
             if directories:
                 raise ValidationError(_('You can have only one directory for a model.'))
-     
+
     def action_view_attachments(self):
         self = self.sudo()
         domain = [('directory_id','=',self.id)]

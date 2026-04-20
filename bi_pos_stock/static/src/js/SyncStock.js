@@ -1,24 +1,17 @@
-odoo.define('bi_pos_stock.SyncStock', function(require) {
-	'use strict';
+/** @odoo-module **/
+import { Component } from "@odoo/owl";
+import { useService } from "@web/core/utils/hooks";
 
-	const PosComponent = require('point_of_sale.PosComponent');
-	const Registries = require('point_of_sale.Registries');
-
-	class SyncStock extends PosComponent {
-		
-		setup() {
-            super.setup();
-			this.pos_stock_sync();
+export class SyncStock extends Component {
+    static template = "bi_pos_stock.SyncStock";
+    static props = {};
+    setup() {
+        // Using the service directly is safer in Odoo 18 Navbar components
+        this.pos = useService("pos");
+    }
+    pos_stock_sync() {
+        if (this.pos) {
+            this.pos.is_sync = true;
         }
-		
-		pos_stock_sync() {
-			var self = this;
-			self.env.pos.is_sync = true;
-		}
-	}
-	SyncStock.template = 'SyncStock';
-
-	Registries.Component.add(SyncStock);
-
-	return SyncStock;
-});
+    }
+}

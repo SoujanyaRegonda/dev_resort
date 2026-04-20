@@ -16,15 +16,16 @@
     </record>
 
     <record id="acs_sms_template_tree" model="ir.ui.view">
-        <field name="name">acs.sms.template.tree</field>
+        <field name="name">acs.sms.template.list</field>
         <field name="model">acs.sms.template</field>
         <field name="arch" type="xml">
-            <tree string="SMS Template">
+            <list>
                 <field name="name"/>
                 <field name="message"/>
                 <field name="templateid"/>
-                <field name="state" decoration-info="state=='draft'" decoration-success="state=='approved'"  widget="badge"/>
-            </tree>
+                <field name="state" decoration-info="state=='draft'" decoration-success="state=='approved'"
+                       widget="badge"/>
+            </list>
         </field>
     </record>
 
@@ -34,20 +35,26 @@
         <field name="arch" type="xml">
             <form string="SMS Template">
                 <header>
-                    <button name="action_approve" states="draft" type="object" string="Approve" class="oe_highlight"/>
-                    <button name="action_draft" states="approved" type="object" string="Set to Draft" class="oe_highlight"/>
-                    <field name="state" widget="statusbar"/>
+                    <button name="action_approve" invisible="state != 'draft'" type="object" string="Approve"
+                            class="oe_highlight"/>
+                    <button name="action_draft" invisible="state != 'approved'" type="object" string="Set to Draft"
+                            class="oe_highlight"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
                         <label for="name" class="oe_edit_only"/>
-                        <h1><field name="name" required="1"/></h1>
+                        <h1>
+                            <field name="name" required="1" readonly="state in ['approved', 'cancel']"/>
+                        </h1>
                     </div>
                     <group>
-                        <field name="message"/>
-                        <field name="templateid"/>
-                        <field name="partner_ids" widget="many2many_tags"/>
-                        <field name="employee_ids" widget="many2many_tags"/>
+                        <field name="message" readonly="state in ['approved', 'cancel']"/>
+                        <field name="templateid" readonly="state in ['approved', 'cancel']"/>
+                        <field name="company_id" readonly="state in ['approved', 'cancel']"
+                               groups="base.group_multi_company"/>
+                        <field name="partner_ids" widget="many2many_tags" readonly="state in ['approved', 'cancel']"/>
+                        <field name="employee_ids" widget="many2many_tags" readonly="state in ['approved', 'cancel']"/>
                     </group>
                 </sheet>
             </form>
@@ -57,7 +64,7 @@
     <record id="action_acs_sms_template" model="ir.actions.act_window">
         <field name="name">SMS Template</field>
         <field name="res_model">acs.sms.template</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Click to add new SMS Template record.

@@ -4,7 +4,6 @@
         t-name="account_reconcile_oca.ReconcileRenderer"
         t-inherit="web.KanbanRenderer"
         t-inherit-mode="primary"
-        owl="1"
     >
         <xpath expr="//t[@t-as='groupOrRecord']" position="before">
             <div class="m-2 d-flex w-100" t-if="env.parentController.journalId">
@@ -60,10 +59,9 @@
         t-name="account_reconcile_oca.ReconcileController"
         t-inherit="web.KanbanView"
         t-inherit-mode="primary"
-        owl="1"
     >
         <!-- we pass to the component the selected record -->
-        <xpath expr="//Layout/t[2]" position="attributes">
+        <xpath expr="//Layout/t[7]" position="attributes">
             <attribute name="selectedRecordId">state.selectedRecordId</attribute>
         </xpath>
         <xpath expr="//Layout" position="attributes">
@@ -73,23 +71,23 @@
         </xpath>
         <xpath expr="//Layout" position="inside">
             <div class="o_account_reconcile_oca_info">
-            <t t-if="state.selectedRecordId">
-                <View t-props="viewReconcileInfo" t-key="state.selectedRecordId" />
+                <t t-if="state.selectedRecordId">
+                    <View t-props="viewReconcileInfo" t-key="state.selectedRecordId" />
                 </t>
             </div>
         </xpath>
     </t>
-    <t t-name="account_reconcile.ReconcileView.Buttons" owl="1">
+    <t t-name="account_reconcile.ReconcileView.Buttons">
         <button
             t-on-click="onClickNewButton"
             class="btn btn-primary"
-            t-if="activeActions.create"
+            t-if="props.archInfo.activeActions.create"
         >Create</button>
     </t>
-    <t t-name="account_reconcile_oca.ReconcileMatchWidget" owl="1">
-        <View t-props="listViewProperties" />
+    <t t-name="account_reconcile_oca.ReconcileMatchWidget">
+        <View t-props="this.listViewProperties" />
     </t>
-    <t t-name="account_reconcile_oca.ReconcileDataWidget" owl="1">
+    <t t-name="account_reconcile_oca.ReconcileDataWidget">
         <table
             class="table table-sm position-relative mb-0 table-striped o_reconcile_widget_table"
             style="table-layout: auto"
@@ -106,9 +104,10 @@
                 <th class="text-end">Credit</th>
                 <th t-if="! props.record.data.is_reconciled" />
             </thead>
+            <t t-set="rec" t-value="getReconcileLines()" />
             <tbody>
                 <t
-                    t-foreach="getReconcileLines()"
+                    t-foreach="rec.lines"
                     t-as="reconcile_line"
                     t-key="reconcile_line_index"
                 >
@@ -183,34 +182,32 @@
                         </td>
                     </tr>
                 </t>
+                <tr class="text-muted" t-if="rec.hasOpenBalance">
+                    <td colspan="5">Open Balance</td>
+                    <td class="text-end" t-esc="rec.openDebitFmt" />
+                    <td class="text-end" t-esc="rec.openCreditFmt" />
+                    <td />
+                </tr>
             </tbody>
         </table>
     </t>
-    <t t-name="account_reconcile_oca.AccountReconcileChatterWidget" owl="1">
-        <ChatterContainer
+    <t t-name="account_reconcile_oca.AccountReconcileChatterWidget">
+        <Chatter
             threadModel="this.props.record.fields[this.props.name].relation"
-            threadId="this.props.value[0]"
+            threadId="this.props.record.data[this.props.name][0]"
         />
     </t>
     <t
         t-name="account_reconcile_oca.ReconcileMoveLineController"
         t-inherit="web.ListView"
         t-inherit-mode="primary"
-        owl="1"
     >
         <xpath expr="//t[@list='model.root']" position="attributes">
             <attribute name="parentRecord">props.parentRecord</attribute>
             <attribute name="parentField">props.parentField</attribute>
         </xpath>
     </t>
-    <t
-        t-name="reconcile_move_line.ListView.Buttons"
-        t-inherit="web.ListView.Buttons"
-        t-inherit-mode="primary"
-        owl="1"
-    >
-        <xpath expr="//div[hasclass('o_list_buttons')]" position="inside">
-            <button class="btn btn-primary" t-on-click="clickAddAll">Add all</button>
-        </xpath>
+    <t t-name="reconcile_move_line.ListView.Buttons">
+        <button class="btn btn-primary" t-on-click="clickAddAll">Add all</button>
     </t>
 </templates>

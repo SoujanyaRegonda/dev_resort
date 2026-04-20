@@ -5,7 +5,7 @@
         <record id="hms_insurance_company_0" model="hms.insurance.company">
             <field name="name">Bajaj Insurance</field>
         </record>
- 
+
         <record id="hms_insurance_company_1" model="hms.insurance.company">
             <field name="name">National Insurance</field>
         </record>

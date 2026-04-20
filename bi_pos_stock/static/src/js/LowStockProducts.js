@@ -1,30 +1,21 @@
-odoo.define('bi_pos_stock.LowStockProducts', function (require) {
-    'use strict';
+/** @odoo-module **/
+import { Component } from "@odoo/owl";
+import { registry } from "@web/core/registry";
+import { usePos } from "@point_of_sale/app/store/pos_hook";
+import { LowStockLine } from "./LowStockLine";
 
-    const PosComponent = require('point_of_sale.PosComponent');
-    const Registries = require('point_of_sale.Registries');
-    const { useListener } = require("@web/core/utils/hooks");
-
-    class LowStockProducts extends PosComponent {
-        setup() {
-            super.setup();
-            this.state = {
-                query: null,
-                selectedProduct: this.props.partner,
-            };
-        }
-        back() {
-            this.props.resolve({ confirmed: false, payload: false });
-            this.trigger('close-temp-screen');
-        }
-        get low_products(){
-            return this.env.pos.low_stock_products
-        }
+export class LowStockProducts extends Component {
+    static template = "bi_pos_stock.LowStockProducts";
+    static components = { LowStockLine };
+    static props = {};
+    setup() {
+        this.pos = usePos();
     }
-
-
-    LowStockProducts.template = 'LowStockProducts';
-    Registries.Component.add(LowStockProducts);
-    return LowStockProducts;
-
-});
+    get low_products() {
+        return this.pos.low_stock_products || [];
+    }
+    back() {
+        this.pos.showScreen("ProductScreen");
+    }
+}
+registry.category("pos_screens").add("LowStockProducts", LowStockProducts);

@@ -63,17 +63,17 @@ class StockPicking(models.Model):
     approval_level_1 = fields.Many2one('res.users', string='Approver Level 1', domain="[('share', '=', False)]")
     approval_level_2 = fields.Many2one('res.users', string='Approver Level 2', domain="[('share', '=', False)]")
     approval_level_3 = fields.Many2one('res.users', string='Approver Level 3', domain="[('share', '=', False)]")
-    
+
     show_approve_button = fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button', tracking=True)
     show_reject_button =  fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button', tracking=True)
-    
+
 
     def action_reset_to_draft(self):
         for record in self:
             record.write({'state': 'draft'})
         return True
 
-        
+
     @api.onchange('approval_level_1')
     def _onchange_approval_level_1(self):
         for record in self:
@@ -93,7 +93,7 @@ class StockPicking(models.Model):
                 raise UserError("The same Approver is selected more than once. Please check and correct it.")
 
 
-    
+
     def write(self, vals):
         if vals.get('picking_type_id') and any(picking.state != 'draft' for picking in self):
             raise UserError(_("Changing the operation type of this record is forbidden at this point."))
@@ -131,7 +131,7 @@ class StockPicking(models.Model):
         return res
 
 
-    
+
     original_bill = fields.Binary(string='Original Bill / DC', store=True, tracking=True)
     approver_1 = fields.Char(string='Approver 1', compute='_compute_approvers_names', store=True)
     approver_2 = fields.Char(string='Approver 2', compute='_compute_approvers_names', store=True)
@@ -156,7 +156,7 @@ class StockPicking(models.Model):
             # if not record.state == 'approve' and record.custom_picking_type == 'Receipts':
             #     raise ValidationError(_("The record is not yet approved!!!, Please submit the record for Approval"))
 
-            
+
             # Call the method to update the respective purchase order
             record.update_purchase_order()
             self.compute_balance_quantity()
@@ -171,10 +171,10 @@ class StockPicking(models.Model):
                     'transport_bill': record.bill_ref_id,
                     'original_bill': record.original_bill,
                 })
-                
+
     def call_approval_request_submit_stock_picking(self):
         approver_list = []
-        
+
         if self.approval_level_1:
             approver_list.append(self.approval_level_1.id)
         if self.approval_level_2:
@@ -188,10 +188,10 @@ class StockPicking(models.Model):
 
             if not record.request_owner_id or not record.category_id:
                 raise UserError("Please fill in the required fields: Purchase No, Request Owner, and Category")
-                
+
             # if record.reuse_button:
             #     raise ValidationError(_("The record is already Submitted, Please check the MRN Approval ID"))
-            
+
             # if not approver_list:
             #     raise UserError("Please assign at least one approver for approval.")
 
@@ -307,9 +307,9 @@ class StockPicking(models.Model):
             'type': 'ir.actions.act_url',
             'url': '/web/content/?model=stock.picking&id={}&field=original_bill'.format(self.id),
             'target': 'new',
-            
+
         }
-    
+
     def action_approve(self):
 
         for record in self:
@@ -341,7 +341,7 @@ class StockPicking(models.Model):
             record.state = 'reject'
             # record._create_mail_activity_for_reject()
         self.sudo()._get_user_approval_activities(user=self.env.user).action_done()
-        return True    
+        return True
 
     @api.depends('state', 'approval_level_1', 'approval_level_2', 'approval_level_3')
     def _compute_show_approve_button(self):
@@ -374,7 +374,7 @@ class StockPicking(models.Model):
             })
             return activity
         return False
-    
+
     def _get_user_approval_activities(self, user):
         domain = [
             ('res_model', '=', 'stock.picking'),
@@ -422,4 +422,4 @@ class StockMove(models.Model):
 class StockMoveLine(models.Model):
     _inherit = "stock.move.line"
 
-    demand = fields.Float(string ="Demand", related="move_id.product_uom_qty", store=True)
+    demand = fields.Float(string ="Demand", related="move_id.product_uom_qty")

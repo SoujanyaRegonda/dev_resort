@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
@@ -36,7 +35,7 @@ class AcsHmsPackage(models.Model):
     amount_total = fields.Monetary(string='Total', store=True, readonly=True, compute='_amount_all', tracking=1)
     company_id = fields.Many2one('res.company', 'Company', default=lambda self: self.env.company)
     currency_id = fields.Many2one("res.currency", related='company_id.currency_id', string="Currency", readonly=True, required=True)
-    pricelist_id = fields.Many2one('product.pricelist', string='Pricelist', check_company=True, 
+    pricelist_id = fields.Many2one('product.pricelist', string='Pricelist', check_company=True,
         domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
         help="If you change the pricelist, only newly added lines will be affected.")
 

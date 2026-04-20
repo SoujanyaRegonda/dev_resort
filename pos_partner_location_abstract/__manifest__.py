@@ -3,7 +3,7 @@
 
 {
     "name": "POS Partner Location Abstract",
-    "version": "16.0.1.0.0",
+    "version": "18.0.1.0.0",
     "category": "Point Of Sale",
     "summary": "POS Partner Location Abstract",
     "author": "Cetmix, Odoo Community Association (OCA)",
@@ -12,7 +12,7 @@
     "depends": ["base_geolocalize", "point_of_sale"],
     "data": [],
     "assets": {
-        "point_of_sale.assets": [
+        "point_of_sale._assets_pos": [
             "pos_partner_location_abstract/static/src/css/*.css",
             "pos_partner_location_abstract/static/src/js/*.js",
             "pos_partner_location_abstract/static/src/xml/*.xml",

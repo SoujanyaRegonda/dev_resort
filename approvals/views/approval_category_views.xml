@@ -2,6 +2,7 @@
 <odoo>
     <record id="approval_category_action_new_request" model="ir.actions.act_window">
         <field name="name">Dashboard</field>
+        <field name="path">approvals</field>
         <field name="res_model">approval.category</field>
         <field name="view_mode">kanban</field>
     </record>
@@ -9,13 +10,13 @@
     <record id="approval_category_action" model="ir.actions.act_window">
         <field name="name">Approvals Types</field>
         <field name="res_model">approval.category</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <record id="approval_request_action_to_review_category" model="ir.actions.act_window">
         <field name="name">Approvals to review</field>
         <field name="res_model">approval.request</field>
-        <field name="view_mode">tree,form,kanban</field>
+        <field name="view_mode">list,form,kanban</field>
         <field name="domain">[('approver_ids.user_id', '=', uid), ('request_status', '=', 'pending'), ('category_id', '=', active_id)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -26,15 +27,15 @@
     </record>
 
     <record id="approval_category_view_tree" model="ir.ui.view">
-        <field name="name">approval.category.view.tree</field>
+        <field name="name">approval.category.view.list</field>
         <field name="model">approval.category</field>
         <field name="priority">10</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="sequence" widget="handle" />
                 <field name="name"/>
                 <field name="company_id" groups="base.group_multi_company" optional="show"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -58,7 +59,7 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
-                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '=', True)]}"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <field name="image" widget="image" class="oe_avatar" options='{"preview_image": "image", "size": [80, 80]}'/>
                     <div class="oe_title">
                         <label for="name" string="Approval Type"/>
@@ -70,10 +71,7 @@
                         <field name="description"/>
                         <field name="approval_type" invisible="1"/>
                         <field name="automated_sequence"/>
-                        <field name="sequence_code" attrs="{
-                            'invisible': [('automated_sequence', '=', False)],
-                            'required': [('automated_sequence', '=', True)],
-                        }"/>
+                        <field name="sequence_code" invisible="not automated_sequence" required="automated_sequence"/>
                         <field name="company_id" options="{'no_create': True}" groups="base.group_multi_company"/>
                     </group>
                     <notebook>
@@ -97,10 +95,10 @@
                                     <field name="manager_approval"/>
                                     <separator colspan="2"/>
                                     <field name="approver_ids"/>
-                                    <field name="approver_sequence" attrs="{'invisible': [('approval_minimum', '=', 0)]}"/>
+                                    <field name="approver_sequence" invisible="approval_minimum == 0"/>
                                     <field name="approval_minimum"/>
                                     <field name="invalid_minimum" invisible="1"/>
-                                    <div class="text-warning" colspan="2" attrs="{'invisible': [('invalid_minimum', '=', False)]}">
+                                    <div class="text-warning" colspan="2" invisible="not invalid_minimum">
                                         <span class="fa fa-warning" title="Invalid minimum approvals"/><field name="invalid_minimum_warning" nolabel="1"/>
                                     </div>
                                 </group>
@@ -112,34 +110,56 @@
         </field>
     </record>
 
+    <record id="action_open_approval_category" model="ir.actions.server">
+        <field name="name">Open Approval Category</field>
+        <field name="model_id" ref="model_approval_category"/>
+        <field name="state">code</field>
+        <field name="code">
+            action = {
+                "type": "ir.actions.act_window",
+                "res_model": "approval.category",
+                "views": [[False, "form"]],
+                "target": "new",
+                "res_id": records.id,
+            }
+        </field>
+    </record>
+
     <record id="approval_category_view_kanban" model="ir.ui.view">
         <field name="name">approval.category.views.kanban</field>
         <field name="model">approval.category</field>
         <field name="arch" type="xml">
-            <kanban create="false" class="o_modules_kanban">
-                <field name="name"/>
-                <field name="id"/>
-                <field name="image"/>
+            <kanban create="false" can_open="0" class="o_modules_kanban" js_class="approvals_category_kanban">
+                <field name="active"/>
                 <templates>
-                    <t t-name="kanban-box">
-                        <div class="oe_module_vignette">
-                            <t t-if="record.id">
-                                <img t-att-src="kanban_image('approval.category', 'image', record.id.raw_value)" alt="Approvals Types Image"
-                                    class="oe_kanban_avatar float-start me-3" width="64" height="64"/>
-                            </t>
-                            <div class="oe_module_desc">
-                                <h4 class="o_kanban_record_title">
-                                    <field name="name"/>
-                                </h4>
-                                <p class="oe_module_name">
-                                    <field name="description"/>
-                                </p>
-                                <div class="oe_module_action" t-if="!selection_mode">
-                                    <button type="object" class="btn btn-primary btn-sm" name="create_request" context="{'category_id':'active_id'}">New Request</button>
-                                    <button type="action" class="btn btn-sm btn-secondary float-end" name="%(approvals.approval_request_action_to_review_category)d" groups="approvals.group_approval_user">To Review: <field name="request_to_validate_count"/></button>
-                                </div>
-                            </div>
-                        </div>
+                    <t t-name="menu" groups="approvals.group_approval_user">
+                        <a t-if="widget.editable"
+                            role="menuitem"
+                            type="action"
+                            name="%(approvals.action_open_approval_category)d"
+                            class="dropdown-item">Edit</a>
+                        <a t-if="record.active.raw_value"
+                            role="menuitem" 
+                            type="archive"
+                            class="dropdown-item">Archive</a>
+                        <a t-if="!record.active.raw_value"
+                            role="menuitem"
+                            type="unarchive"
+                            class="dropdown-item">Unarchive</a>
+                    </t>
+                    <t t-name="card" class="flex-row">
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <aside>
+                            <field name="image" widget="image" class="mt-2"/>
+                        </aside>
+                        <main class="ms-4">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <field name="description" class="text-muted lh-1 mb-1 mt-1"/>
+                            <footer t-if="!selection_mode">
+                                <button type="object" class="btn btn-primary btn-sm" name="create_request" context="{'category_id':id}">New Request</button>
+                                <button type="action" class="btn btn-sm btn-secondary ms-auto" name="%(approvals.approval_request_action_to_review_category)d" groups="approvals.group_approval_user">To Review: <field name="request_to_validate_count"/></button>
+                            </footer>
+                        </main>
                     </t>
                 </templates>
             </kanban>

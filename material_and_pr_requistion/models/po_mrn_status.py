@@ -4,9 +4,7 @@ from datetime import date
 class PurchaseRequest(models.Model):
     _inherit = 'purchase.request'
 
-    READONLY_STATES = {
-        'complete': [('readonly', True)],
-    }
+
     po_status = fields.Selection([
         ('pending', 'Pending'),
         ('partial', 'Partial'),
@@ -24,7 +22,7 @@ class PurchaseRequest(models.Model):
     po_numbers = fields.Char(string="PO Numbers", compute="_compute_po_details")
     po_dates = fields.Date(string="PO Dates", compute="_compute_po_details")
     po_states = fields.Char(string="PO Statuses", compute="_compute_po_details")
-    department_id = fields.Many2one('hr.department', 'Department', tracking=True, states=READONLY_STATES)
+    department_id = fields.Many2one('hr.department', 'Department', tracking=True)
 
     mrn_numbers = fields.Char(string="MRN Numbers", compute="_compute_mrn_details")
     mrn_dates = fields.Date(string="MRN Dates", compute="_compute_mrn_details")

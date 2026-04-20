@@ -1,11 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <record id="res_config_settings_view_form" model="ir.ui.view">
         <field name="name">res.config.settings.view</field>
         <field name="model">res.config.settings</field>
         <field name="priority" eval="10"/>
-        <field name="inherit_id" ref="acs_hms_base.res_config_settings_view_form" />
+        <field name="inherit_id" ref="acs_hms_base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//div[@id='patient_data']" position="after">
                 <h2>Patient</h2>
@@ -203,7 +203,7 @@
                                 <field name="auto_followup_days"/>
                             </div>
                         </div>
-                        
+
                     </div>
                     <div class="col-12 col-lg-6 o_setting_box">
                         <div class="o_setting_left_pane"/>
@@ -237,7 +237,7 @@
                                 <field name="appointment_invoice_policy"/>
                             </div>
                         </div>
-                        <div attrs="{'invisible': [('appointment_invoice_policy','!=','advance')]}" >
+                        <div invisible="appointment_invoice_policy != 'advance'">
                             <div class="o_setting_left_pane">
                                 <field name="acs_check_appo_payment"/>
                             </div>

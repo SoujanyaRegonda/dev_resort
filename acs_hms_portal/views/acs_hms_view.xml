@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!-- Appointment -->
@@ -8,7 +8,7 @@
         <field name="inherit_id" ref="acs_hms.view_hms_appointment_form"/>
         <field name="arch" type="xml">
             <header position="inside">
-                <button name="acs_preview_record" type="object" string="Preview" data-hotkey="o" title="Preview" attrs="{'invisible': [('state','in',['cancel'])]}"/>
+                <button name="acs_preview_record" type="object" string="Preview" data-hotkey="o" title="Preview" invisible="state in ['cancel']"/>
             </header>
         </field>
     </record>
@@ -20,7 +20,7 @@
         <field name="inherit_id" ref="acs_hms.view_hms_prescription_order_form"/>
         <field name="arch" type="xml">
             <header position="inside">
-                <button name="acs_preview_record" type="object" string="Preview" data-hotkey="o" title="Preview" attrs="{'invisible': [('state','in',['draft','cancel'])]}"/>
+                <button name="acs_preview_record" type="object" string="Preview" data-hotkey="o" title="Preview" invisible="state in ['draft', 'cancel']"/>
             </header>
         </field>
     </record>
@@ -32,7 +32,7 @@
         <field name="inherit_id" ref="acs_hms.view_acs_patient_evaluation_form"/>
         <field name="arch" type="xml">
             <header position="inside">
-                <button name="acs_preview_record" type="object" string="Preview" data-hotkey="o" title="Preview" attrs="{'invisible': [('state','in',['draft','cancel'])]}"/>
+                <button name="acs_preview_record" type="object" string="Preview" data-hotkey="o" title="Preview" invisible="state in ['draft', 'cancel']"/>
             </header>
         </field>
     </record>

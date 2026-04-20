@@ -153,7 +153,7 @@ This also means that using the API or Input to trigger events will work both way
     $('#toggle-trigger').bootstrapToggle('on')
   }
   function toggleOff() {
-    $('#toggle-trigger').bootstrapToggle('off')  
+    $('#toggle-trigger').bootstrapToggle('off')
   }
   function toggleOnByInput() {
     $('#toggle-trigger').prop('checked', true).change()

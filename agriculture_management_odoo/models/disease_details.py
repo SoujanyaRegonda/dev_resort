@@ -28,4 +28,3 @@ class DiseaseDetails(models.Model):
             self.location_dest_id = location_dest_id
             farmer_emp = self.crop_id.farmer_emp.id
             self.farmer_emp = farmer_emp
-

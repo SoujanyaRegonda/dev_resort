@@ -3,16 +3,15 @@
 # 	* quality_control_worksheet
 # 
 # Translators:
-# Alina Lisnenko <alina.lisnenko@erp.co.ua>, 2022
-# Martin Trigaux, 2023
+# Wil Odoo, 2024
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-05-23 08:37+0000\n"
-"PO-Revision-Date: 2022-09-22 05:48+0000\n"
-"Last-Translator: Martin Trigaux, 2023\n"
+"POT-Creation-Date: 2024-09-25 09:28+0000\n"
+"PO-Revision-Date: 2024-09-25 09:44+0000\n"
+"Last-Translator: Wil Odoo, 2024\n"
 "Language-Team: Ukrainian (https://app.transifex.com/odoo/teams/41243/uk/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -26,27 +25,54 @@ msgid "Check Worksheet"
 msgstr "Робочий аркуш перевірки"
 
 #. module: quality_control_worksheet
-#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.quality_check_view_form_failure_worksheet
-msgid "Confirm Worksheet"
-msgstr "Підтвердити робочий аркуш"
+#: model:ir.model.fields,field_description:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_model_fields_7
+msgid "Comments"
+msgstr "Коментарі"
 
 #. module: quality_control_worksheet
-#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.quality_check_view_form_failure_worksheet
-msgid "Correct Worksheet"
-msgstr "Відредагувати робочий аркуш"
+#: model:ir.model.fields,field_description:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_model_fields_2
+msgid "Created by"
+msgstr "Створив"
 
 #. module: quality_control_worksheet
-#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.x_quality_check_worksheet_template_1_ir_ui_view_3
+#: model:ir.model.fields,field_description:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_model_fields_1
+#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_ui_view_3
 msgid "Created on"
 msgstr "Створено"
 
 #. module: quality_control_worksheet
-#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.report_custom_x_quality_check_worksheet_template_1
+#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.report_custom_x_quality_check_worksheet_template_2
 msgid "Date"
 msgstr "Дата"
 
 #. module: quality_control_worksheet
-#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.report_custom_x_quality_check_worksheet_template_1
+#. odoo-javascript
+#: code:addons/quality_control_worksheet/static/src/views/worksheet_validation_controller.xml:0
+msgid "Discard"
+msgstr "Відмінити"
+
+#. module: quality_control_worksheet
+#: model:ir.model.fields,field_description:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_model_fields_3
+msgid "Display Name"
+msgstr "Назва для відображення"
+
+#. module: quality_control_worksheet
+#: model:ir.model.fields,field_description:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_model_fields_4
+msgid "ID"
+msgstr "ID"
+
+#. module: quality_control_worksheet
+#: model:ir.model.fields,field_description:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_model_fields_6
+msgid "Last Updated by"
+msgstr "Востаннє оновив"
+
+#. module: quality_control_worksheet
+#: model:ir.model.fields,field_description:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_model_fields_5
+msgid "Last Updated on"
+msgstr "Останнє оновлення"
+
+#. module: quality_control_worksheet
+#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.report_custom_x_quality_check_worksheet_template_2
 msgid "Length"
 msgstr "Довжина"
 
@@ -56,29 +82,43 @@ msgid "Model Name"
 msgstr "Назва моделі"
 
 #. module: quality_control_worksheet
+#: model:ir.model.fields,field_description:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_model_fields_8
+msgid "Name"
+msgstr "Назва"
+
+#. module: quality_control_worksheet
+#. odoo-javascript
+#: code:addons/quality_control_worksheet/static/src/views/worksheet_validation_controller.xml:0
+msgid "Next"
+msgstr "Наступний"
+
+#. module: quality_control_worksheet
+#: model:ir.model.fields,field_description:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_model_fields_9
+msgid "Passed"
+msgstr "Пройдений"
+
+#. module: quality_control_worksheet
 #. odoo-python
 #: code:addons/quality_control_worksheet/models/quality.py:0
-#, python-format
 msgid "Please fill in the worksheet."
 msgstr "Заповніть робочий аркуш."
 
 #. module: quality_control_worksheet
-#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.report_custom_x_quality_check_worksheet_template_1
+#. odoo-javascript
+#: code:addons/quality_control_worksheet/static/src/views/worksheet_validation_controller.xml:0
+msgid "Previous"
+msgstr "Попередній"
+
+#. module: quality_control_worksheet
+#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.report_custom_x_quality_check_worksheet_template_2
 msgid "Product"
 msgstr "Товар"
 
 #. module: quality_control_worksheet
 #: model:ir.model,name:quality_control_worksheet.model_quality_check
+#: model:ir.model.fields,field_description:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_model_fields_10
 msgid "Quality Check"
 msgstr "Перевірка якості"
-
-#. module: quality_control_worksheet
-#. odoo-python
-#: code:addons/quality_control_worksheet/models/quality.py:0
-#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.quality_check_view_form_failure_worksheet
-#, python-format
-msgid "Quality Check Failed"
-msgstr "Помилка перевірки якості"
 
 #. module: quality_control_worksheet
 #: model:ir.model,name:quality_control_worksheet.model_quality_point
@@ -86,7 +126,7 @@ msgid "Quality Control Point"
 msgstr "Пункт контролю якості"
 
 #. module: quality_control_worksheet
-#: model:ir.model,name:quality_control_worksheet.x_quality_check_worksheet_template_1_ir_model_1
+#: model:ir.model,name:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_model_1
 msgid "Quality Issues"
 msgstr "Проблеми якості"
 
@@ -108,7 +148,7 @@ msgid "Quality Worksheet Templates"
 msgstr "Шаблони робочого аркушу якості"
 
 #. module: quality_control_worksheet
-#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.report_custom_x_quality_check_worksheet_template_1
+#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.report_custom_x_quality_check_worksheet_template_2
 msgid "Responsible"
 msgstr "Відповідальний"
 
@@ -123,18 +163,24 @@ msgid "Template"
 msgstr "Шаблон "
 
 #. module: quality_control_worksheet
+#. odoo-javascript
+#: code:addons/quality_control_worksheet/static/src/views/worksheet_validation_controller.xml:0
+msgid "Validate"
+msgstr "Підтвердити"
+
+#. module: quality_control_worksheet
 #: model:ir.model,name:quality_control_worksheet.model_quality_check_wizard
 msgid "Wizard for Quality Check Pop Up"
 msgstr "Спливаюче вікно помічника перевірки якості"
 
 #. module: quality_control_worksheet
-#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.report_custom_x_quality_check_worksheet_template_1
+#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.report_custom_x_quality_check_worksheet_template_2
 msgid "Wood Texture"
 msgstr "Дерев'яна текстура"
 
 #. module: quality_control_worksheet
+#: model:quality.point.test_type,name:quality_control_worksheet.test_type_worksheet
 #: model_terms:ir.ui.view,arch_db:quality_control_worksheet.quality_check_view_form_inherit_worksheet
-#: model_terms:ir.ui.view,arch_db:quality_control_worksheet.view_quality_check_wizard_inherit_worksheet
 #: model_terms:ir.ui.view,arch_db:quality_control_worksheet.worksheet_custom_page
 msgid "Worksheet"
 msgstr "Робочий аркуш"
@@ -155,6 +201,6 @@ msgid "Worksheet Template"
 msgstr "Шаблон робочого аркуша"
 
 #. module: quality_control_worksheet
-#: model:ir.actions.act_window,name:quality_control_worksheet.x_quality_check_worksheet_template_1_ir_actions_act_window_1
+#: model:ir.actions.act_window,name:quality_control_worksheet.x_quality_check_worksheet_template_2_ir_actions_act_window_1
 msgid "Worksheets"
 msgstr "Робочі аркуші"

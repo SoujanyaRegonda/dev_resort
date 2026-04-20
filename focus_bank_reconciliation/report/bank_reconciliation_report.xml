@@ -34,61 +34,62 @@
                             </div>
                         </div>
 
+                        <!-- Summary Boxes -->
                         <div class="row mb-4"
                              style="font-size: 0.9em; border: 1px solid #ddd; padding: 10px; background-color: #f9f9f9;">
-                            <div class="col-3" style="border-right: 1px solid #ccc;">
+                            <div class="col-3 border-end">
                                 <div class="row">
                                     <div class="col-6">
                                         <strong>Book Balance:</strong>
                                     </div>
-                                    <div class="col-6 text-right">
+                                    <div class="col-6 text-end">
                                         <span t-field="o.book_balance"
                                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'
-                                              style="font-weight: bold;"/>
+                                              class="fw-bold"/>
                                     </div>
                                 </div>
                                 <div class="row mt-1">
                                     <div class="col-6">Opening Bal:</div>
-                                    <div class="col-6 text-right">
+                                    <div class="col-6 text-end">
                                         <span t-field="o.opening_balance"
                                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-3" style="border-right: 1px solid #ccc;">
+                            <div class="col-3 border-end">
                                 <div class="row">
                                     <div class="col-6">
                                         <strong>Out Debits:</strong>
                                     </div>
-                                    <div class="col-6 text-right">
+                                    <div class="col-6 text-end">
                                         <span t-field="o.uncleared_debit_amount"
                                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'
-                                              style="color: #d9534f; font-weight: bold;"/>
+                                              style="color: #d9534f;" class="fw-bold"/>
                                     </div>
                                 </div>
                                 <div class="row mt-1">
                                     <div class="col-6">Debits Count:</div>
-                                    <div class="col-6 text-right">
+                                    <div class="col-6 text-end">
                                         <span t-field="o.uncleared_debit_count"/>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-3" style="border-right: 1px solid #ccc;">
+                            <div class="col-3 border-end">
                                 <div class="row">
                                     <div class="col-6">
                                         <strong>Out Credits:</strong>
                                     </div>
-                                    <div class="col-6 text-right">
+                                    <div class="col-6 text-end">
                                         <span t-field="o.uncleared_credit_amount"
                                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'
-                                              style="color: #2e6b30; font-weight: bold;"/>
+                                              style="color: #2e6b30;" class="fw-bold"/>
                                     </div>
                                 </div>
                                 <div class="row mt-1">
                                     <div class="col-6">Credits Count:</div>
-                                    <div class="col-6 text-right">
+                                    <div class="col-6 text-end">
                                         <span t-field="o.uncleared_credit_count"/>
                                     </div>
                                 </div>
@@ -99,44 +100,45 @@
                                     <div class="col-6">
                                         <strong>Cleared Bal:</strong>
                                     </div>
-                                    <div class="col-6 text-right">
+                                    <div class="col-6 text-end">
                                         <span t-field="o.cleared_balance"
                                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'
-                                              style="color: #2e6b30; font-weight: bold;"/>
+                                              style="color: #2e6b30;" class="fw-bold"/>
                                     </div>
                                 </div>
                                 <div class="row mt-1">
                                     <div class="col-6">
                                         <strong>Bank Bal:</strong>
                                     </div>
-                                    <div class="col-6 text-right">
+                                    <div class="col-6 text-end">
                                         <span t-field="o.balance_end_real"
                                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                     </div>
                                 </div>
-                                <div class="row mt-1" style="border-top: 1px solid #ccc;">
+                                <div class="row mt-1 border-top pt-1">
                                     <div class="col-6">
                                         <strong>Diff:</strong>
                                     </div>
-                                    <div class="col-6 text-right">
+                                    <div class="col-6 text-end">
                                         <span t-field="o.unreconciled_variance"
                                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'
-                                              t-att-style="'color: red; font-weight: bold;' if o.unreconciled_variance != 0 else 'color: green; font-weight: bold;'"/>
+                                              t-att-class="'fw-bold text-danger' if o.unreconciled_variance != 0 else 'fw-bold text-success'"/>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <table class="table table-sm table-striped table-bordered" style="font-size: 0.8em;">
+                        <!-- Details Table -->
+                        <table class="table table-sm table-striped table-bordered mt-3" style="font-size: 0.8em;">
                             <thead>
-                                <tr style="background-color: #f0f0f0;">
-                                    <th>#</th>
-                                    <th>Status</th>
+                                <tr class="bg-light">
+                                    <th class="text-center">#</th>
+                                    <th class="text-center">Status</th>
                                     <th>Clear Date</th>
                                     <th>Doc No</th>
                                     <th>Doc Date</th>
-                                    <th class="text-right">Debit</th>
-                                    <th class="text-right">Credit</th>
+                                    <th class="text-end">Debit</th>
+                                    <th class="text-end">Credit</th>
                                     <th>Cheque No</th>
                                     <th>Doc Type</th>
                                     <th>Narration</th>
@@ -151,15 +153,10 @@
 
                                     <td class="text-center">
                                         <t t-if="line.is_brs_cleared">
-                                            <span class="badge badge-success"
-                                                  style="color: green; border: 1px solid green; padding: 2px 5px;">
-                                                Cleared
-                                            </span>
+                                            <span class="badge rounded-pill text-bg-success">Cleared</span>
                                         </t>
                                         <t t-else="">
-                                            <span class="badge badge-danger"
-                                                  style="color: red; border: 1px solid red; padding: 2px 5px;">Pending
-                                            </span>
+                                            <span class="badge rounded-pill text-bg-danger">Pending</span>
                                         </t>
                                     </td>
 
@@ -173,11 +170,11 @@
                                         <span t-field="line.date"/>
                                     </td>
 
-                                    <td class="text-right">
+                                    <td class="text-end">
                                         <span t-field="line.debit"
                                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                     </td>
-                                    <td class="text-right">
+                                    <td class="text-end">
                                         <span t-field="line.credit"
                                               t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                     </td>

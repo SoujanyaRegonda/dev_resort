@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -20,7 +19,7 @@
 #
 #############################################################################
 
-from odoo import fields, models, api ,_
+from odoo import fields, models, api, _
 
 
 class AccountBalanceReport(models.TransientModel):
@@ -34,6 +33,25 @@ class AccountBalanceReport(models.TransientModel):
                                    'account_id', 'journal_id',
                                    string='Journals', required=True,
                                    default=[])
+
+    # =========================================================================
+    # ODOO 18 FIX: Many2many Relation Overrides
+    # =========================================================================
+    section_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_balance_report_section_rel",  # Unique name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Sections"
+    )
+
+    section_main_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_balance_report_main_rel",  # Unique name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Main Sections"
+    )
 
     @api.model
     def _get_report_name(self):

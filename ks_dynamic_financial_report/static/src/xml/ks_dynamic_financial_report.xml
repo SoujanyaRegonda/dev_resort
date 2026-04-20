@@ -1,8 +1,23 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<templates>
+<templates xml:space="preserve">
 
+    <!-- ========================================================================= -->
+    <!-- NEW: Main Template Root for OWL Component -->
+    <!-- Fixes the error: Missing template "ks_dynamic_financial_report.main_template" -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_dynamic_financial_report.main_template" owl="1">
+        <div class="ks_dynamic_financial_report o_action_manager" t-ref="root">
+            <!-- Control panel area (buttons, searchview) will be injected here -->
+            <div class="ks_control_panel" t-ref="controlPanel"></div>
+            <!-- Report body (tables) will be injected here -->
+            <div class="o_content ks_report_content" t-ref="content"></div>
+        </div>
+    </t>
 
-    <t t-name="ks_account_report_lines">
+    <!-- ========================================================================= -->
+    <!-- Generic Report Lines -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_account_report_lines" owl="1">
         <style>
             /* Professional CA Tabular Grid Styling */
             .ks_tb_table {
@@ -44,29 +59,30 @@
                         <th style="text-align: center; width: 8%;">Code</th>
                         <th style="text-align: left;">Account Name</th>
 
-                        <t t-if="ks_report_lines.length > 0 and ks_report_lines[0].is_bs">
-                            <th class="text-right" colspan="1">
+                        <t t-if="ks_report_lines and ks_report_lines.length > 0 and ks_report_lines[0].is_bs">
+                            <th class="text-end" colspan="1">
                                 <span>Initial Balance</span>
                             </th>
                         </t>
 
                         <t t-if="ks_df_report_opt.ks_diff_filter.ks_debit_credit_visibility">
-                            <th class="text-right" colspan="1">
+                            <th class="text-end" colspan="1">
                                 <span>Debit</span>
                             </th>
-                            <th class="text-right" colspan="1">
+                            <th class="text-end" colspan="1">
                                 <span>Credit</span>
                             </th>
                         </t>
 
                         <t t-if="ks_df_report_opt.ks_diff_filter.ks_diff_filter_enablity">
-                            <t t-foreach="ks_df_report_opt.ks_differ.ks_intervals" t-as="interval">
-                                <th class="text-right" colspan="1">
+                            <t t-foreach="ks_df_report_opt.ks_differ.ks_intervals" t-as="interval"
+                               t-key="interval_index">
+                                <th class="text-end" colspan="1">
                                     <span t-esc="interval.ks_string"/>
                                 </th>
                             </t>
                         </t>
-                        <th class="text-right" colspan="1">
+                        <th class="text-end" colspan="1">
                             <span>Balance</span>
                         </th>
                         <th class="text-center" colspan="1">Main Group</th>
@@ -75,7 +91,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <t t-foreach="ks_report_lines" t-as="a">
+                    <t t-foreach="ks_report_lines" t-as="a" t-key="a_index">
                         <t t-if="a.is_spacer">
                             <tr style="height: 15px; border: none; background-color: #ffffff !important;">
                                 <td colspan="100%" style="border: none !important;"></td>
@@ -121,37 +137,38 @@
                                 </td>
 
                                 <t t-if="a.is_bs">
-                                    <td class="ks_amt text-right"
+                                    <td class="ks_amt text-end"
                                         t-att-style="a.ks_level === 0 ? 'font-weight: 700 !important;' : 'font-weight: 400 !important;'">
-                                        <span t-raw="a.initial_balance"/>
+                                        <span t-out="a.initial_balance"/>
                                     </td>
                                 </t>
 
                                 <t t-if="ks_df_report_opt.ks_diff_filter.ks_debit_credit_visibility">
-                                    <td class="ks_amt text-right"
+                                    <td class="ks_amt text-end"
                                         t-att-style="a.ks_level === 0 ? 'font-weight: 700 !important;' : 'font-weight: 400 !important; color: #64748b !important;'">
-                                        <span t-raw="a.debit"/>
+                                        <span t-out="a.debit"/>
                                     </td>
-                                    <td class="ks_amt text-right"
+                                    <td class="ks_amt text-end"
                                         t-att-style="a.ks_level === 0 ? 'font-weight: 700 !important;' : 'font-weight: 400 !important; color: #64748b !important;'">
-                                        <span t-raw="a.credit"/>
+                                        <span t-out="a.credit"/>
                                     </td>
                                 </t>
 
                                 <t t-if="ks_df_report_opt.ks_diff_filter.ks_diff_filter_enablity">
-                                    <t t-foreach="ks_df_report_opt.ks_differ.ks_intervals" t-as="interval">
-                                        <td class="ks_amt text-right"
+                                    <t t-foreach="ks_df_report_opt.ks_differ.ks_intervals" t-as="interval"
+                                       t-key="interval_index">
+                                        <td class="ks_amt text-end"
                                             t-att-style="a.ks_level === 0 ? 'font-weight: 700 !important;' : 'font-weight: 400 !important;'">
                                             <t t-if="a.balance_cmp">
-                                                <span t-raw="a.balance_cmp['comp_bal_' + interval.ks_string] || ''"/>
+                                                <span t-out="a.balance_cmp['comp_bal_' + interval.ks_string] || ''"/>
                                             </t>
                                         </td>
                                     </t>
                                 </t>
 
-                                <td class="ks_amt text-right"
+                                <td class="ks_amt text-end"
                                     t-att-style="a.ks_level === 0 ? 'font-weight: 700 !important;' : 'font-weight: 400 !important;'">
-                                    <t t-raw="a.balance"/>
+                                    <t t-out="a.balance"/>
                                 </td>
                                 <td class="text-center">
                                     <t t-if="a.account and a.main_group">
@@ -176,8 +193,10 @@
         </div>
     </t>
 
-
-    <t t-name="ks_executive_summary_lines">
+    <!-- ========================================================================= -->
+    <!-- Executive Summary Lines -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_executive_summary_lines" owl="1">
         <div class="container-fluid  my-4">
             <table id="data-bs-lines" class="table ks_table_executive" cellspacing="0" width="100%">
                 <thead class="ks_thead">
@@ -185,7 +204,7 @@
                         <th colspan="1"></th>
                         <t t-if="ks_df_report_opt['ks_diff_filter']['ks_debit_credit_visibility']">
                             <th class="" colspan="1">
-                                <span>Debit9</span>
+                                <span>Debit</span>
                             </th>
                             <th class="" colspan="1">
                                 <span>Credit</span>
@@ -198,7 +217,8 @@
                                     <t t-esc="ks_df_report_opt['date']['ks_string']"/>
                                 </span>
                             </th>
-                            <t t-foreach="ks_df_report_opt['ks_differ']['ks_intervals']" t-as="current_interval">
+                            <t t-foreach="ks_df_report_opt['ks_differ']['ks_intervals']" t-as="current_interval"
+                               t-key="current_interval_index">
                                 <th class="" colspan="1">
                                     <span>
                                         <t t-esc="current_interval['ks_string']"/>
@@ -214,7 +234,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <t t-foreach="ks_report_lines" t-as="a">
+                    <t t-foreach="ks_report_lines" t-as="a" t-key="a_index">
                         <t t-if="! a['account']">
                             <t t-set="style" t-value="''"/>
                         </t>
@@ -225,8 +245,7 @@
                             <t t-set="style_td" t-value="style + ''"/>
                         </t>
                         <t t-if="a['ks_level'] == 1">
-                            <t t-set="style_td"
-                               t-value="style + ''"/>
+                            <t t-set="style_td" t-value="style + ''"/>
                         </t>
                         <t t-if="a['ks_level'] != 0 and a['ks_level'] != 1">
                             <t t-set="style_td" t-value="style + ''"/>
@@ -236,15 +255,14 @@
                             <td t-att-data-bs-account-id="a['account']" t-att-style="style_td">
                                 <div class="dropdown">
                                     <t t-if="a['list_len']">
-                                        <t t-foreach="a['list_len']" t-as="i">
+                                        <t t-foreach="a['list_len']" t-as="i" t-key="i_index">
                                             <span>&amp;nbsp;</span>
                                             <span>&amp;nbsp;</span>
                                         </t>
                                     </t>
 
                                     <t t-if="a['ks_df_report_account_type'] == 'account_report' and (a['account_type'] == 'ks_coa_type')">
-                                        <i class="fa fa-caret-down" role="img" aria-label="Unfolded"
-                                           title="Unfolded"/>
+                                        <i class="fa fa-caret-down" role="img" aria-label="Unfolded" title="Unfolded"/>
                                     </t>
                                     <a>
                                         <span t-att-data-bs-account-id="a['account']">
@@ -279,9 +297,10 @@
 
                             <t t-if="ks_df_report_opt['ks_diff_filter']['ks_debit_credit_visibility']">
                                 <t t-if="a['debit']">
-                                    <t t-foreach="a['debit']" t-as="current_interval">
+                                    <t t-foreach="Object.keys(a['debit'])" t-as="current_interval"
+                                       t-key="current_interval">
                                         <td t-att-style="style_td" class="ks_amt">
-                                            <span t-raw="a['debit'][current_interval]"/>
+                                            <span t-out="a['debit'][current_interval]"/>
                                         </td>
                                     </t>
                                 </t>
@@ -291,9 +310,10 @@
                                     </td>
                                 </t>
                                 <t t-if="a['credit']">
-                                    <t t-foreach="a['credit']" t-as="current_interval">
+                                    <t t-foreach="Object.keys(a['credit'])" t-as="current_interval"
+                                       t-key="current_interval">
                                         <td t-att-style="style_td" class="ks_amt">
-                                            <span t-raw="a['credit'][current_interval]"/>
+                                            <span t-out="a['credit'][current_interval]"/>
                                         </td>
                                     </t>
                                 </t>
@@ -304,9 +324,10 @@
                                 </t>
                             </t>
                             <t t-if="a['balance']">
-                                <t t-if="a['balance']" t-foreach="a['balance']" t-as="current_interval">
+                                <t t-foreach="Object.keys(a['balance'])" t-as="current_interval"
+                                   t-key="current_interval">
                                     <td t-att-style="style_td" class="ks_amt">
-                                        <span t-raw="a['balance'][current_interval]"/>
+                                        <span t-out="a['balance'][current_interval]"/>
                                     </td>
                                 </t>
                             </t>
@@ -322,7 +343,10 @@
         </div>
     </t>
 
-    <t t-name="ks_tax_report_lines">
+    <!-- ========================================================================= -->
+    <!-- Tax Report Lines -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_tax_report_lines" owl="1">
         <div class="container-fluid  my-4">
             <table id="data-bs-lines" class="table ks_table_tax_report " cellspacing="0" width="100%">
                 <thead class="ks_thead">
@@ -353,7 +377,8 @@
                                     <t t-esc="ks_df_report_opt['date']['ks_string']"/>
                                 </span>
                             </th>
-                            <t t-foreach="ks_df_report_opt['ks_differ']['ks_intervals']" t-as="current_interval">
+                            <t t-foreach="ks_df_report_opt['ks_differ']['ks_intervals']" t-as="current_interval"
+                               t-key="current_interval_index">
                                 <th class="" colspan="1">
                                     <span>Net Amount
                                         <br></br>
@@ -371,7 +396,7 @@
                     </tr>
                 </thead>
                 <tbody class="border rounded">
-                    <t t-foreach="ks_report_lines" t-as="a">
+                    <t t-foreach="ks_report_lines" t-as="a" t-key="a_index">
                         <t t-if="! a['account']">
                             <t t-set="style" t-value="''"/>
                         </t>
@@ -382,8 +407,7 @@
                             <t t-set="style_td" t-value="style + ''"/>
                         </t>
                         <t t-if="a['ks_level'] == 1">
-                            <t t-set="style_td"
-                               t-value="style + ''"/>
+                            <t t-set="style_td" t-value="style + ''"/>
                         </t>
                         <t t-if="a['ks_level'] != 0 and a['ks_level'] != 1">
                             <t t-set="style_td" t-value="style + ''"/>
@@ -394,15 +418,14 @@
                             <td t-att-data-bs-account-id="a['account']" t-att-style="style_td">
                                 <div class="dropdown">
                                     <t t-if="a['list_len']">
-                                        <t t-foreach="a['list_len']" t-as="i">
+                                        <t t-foreach="a['list_len']" t-as="i" t-key="i_index">
                                             <span>&amp;nbsp;</span>
                                             <span>&amp;nbsp;</span>
                                         </t>
                                     </t>
 
                                     <t t-if="a['ks_df_report_account_type'] == 'account_report' and (a['account_type'] == 'ks_coa_type')">
-                                        <i class="fa fa-caret-down" role="img" aria-label="Unfolded"
-                                           title="Unfolded"/>
+                                        <i class="fa fa-caret-down" role="img" aria-label="Unfolded" title="Unfolded"/>
                                     </t>
                                     <a>
                                         <span t-att-data-bs-account-id="a['account']">
@@ -436,22 +459,20 @@
                             </td>
                             <t t-if="ks_df_report_opt['ks_diff_filter']['ks_debit_credit_visibility']">
                                 <td t-att-style="style_td" class="ks_amt">
-                                    <span t-raw="a['ks_net_amount']"/>
+                                    <span t-out="a['ks_net_amount']"/>
                                 </td>
                                 <td t-att-style="style_td" class="ks_amt">
-                                    <t t-att-style="style_td" t-raw="a['tax']"/>
+                                    <t t-att-style="style_td" t-out="a['tax']"/>
                                 </td>
                             </t>
 
                             <t t-if="ks_df_report_opt['ks_diff_filter']['ks_diff_filter_enablity']">
-                                <t t-foreach="a['balance_cmp']" t-as="cn">
+                                <t t-foreach="a['balance_cmp']" t-as="cn" t-key="cn_index">
                                     <td t-att-style="style_td" class="ks_amt">
-                                        <span t-raw="cn[0]['ks_com_net']"/>
-                                        <!--                                        <t t-esc="cn['ks_com_net']"/>-->
+                                        <span t-out="cn[0]['ks_com_net']"/>
                                     </td>
                                     <td t-att-style="style_td" class="ks_amt">
-                                        <span t-raw="cn[1]['ks_com_tax']"/>
-                                        <!--                                        <t t-esc="cn['ks_com_tax']"/>-->
+                                        <span t-out="cn[1]['ks_com_tax']"/>
                                     </td>
                                 </t>
                             </t>
@@ -462,38 +483,41 @@
         </div>
     </t>
 
-    <t t-name="ks_account_report_summary_section">
+    <!-- ========================================================================= -->
+    <!-- Summary Section -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_account_report_summary_section" owl="1">
         <div class="row ks-data-bs-summary">
-            <!--            <t t-if="ks_initial_balance or ks_current_balance or ks_ending_balance">-->
             <div class="col-8"/>
             <div class="col-4">
                 <table>
                     <tr>
                         <td>Initial Cash Balance</td>
                         <td>
-                            <t t-raw="ks_initial_balance"/>
+                            <t t-out="ks_initial_balance"/>
                         </td>
                     </tr>
                     <tr>
                         <td>Current Cash Balance</td>
                         <td>
-                            <t t-raw="ks_current_balance"/>
+                            <t t-out="ks_current_balance"/>
                         </td>
                     </tr>
                     <tr>
                         <td>Net Cash Balance</td>
                         <td>
-                            <t t-raw="ks_ending_balance"/>
+                            <t t-out="ks_ending_balance"/>
                         </td>
                     </tr>
                 </table>
             </div>
-            <!--            </t>-->
         </div>
-
     </t>
 
-    <t t-name="ks_df_gl">
+    <!-- ========================================================================= -->
+    <!-- General Ledger -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_df_gl" owl="1">
         <div class="container-fluid my-4">
             <table id="data-bs-lines" class="table table-hover ks_table_1" cellspacing="0" width="100%"
                    style="background-color: #ffffff; border: 1px solid #ced4da; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-radius: 4px; border-collapse: collapse;">
@@ -533,8 +557,9 @@
                 </thead>
 
                 <tbody>
-                    <t t-foreach="ks_report_lines" t-as="account">
-                        <t t-set="common_id" t-value=""/>
+                    <!-- FIX: Object keys iteration for Dictionary in OWL -->
+                    <t t-foreach="Object.keys(ks_report_lines)" t-as="account" t-key="account">
+                        <t t-set="common_id" t-value="''"/>
 
                         <tr style="background-color: #f8f9fa; border-bottom: 1px solid #dee2e6; cursor: pointer;"
                             class="ks_py-mline ks_row_first"
@@ -563,23 +588,23 @@
                             <t t-if="ks_enable_ledger_in_bal">
                                 <td colspan="1" class="ks_amt"
                                     style="padding: 12px 15px; vertical-align: middle; text-align: right; font-size: 14px; color: #555555; border-right: 1px solid #dee2e6; white-space: nowrap;">
-                                    <t t-raw="ks_report_lines[account]['initial_balance']"/>
+                                    <t t-out="ks_report_lines[account]['initial_balance']"/>
                                 </td>
                             </t>
 
                             <td colspan="1" class="ks_amt"
                                 style="padding: 12px 15px; vertical-align: middle; text-align: right; font-size: 14px; color: #555555; border-right: 1px solid #dee2e6; white-space: nowrap;">
-                                <t t-raw="ks_report_lines[account]['debit']"/>
+                                <t t-out="ks_report_lines[account]['debit']"/>
                             </td>
 
                             <td colspan="1" class="ks_amt"
                                 style="padding: 12px 15px; vertical-align: middle; text-align: right; font-size: 14px; color: #555555; border-right: 1px solid #dee2e6; white-space: nowrap;">
-                                <t t-raw="ks_report_lines[account]['credit']"/>
+                                <t t-out="ks_report_lines[account]['credit']"/>
                             </td>
 
                             <td colspan="1" class="ks_amt"
                                 style="padding: 12px 15px; vertical-align: middle; text-align: right; font-size: 14px; color: #555555; border-right: 1px solid #dee2e6; white-space: nowrap;">
-                                <t t-raw="ks_report_lines[account]['balance']"/>
+                                <t t-out="ks_report_lines[account]['balance']"/>
                             </td>
 
                             <td colspan="1" class="ks_name"
@@ -613,7 +638,7 @@
                                         </span>
                                         <ul class="ks_py-mline-ul m-0"
                                             style="list-style-type: none; display: inline-flex; gap: 8px; padding: 0; align-items: center;">
-                                            <t t-foreach="ks_report_lines[account]['pages']" t-as="i">
+                                            <t t-foreach="ks_report_lines[account]['pages']" t-as="i" t-key="i_index">
                                                 <li>
                                                     <a class="ks_py-mline-page"
                                                        style="cursor: pointer; padding: 4px 12px; border: 1px solid #ced4da; border-radius: 4px; color: #2d5b8c; font-weight: 600; font-size: 13px; text-decoration: none; background-color: #f8f9fa;"
@@ -640,7 +665,10 @@
         </div>
     </t>
 
-    <t t-name="ks_df_pl0">
+    <!-- ========================================================================= -->
+    <!-- Partner Ledger -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_df_pl0" owl="1">
         <div class="container-fluid my-3">
             <table id="data-bs-lines" class="table ks_table_1 ks_table_6 border" cellspacing="0" width="100%">
                 <thead class="ks_thead">
@@ -656,9 +684,10 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <t t-foreach="ks_report_lines" t-as="account">
-                        <t t-set="common_id" t-value=""/>
-                        <tr class="ks_pl-py-mline" data-bs-toggle="collapse"
+                    <!-- FIX: Object keys iteration for Dictionary in OWL -->
+                    <t t-foreach="Object.keys(ks_report_lines)" t-as="account" t-key="account">
+                        <t t-set="common_id" t-value="''"/>
+                        <tr class="ks_ps-py-mline" data-bs-toggle="collapse"
                             t-att-data-bs-account-id="ks_report_lines[account]['id']"
                             t-attf-data-bs-target=".a{{ks_report_lines[account]['id']}}">
 
@@ -670,17 +699,17 @@
                             </td>
                             <t t-if="ks_enable_ledger_in_bal">
                                 <td class="ks_amt">
-                                    <t t-raw="ks_report_lines[account]['initial_balance']"/>
+                                    <t t-out="ks_report_lines[account]['initial_balance']"/>
                                 </td>
                             </t>
                             <td class="ks_amt">
-                                <t t-raw="ks_report_lines[account]['debit']"/>
+                                <t t-out="ks_report_lines[account]['debit']"/>
                             </td>
                             <td class="ks_amt">
-                                <t t-raw="ks_report_lines[account]['credit']"/>
+                                <t t-out="ks_report_lines[account]['credit']"/>
                             </td>
                             <td class="ks_amt">
-                                <t t-raw="ks_report_lines[account]['balance']"/>
+                                <t t-out="ks_report_lines[account]['balance']"/>
                             </td>
                             <td class="ks_amt"></td>
 
@@ -691,7 +720,7 @@
                             <td colspan="12" class="p-0">
                                 <ul class="ks_py-mline-ul">
                                     <t t-if="!ks_report_lines[account]['single_page']">
-                                        <t t-foreach="ks_report_lines[account]['pages']" t-as="i">
+                                        <t t-foreach="ks_report_lines[account]['pages']" t-as="i" t-key="i_index">
                                             <li>
                                                 <a class="ks_py-mline-page"
                                                    t-att-data-bs-page-number="i"
@@ -711,7 +740,10 @@
         </div>
     </t>
 
-    <t t-name="ks_df_sub_pl0">
+    <!-- ========================================================================= -->
+    <!-- Partner Ledger Sub -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_df_sub_pl0" owl="1">
         <div class="ks_py-mline-table-div ">
             <table class="table">
                 <thead class="ks_thead">
@@ -735,7 +767,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <t t-foreach="account_data" t-as="account_line">
+                    <t t-foreach="account_data" t-as="account_line" t-key="account_line_index">
                         <t t-set="style" t-value="''"/>
                         <t t-if="account_line.move_name == 'Initial Balance'">
                             <t t-set="style" t-value="'font-style: italic;'"/>
@@ -784,17 +816,17 @@
                             </td>
                             <t t-if="ks_enable_ledger_in_bal">
                                 <td t-att-style="style" class="ks_amt">
-                                    <t t-raw="account_line.initial_balance"/>
+                                    <t t-out="account_line.initial_balance"/>
                                 </td>
                             </t>
                             <td t-att-style="style" class="ks_amt">
-                                <t t-raw="account_line.debit"/>
+                                <t t-out="account_line.debit"/>
                             </td>
                             <td t-att-style="style" class="ks_amt">
-                                <t t-raw="account_line.credit"/>
+                                <t t-out="account_line.credit"/>
                             </td>
                             <td t-att-style="style" class="ks_amt">
-                                <t t-raw="account_line.balance"/>
+                                <t t-out="account_line.balance"/>
                             </td>
                             <td t-att-style="style" class="ks_amt">
                                 <t t-if="account_line['currency_symbol'] != account_line['company_currency_symbol']">
@@ -815,8 +847,10 @@
         </div>
     </t>
 
-
-    <t t-name="ks_df_gl_subsection">
+    <!-- ========================================================================= -->
+    <!-- General Ledger Sub -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_df_gl_subsection" owl="1">
         <div class="ks_py-mline-table-div">
             <t t-set="is_bank_acc"
                t-value="account_data and account_data.length > 0 and account_data[0]['is_bank_account']"/>
@@ -862,7 +896,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <t t-foreach="account_data" t-as="account_line">
+                    <t t-foreach="account_data" t-as="account_line" t-key="account_line_index">
 
                         <t t-if="account_line['initial_bal']">
                             <tr style="background-color: #e2e6eb; font-weight: bold; color: #000000;">
@@ -878,7 +912,7 @@
                                     style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;"></td>
                                 <td class="ks_amt"
                                     style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;">
-                                    <t t-raw="account_line.balance"/>
+                                    <t t-out="account_line.balance"/>
                                 </td>
                                 <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
                                 <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
@@ -925,23 +959,25 @@
                                 </td>
 
                                 <td class="all-accounts-cell"
-                                    style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;">
+                                    style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;"
+                                    t-att-data-move-id="account_line.move_id"
+                                    t-att-data-account-id="account_line.account_id">
                                     <span style="color: #555555; font-size: 0.9em;">Loading...</span>
                                 </td>
 
                                 <td class="ks_amt"
                                     style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;">
-                                    <t t-raw="account_line.debit"/>
+                                    <t t-out="account_line.debit"/>
                                 </td>
 
                                 <td class="ks_amt"
                                     style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;">
-                                    <t t-raw="account_line.credit"/>
+                                    <t t-out="account_line.credit"/>
                                 </td>
 
                                 <td class="ks_amt"
                                     style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px; font-weight: 500;">
-                                    <t t-raw="account_line.balance"/>
+                                    <t t-out="account_line.balance"/>
                                 </td>
 
                                 <td style="border: 1px solid #7a7a7a; padding: 8px;">
@@ -981,13 +1017,16 @@
         </div>
     </t>
 
-    <t t-name="ks_df_rec0">
+    <!-- ========================================================================= -->
+    <!-- Age Receivable/Payable Lines -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_df_rec0" owl="1">
         <div class="container-fluid  my-4">
             <table id="data-bs-lines" class="table ks-data-bs-table-age border" cellspacing="0" width="100%">
                 <thead class="ks_thead">
                     <tr>
                         <th colspan="4">Partners</th>
-                        <t t-foreach="ks_period_list" t-as="period">
+                        <t t-foreach="ks_period_list" t-as="period" t-key="period_index">
                             <th class="">
                                 <t t-esc="period"/>
                             </th>
@@ -996,10 +1035,11 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <t t-foreach="ks_partner_dict" t-as="partner">
+                    <!-- FIX: Object keys iteration for Dictionary in OWL -->
+                    <t t-foreach="Object.keys(ks_partner_dict)" t-as="partner" t-key="partner">
                         <t t-if="partner != 'Total'">
-                            <t t-set="common_id" t-value=""/>
-                            <tr class="ks-mline ks_pr-py-mline" data-bs-toggle="collapse"
+                            <t t-set="common_id" t-value="''"/>
+                            <tr class="ks-mline ks_po-py-mline" data-bs-toggle="collapse"
                                 t-att-data-bs-partner-id="partner"
                                 t-attf-data-bs-target=".a{{partner}}">
                                 <td colspan="4">
@@ -1008,13 +1048,13 @@
                                         <t t-esc="ks_partner_dict[partner]['partner_name']"/>
                                     </span>
                                 </td>
-                                <t t-foreach="ks_period_list" t-as="period">
+                                <t t-foreach="ks_period_list" t-as="period" t-key="period_index">
                                     <td class="ks_amt">
-                                        <t t-raw="ks_partner_dict[partner][period]"/>
+                                        <t t-out="ks_partner_dict[partner][period]"/>
                                     </td>
                                 </t>
                                 <td class="ks_amt">
-                                    <t t-raw="ks_partner_dict[partner]['total']"/>
+                                    <t t-out="ks_partner_dict[partner]['total']"/>
                                 </td>
                                 <t t-set="common_id" t-value="'a'+partner"/>
                             </tr>
@@ -1022,7 +1062,7 @@
                                 <td colspan="12">
                                     <ul class="ks_py-mline-ul">
                                         <t t-if="!ks_partner_dict[partner]['single_page']">
-                                            <t t-foreach="ks_partner_dict[partner]['pages']" t-as="i">
+                                            <t t-foreach="ks_partner_dict[partner]['pages']" t-as="i" t-key="i_index">
                                                 <li>
                                                     <a class="ks_py-mline-page"
                                                        t-att-data-bs-page-number="i"
@@ -1039,16 +1079,16 @@
                         </t>
                         <t t-else="">
                             <tr class="ks-total-line">
-                                <td colspan="4" align="left">
+                                <td colspan="4" class="text-start">
                                     <span>Total</span>
                                 </td>
-                                <t t-foreach="ks_period_list" t-as="period">
+                                <t t-foreach="ks_period_list" t-as="period" t-key="period_index">
                                     <td class="ks_amt">
-                                        <t t-raw="ks_partner_dict[partner][period]"/>
+                                        <t t-out="ks_partner_dict[partner][period]"/>
                                     </td>
                                 </t>
                                 <td class="ks_amt">
-                                    <t t-raw="ks_partner_dict[partner]['total']"/>
+                                    <t t-out="ks_partner_dict[partner]['total']"/>
                                 </td>
                             </tr>
                         </t>
@@ -1057,7 +1097,8 @@
             </table>
         </div>
     </t>
-    <t t-name="ks_df_sub_receivable0">
+
+    <t t-name="ks_df_sub_receivable0" owl="1">
         <div class="ks_py-mline-table-div">
             <table class="table">
                 <thead class="ks_thead">
@@ -1066,7 +1107,7 @@
                         <th>Due Date</th>
                         <th>Journal</th>
                         <th>Account</th>
-                        <t t-foreach="period_list" t-as="period">
+                        <t t-foreach="period_list" t-as="period" t-key="period_index">
                             <th class="">
                                 <t t-esc="period"/>
                             </th>
@@ -1075,7 +1116,7 @@
                 </thead>
                 <tbody>
                     <t t-if="account_data">
-                        <t t-foreach="account_data" t-as="account_line">
+                        <t t-foreach="account_data" t-as="account_line" t-key="account_line_index">
                             <tr t-att-data-bs-move-id="account_line.move_id">
                                 <t t-if="account_line.move_name">
                                     <td>
@@ -1112,25 +1153,25 @@
                                     <t t-esc="account_line.account_name"/>
                                 </td>
                                 <td class="ks_amt">
-                                    <t t-raw="account_line.range_0"/>
+                                    <t t-out="account_line.range_0"/>
                                 </td>
                                 <td class="ks_amt">
-                                    <t t-raw="account_line.range_1"/>
+                                    <t t-out="account_line.range_1"/>
                                 </td>
                                 <td class="ks_amt">
-                                    <t t-raw="account_line.range_2"/>
+                                    <t t-out="account_line.range_2"/>
                                 </td>
                                 <td class="ks_amt">
-                                    <t t-raw="account_line.range_3"/>
+                                    <t t-out="account_line.range_3"/>
                                 </td>
                                 <td class="ks_amt">
-                                    <t t-raw="account_line.range_4"/>
+                                    <t t-out="account_line.range_4"/>
                                 </td>
                                 <td class="ks_amt">
-                                    <t t-raw="account_line.range_5"/>
+                                    <t t-out="account_line.range_5"/>
                                 </td>
                                 <td class="ks_amt">
-                                    <t t-raw="account_line.range_6"/>
+                                    <t t-out="account_line.range_6"/>
                                 </td>
                             </tr>
                         </t>
@@ -1140,8 +1181,10 @@
         </div>
     </t>
 
-
-    <t t-name="ks_df_trial_balance">
+    <!-- ========================================================================= -->
+    <!-- Trial Balance -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_df_trial_balance" owl="1">
         <style>
             /* Strict Tabular Grid Styling for Clear Visibility */
             .ks_tb_table {
@@ -1278,7 +1321,8 @@
                 </thead>
 
                 <tbody>
-                    <t t-foreach="account_data" t-as="acc">
+                    <!-- FIX: Object keys iteration for Dictionary in OWL -->
+                    <t t-foreach="Object.keys(account_data)" t-as="acc" t-key="acc">
                         <tr>
                             <td style="font-weight: bold; color: #2d5b8c;">
                                 <t t-esc="account_data[acc]['code']"/>
@@ -1313,27 +1357,27 @@
                             </td>
 
                             <td class="ks_amt">
-                                <t t-raw="account_data[acc]['initial_debit']"/>
+                                <t t-out="account_data[acc]['initial_debit']"/>
                             </td>
 
                             <td class="ks_amt ks_section_divider">
-                                <t t-raw="account_data[acc]['initial_credit']"/>
+                                <t t-out="account_data[acc]['initial_credit']"/>
                             </td>
 
                             <td class="ks_amt">
-                                <t t-raw="account_data[acc]['debit']"/>
+                                <t t-out="account_data[acc]['debit']"/>
                             </td>
 
                             <td class="ks_amt ks_section_divider">
-                                <t t-raw="account_data[acc]['credit']"/>
+                                <t t-out="account_data[acc]['credit']"/>
                             </td>
 
                             <td class="ks_amt">
-                                <t t-raw="account_data[acc]['ending_debit']"/>
+                                <t t-out="account_data[acc]['ending_debit']"/>
                             </td>
 
                             <td class="ks_amt ks_section_divider">
-                                <t t-raw="account_data[acc]['ending_credit']"/>
+                                <t t-out="account_data[acc]['ending_credit']"/>
                             </td>
 
                             <td class="text-center">
@@ -1362,30 +1406,30 @@
                         </tr>
                     </t>
 
-                    <t t-foreach="subtotal" t-as="account">
+                    <t t-foreach="Object.keys(subtotal)" t-as="account" t-key="account">
                         <tr class="ks_subtotal_row">
-                            <td colspan="2" class="ks_section_divider text-right text-uppercase"
+                            <td colspan="2" class="ks_section_divider text-end text-uppercase"
                                 style="padding-right: 15px;">
                                 <t t-esc="subtotal[account]['name']"/>
                             </td>
 
                             <td class="ks_amt">
-                                <t t-raw="subtotal[account]['initial_debit']"/>
+                                <t t-out="subtotal[account]['initial_debit']"/>
                             </td>
                             <td class="ks_amt ks_section_divider">
-                                <t t-raw="subtotal[account]['initial_credit']"/>
+                                <t t-out="subtotal[account]['initial_credit']"/>
                             </td>
                             <td class="ks_amt">
-                                <t t-raw="subtotal[account]['debit']"/>
+                                <t t-out="subtotal[account]['debit']"/>
                             </td>
                             <td class="ks_amt ks_section_divider">
-                                <t t-raw="subtotal[account]['credit']"/>
+                                <t t-out="subtotal[account]['credit']"/>
                             </td>
                             <td class="ks_amt">
-                                <t t-raw="subtotal[account]['ending_debit']"/>
+                                <t t-out="subtotal[account]['ending_debit']"/>
                             </td>
                             <td class="ks_amt ks_section_divider">
-                                <t t-raw="subtotal[account]['ending_credit']"/>
+                                <t t-out="subtotal[account]['ending_credit']"/>
                             </td>
                             <td colspan="3"></td>
                         </tr>
@@ -1395,8 +1439,10 @@
         </div>
     </t>
 
-
-    <t t-name="ks_df_cj0">
+    <!-- ========================================================================= -->
+    <!-- Consolidate Journal -->
+    <!-- ========================================================================= -->
+    <t t-name="ks_df_cj0" owl="1">
         <div class="container-fluid my-3">
             <table id="data-bs-lines" class="table ks_table_cj0" cellspacing="0" width="100%">
                 <thead class="ks_thead">
@@ -1409,8 +1455,16 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <t t-foreach="ks_report_lines" t-as="account">
+                    <t t-foreach="ks_report_lines" t-as="account" t-key="account_index">
                         <t t-if="account['id'] != 'total' and account['name']!='Details Per Month'">
-                            <t t-set="common_id" t-value=""/>
+                            <t t-set="common_id" t-value="''"/>
                             <tr class="ks_cj-py-mline" data-bs-toggle="collapse"
-                                t-att-data-bs-journal-id="account['id']"
+                                t-att-data-bs-journal-id="account['id']">
+                            </tr>
+                        </t>
+                    </t>
+                </tbody>
+            </table>
+        </div>
+    </t>
+</templates>

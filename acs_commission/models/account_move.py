@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import fields, models, api, _
 from odoo.exceptions import UserError
@@ -52,12 +51,12 @@ class AccountMove(models.Model):
                 'commission_amount': amount,
                 'commission_on': commission_on,
                 'invoice_id': self.id,
-            })            
+            })
 
     def compute_partner_commission(self, partner):
         amount = commission_on = 0
         Rule = self.env['acs.commission.rule']
-        
+
         for line in self.invoice_line_ids:
             if line.product_id:
                 matching_rule = False

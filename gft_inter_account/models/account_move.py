@@ -8,7 +8,7 @@ class AccountMove(models.Model):
     internal_trans_id = fields.Many2one('internal.transaction', string="Internal Transfer ID:")
     ledger_payment_id = fields.Many2one('ledger.payment', string="Ledger Pay ID:")
     ledger_payment_bwa_id =fields.Many2one('ledger.payment.bill.wise.adjustments', string="Ledger Pay BWA ID:")
-    bank_manual_id = fields.Many2one('bank.account.manual', string="Bank Manual ID:")
+    # bank_manual_id = fields.Many2one('bank.account.manual', string="Bank Manual ID:")
     is_manual_reconcile = fields.Boolean(string='Reconciled', default=False)
     amount_total_signed = fields.Float(string='Total Signed Amount')
     manual_reconcile_amount = fields.Float(
@@ -25,8 +25,3 @@ class AccountMove(models.Model):
         for record in self:
             # Set the value of manual_reconcile_amount equal to amount_total_signed
             record.manual_reconcile_amount = record.amount_total_signed
-
-
-
-
-

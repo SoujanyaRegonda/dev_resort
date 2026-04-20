@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 ##############################################################################
 #                                                                            #
 # Part of appsfolio. (Website: www.appsfolio.in).                            #
@@ -8,9 +7,9 @@
 
 {
     'name': 'Website Minimum Cart Value',
-    'version': '16.0.0.1',
+    'version': "18.0.1.0.0",
     'summary': 'Website Minimum Cart Value',
-    'description': '''The Odoo Shop application's "Website Minimum Sale Amount" feature enables the 
+    'description': '''The Odoo Shop application's "Website Minimum Sale Amount" feature enables the
         establishment of a minimum order requirement within the online store. Both registered website customers and visitors must adhere to these predefined minimum amounts to proceed with their purchases on the Odoo shop platform.''',
     'depends': ['base', 'website_sale'],
     'category': 'Website',
@@ -30,7 +29,7 @@
     'license': 'OPL-1',
     'assets': {
         'web.assets_frontend': [
-            'website_minimum_cart_value/static/src/js/min_cart_value.js',
+            'appsfolio_website_minimum_cart_value/static/src/js/min_cart_value.js',
         ],
     },
 }

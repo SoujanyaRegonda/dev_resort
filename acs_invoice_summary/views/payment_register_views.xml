@@ -9,8 +9,8 @@
             <field name="communication" position="after">
                 <field name="payment_mode_id"/>
                 <field name="is_netbanking" invisible="1"/>
-                <field name="bank_account_number" attrs="{'invisible':[('is_netbanking', '=', False)]}"/>
-                <field name="ifsc_code_register" attrs="{'invisible':[('is_netbanking', '=', False)]}"/>
+                <field name="bank_account_number" invisible="not is_netbanking"/>
+                <field name="ifsc_code_register" invisible="not is_netbanking"/>
             </field>
         </field>
     </record>

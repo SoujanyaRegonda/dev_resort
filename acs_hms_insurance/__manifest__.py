@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -22,7 +21,7 @@
         Patient Insurance Management for Appointment and related Claims. Hospital Management with Insurance Claim. ACS HMS
     """,
     'category': 'Industry',
-    'version': '1.2.14',
+    'version': "18.0.1.0.0",
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'website': 'https://www.almightycs.com',
     'license': 'OPL-1',
@@ -37,7 +36,7 @@
         'views/tpa_view.xml',
         'views/insurance_base_view.xml',
         'views/insurance_policy_view.xml',
-        'views/claim_view.xml', 
+        'views/claim_view.xml',
         'views/portal_template.xml',
         'views/claim_sheet_view.xml',
         'views/menu_items.xml',

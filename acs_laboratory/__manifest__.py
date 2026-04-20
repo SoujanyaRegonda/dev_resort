@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -15,14 +14,14 @@
 #║                      https://www.almightycs.com                      ║
 #║                                                                      ║
 #╚══════════════════════════════════════════════════════════════════════╝
-{ 
+{
     'name': 'Laboratory Management',
     'summary': 'Manage Lab requests, Lab tests, Invoicing and related history for hospital.',
     'description': """
         This module add functionality to manage Laboratory flow. laboratory management system
         Hospital Management lab tests laboratory invoices laboratory test results ACS HMS
     """,
-    'version': '1.0.12',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',
@@ -44,7 +43,7 @@
         'data/lab_uom_data.xml',
         'data/lab_sample_type_data.xml',
         'data/digest_data.xml',
-        
+
         'views/lab_uom_view.xml',
         'views/laboratory_request_view.xml',
         'views/laboratory_view.xml',

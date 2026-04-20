@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -23,7 +22,7 @@
         Incentive for Employees Incentive Management
         application to manage user commission for different objects. AlmightyCS
     """,
-    'version': '1.0.4',
+    'version': "18.0.1.0.0",
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',
     'website': 'https://www.almightycs.com',

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 
@@ -34,7 +33,7 @@ class AcsHmsWaitingScreen(models.Model):
     def on_change_object(self):
         IMFObj = self.env['ir.model.fields']
         if self.res_model_id:
-            
+
             self.acs_physician_field_id = self.acs_patient_field_id = self.acs_cabin_field_id = self.acs_state_field_id = None
             self.acs_states_to_include = '[]'
 

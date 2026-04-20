@@ -15,8 +15,8 @@
                             <field name="appointment_price"/>
                         </group>
                         <group>
-                            <field name="department_id" groups="acs_hms.group_allow_multi_department" attrs="{'invisible': [('acs_own_schedule','=',True)]}"/>
-                            <field name="physician_ids" widget="many2many_tags" attrs="{'readonly': [('acs_own_schedule','=',True)]}"/>
+                            <field name="department_id" groups="acs_hms.group_allow_multi_department" invisible="acs_own_schedule"/>
+                            <field name="physician_ids" widget="many2many_tags" readonly="acs_own_schedule"/>
                             <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
                             <field name="active" invisible="1"/>
                             <field name="acs_own_schedule" invisible="1"/>
@@ -36,18 +36,18 @@
     </record>
 
     <record id="view_appointment_schedule_tree" model="ir.ui.view">
-        <field name="name">appointment.schedule.tree</field>
+        <field name="name">appointment.schedule.list</field>
         <field name="model">appointment.schedule</field>
         <field name="arch" type="xml">
-            <tree string="Appointment Schedule">
+            <list>
                 <field name="name"/>
                 <field name="department_id" groups="acs_hms.group_allow_multi_department"/>
                 <field name="physician_ids" widget="many2many_tags"/>
                 <field name="company_id" groups="base.group_multi_company"/>
-            </tree>
+            </list>
         </field>
     </record>
-    
+
 
     <record id="appointment_schedule_slot_search" model="ir.ui.view">
         <field name="name">appointment.schedule.search</field>
@@ -68,7 +68,7 @@
     <record id="action_appointment_schedule_form" model="ir.actions.act_window">
         <field name="name">Appointment Schedules</field>
         <field name="res_model">appointment.schedule</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Records Found.
@@ -79,7 +79,7 @@
     <record id="action_my_app_schedules" model="ir.actions.act_window">
         <field name="name">My Appointment Schedules</field>
         <field name="res_model">appointment.schedule</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('acs_own_schedule','=',True),('physician_ids.user_id', '=', uid)]</field>
         <field name="context">{'acs_own_scheduling':1}</field>
         <field name="help" type="html">
@@ -91,15 +91,15 @@
 
     <!-- Appointment schedule Lines -->
     <record id="view_appointment_schedule_lines_tree" model="ir.ui.view">
-        <field name="name">appointment.schedule.lines.tree</field>
+        <field name="name">appointment.schedule.lines.list</field>
         <field name="model">appointment.schedule.lines</field>
         <field name="arch" type="xml">
-            <tree string="Appointment Schedule Lines">
+            <list>
                 <field name="name"/>
                 <field name="dayofweek"/>
                 <field name="hour_from" widget="float_time"/>
                 <field name="hour_to" widget="float_time"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -140,7 +140,7 @@
                     </group>
                     <group string="Slot Lines">
                         <field name="slot_ids" nolabel="1" colspan="2">
-                            <tree string="Appointment schedule Slot" editable="bottom">
+                            <list editable="bottom">
                                 <field name="name"/>
                                 <field name="from_slot" required="1"/>
                                 <field name="to_slot" required="1"/>
@@ -148,7 +148,7 @@
                                 <field name="rem_limit"/>
                                 <field name="physician_id"/>
                                 <field name="department_id" groups="acs_hms.group_allow_multi_department"/>
-                            </tree>
+                            </list>
                         </field>
                     </group>
                 </sheet>
@@ -157,21 +157,21 @@
     </record>
 
     <record id="view_appointment_schedule_slot_tree" model="ir.ui.view">
-        <field name="name">appointment.schedule.slot.tree</field>
+        <field name="name">appointment.schedule.slot.list</field>
         <field name="model">appointment.schedule.slot</field>
         <field name="arch" type="xml">
-            <tree string="Appointment Schedule Slot">
+            <list>
                 <field name="slot_date"/>
                 <field name="schedule_id"/>
                 <field name="slot_ids"/>
-            </tree>
+            </list>
         </field>
     </record>
 
     <record id="action_appointment_schedule_slot_form" model="ir.actions.act_window">
         <field name="name">Appointment Schedule Slot</field>
         <field name="res_model">appointment.schedule.slot</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Records Found.
@@ -187,7 +187,7 @@
         <field name="arch" type="xml">
             <form string="Appointment Slots" create="false" edit="false">
                 <header>
-                    <button name="acs_book_appointment" string="Book Appointment" type="object" class="oe_highlight" attrs="{'invisible': [('rem_limit','=',0)]}"/>
+                    <button name="acs_book_appointment" string="Book Appointment" type="object" class="oe_highlight" invisible="rem_limit == 0"/>
                 </header>
                 <sheet>
                     <group>
@@ -205,16 +205,16 @@
     </record>
 
     <record id="view_appointment_schedule_slot_lines_tree" model="ir.ui.view">
-        <field name="name">appointment.schedule.slot.lines.tree</field>
+        <field name="name">appointment.schedule.slot.lines.list</field>
         <field name="model">appointment.schedule.slot.lines</field>
         <field name="arch" type="xml">
-            <tree string="Appointment Slots">
+            <list>
                 <field name="from_slot"/>
                 <field name="to_slot"/>
                 <field name="limit"/>
                 <field name="physician_id"/>
                 <field name="department_id" groups="acs_hms.group_allow_multi_department"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -239,7 +239,7 @@
         <field name="model">appointment.schedule.slot.lines</field>
         <field name="type">calendar</field>
         <field name="arch" type="xml">
-            <calendar string="Appointment Slots" color="rem_limit" date_start="from_slot" quick_add="False" date_stop="to_slot" mode="week" create="false" delete="false" event_open_popup="true">
+            <calendar string="Appointment Slots" color="rem_limit" date_start="from_slot" quick_create="0" date_stop="to_slot" mode="week" create="false" delete="false" event_open_popup="true">
                 <field name="physician_id" avatar_field="avatar_128" widget="many2one_avatar_resource"/>
                 <field name="department_id" filters="1" color="color" groups="acs_hms.group_allow_multi_department"/>
                 <field name="limit"/>
@@ -263,7 +263,7 @@
     <record id="action_my_appointment_schedule_slot_lines" model="ir.actions.act_window">
         <field name="name">My Appointment Slots</field>
         <field name="res_model">appointment.schedule.slot.lines</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[('physician_id.user_id', '=', uid)]</field>
         <field name="context">{'acs_own_scheduling':1}</field>
         <field name="search_view_id" ref="appointment_my_schedule_slot_lines_search"/>

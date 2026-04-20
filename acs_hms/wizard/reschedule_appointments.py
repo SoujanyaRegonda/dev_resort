@@ -1,4 +1,3 @@
-# coding: utf-8
 
 from odoo import models, api, fields
 from datetime import date, datetime, timedelta

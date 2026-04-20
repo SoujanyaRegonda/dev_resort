@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 import datetime
 from datetime import time, timedelta
@@ -99,7 +98,7 @@ class AppointmentscheduleLines(models.Model):
     hour_to = fields.Float(string='Work to', required=True)
     day_period = fields.Selection([('morning', 'Morning'), ('afternoon', 'Afternoon')], required=True, default='morning')
     schedule_id = fields.Many2one("appointment.schedule", string="Appointment schedule", required=True, ondelete="cascade")
-    show_fee_on_booking = fields.Boolean(related="schedule_id.show_fee_on_booking", string="Show Fees", store=True)
+    show_fee_on_booking = fields.Boolean(related="schedule_id.show_fee_on_booking", string="Show Fees")
 
 
 class AppointmentscheduleSlot(models.Model):
@@ -113,7 +112,7 @@ class AppointmentscheduleSlot(models.Model):
     slot_ids = fields.One2many('appointment.schedule.slot.lines', 'slot_id', string="Slot Lines")
 
     schedule_id = fields.Many2one("appointment.schedule", string="Appointment schedule", required=True, ondelete="cascade")
-    show_fee_on_booking = fields.Boolean(related="schedule_id.show_fee_on_booking", string="Show Fees", store=True)
+    show_fee_on_booking = fields.Boolean(related="schedule_id.show_fee_on_booking", string="Show Fees")
 
     _sql_constraints = [('slot_date_unique', 'UNIQUE(slot_date, schedule_id)', 'Appointment slot must be unique!')]
 
@@ -149,7 +148,7 @@ class AppointmentscheduleSlot(models.Model):
         return True
 
     @api.model
-    def create_appointment_slot(self, slot_date, schedule, booking_slot_time=False, allowed_booking_per_slot=False, physician_ids=False, department_id=False): 
+    def create_appointment_slot(self, slot_date, schedule, booking_slot_time=False, allowed_booking_per_slot=False, physician_ids=False, department_id=False):
         ScheduleLines = self.env['appointment.schedule.lines']
         booking_slot_time = booking_slot_time or self.env.user.sudo().company_id.booking_slot_time
         weekday = slot_date.weekday()
@@ -234,12 +233,12 @@ class AppointmentscheduleSlotLines(models.Model):
     def acs_book_appointment(self):
         action = self.env["ir.actions.actions"]._for_xml_id("acs_hms.action_appointment")
         action['context'] = {
-            'default_department_id': self.department_id.id, 
+            'default_department_id': self.department_id.id,
             'default_physician_id': self.physician_id.id,
             'default_schedule_date': self.slot_id.slot_date,
             'default_date': self.from_slot,
             'default_date_to': self.to_slot,
-            'default_schedule_slot_id': self.id,            
+            'default_schedule_slot_id': self.id,
         }
         action['views'] = [(self.env.ref('acs_hms.view_hms_appointment_form').id, 'form')]
         return action

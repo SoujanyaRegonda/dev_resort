@@ -5,7 +5,7 @@ class PosOrderLine(models.Model):
     _inherit = "pos.order.line"
 
     location_id = fields.Many2one('stock.location', string="Location")
-    
+
     @api.model
     def _order_line_fields(self, line, session_id=None):
         res = super(PosOrderLine, self)._order_line_fields(line,session_id)

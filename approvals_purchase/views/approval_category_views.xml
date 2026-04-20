@@ -9,17 +9,11 @@
                 <attribute name="invisible">0</attribute>
             </xpath>
             <xpath expr="//field[@name='has_quantity']" position="attributes">
-                <attribute name="attrs">
-                    {'readonly': [('approval_type', '=', 'purchase')]}
-                </attribute>
                 <attribute name="force_save">1</attribute>
-            </xpath>
+            <attribute name="readonly">approval_type == 'purchase'</attribute></xpath>
             <xpath expr="//field[@name='has_product']" position="attributes">
-                <attribute name="attrs">
-                    {'readonly': [('approval_type', '=', 'purchase')]}
-                </attribute>
                 <attribute name="force_save">1</attribute>
-            </xpath>
+            <attribute name="readonly">approval_type == 'purchase'</attribute></xpath>
         </field>
     </record>
 </odoo>

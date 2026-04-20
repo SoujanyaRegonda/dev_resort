@@ -2,14 +2,14 @@
 <odoo>
 
     <record id="view_medicament_group_tree" model="ir.ui.view">
-        <field name="name">medicament.group.tree</field>
+        <field name="name">medicament.group.list</field>
         <field name="model">medicament.group</field>
         <field name="arch" type="xml">
-            <tree string="Line">
+            <list>
                 <field name="name"/>
                 <field name="physician_id"/>
                 <field name="diseases_id"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -35,7 +35,7 @@
                         </group>
                     </group>
                     <field name="medicament_group_line_ids">
-                        <tree string="" editable="top">
+                        <list editable="top">
                             <field name="product_id" expand="1"/>
                             <field name="allow_substitution"/>
                             <field name="common_dosage_id"/>
@@ -46,7 +46,7 @@
                             <field name="days"/>
                             <field name="quantity"/>
                             <field name="short_comment"/>
-                        </tree>
+                        </list>
                     </field>
                 </sheet>
             </form>
@@ -57,7 +57,7 @@
         <field name="name">Medicaments Group</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">medicament.group</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found
@@ -69,15 +69,15 @@
     </record>
 
     <record id="view_medicament_dosage_tree" model="ir.ui.view">
-        <field name="name">medicament.dosage.tree</field>
+        <field name="name">medicament.dosage.list</field>
         <field name="model">medicament.dosage</field>
         <field name="arch" type="xml">
-            <tree string="ACS Medication Dosage">
+            <list>
                 <field name="abbreviation"/>
                 <field name="code"/>
                 <field name="qty_per_day"/>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -135,7 +135,7 @@
         <field name="name">Medication Dosage</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">medicament.dosage</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found

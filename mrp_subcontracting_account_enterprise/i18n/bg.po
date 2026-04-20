@@ -1,11 +1,11 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # 	* mrp_subcontracting_account_enterprise
-# 
+#
 # Translators:
 # Nikola Iliev, 2023
 # Maria Boyadjieva <marabo2000@gmail.com>, 2023
-# 
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~15.1+e\n"

@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!-- ...............Action for completion menu.............. -->
@@ -5,7 +6,7 @@
         <field name="name">Service completion</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">service.completion</field>
-        <field name="view_mode">tree,form,search,graph,pivot,activity</field>
+        <field name="view_mode">list,form,search,graph,pivot,activity</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 no records
@@ -22,22 +23,26 @@
             <form string="Request For Service">
                 <header>
                     <button name="action_for_service_order_submit" class="btn btn-primary" type="object" string="Submit"
-                            states="draft"/>
-                    <!-- <button name="action_reset_to_draft" string="Reset to Draft" type="object" class="btn-warning"/> -->
-                    <button name="action_approve" string="Approve" type="object" class="btn-primary" icon="fa-check"
-                            attrs="{'invisible': [('show_approve_button', '=', False)]}"/>
-                    <button name="action_reject" string="Reject" type="object" class="btn-primary" icon="fa-check"
-                            attrs="{'invisible': [('show_reject_button', '=', False)]}"/>
-                    <button type="object" class="btn-primary" name="create_bill_in_account"
-                            string="Create Bill" states="approve"/>
-                    <button name="order_cancel" class="btn btn-primary" type="object" string="Cancel" states="approve"/>
-                    <button name="order_draft" class="btn btn-secondary" type="object" string="Draft" states="cancel"/>
-                    <field name='state' widget="statusbar" statusbar_visible='draft,approve,complete,cancel'/>
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_approve" string="Approve" type="object" class="btn btn-primary" icon="fa-check"
+                            invisible="not show_approve_button"/>
+                    <button name="action_reject" string="Reject" type="object" class="btn btn-primary" icon="fa-times"
+                            invisible="not show_reject_button"/>
+
+                    <button type="object" class="btn-primary" name="create_bill_in_account" string="Create Bill"
+                            invisible="state != 'approve'"/>
+                    <button name="order_cancel" class="btn btn-primary" type="object" string="Cancel"
+                            invisible="state != 'approve'"/>
+                    <button name="order_draft" class="btn btn-secondary" type="object" string="Draft"
+                            invisible="state != 'cancel'"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approve,complete,cancel"/>
                 </header>
                 <sheet>
                     <div name="button_box" class="oe_button_box">
-                        <button name="action_compute_service_orders" type="object"
-                                class="oe_stat_button" icon="fa-bars">
+                        <button name="action_compute_service_orders" type="object" class="oe_stat_button"
+                                icon="fa-bars">
                             <div class="o_stat_info">
                                 <field name="service_orders" class="o_stat_value"/>
                                 <span class="o_stat_text">Orders</span>
@@ -45,50 +50,52 @@
                         </button>
                     </div>
                     <h1>
-                        <field name="name"/>
+                        <field name="name" readonly="1"/>
                     </h1>
                     <group>
                         <group>
-                            <field name="partner_id" widget="many2one_tags"/>
-                            <field name="vendor_refernce"/>
+                            <field name="partner_id" widget="many2one_tags" readonly="state == 'complete'"/>
+                            <field name="vendor_refernce" readonly="state == 'complete'"/>
                             <field name="currency_id" widget="many2one_tags"/>
-                            <field name="transport"/>
-                            <field name="payment_terms_id" widget="many2one_tags"/>
-                            <field name="service_narration"/>
+                            <field name="transport" readonly="state == 'complete'"/>
+                            <field name="payment_terms_id" widget="many2one_tags" readonly="state == 'complete'"/>
+                            <field name="service_narration" readonly="state == 'complete'"/>
                             <field name="amount_in_words"/>
                             <field name="show_approve_button" invisible="1"/>
                             <field name="show_reject_button" invisible="1"/>
                         </group>
                         <group>
-                            <field name="complete_date"/>
+                            <field name="complete_date" readonly="state == 'complete'"/>
                             <field name="service_order_id"
-                                   domain="[('ask_confirm', '!=', True),('state','=', 'approve')]"/>
-                            <!-- <field name="service_order_approval_id" widget="many2one_tags"/>
-                            <field name="service_approval_status" widget="radio" options="{'horizontal':true}" states='draft'/> -->
+                                   domain="[('ask_confirm', '!=', True),('state','=', 'approve')]"
+                                   readonly="state == 'complete'"/>
                             <field name="request_owner_id" widget="many2one_tags" readonly="1"/>
+
                             <label for="original_bills"/>
                             <div class="o_row">
-                                <field name="original_bills" string="Attachment" filename="original_bills_filename"/>
+                                <field name="original_bills" string="Attachment" filename="original_bills_filename"
+                                       readonly="state == 'complete'"/>
                                 <span>
                                     <button name="open_pdf_viewer" string="View" type="object" class="oe_highlight"/>
                                 </span>
                             </div>
-                            <field name="expect_arrival" string="Expected Completion"/>
+
+                            <field name="expect_arrival" string="Expected Completion" readonly="state == 'complete'"/>
                             <field name="company_id"/>
                             <field name="journal_id" readonly="1"/>
-                            <field name="location_id"/>
-                            <field name="department_id"/>
+                            <field name="location_id" readonly="state == 'complete'"/>
+                            <field name="department_id" readonly="state == 'complete'"/>
                         </group>
-                        <group string='Select Approvers Here'>
-                            <field name='approval_level_1' readonly="1" force_save="1"/>
-                            <field name='approval_level_2' readonly="1" force_save="1"/>
-                            <field name='approval_level_3' readonly="1" force_save="1"/>
+                        <group string="Select Approvers Here">
+                            <field name="approval_level_1" readonly="1" force_save="1"/>
+                            <field name="approval_level_2" readonly="1" force_save="1"/>
+                            <field name="approval_level_3" readonly="1" force_save="1"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Services" name="used_for_service_completion" id="page_id_for_products">
-                            <field name="service_completion_line_ids">
-                                <tree editable="bottom">
+                            <field name="service_completion_line_ids" readonly="state == 'complete'">
+                                <list editable="bottom">
                                     <field name="product_id"/>
                                     <field name="description"/>
                                     <field name="quantity"/>
@@ -106,47 +113,36 @@
                                     <field name="taxes_id" widget="many2many_tags"/>
                                     <field name="price_tax_subtotal" optional="hide"/>
                                     <field name="price_subtotal"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>
                     <group>
                         <group>
-                            <field name="terms" placeholder="Terms &amp; Conditions"/>
+                            <field name="terms" placeholder="Terms &amp; Conditions" readonly="state == 'complete'"/>
                         </group>
                         <group>
-                            <field name="total_wo_tax" readonly="1" decoration-bf="1"
-                                   attrs="{'invisible': [('total_wo_tax', '=', 0)]}"/>
-                            <field name="igst_tax" readonly="1" decoration-bf="1"
-                                   attrs="{'invisible': [('igst_tax', '=', 0)]}"/>
-                            <field name="cgst_tax" readonly="1" decoration-bf="1"
-                                   attrs="{'invisible': [('cgst_tax', '=', 0)]}"/>
-                            <field name="sgst_tax" readonly="1" decoration-bf="1"
-                                   attrs="{'invisible': [('sgst_tax', '=', 0)]}"/>
-                            <!-- <field name="remaining_tax_total" readonly="1" decoration-bf="1" attrs="{'invisible': [('remaining_tax_total', '=', 0)]}"/> -->
+                            <field name="total_wo_tax" readonly="1" decoration-bf="1" invisible="total_wo_tax == 0"/>
+                            <field name="igst_tax" readonly="1" decoration-bf="1" invisible="igst_tax == 0"/>
+                            <field name="cgst_tax" readonly="1" decoration-bf="1" invisible="cgst_tax == 0"/>
+                            <field name="sgst_tax" readonly="1" decoration-bf="1" invisible="sgst_tax == 0"/>
                             <field name="discount_total" readonly="1" decoration-bf="1"
-                                   attrs="{'invisible': [('discount_total', '=', 0)]}"/>
-                            <field name="total_amount" readonly="1" decoration-bf="1"
-                                   attrs="{'invisible': [('total_amount', '=', 0)]}"/>
+                                   invisible="discount_total == 0"/>
+                            <field name="total_amount" readonly="1" decoration-bf="1" invisible="total_amount == 0"/>
                         </group>
                     </group>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids"/>
-                    <field name="activity_ids"/>
-                    <field name="message_ids"/>
-                </div>
-
+                <chatter/>
             </form>
         </field>
     </record>
 
-    <!-- ...............completion menu tree view.............. -->
+    <!-- ...............completion menu list view.............. -->
     <record id="service_completion_tree_view" model="ir.ui.view">
-        <field name="name">service.completion.tree</field>
+        <field name="name">service.completion.list</field>
         <field name="model">service.completion</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="complete_date"/>
@@ -157,12 +153,12 @@
                 <field name="request_owner_id"/>
                 <field name="total_amount"/>
                 <field name="state"/>
-                <field name="service_approval_status" states='draft'/>
-            </tree>
+                <field name="service_approval_status" invisible="state != 'draft'"/>
+            </list>
         </field>
     </record>
 
     <!-- ...............menu.............. -->
     <menuitem id="service_completion_menu_id" name="Service Completions" parent="service_order_main_menu_id"
               action="action_for_service_completion"/>
-</odoo>                
+</odoo>

@@ -9,7 +9,7 @@
 `1.3.35                                                        [04/10/2023]`
 ***************************************************************************
 - Improved code for Medical Advice report.
-- Uppdate code for appointment calendar view.  
+- Uppdate code for appointment calendar view.
 
 `1.3.34                                                        [22/09/2023]`
 ***************************************************************************
@@ -85,7 +85,7 @@ surgery, lab, radiology and prescription invocie also.
 `1.2.17                                                       [03/04/2023]`
 ***************************************************************************
 - Improved code for prescription and appointment UI.
-- Allow to configure on medicie if substition is alloed or not 
+- Allow to configure on medicie if substition is alloed or not
 for default value.
 - Improved Label of fields.
 
@@ -145,7 +145,7 @@ ments visible to that nurse.
 
 `1.0.4                                                        [31/01/2023]`
 ***************************************************************************
-- For folloup service calclation avoid calculating draft and cancelled 
+- For folloup service calclation avoid calculating draft and cancelled
 appointments.
 
 `1.0.3                                                        [18/11/2022]`

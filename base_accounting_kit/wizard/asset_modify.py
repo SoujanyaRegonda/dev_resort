@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -21,20 +20,8 @@
 #############################################################################
 
 from lxml import etree
-
 from odoo import api, fields, models, _
-from odoo.addons.base.models.ir_ui_view import (
-transfer_field_to_modifiers, transfer_node_to_modifiers, transfer_modifiers_to_node,
-)
-
-
-def setup_modifiers(node, field=None, context=None, in_tree_view=False):
-    modifiers = {}
-    if field is not None:
-        transfer_field_to_modifiers(field, modifiers)
-    transfer_node_to_modifiers(
-        node, modifiers, context=context)
-    transfer_modifiers_to_node(modifiers, node)
+from odoo.exceptions import UserError
 
 
 class AssetModify(models.TransientModel):
@@ -48,33 +35,48 @@ class AssetModify(models.TransientModel):
     asset_method_time = fields.Char(compute='_get_asset_method_time', string='Asset Method Time', readonly=True)
 
     def _get_asset_method_time(self):
-        if self.env.context.get('active_id'):
-            asset = self.env['account.asset.asset'].browse(self.env.context.get('active_id'))
+        # Optimized for Odoo 18 recordset handling
+        active_id = self.env.context.get('active_id')
+        if active_id:
+            asset = self.env['account.asset.asset'].browse(active_id)
             self.asset_method_time = asset.method_time
+        else:
+            self.asset_method_time = False
 
     @api.model
-    def fields_view_get(self, view_id=None, view_type='form', toolbar=False, submenu=False):
-        result = super(AssetModify, self).fields_view_get(view_id, view_type, toolbar=toolbar, submenu=submenu)
+    def get_view(self, view_id=None, view_type='form', **options):
+        """
+        Odoo 18: Replaces fields_view_get.
+        Manages dynamic field visibility based on the Asset's configuration.
+        """
+        res = super().get_view(view_id=view_id, view_type=view_type, **options)
+
         asset_id = self.env.context.get('active_id')
         active_model = self.env.context.get('active_model')
-        if active_model == 'account.asset.asset' and asset_id:
+
+        if view_type == 'form' and active_model == 'account.asset.asset' and asset_id:
             asset = self.env['account.asset.asset'].browse(asset_id)
-            doc = etree.XML(result['arch'])
-            if asset.method_time == 'number' and doc.xpath("//field[@name='method_end']"):
-                node = doc.xpath("//field[@name='method_end']")[0]
-                node.set('invisible', '1')
-                setup_modifiers(node, result['fields']['method_end'])
-            elif asset.method_time == 'end' and doc.xpath("//field[@name='method_number']"):
-                node = doc.xpath("//field[@name='method_number']")[0]
-                node.set('invisible', '1')
-                setup_modifiers(node, result['fields']['method_number'])
-            result['arch'] = etree.tostring(doc, encoding='unicode')
-        return result
+            doc = etree.XML(res['arch'])
+
+            # Odoo 18: Set 'invisible' directly. setup_modifiers is no longer needed.
+            if asset.method_time == 'number':
+                for node in doc.xpath("//field[@name='method_end']"):
+                    node.set('invisible', '1')
+            elif asset.method_time == 'end':
+                for node in doc.xpath("//field[@name='method_number']"):
+                    node.set('invisible', '1')
+
+            res['arch'] = etree.tostring(doc, encoding='unicode')
+
+        return res
 
     @api.model
     def default_get(self, fields):
         res = super(AssetModify, self).default_get(fields)
         asset_id = self.env.context.get('active_id')
+        if not asset_id:
+            return res
+
         asset = self.env['account.asset.asset'].browse(asset_id)
         if 'name' in fields:
             res.update({'name': asset.name})
@@ -84,16 +86,19 @@ class AssetModify(models.TransientModel):
             res.update({'method_period': asset.method_period})
         if 'method_end' in fields and asset.method_time == 'end':
             res.update({'method_end': asset.method_end})
-        if self.env.context.get('active_id'):
-            active_asset = self.env['account.asset.asset'].browse(self.env.context.get('active_id'))
-            res['asset_method_time'] = active_asset.method_time
+
+        res['asset_method_time'] = asset.method_time
         return res
 
     def modify(self):
         """ Modifies the duration of asset for calculating depreciation
-        and maintains the history of old values, in the chatter.
+        and maintains the history of old values in the chatter.
         """
+        self.ensure_one()
         asset_id = self.env.context.get('active_id', False)
+        if not asset_id:
+            return {'type': 'ir.actions.act_window_close'}
+
         asset = self.env['account.asset.asset'].browse(asset_id)
         old_values = {
             'method_number': asset.method_number,
@@ -105,10 +110,18 @@ class AssetModify(models.TransientModel):
             'method_period': self.method_period,
             'method_end': self.method_end,
         }
+
         asset.write(asset_vals)
         asset.compute_depreciation_board()
+
+        # Chatter tracking logic remains functionally identical for Odoo 18
         tracked_fields = self.env['account.asset.asset'].fields_get(['method_number', 'method_period', 'method_end'])
         changes, tracking_value_ids = asset._mail_track(tracked_fields, old_values)
         if changes:
-            asset.message_post(subject=_('Depreciation board modified'), body=self.name, tracking_value_ids=tracking_value_ids)
+            asset.message_post(
+                subject=_('Depreciation board modified'),
+                body=self.name,
+                tracking_value_ids=tracking_value_ids
+            )
+
         return {'type': 'ir.actions.act_window_close'}

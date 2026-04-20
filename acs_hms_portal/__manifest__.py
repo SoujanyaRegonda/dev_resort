@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -22,7 +21,7 @@
     This Module Adds Hospital Portal facility for Patients to allow access to their appointments and prescriptions
     HMS Website Portal acs hms hospital management system medical
     """,
-    'version': '1.0.8',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'website': 'https://www.almightycs.com',

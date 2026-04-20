@@ -26,19 +26,19 @@ function UGStripPanel() {
 
 		strippanel_enable_buttons : true, // enable buttons from the sides of the panel
 		strippanel_buttons_skin : "",     // skin of the buttons, if empty inherit from gallery skin
-										  
+
 		strippanel_padding_buttons : 2,   // padding between the buttons and the panel
 
 		strippanel_buttons_role : "scroll_strip",   // scroll_strip, advance_item - the role of the side buttons
-		
+
 		strippanel_enable_handle : true,  // enable grid handle
 		strippanel_handle_align : "top",  // top, middle, bottom , left, right, center - close handle tip align on the handle bar according panel orientation
 		strippanel_handle_offset : 0, 	  // offset of handle bar according the valign
-										
+
 		strippanel_handle_skin : "", 	  // skin of the handle, if empty inherit  from gallery skin
 
 		strippanel_background_color : ""  // background color of the strip wrapper, if not set, it will be taken from the css
-		
+
 	};
 
 	var g_defaults_vertical = {
@@ -91,8 +91,8 @@ function UGStripPanel() {
 
 		if (repeatCustomOptions == true)
 			g_options = jQuery.extend(g_options, customOptions); // do the
-		
-		
+
+
 		// set arrows skin:
 		var galleryOptions = g_gallery.getOptions();
 		var globalSkin = galleryOptions.gallery_skin;
@@ -100,22 +100,22 @@ function UGStripPanel() {
 			g_options.strippanel_buttons_skin = globalSkin;
 
 		g_objWrapper = g_gallery.getElement();
-		
+
 		//init the base panel object:
 		g_panelBase.init(g_gallery, g_temp, t, g_options, g_objThis);
-		
+
 		//init thumbs strip
 		g_objStrip = new UGThumbsStrip();
 		g_objStrip.init(g_gallery, g_options);
-		
+
 	}
 
-	
+
 	/**
 	 * validate panel before run
 	 */
 	function validatePanelBeforeRun() {
-		
+
 		if (g_options.strippanel_vertical_type == false) { // horizontal
 															// validate
 			if (g_temp.panelWidth == 0) {
@@ -154,10 +154,10 @@ function UGStripPanel() {
 			return (false);
 
 		g_objStrip.run();
-		
+
 		setElementsSize();
 		placeElements();
-				
+
 		initEvents();
 
 		g_temp.isFirstRun = false;
@@ -169,7 +169,7 @@ function UGStripPanel() {
 	 * set panel html
 	 */
 	function setPanelHtml(parentContainer) {
-		
+
 		if (!parentContainer)
 			var parentContainer = g_objWrapper;
 
@@ -196,11 +196,11 @@ function UGStripPanel() {
 					+ "'><div class='ug-strip-arrow-tip'></div></div>");
 
 		}
-		
+
 		g_panelBase.setHtml(g_objPanel);
-		
+
 		g_objStrip.setHtml(g_objPanel);
-		
+
 		if (g_options.strippanel_enable_buttons == true) {
 			g_objButtonPrev = g_objPanel.children("." + arrowPrevClass);
 			g_objButtonNext = g_objPanel.children("." + arrowNextClass);
@@ -225,7 +225,7 @@ function UGStripPanel() {
 	 * set elements size horizontal type
 	 */
 	function setElementsSize_hor() {
-		
+
 		// get strip height
 		var stripHeight = g_objStrip.getHeight();
 		var panelWidth = g_temp.panelWidth;
@@ -268,11 +268,11 @@ function UGStripPanel() {
 	 * set elements size vertical type
 	 */
 	function setElementsSize_vert() {
-				
+
 		// get strip width
 		var stripWidth = g_objStrip.getWidth();
 		var panelHeight = g_temp.panelHeight;
-		
+
 		// set buttons height
 		if (g_objButtonNext) {
 			g_objButtonPrev.width(stripWidth);
@@ -419,7 +419,7 @@ function UGStripPanel() {
 	 * check buttons if they need to be disabled or not
 	 */
 	function checkSideButtons() {
-				
+
 		if (!g_objButtonNext)
 			return (true);
 
@@ -429,11 +429,11 @@ function UGStripPanel() {
 			g_functions.disableButton(g_objButtonNext);
 			return (true);
 		}
-		
+
 		// check the limits
 		var limits = g_objStrip.getInnerStripLimits();
 		var pos = g_objStrip.getInnerStripPos();
-		
+
 		if (pos >= limits.maxPos) {
 			g_functions.disableButton(g_objButtonPrev);
 		} else {
@@ -480,9 +480,9 @@ function UGStripPanel() {
 
 		if (g_temp.isEventsInited == true)
 			return (false);
-		
+
 		g_temp.isEventsInited = true;
-		
+
 		// buttons events
 		if (g_objButtonNext) {
 
@@ -496,13 +496,13 @@ function UGStripPanel() {
 
 			// add disable / enable buttons on strip move event
 			if (g_options.strippanel_buttons_role != "advance_item") {
-				
+
 				jQuery(g_objStrip).on(g_objStrip.events.STRIP_MOVE, onStripMove);
-				
+
 				jQuery(g_objStrip).on(g_objStrip.events.INNER_SIZE_CHANGE, checkSideButtons);
-				
+
 				g_objGallery.on(g_gallery.events.SIZE_CHANGE, checkSideButtons);
-				
+
 			} else {
 				var galleryOptions = g_gallery.getOptions();
 				if (galleryOptions.gallery_carousel == false)
@@ -513,12 +513,12 @@ function UGStripPanel() {
 
 		g_panelBase.initEvents();
 	}
-	
+
 	/**
 	 * destroy the strip panel events
 	 */
 	this.destroy = function(){
-		
+
 		if(g_objButtonNext){
 			g_functions.destroyButton(g_objButtonNext);
 			g_functions.destroyButton(g_objButtonPrev);
@@ -526,12 +526,12 @@ function UGStripPanel() {
 			jQuery(g_gallery).off(g_gallery.events.ITEM_CHANGE);
 			jQuery(g_gallery).off(g_gallery.events.SIZE_CHANGE);
 		}
-		
+
 		g_panelBase.destroy();
 		g_objStrip.destroy();
 	}
-	
-	
+
+
 	/**
 	 * get panel orientation
 	 */
@@ -548,7 +548,7 @@ function UGStripPanel() {
 		g_temp.orientation = orientation;
 	}
 
-	
+
 	/**
 	 * init the panel
 	 */
@@ -613,13 +613,13 @@ function UGStripPanel() {
 		setElementsSize();
 		placeElements();
 	}
-	
+
 	this.__________Functions_From_Base_____ = function() {}
-	
+
 	/**
 	 * tells if the panel is closed
 	 */
-	this.isPanelClosed = function() {		
+	this.isPanelClosed = function() {
 		return (g_panelBase.isPanelClosed());
 	}
 
@@ -628,23 +628,23 @@ function UGStripPanel() {
 	 */
 	this.getClosedPanelDest = function() {
 		return g_panelBase.getClosedPanelDest();
-	}	
-		
+	}
+
 	/**
 	 * open the panel
-	 */	
+	 */
 	this.openPanel = function(noAnimation) {
 		g_panelBase.openPanel(noAnimation);
 	}
-	
-	
+
+
 	/**
 	 * close the panel (slide in)
 	 */
 	this.closePanel = function(noAnimation) {
-		g_panelBase.closePanel(noAnimation);		
-	}	
-	
+		g_panelBase.closePanel(noAnimation);
+	}
+
 	/**
 	 * set the panel opened state
 	 */
@@ -656,26 +656,25 @@ function UGStripPanel() {
 	 * set the panel that it's in closed state, and set original pos for opening later
 	 */
 	this.setClosedState = function(originalPos) {
-		g_panelBase.setClosedState(originalPos);	
+		g_panelBase.setClosedState(originalPos);
 	}
-	
+
 	/**
 	 * set custom thumbs of the strip
 	 */
 	this.setCustomThumbs = function(funcSetHtml){
-		
+
 		g_objStrip.setCustomThumbs(funcSetHtml);
-	
+
 	}
-	
+
 	/**
 	 * set panel disabled at start
 	 */
 	this.setDisabledAtStart = function(timeout){
-		
-		g_panelBase.setDisabledAtStart(timeout);
-		
-	}
-	
-}
 
+		g_panelBase.setDisabledAtStart(timeout);
+
+	}
+
+}

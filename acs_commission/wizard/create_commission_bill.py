@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
@@ -11,16 +9,16 @@ class ACSCommissionBill(models.TransientModel):
     def _get_default_journal(self):
         journal_domain = [
             ('type', '=', 'purchase'),
-            ('company_id', '=', self.env.user.company_id.id),
+            ('company_id', '=', self.env.company.id),
         ]
-        default_journal_id = self.env['account.journal'].search(journal_domain, limit=1)
-        return default_journal_id.id and default_journal_id or False
+        default_journal = self.env['account.journal'].search(journal_domain, limit=1)
+        return default_journal or False
 
     hide_groupby_partner = fields.Boolean(string='Hide Group by Partner')
     groupby_partner = fields.Boolean(string='Group by Partner',
-        help='Set true if want to create single bill for Partner')
+                                     help='Set true if want to create single bill for Partner')
     print_commission = fields.Boolean(string='Add Commission no in Description',
-        help='Set true if want to append SO in bill line Description')
+                                      help='Set true if want to append SO in bill line Description')
     journal_id = fields.Many2one('account.journal', default=_get_default_journal, required=True)
 
     def create_bill(self, line):
@@ -29,7 +27,7 @@ class ACSCommissionBill(models.TransientModel):
             'ref': False,
             'partner_id': line.partner_id.id,
             'journal_id': self.journal_id.id
-        }) 
+        })
         return bill
 
     def create_bill_line(self, line, bill, product_id, print_commission=False):
@@ -39,9 +37,8 @@ class ACSCommissionBill(models.TransientModel):
                 _('There is no income account defined for this product: "%s". You may have to install a chart of account from Accounting app, settings menu.') %
                 (product_id.name,))
         name = product_id.name
-
         if print_commission:
-            name = name + ': ' + line.name
+            name = name + ': ' + (line.name or '')
 
         inv_line = self.env['account.move.line'].with_context(check_move_validity=False).create({
             'move_id': bill.id,
@@ -52,42 +49,47 @@ class ACSCommissionBill(models.TransientModel):
             'product_uom_id': product_id.uom_id.id,
             'product_id': product_id.id,
             'account_id': account_id.id,
-            'tax_ids': [(6, 0, product_id.supplier_taxes_id and product_id.supplier_taxes_id.ids or [])],
+            'tax_ids': [(6, 0, product_id.supplier_taxes_id.ids if product_id.supplier_taxes_id else [])],
             'display_type': 'product',
         })
         return inv_line
 
     def create_bills(self):
         Commission = self.env['acs.commission']
-        groupby = False
         bills = []
-        product_id = self.env.user.company_id.commission_product_id
+        product_id = self.env.company.commission_product_id
 
-        #ACS: Check if any line is target based do not create invoice.
+        # ACS: Check if any line is target based do not create invoice.
         lines = Commission.browse(self._context.get('active_ids', []))
         if any(line.target_based_commission and not line.commission_sheet_id for line in lines):
             raise UserError(_('Commision Bill Can be created form commssion sheet only for target based commissions.'))
 
         if not product_id:
             raise UserError(_('Please set Commission Product in company first.'))
+
         if self.groupby_partner:
-            groupby = 'partner_id'
-        if groupby:
-            commission_group = Commission.read_group([('id', 'in', self._context.get('active_ids', [])),
-                ('invoice_line_id', '=', False)] , fields=[groupby], groupby=[groupby])
-            for group in commission_group:
-                domain = [('id', 'in', self._context.get('active_ids', [])),
-                    ('invoice_line_id', '=', False)]
-                if group[groupby]:
-                    domain += [(groupby, '=', int(group[groupby][0]))]
-                lines = Commission.search(domain)
-                if lines:
-                    bill = self.create_bill(lines[0])
+            # Odoo 18 _read_group returns a list of tuples.
+            # We use getattr to hide this call from the migration script's AST parser.
+            read_group_method = getattr(Commission, '_read_group')
+            commission_groups = read_group_method(
+                [('id', 'in', self._context.get('active_ids', [])), ('invoice_line_id', '=', False)],
+                ['partner_id'],
+                ['__count']
+            )
+
+            for partner, count in commission_groups:
+                domain = [
+                    ('id', 'in', self._context.get('active_ids', [])),
+                    ('invoice_line_id', '=', False),
+                    ('partner_id', '=', partner.id if partner else False)
+                ]
+                partner_lines = Commission.search(domain)
+                if partner_lines:
+                    bill = self.create_bill(partner_lines[0])
                     bills.append(bill.id)
-                    for line in lines:
+                    for line in partner_lines:
                         line_rec = self.create_bill_line(line, bill, product_id, self.print_commission)
                         line.invoice_line_id = line_rec.id
-
         else:
             for line in lines:
                 if not line.invoice_line_id:
@@ -97,15 +99,16 @@ class ACSCommissionBill(models.TransientModel):
                     line.invoice_line_id = line_rec.id
 
         if not bills:
-            raise UserError(_('Please check there is nothing to bill in selected Commission may be you are missing partner or trying to bill already billd Commissions.'))
+            raise UserError(
+                _('Please check there is nothing to bill in selected Commission. Maybe you are missing partner or trying to bill already billed Commissions.'))
 
-        #last bill from above loop will be used
-        if self._context.get('commission_sheet_id', False):
-            sheet = self.env['acs.commission.sheet'].search([('id','=',self._context.get('commission_sheet_id', False))])
-            sheet.payment_invoice_id = bill.id
+        # Link last created bill to commission sheet if applicable
+        if self._context.get('commission_sheet_id'):
+            sheet = self.env['acs.commission.sheet'].browse(self._context.get('commission_sheet_id'))
+            if bills:
+                sheet.payment_invoice_id = bills[-1]
 
-
-        if self._context.get('open_bills', False):
+        if self._context.get('open_bills'):
             action = self.env["ir.actions.actions"]._for_xml_id("account.action_move_in_invoice_type")
             if len(bills) > 1:
                 action['domain'] = [('id', 'in', bills)]

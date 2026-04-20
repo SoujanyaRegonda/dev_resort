@@ -24,7 +24,7 @@ class MembershipPage(http.Controller):
             'grouped_plans': grouped_plans,
         })
 
-    
+
     @http.route('/membership/<int:membership_id>', type='http', auth="public", website=True)
     def membership_details(self, membership_id, **kw):
         membership = request.env['member.ship'].browse(membership_id)
@@ -32,7 +32,7 @@ class MembershipPage(http.Controller):
         return request.render('membership_module.membership_plans_template', {'membership': membership, 'plannings': plannings})
 
 
-    
+
 
 
     @http.route('/planning_description/<int:planning_id>', type='http', auth="public", website=True)
@@ -64,10 +64,10 @@ class MembershipPage(http.Controller):
         return request.render('membership_module.membership_plans_slot_template', {'repeated_slots': repeated_slots})
 
 
-    
 
 
-    
+
+
 
 
     @http.route('/membership_module/fetch_slot_data', type='json', auth="public", website=True)
@@ -85,11 +85,11 @@ class MembershipPage(http.Controller):
 
 
 
-    
+
     @http.route('/membership_module/add_to_cart', type='json', auth="public", website=True)
     def add_to_cart(self, **post):
         product_lines = post.get('product_lines', [])
-    
+
         if product_lines:
             # Add each product from the fetched slot data to the cart
             order = request.website.sale_get_order(force_create=True)
@@ -102,15 +102,15 @@ class MembershipPage(http.Controller):
             # Return some response if needed
             return {'status': 'success'}
         else:
-            return {'status': 'error', 'message': 'No product lines provided'}  
+            return {'status': 'error', 'message': 'No product lines provided'}
 
 
 
 
 
 
-    
-    
+
+
 
     # @http.route('/custom/buy_plan', type='json', auth='public', website=True)
     # def custom_buy_plan(self, planning_id, plan_name, membership_id):
@@ -146,18 +146,18 @@ class MembershipPage(http.Controller):
 
     #             # order.write({})
 
-    #             return {"success": True} 
+    #             return {"success": True}
     #         else:
     #             return {"success": False, "message": "No products found for the selected plan."}
     #     except Exception as e:
     #         return {"success": False, "message": str(e)}
-     
 
 
-    
 
 
-   
+
+
+
     @http.route('/your_custom_route/create_sale_order', type='json', auth='user')
     def create_sale_order(self, **post):
         try:
@@ -176,17 +176,17 @@ class MembershipPage(http.Controller):
             sale_order = request.env['sale.order'].create({
                 'partner_id': request.env.user.partner_id.id,
                 'date_order': fields.Datetime.now(),
-                
+
             })
 
             sale_order_lines = []
             for product in product_data:
-                
+
                 line_data = {
                     'order_id': sale_order.id,
                     'product_id': product['product_id'],
                     'product_uom_qty': product['quantity'],
-                    
+
                 }
                 sale_order_lines.append(line_data)
 
@@ -199,7 +199,7 @@ class MembershipPage(http.Controller):
             print('Error:', str(e))
             return {'success': False, 'error': str(e)}
 
-    
+
     @http.route('/your_custom_route/get_sale_order_info', type='json', auth='user')
     def get_sale_order_info(self, sale_order_id, **kwargs):
         try:
@@ -243,4 +243,3 @@ class WebsiteSaleExtended(WebsiteSale):
 
         except Exception as e:
             return {"success": False, "message": str(e)}
-     

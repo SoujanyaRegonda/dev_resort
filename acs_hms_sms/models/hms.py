@@ -5,8 +5,7 @@ from odoo.tools import format_datetime
 from odoo.exceptions import UserError
 
 
-class HmsAppointment(models.Model):
-    _name = 'hms.appointment'
+class AcsSmsAppointment(models.Model):
     _inherit = ['hms.appointment','acs.sms.mixin']
 
     @api.model

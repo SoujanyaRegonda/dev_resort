@@ -8,8 +8,6 @@ class DailyHarvestController(http.Controller):
     def submit_harvest(self, **Kw):
         print("LLLLLLLLLLLLLLL",Kw)
         new_request = request.env['crop.request.line'].sudo().create(Kw)
-        
 
-        return request.render("graph.successful_daily_harvest_record_template", {})  
 
-            
+        return request.render("graph.successful_daily_harvest_record_template", {})

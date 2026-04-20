@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of BrowseInfo. See LICENSE file for full copyright and licensing details.
 
 from odoo import models, fields, api, tools,http
@@ -46,7 +45,7 @@ class Irhttp(models.AbstractModel):
             if session_expired:
                 if session.db and session.uid:
                     session.logout(keep_db=True)
-                    
+
                 session_terminated = True
 
             if "/browseinfo/req/checked" not in locals():
@@ -60,14 +59,3 @@ class Irhttp(models.AbstractModel):
         return res
 
 # vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4:
-
-    
-
-
-
-
-
-    
-
-
-        

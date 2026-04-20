@@ -20,7 +20,6 @@ class InternalTransactions(models.Model):
     journal_id = fields.Many2one(
         'account.journal',
         string="Journal",
-        readonly=1,
         default=lambda self: self._default_journal_id()
     )
     is_complete_trans = fields.Boolean(string='Complete Transaction', default=False)
@@ -217,7 +216,7 @@ class InternalTransactions(models.Model):
             'type': 'ir.actions.act_window',
             'res_model': 'account.move',
             'domain': [('internal_trans_id', '=', self.id)],
-            'view_mode': 'tree,form',
+            'view_mode': 'list,form',
             'target': 'current',
         }
 

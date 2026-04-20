@@ -1,7 +1,7 @@
 /*body {
-    margin: 0; 
-    padding: 0; 
-    background-color: green; 
+    margin: 0;
+    padding: 0;
+    background-color: green;
 }*/
 
 
@@ -34,7 +34,7 @@
         flex-direction: column;
         align-items: flex-start;
         justify-content: flex-start;
-        
+
         margin:0px;
         height: 100vh;
         width:100vw;
@@ -82,7 +82,7 @@
 .land-layout{
     padding-bottom:60px;
     font-size: 45px;
-    
+
     color:white;
     font-weight: bold;
 }
@@ -109,7 +109,7 @@
 
 #g-c {
     background-image: linear-gradient(to right, red 1px, transparent 1px), linear-gradient(to bottom, red 1px, transparent 1px);
-    
+
     background-size: 16px 8px;
     margin-left:500px;
     margin-right:480px;
@@ -120,7 +120,7 @@
 
 #g-d {
     background-image: linear-gradient(to right, red 1px, transparent 1px), linear-gradient(to bottom, red 1px, transparent 1px);
-    
+
     background-size: 16px 8px;
     background-position: 5px 0, 0 5px;
     margin-left:50px;
@@ -140,8 +140,8 @@
             margin-left:150px;
             margin-right:20px;
             font-size:20px;
-               
-            
+
+
         }
 
     #g-b  {
@@ -154,7 +154,7 @@
         width:175px;
         margin-top:-13px;
         font-size:20px;
-            
+
     }
 
     #g-c {
@@ -166,12 +166,12 @@
         width:125px;
         margin-top:-18px;
         font-size:20px;
-            
+
         }
 
     #g-d {
         background-image: linear-gradient(to right, red 1px, transparent 1px), linear-gradient(to bottom, red 1px, transparent 1px);
-        
+
         background-size: 8px 4px;
         margin-left:0px;
         margin-right:240px;
@@ -253,7 +253,7 @@
     color:black;
     font-weight: bold;
     font-size: 22px;
-    
+
 
 }
 .heading-stock-location{
@@ -262,14 +262,14 @@
     font-weight: bold;
     margin-bottom:20px;
     font-size: 40px;
-	
+
     font-weight: bold;
 }
 .location-name{
 	color:#a30389;
     font-weight: bold;
     font-size: 20px;
-    
+
     text-decoration: underline;
 
 }
@@ -277,7 +277,7 @@
     color:#a30389;
     font-weight: bold;
     font-size: 22px;
-    
+
 }
 
 
@@ -287,14 +287,14 @@
 
 /* Style for the container */
 .zone-btn-container {
-    
+
     display:flex;
     flex-direction: row;
     justify-content: center;
-    
+
 }
 /*.add-menure-pest-btn{
-    
+
     display:flex;
     flex-direction:column;
     justify-content: center;
@@ -320,16 +320,16 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    
+
 }
 
 /* Style for the title */
 .stock-head {
     font-size:35px;
     margin-bottom: 20px;
-    color:blue; 
+    color:blue;
     font-weight:bold;
-     
+
 
 }
 
@@ -348,7 +348,7 @@
 /*    min-width:600px;*/
     border-radius: 20px;
     border:solid 3px #a30389;
-   
+
 }
 
 /* Style for each zone box */
@@ -368,7 +368,7 @@
     background-color: white;
 
 
- 
+
 }
 .zone-list{
     display: flex;
@@ -392,7 +392,7 @@
     margin:6px;
     font-weight: bold;
     font-size: 22px;
-    
+
 }
 
 .filter-option-container{
@@ -420,7 +420,7 @@
     align-items: center;
     margin-top:50px;
     margin:50px;
-    
+
 }
 .full-form{
     display:flex;
@@ -462,7 +462,7 @@
     height:100px;
     width:200px;
     margin-left:18px;
-    
+
 }
 .submit-menure-btn{
     background-color: #013a20;
@@ -474,14 +474,14 @@
     text-align: center;
     font-size: 22px;
     font-weight: bold;
-    
+
     margin-bottom: 20px;
 }
 .successful-msg{
     color:green;
     font-size: 16px;
-    
-    
+
+
     display:flex;
     flex-direction: row;
     justify-content: center;
@@ -493,7 +493,7 @@
 .full-container{
     display:flex;
     flex-direction:row;
-    
+
     justify-content: center;
 }
 
@@ -536,16 +536,16 @@
     align-items: center;*/
 
     border: 1px solid #ccc;
-    background-color: black; 
-    border-radius: 5px; 
-    padding: 5px; 
+    background-color: black;
+    border-radius: 5px;
+    padding: 5px;
     color:black;
-    margin-right: 5px; 
+    margin-right: 5px;
     height: 350px;
     margin: 2px;
-    min-width: 180px; 
-    
-   
+    min-width: 180px;
+
+
 }
 .no-beds-container{
     padding:10px;
@@ -558,7 +558,7 @@
 /*    width:550px;*/
     font-size:25px;
     font-weight: bold;
-    
+
     color:green;
 
 }
@@ -571,12 +571,12 @@
     color: white;
     font-size: 15px;
     font-weight: bold;
-    
+
 }
 
 .breadcrumb-item{
     font-size: 25px;
-    
+
 }
 .side-heading{
     color:#deddbf;
@@ -595,7 +595,7 @@
 }
 
 .add-crop-btn{
-    
+
     font-size:18px;
     font-weight: bold;
     height:60px;
@@ -608,24 +608,24 @@
 
 
 .nav-selction {
-    position: absolute; 
-    top: 0; 
+    position: absolute;
+    top: 0;
     right: 0;
     display:flex;
     flex-direction: row;
     justify-content: end;
-    
-    
+
+
 }
 .beds-info-popup {
     position: absolute;
     background-color:'#194df7';
     border: 1px solid black;
-    
+
     padding: 30px;
     color:white;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    z-index: 9999; 
+    z-index: 9999;
 }
 
 /***************************************************************/
@@ -634,7 +634,7 @@
     color:blue;
     font-size: 22px;
     font-weight: bold;
-    
+
 }
 
 .color-box {
@@ -646,10 +646,10 @@
     vertical-align: middle;
 }
 .msg-content {
- 
+
     position: fixed;
-    top: 50px; 
-    left: 50px; 
+    top: 50px;
+    left: 50px;
 }
 /*************************************************modal*******************/
 
@@ -673,13 +673,13 @@
     display:flex;
     border: 1px solid #888;
     border-radius: 10px;
-    width: 500px; 
+    width: 500px;
 }
 
 /*.my-modal-header {
     border-bottom: none;
-    background-color: #007bff; 
-    color: white; 
+    background-color: #007bff;
+    color: white;
     padding: 10px 15px;
     border-radius: 10px 10px 0 0;
 }*/
@@ -692,36 +692,36 @@
     color:white;
     font-size: 20px;
     font-weight: bold;
-    
+
 }
 
 /*.my-modal-footer {
-    border-top: none; 
+    border-top: none;
     padding: 10px 15px;
     border-radius: 0 0 10px 10px;
 }*/
 
 /* Error Message Styles */
 /*.my-error-message {
-    color: red; 
+    color: red;
     font-weight: bold;
 }*/
 
 /********************************************************old add crop css*************************/
 .my-row {
-    display: flex; 
+    display: flex;
     margin-bottom: 10px;
 }
 .my-col-md-6 {
     flex: 0 0 50%;
 }
 .my-label {
-    margin-right: 1px; 
+    margin-right: 1px;
 }
 .my-input[type="text"] {
-    width: 50%; 
-    padding: 8px; 
-    box-sizing: border-box; 
+    width: 50%;
+    padding: 8px;
+    box-sizing: border-box;
     margin-bottom: 10px;
 }
 .my-col-md-6 label {
@@ -747,7 +747,7 @@
 /* Style for the calendar icon */
 .my-input[type="date"]::-webkit-calendar-picker-indicator {
     /* Add your desired styles here */
-   
+
 
 
 
@@ -764,7 +764,7 @@
         flex-direction: column;
         align-items: flex-start;
         justify-content: flex-start;
-        
+
         margin:0px;
         height: 100vh;
         width:100vw;
@@ -772,7 +772,7 @@
         background-color: deepskyblue;
     }
     .land-layout{
-        
+
         font-size: 25px;
         font-family: Italic;
         color:red;
@@ -799,8 +799,8 @@
         cursor: pointer;
         transform: rotate(35deg);
     }
- 
-   
+
+
     #g-a {
         background-image: linear-gradient(to right, red 1px, transparent 1px), linear-gradient(to bottom, red 1px, transparent 1px);
         background-size: 4px 5px;
@@ -808,8 +808,8 @@
         width:165px;
         margin-left:auto;
         margin-right:20px;
-           
-        
+
+
     }
 
     #g-b  {
@@ -821,7 +821,7 @@
         height:85px;
         width:135px;
         margin-top:-4px;
-            
+
     }
 
     #g-c {
@@ -832,12 +832,12 @@
         height:85px;
         width:85px;
         margin-top:-18px;
-            
+
         }
 
     #g-d {
         background-image: linear-gradient(to right, red 1px, transparent 1px), linear-gradient(to bottom, red 1px, transparent 1px);
-        
+
         background-size: 4px 5px;
         margin-left:0px;
         margin-right:240px;
@@ -845,9 +845,3 @@
         width:125px;
         margin-top:-150px;
     }*/
-
-
-
-
-
-

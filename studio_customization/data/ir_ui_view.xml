@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="studio_customization.bank_payment_receipt_17e41432-1305-4505-8cc6-640465762365" model="ir.ui.view"
             context="{'studio': True}">
@@ -95,15 +95,15 @@
                                             <tr>
                                                 <td>
                                                     <t t-if="o.partner_id.name"/>
-                                                    <t t-esc="o.partner_id.name"/>
+                                                    <t t-out="o.partner_id.name"/>
                                                 </td>
                                                 <td>
                                                     <t t-if="o.ref"/>
-                                                    <t t-esc="o.ref"/>
+                                                    <t t-out="o.ref"/>
                                                 </td>
                                                 <td>
                                                     <t t-if="o.amount"/>
-                                                    <t t-esc="o.amount"/>
+                                                    <t t-out="o.amount"/>
                                                 </td>
                                             </tr>
                                         </tbody>
@@ -112,8 +112,12 @@
                                         <div class="amount-in-box row">
                                             <p class="rupees">Rs.</p>
                                             <p>
-                                              <span><t t-if="o.amount"/></span>
-                                              <span><t t-esc="o.amount"/></span>
+                                                <span>
+                                                    <t t-if="o.amount"/>
+                                                </span>
+                                                <span>
+                                                    <t t-out="o.amount"/>
+                                                </span>
                                             </p>
                                         </div>
                                         <div class="row mt-3">
@@ -135,16 +139,15 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">pragati_custom_module.bank_payment_receipt_report_copy_1</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">bank_payment_receipt_report copy(1) copy(1)</field>
         <field name="priority">16</field>
         <field name="type">qweb</field>
     </record>
+
     <record id="studio_customization.bank_payment_receipt_e252a87f-9758-494f-a40d-20c59b8818bf" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
@@ -238,15 +241,15 @@
                                             <tr>
                                                 <td>
                                                     <t t-if="o.partner_id.name"/>
-                                                    <t t-esc="o.partner_id.name"/>
+                                                    <t t-out="o.partner_id.name"/>
                                                 </td>
                                                 <td>
                                                     <t t-if="o.ref"/>
-                                                    <t t-esc="o.ref"/>
+                                                    <t t-out="o.ref"/>
                                                 </td>
                                                 <td>
                                                     <t t-if="o.amount"/>
-                                                    <t t-esc="o.amount"/>
+                                                    <t t-out="o.amount"/>
                                                 </td>
                                             </tr>
                                         </tbody>
@@ -263,8 +266,12 @@
                                         <div class="amount-in-box row">
                                             <strong class="rupees">Rs.</strong>
                                             <strong>
-                                              <span><t t-if="o.amount"/></span>
-                                              <span><t t-esc="o.amount"/></span>
+                                                <span>
+                                                    <t t-if="o.amount"/>
+                                                </span>
+                                                <span>
+                                                    <t t-out="o.amount"/>
+                                                </span>
                                             </strong>
                                         </div>
                                         <div class="row mt-3">
@@ -289,12 +296,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">pragati_custom_module.bank_payment_receipt_report_copy_1</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">bank_payment_receipt_report copy(1)</field>
         <field name="priority">16</field>
         <field name="type">qweb</field>
@@ -309,21 +314,20 @@
     <!--        </xpath>-->
     <!--      </data>-->
     <!--    </field>-->
-    <!--    <field name="field_parent" eval="False"/>-->
-    <!--    <field name="groups_id" eval="[(6, 0, [])]"/>-->
+    <!--    <field name="groups_id" eval="[(5, 0, 0)]"/>-->
     <!--    <field name="inherit_id" ref="account.view_out_invoice_tree"/>-->
     <!--    <field name="key" eval="False"/>-->
     <!--    <field name="mode">extension</field>-->
     <!--    <field name="model">account.move</field>-->
     <!--&lt;!&ndash;    <field name="name">Odoo Studio: account.out.invoice.tree customization</field>&ndash;&gt;-->
     <!--    <field name="priority">160</field>-->
-    <!--    <field name="type">tree</field>-->
+    <!--    <field name="type">list</field>-->
     <!--  </record>-->
     <!--  <record id="studio_customization.odoo_studio_account__473b5a93-0659-4fb9-bd2a-52eab32d7cb5" model="ir.ui.view" context="{'studio': True}">-->
     <!--    <field name="active" eval="True"/>-->
     <!--    <field name="arch" type="xml">-->
     <!--      <data>-->
-    <!--        <xpath expr="//tree[1]/field[@name='invoice_partner_display_name']" position="after">-->
+    <!--        <xpath expr="//list[1]/field[@name='invoice_partner_display_name']" position="after">-->
     <!--          <field name="account_approval_id" optional="show"/>-->
     <!--        </xpath>-->
     <!--        <xpath expr="//field[@name='amount_total_signed']" position="after">-->
@@ -335,21 +339,20 @@
     <!--        </xpath>-->
     <!--      </data>-->
     <!--    </field>-->
-    <!--    <field name="field_parent" eval="False"/>-->
-    <!--    <field name="groups_id" eval="[(6, 0, [])]"/>-->
+    <!--    <field name="groups_id" eval="[(5, 0, 0)]"/>-->
     <!--    <field name="inherit_id" ref="account.view_in_invoice_bill_tree"/>-->
     <!--    <field name="key" eval="False"/>-->
     <!--    <field name="mode">extension</field>-->
     <!--    <field name="model">account.move</field>-->
     <!--&lt;!&ndash;    <field name="name">Odoo Studio: account.out.invoice.tree customization</field>&ndash;&gt;-->
     <!--    <field name="priority">99</field>-->
-    <!--    <field name="type">tree</field>-->
+    <!--    <field name="type">list</field>-->
     <!--  </record>-->
     <!--  <record id="studio_customization.odoo_studio_account__56b6eade-0847-40fa-a6d9-4f2a97339e78" model="ir.ui.view" context="{'studio': True}">-->
     <!--    <field name="active" eval="True"/>-->
     <!--    <field name="arch" type="xml">-->
     <!--      <data>-->
-    <!--        <xpath expr="//tree[1]/field[@name='company_id']" position="attributes">-->
+    <!--        <xpath expr="//list[1]/field[@name='company_id']" position="attributes">-->
     <!--          <attribute name="invisible"/>-->
     <!--          <attribute name="attrs">{}</attribute>-->
     <!--        </xpath>-->
@@ -358,38 +361,36 @@
     <!--        </xpath>-->
     <!--      </data>-->
     <!--    </field>-->
-    <!--    <field name="field_parent" eval="False"/>-->
-    <!--    <field name="groups_id" eval="[(6, 0, [])]"/>-->
+    <!--    <field name="groups_id" eval="[(5, 0, 0)]"/>-->
     <!--    <field name="inherit_id" ref="account.view_account_list"/>-->
     <!--    <field name="key" eval="False"/>-->
     <!--    <field name="mode">extension</field>-->
     <!--    <field name="model">account.account</field>-->
     <!--    <field name="name">Odoo Studio: account.account.list customization</field>-->
     <!--    <field name="priority">160</field>-->
-    <!--    <field name="type">tree</field>-->
+    <!--    <field name="type">list</field>-->
     <!--  </record>-->
     <!--  <record id="studio_customization.odoo_studio_account__73d75cb0-4940-42a9-9b10-deae12ebc96b" model="ir.ui.view" context="{'studio': True}">-->
     <!--    <field name="active" eval="True"/>-->
     <!--    <field name="arch" type="xml">-->
     <!--      <data>-->
-    <!--        <xpath expr="//tree[1]/field[@name='company_id']" position="attributes">-->
+    <!--        <xpath expr="//list[1]/field[@name='company_id']" position="attributes">-->
     <!--          <attribute name="attrs">{}</attribute>-->
     <!--        </xpath>-->
-    <!--        <xpath expr="//tree[1]/field[@name='company_id'][2]" position="attributes">-->
+    <!--        <xpath expr="//list[1]/field[@name='company_id'][2]" position="attributes">-->
     <!--          <attribute name="attrs">{}</attribute>-->
     <!--          <attribute name="invisible"/>-->
     <!--        </xpath>-->
     <!--      </data>-->
     <!--    </field>-->
-    <!--    <field name="field_parent" eval="False"/>-->
-    <!--    <field name="groups_id" eval="[(6, 0, [])]"/>-->
+    <!--    <field name="groups_id" eval="[(5, 0, 0)]"/>-->
     <!--    <field name="inherit_id" ref="account.view_invoice_tree"/>-->
     <!--    <field name="key" eval="False"/>-->
     <!--    <field name="mode">extension</field>-->
     <!--    <field name="model">account.move</field>-->
     <!--    <field name="name">Odoo Studio: account.invoice.tree customization</field>-->
     <!--    <field name="priority">160</field>-->
-    <!--    <field name="type">tree</field>-->
+    <!--    <field name="type">list</field>-->
     <!--  </record>-->
     <record id="studio_customization.odoo_studio_account__a35e94cc-e79d-463a-a11a-c31b42238802" model="ir.ui.view"
             context="{'studio': True}">
@@ -401,32 +402,31 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="pragati_custom_module.purchase_analysis_view_tree_analysis"/>
         <field name="key" eval="False"/>
         <field name="mode">extension</field>
         <field name="model">account.move.line</field>
         <field name="name">Odoo Studio: account.move.line.tree customization</field>
         <field name="priority">99</field>
-        <field name="type">tree</field>
+        <field name="type">list</field>
     </record>
+
     <record id="studio_customization.odoo_studio_account__c5c0095d-efab-4378-9c78-5feaf6d5534a" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
         <field name="arch" type="xml">
             <data>
                 <xpath expr="//field[@name='amount']" position="attributes">
-                    <attribute name="attrs">{"readonly": [["state","!=","draft"]]}</attribute>
                     <attribute name="required">1</attribute>
+                    <attribute name="readonly">state != 'draft'</attribute>
                 </xpath>
                 <xpath expr="//div[@name='amount_div']" position="after">
-                    <field name="amount_company_currency_signed" attrs="{}" required="1"/>
+                    <field name="amount_company_currency_signed" required="1"/>
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="account.view_account_payment_form"/>
         <field name="key" eval="False"/>
         <field name="mode">extension</field>
@@ -443,22 +443,20 @@
                 <xpath expr="//field[@name='amount_company_currency_signed']" position="replace">
                     <field name="amount" optional="show"/>
                 </xpath>
+
                 <xpath expr="//field[@name='partner_id']" position="after">
-                    <field name="ref" optional="show"/>
-                    <field name="amount_tax" optional="show"/>
+                    <field name="memo" string="Memo" optional="show"/>
+
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
         <field name="inherit_id" ref="account.view_account_supplier_payment_tree"/>
-        <field name="key" eval="False"/>
-        <field name="mode">extension</field>
         <field name="model">account.payment</field>
         <field name="name">Odoo Studio: account.supplier.payment.tree customization</field>
         <field name="priority">99</field>
-        <field name="type">tree</field>
+        <field name="type">list</field>
     </record>
+
     <record id="studio_customization.odoo_studio_account__edcab0fc-8ac2-45a1-99b8-62adc22986f7" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
@@ -471,15 +469,14 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="account.view_move_tree"/>
         <field name="key" eval="False"/>
         <field name="mode">extension</field>
         <field name="model">account.move</field>
         <field name="name">Odoo Studio: account.move.tree customization</field>
         <field name="priority">160</field>
-        <field name="type">tree</field>
+        <field name="type">list</field>
     </record>
     <record id="studio_customization.odoo_studio_address__896c0df1-5ecc-442d-92ef-cd63b6068dd2" model="ir.ui.view"
             context="{'studio': True}">
@@ -487,12 +484,10 @@
         <field name="arch" type="xml">
             <data/>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="web.address_layout"/>
         <field name="key">gen_key.95fe90</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio: address_layout customization</field>
         <field name="priority">99</field>
         <field name="type">qweb</field>
@@ -500,172 +495,47 @@
     <record id="studio_customization.odoo_studio_bank_pay_90ee2928-9e65-4f2a-9e04-bee96c08824d" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
-        <field name="arch" type="xml">
-            <data>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[2]" position="attributes">
-                    <attribute name="class" separator=" " add="col-2" remove="col-4"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[2]" position="attributes">
-                    <attribute name="class" separator=" " add="col-3" remove="col-2"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[1]" position="attributes">
-                    <attribute name="class" separator=" " add="col-3" remove="col-4"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[3]" position="attributes">
-                    <attribute name="class" separator=" " add="col-3" remove="col-4"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[3]" position="attributes">
-                    <attribute name="class" separator=" " add="col-2" remove="col-3"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[3]" position="attributes">
-                    <attribute name="class" separator=" " add="col-3" remove="col-2"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[3]" position="attributes">
-                    <attribute name="class" separator=" " add="small"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[2]" position="attributes">
-                    <attribute name="class" separator=" " add="small"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[1]" position="attributes">
-                    <attribute name="class" separator=" " add="small"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[1]" position="attributes">
-                    <attribute name="class" separator=" " add="o_bold"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[2]" position="attributes">
-                    <attribute name="class" separator=" " add="o_bold"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[2]" position="attributes">
-                    <attribute name="class" separator=" " add="col-2" remove="col-3"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[3]" position="attributes">
-                    <attribute name="class" separator=" " add="col-2" remove="col-3"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[3]" position="attributes">
-                    <attribute name="class" separator=" " add="o_bold"/>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]" position="attributes">
-                    <attribute name="class">row mt-4</attribute>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div[2]" position="attributes">
-                    <attribute name="class" separator=" " add="col-3" remove="col-2"/>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]" position="attributes">
-                    <attribute name="class">row mt-5</attribute>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]" position="attributes">
-                    <attribute name="class">row mt-6</attribute>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]" position="attributes">
-                    <attribute name="class">row mt-5</attribute>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]" position="attributes">
-                    <attribute name="class" separator=" " add="text-end"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]" position="attributes">
-                    <attribute name="class" separator=" " remove="text-end"/>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]" position="attributes">
-                    <attribute name="class">row mt-4</attribute>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]" position="attributes">
-                    <attribute name="class">row mt-5</attribute>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]" position="attributes">
-                    <attribute name="class">row mt-4</attribute>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]" position="attributes">
-                    <attribute name="class">row mt-5</attribute>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]" position="attributes">
-                    <attribute name="class">row mt-6</attribute>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]" position="attributes">
-                    <attribute name="class">row mt-4</attribute>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]" position="attributes">
-                    <attribute name="class">row mt-5</attribute>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]/div[1]" position="replace"/>
-                <xpath expr="/t[1]/t[1]/t[1]/t[1]/div[1]/div[1]/div[3]/div[2]/div[1]" position="replace"/>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/strong" position="after">
-                    <span>New Text Block</span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span" position="after">
-                    <span>New Text Block</span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span[2]" position="after">
-                    <span>New Text Block</span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span[2]" position="replace">
-                    <span>New Text Block</span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/strong" position="replace">
-                    <strong>Authorized By:</strong>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div" position="attributes">
-                    <attribute name="class" separator=" " add="col-5" remove="col-2"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div" position="attributes">
-                    <attribute name="class" separator=" " add="col-12" remove="col-5"/>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span[1]" position="replace">
-                    <span>New Text Block</span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/strong" position="replace">
-                    <strong>Authorized By:          </strong>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/strong" position="replace">
-                    <strong>Authorized By:               </strong>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span[1]" position="replace">
-                    <span>New Text Block                    </span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span[2]" position="replace">
-                    <span>New Text Block                     </span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/strong" position="replace">
-                    <strong>Authorized By:                        </strong>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span[1]" position="replace">
-                    <span>New Text Block                                </span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span[2]" position="replace">
-                    <span>New Text Block                             </span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/strong" position="replace">
-                    <strong>Prepared By:                        </strong>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span[1]" position="replace">
-                    <span>New Text Block                                </span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/strong" position="replace">
-                    <strong>Prepared By:                           </strong>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span[1]" position="replace">
-                    <span>Checked By :                                </span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span[2]" position="replace">
-                    <span>Authorized By :                             </span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/span[3]" position="replace">
-                    <span>Received By :</span>
-                </xpath>
-                <xpath expr="/t/t/t/t/div/div/div[3]/div[2]/div/strong" position="replace">
-                    <strong>Prepared By:                              </strong>
-                </xpath>
-            </data>
-        </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="studio_customization.bank_payment_receipt_17e41432-1305-4505-8cc6-640465762365"/>
         <field name="key">gen_key.8d07ef</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio: bank_payment_receipt_report copy(1) copy(1) customization</field>
         <field name="priority">99</field>
         <field name="type">qweb</field>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//div[hasclass('bottom-section')]/div[hasclass('mt-3')]" position="replace">
+                    <div class="row mt-5">
+                        <div class="col-3 small fw-bold">
+                            <strong>Prepared By:</strong>
+                            <br/>
+                            <br/>
+                            <br/>
+                        </div>
+                        <div class="col-3 small fw-bold">
+                            <strong>Checked By:</strong>
+                            <br/>
+                            <br/>
+                            <br/>
+                        </div>
+                        <div class="col-3 small fw-bold">
+                            <strong>Authorized By:</strong>
+                            <br/>
+                            <br/>
+                            <br/>
+                        </div>
+                        <div class="col-3 small fw-bold">
+                            <strong>Received By:</strong>
+                            <br/>
+                            <br/>
+                            <br/>
+                        </div>
+                    </div>
+                </xpath>
+            </data>
+        </field>
     </record>
+
     <record id="studio_customization.odoo_studio_bank_pay_e7b80d55-506d-4dd5-bf0b-3414fa355e68" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
@@ -689,12 +559,10 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="pragati_custom_module.bank_payment_receipt_report"/>
         <field name="key">gen_key.3f36d2</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio: bank_payment_receipt_report customization</field>
         <field name="priority">99</field>
         <field name="type">qweb</field>
@@ -715,12 +583,10 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="studio_customization.bank_payment_receipt_e252a87f-9758-494f-a40d-20c59b8818bf"/>
         <field name="key">gen_key.aebb51</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio: bank_payment_receipt_report copy(1) customization</field>
         <field name="priority">99</field>
         <field name="type">qweb</field>
@@ -730,85 +596,63 @@
         <field name="active" eval="True"/>
         <field name="arch" type="xml">
             <data>
-                <xpath expr="/t/t[1]/tr/td[1]/strong" position="before">
-                    <span>New Text Block</span>
-                </xpath>
-                <xpath expr="/t/t[1]/tr/td[1]/span" position="replace">
-                    <span>
-                        <br/>
-                    </span>
-                </xpath>
-                <xpath expr="/t[1]/t[1]/tr[1]/td[1]/span[1]" position="replace"/>
-                <xpath expr="/t/tr/td[1]/strong" position="replace">
+                <xpath expr="//tr[hasclass('o_total')]/td[1]/strong" position="replace">
                     <strong>Grand Total</strong>
                 </xpath>
-                <xpath expr="/t/t[1]/tr/td[1]/strong" position="before">
-                    <span>New Text Block</span>
+
+                <xpath expr="//tr[hasclass('o_total')]" position="before">
+                    <tr>
+                        <td colspan="2">
+                            <span>New Text Block</span>
+                        </td>
+                    </tr>
                 </xpath>
-                <xpath expr="/t[1]/t[1]/tr[1]/td[1]/strong[1]" position="replace"/>
-                <xpath expr="/t/t[1]/tr/td[1]" position="replace">
-                    <td>
-                        <br/>
-                    </td>
-                </xpath>
-                <xpath expr="/t/t[1]/tr/td[1]" position="replace">
-                    <td>Total Amount</td>
-                </xpath>
-                <xpath expr="/t/t[1]/tr/td[1]" position="replace">
-                    <td>
-                        <strong>Total Amount</strong>
-                    </td>
-                </xpath>
-                <xpath expr="/t/t[1]/tr/td[1]" position="replace">
-                    <td>
-                        <strong>Total Amount</strong>
-                    </td>
+
+                <xpath expr="//tr[hasclass('o_subtotal')]/td[1]/span" position="replace">
+                    <span t-out="subtotal['name']">Total Amount</span>
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
         <field name="inherit_id" ref="account.document_tax_totals"/>
-        <field name="key">gen_key.b7f75d</field>
         <field name="mode">extension</field>
         <field name="model" eval="False"/>
         <field name="name">Odoo Studio: document_tax_totals customization</field>
         <field name="priority">99</field>
         <field name="type">qweb</field>
     </record>
+
+
     <record id="studio_customization.odoo_studio_hr_emplo_087b966c-82fb-4320-986f-ae316bf74d66" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
         <field name="arch" type="xml">
             <data>
-                <xpath expr="//tree[1]/header[1]" position="after">
+                <xpath expr="//list[1]/header[1]" position="after">
                     <field name="user_id" optional="show"/>
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="hr.view_employee_tree"/>
         <field name="key" eval="False"/>
         <field name="mode">extension</field>
         <field name="model">hr.employee</field>
         <field name="name">Odoo Studio: hr.employee.tree customization</field>
         <field name="priority">99</field>
-        <field name="type">tree</field>
+        <field name="type">list</field>
     </record>
+
     <record id="studio_customization.odoo_studio_internal_ec62d417-f9a4-4962-b72c-6347e2e939ab" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
         <field name="arch" type="xml">
             <data>
                 <xpath expr="//field[@name='journal_id']" position="attributes">
-                    <attribute name="attrs">{}</attribute>
-                    <attribute name="required">1</attribute>
+                    <attribute name="required">True</attribute>
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="gft_inter_account.internal_transaction_form"/>
         <field name="key" eval="False"/>
         <field name="mode">extension</field>
@@ -817,15 +661,16 @@
         <field name="priority">99</field>
         <field name="type">form</field>
     </record>
+
     <record id="studio_customization.odoo_studio_internal_eceb18e3-d8d0-43bf-8319-98c8e0f81cf7" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
         <field name="arch" type="xml">
             <data>
-                <xpath expr="//tree[1]/field[@name='name']" position="before">
+                <xpath expr="//list[1]/field[@name='name']" position="before">
                     <xpath expr="//field[@name='date']" position="move"/>
                 </xpath>
-                <xpath expr="//tree[1]/field[@name='name']" position="after">
+                <xpath expr="//list[1]/field[@name='name']" position="after">
                     <field name="journal_id" optional="show"/>
                 </xpath>
                 <xpath expr="//field[@name='boole']" position="after">
@@ -835,15 +680,14 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="gft_inter_account.internal_transaction_tree"/>
         <field name="key" eval="False"/>
         <field name="mode">extension</field>
         <field name="model">internal.transaction</field>
         <field name="name">Odoo Studio: internal.transaction.list customization</field>
         <field name="priority">99</field>
-        <field name="type">tree</field>
+        <field name="type">list</field>
     </record>
     <record id="studio_customization.odoo_studio_ir_seque_13f55b98-0522-4be7-850f-aba6f652e20d" model="ir.ui.view"
             context="{'studio': True}">
@@ -858,15 +702,14 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="base.sequence_view_tree"/>
         <field name="key" eval="False"/>
         <field name="mode">extension</field>
         <field name="model">ir.sequence</field>
         <field name="name">Odoo Studio: ir.sequence tree customization</field>
         <field name="priority">99</field>
-        <field name="type">tree</field>
+        <field name="type">list</field>
     </record>
     <record id="studio_customization.odoo_studio_l10n_in__e22e086d-87d0-412e-a735-5bceb0ba81ed" model="ir.ui.view"
             context="{'studio': True}">
@@ -874,12 +717,10 @@
         <field name="arch" type="xml">
             <data/>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="l10n_in.l10n_in_report_invoice_document_inherit"/>
         <field name="key">gen_key.d94af1</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio: l10n_in_report_invoice_document_inherit customization</field>
         <field name="priority">160</field>
         <field name="type">qweb</field>
@@ -889,7 +730,7 @@
         <field name="active" eval="True"/>
         <field name="arch" type="xml">
             <data>
-                <xpath expr="//tree[1]/field[@name='name']" position="after">
+                <xpath expr="//list[1]/field[@name='name']" position="after">
                     <field name="date" optional="show"/>
                     <field name="source_acc" optional="show"/>
                     <field name="create_uid" optional="show"/>
@@ -897,25 +738,24 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="gft_inter_account.ledger_payment_bill_wise_adjustment_tree"/>
         <field name="key" eval="False"/>
         <field name="mode">extension</field>
         <field name="model">ledger.payment.bill.wise.adjustments</field>
         <field name="name">Odoo Studio: ledger.payment.list customization</field>
         <field name="priority">99</field>
-        <field name="type">tree</field>
+        <field name="type">list</field>
     </record>
     <record id="studio_customization.odoo_studio_ledger_p_1a81054d-735e-444b-ad07-f1858a9a652d" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
         <field name="arch" type="xml">
             <data>
-                <xpath expr="//tree[1]/field[@name='name']" position="before">
+                <xpath expr="//list[1]/field[@name='name']" position="before">
                     <field name="date" optional="show"/>
                 </xpath>
-                <xpath expr="//tree[1]/field[@name='name']" position="after">
+                <xpath expr="//list[1]/field[@name='name']" position="after">
                     <field name="dest_acc" optional="show"/>
                     <field name="source_acc" optional="show"/>
                     <field name="create_uid" optional="show"/>
@@ -926,21 +766,20 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="gft_inter_account.ledger_payment_transaction_tree"/>
         <field name="key" eval="False"/>
         <field name="mode">extension</field>
         <field name="model">ledger.payment</field>
         <field name="name">Odoo Studio: ledger.payment.list customization</field>
         <field name="priority">99</field>
-        <field name="type">tree</field>
+        <field name="type">list</field>
     </record>
     <!--  <record id="studio_customization.odoo_studio_pos_orde_ac877abd-885d-4ed5-915d-831142318122" model="ir.ui.view" context="{'studio': True}">-->
     <!--    <field name="active" eval="True"/>-->
     <!--    <field name="arch" type="xml">-->
     <!--      <data>-->
-    <!--        <xpath expr="//tree[1]/field[@name='name']" position="after">-->
+    <!--        <xpath expr="//list[1]/field[@name='name']" position="after">-->
     <!--          <field name="display_name" optional="show"/>-->
     <!--          <field name="lines" optional="show"/>-->
     <!--        </xpath>-->
@@ -953,15 +792,14 @@
     <!--        </xpath>-->
     <!--      </data>-->
     <!--    </field>-->
-    <!--    <field name="field_parent" eval="False"/>-->
-    <!--    <field name="groups_id" eval="[(6, 0, [])]"/>-->
+    <!--    <field name="groups_id" eval="[(5, 0, 0)]"/>-->
     <!--    <field name="inherit_id" ref="point_of_sale.view_pos_order_tree"/>-->
     <!--    <field name="key" eval="False"/>-->
     <!--    <field name="mode">extension</field>-->
     <!--    <field name="model">pos.order</field>-->
     <!--    <field name="name">Odoo Studio: pos.order.tree customization</field>-->
     <!--    <field name="priority">10000</field>-->
-    <!--    <field name="type">tree</field>-->
+    <!--    <field name="type">list</field>-->
     <!--  </record>-->
     <record id="studio_customization.odoo_studio_pos_paym_7b173c79-f697-4d1b-a47d-3bf6d321a6a2" model="ir.ui.view"
             context="{'studio': True}">
@@ -974,217 +812,216 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="point_of_sale.view_pos_payment_tree"/>
         <field name="key" eval="False"/>
         <field name="mode">extension</field>
         <field name="model">pos.payment</field>
         <field name="name">Odoo Studio: pos.payment.tree customization</field>
         <field name="priority">99</field>
-        <field name="type">tree</field>
+        <field name="type">list</field>
     </record>
+
     <record id="studio_customization.odoo_studio_product__b9301128-c15e-4922-a692-c846cd34cf1c" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
         <field name="arch" type="xml">
             <data>
                 <xpath expr="//field[@name='uom_id']" position="after">
-                    <field name="__last_update" optional="show"/>
+                    <field name="write_date" optional="show" string="Last Update"/>
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="product.product_template_tree_view"/>
         <field name="key" eval="False"/>
         <field name="mode">extension</field>
         <field name="model">product.template</field>
         <field name="name">Odoo Studio: product.template.product.tree customization</field>
         <field name="priority">160</field>
-        <field name="type">tree</field>
+        <field name="type">list</field>
     </record>
-<!--    <record id="studio_customization.studio_customization_611d4dec-89a5-474e-88a9-6855f0da943f" model="ir.ui.view"-->
-<!--            context="{'studio': True}">-->
-<!--        <field name="active" eval="True"/>-->
-<!--        <field name="arch" type="xml">-->
-<!--            <t t-name="studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document_copy_5">-->
-<!--                <t t-call="web.external_layout">-->
-<!--                    <div class="page">-->
-<!--                        <div class="row">-->
-<!--                            <div class="col text-center h1">-->
-<!--                                <span>Journal Entry</span>-->
-<!--                            </div>-->
-<!--                        </div>-->
-<!--                        <div class="row">-->
-<!--                            <div class="col">-->
-<!--                                <span t-field="doc.name" class="h2"/>-->
-<!--                            </div>-->
-<!--                        </div>-->
-<!--                        <div class="row">-->
-<!--                            <div class="col-3">-->
-<!--                                <span>-->
-<!--                                    <br/>-->
-<!--                                </span>-->
-<!--                                <span/>-->
-<!--                            </div>-->
-<!--                            <div class="col-3"/>-->
-<!--                            <div class="col-3"/>-->
-<!--                            <div class="col-3"/>-->
-<!--                        </div>-->
-<!--                        <table class="table o_report_block_table table-bordered">-->
-<!--                            <thead>-->
-<!--                                <tr>-->
-<!--                                    <th>-->
-<!--                                        <span>Journal Name</span>-->
-<!--                                    </th>-->
-<!--                                    <th>-->
-<!--                                        <span>Display Name</span>-->
-<!--                                    </th>-->
-<!--                                    <th>-->
-<!--                                        <span>Date</span>-->
-<!--                                    </th>-->
-<!--                                    <th>-->
-<!--                                        <br/>-->
-<!--                                    </th>-->
-<!--                                    <th>-->
-<!--                                        <span>Debit</span>-->
-<!--                                    </th>-->
-<!--                                    <th>-->
-<!--                                        <span>Credit</span>-->
-<!--                                    </th>-->
-<!--                                    <th>-->
-<!--                                        <br/>-->
-<!--                                        <br/>-->
-<!--                                    </th>-->
-<!--                                </tr>-->
-<!--                            </thead>-->
-<!--                            <tbody>-->
-<!--                                <tr t-foreach="doc.line_ids" t-as="table_line">-->
-<!--                                    <td>-->
-<!--                                        <span t-field="table_line.account_id.name"/>-->
-<!--                                    </td>-->
-<!--                                    <td>-->
-<!--                                        <span t-field="table_line.display_name"/>-->
-<!--                                    </td>-->
-<!--                                    <td>-->
-<!--                                        <span t-field="table_line.date"/>-->
-<!--                                    </td>-->
-<!--                                    <td>-->
-<!--                                        <span/>-->
-<!--                                    </td>-->
-<!--                                    <td>-->
-<!--                                        <span t-field="table_line.debit"/>-->
-<!--                                    </td>-->
-<!--                                    <td>-->
-<!--                                        <span t-field="table_line.credit"/>-->
-<!--                                    </td>-->
-<!--                                    <td>-->
-<!--                                        <span/>-->
-<!--                                    </td>-->
-<!--                                </tr>-->
-<!--                            </tbody>-->
-<!--                        </table>-->
-<!--                    </div>-->
-<!--                </t>-->
-<!--            </t>-->
-<!--        </field>-->
-<!--        <field name="field_parent" eval="False"/>-->
-<!--        <field name="groups_id" eval="[(6, 0, [])]"/>-->
-<!--        <field name="inherit_id" eval="False"/>-->
-<!--        <field name="key">-->
-<!--            studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document_copy_5-->
-<!--        </field>-->
-<!--        <field name="mode">primary</field>-->
-<!--        <field name="model" eval="False"/>-->
-<!--        <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document-->
-<!--            copy(5)-->
-<!--        </field>-->
-<!--        <field name="priority">16</field>-->
-<!--        <field name="type">qweb</field>-->
-<!--    </record>-->
-<!--    <record id="studio_customization.odoo_studio_studio_c_04b4b6c1-7d6a-4c53-9732-de196d7b48aa" model="ir.ui.view"-->
-<!--            context="{'studio': True}">-->
-<!--        <field name="active" eval="True"/>-->
-<!--        <field name="arch" type="xml">-->
-<!--            <data>-->
-<!--                <xpath expr="/t/t/div/div[1]/div/span" position="replace">-->
-<!--                    <span>Contra Entry</span>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[1]" position="after">-->
-<!--                    <div class="row">-->
-<!--                        <div class="col-3">-->
-<!--                            <span>-->
-<!--                                <strong>Reference:</strong>-->
-<!--                                <br/>-->
-<!--                            </span>-->
-<!--                            <span t-field="doc.ref"/>-->
-<!--                        </div>-->
-<!--                        <div class="col-3"/>-->
-<!--                        <div class="col-3"/>-->
-<!--                        <div class="col-3"/>-->
-<!--                    </div>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[3]/div/span" position="attributes">-->
-<!--                    <attribute name="class" separator=" " add="h5" remove="h2"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[2]/div[1]/span[1]/strong" position="replace">-->
-<!--                    <strong>DOC No.:</strong>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[3]/div/span" position="attributes">-->
-<!--                    <attribute name="class" separator=" " add="h2" remove="h5"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[3]/div/span" position="attributes">-->
-<!--                    <attribute name="class" separator=" " add="h5" remove="h2"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[2]/div[1]" position="attributes">-->
-<!--                    <attribute name="class" separator=" " add="h2"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[2]/div[1]/span[1]/strong" position="attributes">-->
-<!--                    <attribute name="style" separator=";" add="width:200px"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[2]/div[1]/span[1]/strong" position="attributes">-->
-<!--                    <attribute name="style" separator=";" add="width:900px" remove="width:200px"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[2]/div[1]/span[1]/strong" position="attributes">-->
-<!--                    <attribute name="style" separator=";" remove="width:900px"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[2]/div[1]" position="attributes">-->
-<!--                    <attribute name="class" separator=" " add="h3" remove="h2"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[3]/div/span" position="attributes">-->
-<!--                    <attribute name="class" separator=" " add="h6" remove="h5"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[2]/div[1]" position="attributes">-->
-<!--                    <attribute name="class" separator=" " add="h4" remove="h3"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[2]/div[1]/span[1]/strong" position="replace">-->
-<!--                    <strong>Doc No.:</strong>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/div[2]/div[1]" position="attributes">-->
-<!--                    <attribute name="class" separator=" " add="h5" remove="h4"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/table/tbody/tr/td[6]" position="attributes">-->
-<!--                    <attribute name="class" separator=" " add="text-end"/>-->
-<!--                </xpath>-->
-<!--                <xpath expr="/t/t/div/table/tbody/tr/td[5]" position="attributes">-->
-<!--                    <attribute name="class" separator=" " add="text-end"/>-->
-<!--                </xpath>-->
-<!--            </data>-->
-<!--        </field>-->
-<!--        <field name="field_parent" eval="False"/>-->
-<!--        <field name="groups_id" eval="[(6, 0, [])]"/>-->
-<!--        <field name="inherit_id" ref="studio_customization.studio_customization_611d4dec-89a5-474e-88a9-6855f0da943f"/>-->
-<!--        <field name="key">gen_key.fa6d63</field>-->
-<!--        <field name="mode">extension</field>-->
-<!--        <field name="model" eval="False"/>-->
-<!--        <field name="name">Odoo Studio:-->
-<!--            studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document copy(5)-->
-<!--            customization-->
-<!--        </field>-->
-<!--        <field name="priority">99</field>-->
-<!--        <field name="type">qweb</field>-->
-<!--    </record>-->
+
+
+    <!--    <record id="studio_customization.studio_customization_611d4dec-89a5-474e-88a9-6855f0da943f" model="ir.ui.view"-->
+    <!--            context="{'studio': True}">-->
+    <!--        <field name="active" eval="True"/>-->
+    <!--        <field name="arch" type="xml">-->
+    <!--            <t t-name="studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document_copy_5">-->
+    <!--                <t t-call="web.external_layout">-->
+    <!--                    <div class="page">-->
+    <!--                        <div class="row">-->
+    <!--                            <div class="col text-center h1">-->
+    <!--                                <span>Journal Entry</span>-->
+    <!--                            </div>-->
+    <!--                        </div>-->
+    <!--                        <div class="row">-->
+    <!--                            <div class="col">-->
+    <!--                                <span t-field="doc.name" class="h2"/>-->
+    <!--                            </div>-->
+    <!--                        </div>-->
+    <!--                        <div class="row">-->
+    <!--                            <div class="col-3">-->
+    <!--                                <span>-->
+    <!--                                    <br/>-->
+    <!--                                </span>-->
+    <!--                                <span/>-->
+    <!--                            </div>-->
+    <!--                            <div class="col-3"/>-->
+    <!--                            <div class="col-3"/>-->
+    <!--                            <div class="col-3"/>-->
+    <!--                        </div>-->
+    <!--                        <table class="table o_report_block_table table-bordered">-->
+    <!--                            <thead>-->
+    <!--                                <tr>-->
+    <!--                                    <th>-->
+    <!--                                        <span>Journal Name</span>-->
+    <!--                                    </th>-->
+    <!--                                    <th>-->
+    <!--                                        <span>Display Name</span>-->
+    <!--                                    </th>-->
+    <!--                                    <th>-->
+    <!--                                        <span>Date</span>-->
+    <!--                                    </th>-->
+    <!--                                    <th>-->
+    <!--                                        <br/>-->
+    <!--                                    </th>-->
+    <!--                                    <th>-->
+    <!--                                        <span>Debit</span>-->
+    <!--                                    </th>-->
+    <!--                                    <th>-->
+    <!--                                        <span>Credit</span>-->
+    <!--                                    </th>-->
+    <!--                                    <th>-->
+    <!--                                        <br/>-->
+    <!--                                        <br/>-->
+    <!--                                    </th>-->
+    <!--                                </tr>-->
+    <!--                            </thead>-->
+    <!--                            <tbody>-->
+    <!--                                <tr t-foreach="doc.line_ids" t-as="table_line">-->
+    <!--                                    <td>-->
+    <!--                                        <span t-field="table_line.account_id.name"/>-->
+    <!--                                    </td>-->
+    <!--                                    <td>-->
+    <!--                                        <span t-field="table_line.display_name"/>-->
+    <!--                                    </td>-->
+    <!--                                    <td>-->
+    <!--                                        <span t-field="table_line.date"/>-->
+    <!--                                    </td>-->
+    <!--                                    <td>-->
+    <!--                                        <span/>-->
+    <!--                                    </td>-->
+    <!--                                    <td>-->
+    <!--                                        <span t-field="table_line.debit"/>-->
+    <!--                                    </td>-->
+    <!--                                    <td>-->
+    <!--                                        <span t-field="table_line.credit"/>-->
+    <!--                                    </td>-->
+    <!--                                    <td>-->
+    <!--                                        <span/>-->
+    <!--                                    </td>-->
+    <!--                                </tr>-->
+    <!--                            </tbody>-->
+    <!--                        </table>-->
+    <!--                    </div>-->
+    <!--                </t>-->
+    <!--            </t>-->
+    <!--        </field>-->
+    <!--        <field name="groups_id" eval="[(5, 0, 0)]"/>-->
+    <!--        <field name="inherit_id" eval="False"/>-->
+    <!--        <field name="key">-->
+    <!--            studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document_copy_5-->
+    <!--        </field>-->
+    <!--        <field name="mode">primary</field>-->
+    <!--        <field name="model" eval="False"/>-->
+    <!--        <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document-->
+    <!--            copy(5)-->
+    <!--        </field>-->
+    <!--        <field name="priority">16</field>-->
+    <!--        <field name="type">qweb</field>-->
+    <!--    </record>-->
+    <!--    <record id="studio_customization.odoo_studio_studio_c_04b4b6c1-7d6a-4c53-9732-de196d7b48aa" model="ir.ui.view"-->
+    <!--            context="{'studio': True}">-->
+    <!--        <field name="active" eval="True"/>-->
+    <!--        <field name="arch" type="xml">-->
+    <!--            <data>-->
+    <!--                <xpath expr="/t/t/div/div[1]/div/span" position="replace">-->
+    <!--                    <span>Contra Entry</span>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[1]" position="after">-->
+    <!--                    <div class="row">-->
+    <!--                        <div class="col-3">-->
+    <!--                            <span>-->
+    <!--                                <strong>Reference:</strong>-->
+    <!--                                <br/>-->
+    <!--                            </span>-->
+    <!--                            <span t-field="doc.ref"/>-->
+    <!--                        </div>-->
+    <!--                        <div class="col-3"/>-->
+    <!--                        <div class="col-3"/>-->
+    <!--                        <div class="col-3"/>-->
+    <!--                    </div>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[3]/div/span" position="attributes">-->
+    <!--                    <attribute name="class" separator=" " add="h5" remove="h2"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[2]/div[1]/span[1]/strong" position="replace">-->
+    <!--                    <strong>DOC No.:</strong>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[3]/div/span" position="attributes">-->
+    <!--                    <attribute name="class" separator=" " add="h2" remove="h5"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[3]/div/span" position="attributes">-->
+    <!--                    <attribute name="class" separator=" " add="h5" remove="h2"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[2]/div[1]" position="attributes">-->
+    <!--                    <attribute name="class" separator=" " add="h2"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[2]/div[1]/span[1]/strong" position="attributes">-->
+    <!--                    <attribute name="style" separator=";" add="width:200px"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[2]/div[1]/span[1]/strong" position="attributes">-->
+    <!--                    <attribute name="style" separator=";" add="width:900px" remove="width:200px"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[2]/div[1]/span[1]/strong" position="attributes">-->
+    <!--                    <attribute name="style" separator=";" remove="width:900px"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[2]/div[1]" position="attributes">-->
+    <!--                    <attribute name="class" separator=" " add="h3" remove="h2"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[3]/div/span" position="attributes">-->
+    <!--                    <attribute name="class" separator=" " add="h6" remove="h5"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[2]/div[1]" position="attributes">-->
+    <!--                    <attribute name="class" separator=" " add="h4" remove="h3"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[2]/div[1]/span[1]/strong" position="replace">-->
+    <!--                    <strong>Doc No.:</strong>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/div[2]/div[1]" position="attributes">-->
+    <!--                    <attribute name="class" separator=" " add="h5" remove="h4"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/table/tbody/tr/td[6]" position="attributes">-->
+    <!--                    <attribute name="class" separator=" " add="text-end"/>-->
+    <!--                </xpath>-->
+    <!--                <xpath expr="/t/t/div/table/tbody/tr/td[5]" position="attributes">-->
+    <!--                    <attribute name="class" separator=" " add="text-end"/>-->
+    <!--                </xpath>-->
+    <!--            </data>-->
+    <!--        </field>-->
+    <!--        <field name="groups_id" eval="[(5, 0, 0)]"/>-->
+    <!--        <field name="inherit_id" ref="studio_customization.studio_customization_611d4dec-89a5-474e-88a9-6855f0da943f"/>-->
+    <!--        <field name="key">gen_key.fa6d63</field>-->
+    <!--        <field name="mode">extension</field>-->
+    <!--        <field name="model" eval="False"/>-->
+    <!--        <field name="name">Odoo Studio:-->
+    <!--            studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document copy(5)-->
+    <!--            customization-->
+    <!--        </field>-->
+    <!--        <field name="priority">99</field>-->
+    <!--        <field name="type">qweb</field>-->
+    <!--    </record>-->
     <record id="studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
@@ -1195,13 +1032,11 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document
         </field>
         <field name="priority">16</field>
@@ -1369,12 +1204,10 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680"/>
         <field name="key">gen_key.087bdd</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio:
             studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document customization
         </field>
@@ -1466,14 +1299,12 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">
             studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document_copy_3
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document
             copy(3)
         </field>
@@ -1513,12 +1344,10 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="studio_customization.studio_customization_be5166d0-f266-4764-a963-b721636f0b6b"/>
         <field name="key">gen_key.b99369</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio:
             studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document copy(3)
             customization
@@ -1611,14 +1440,12 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">
             studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document_copy_4
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document
             copy(4)
         </field>
@@ -1652,12 +1479,10 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="studio_customization.studio_customization_f53e8223-b80e-4a8f-9444-c11e64c977d1"/>
         <field name="key">gen_key.b34904</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio:
             studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document copy(4)
             customization
@@ -1675,13 +1500,11 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_174baa83-812e-4ac9-a3bb-4c540c93ac7b_document
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_174baa83-812e-4ac9-a3bb-4c540c93ac7b_document
         </field>
         <field name="priority">16</field>
@@ -1693,12 +1516,10 @@
         <field name="arch" type="xml">
             <data/>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="studio_customization.studio_report_docume_174baa83-812e-4ac9-a3bb-4c540c93ac7b"/>
         <field name="key">gen_key.1e528a</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio:
             studio_customization.studio_report_docume_174baa83-812e-4ac9-a3bb-4c540c93ac7b_document customization
         </field>
@@ -1790,14 +1611,12 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">
             studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document_copy_1
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document
             copy(1)
         </field>
@@ -1810,10 +1629,10 @@
         <field name="arch" type="xml">
             <data>
                 <xpath expr="/t/t/div/div[1]/div/span" position="replace">
-                    <span>CONTRA Entry</span>
+                    <span>CONTRA&#160;Entry</span>
                 </xpath>
                 <xpath expr="/t/t/div/div[1]/div/span" position="replace">
-                    <span>Contra Entry</span>
+                    <span>Contra&#160;Entry</span>
                 </xpath>
                 <xpath expr="/t/t/div/div[1]" position="after">
                     <div class="row">
@@ -1860,12 +1679,10 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="studio_customization.studio_customization_16830692-c562-4207-a138-8599181c3447"/>
         <field name="key">gen_key.26e9ca</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio:
             studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document copy(1)
             customization
@@ -1883,13 +1700,11 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_cc6e44f8-b0ab-4f39-8285-d0bebde3db36_document
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_cc6e44f8-b0ab-4f39-8285-d0bebde3db36_document
         </field>
         <field name="priority">16</field>
@@ -1912,12 +1727,10 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="studio_customization.studio_report_docume_cc6e44f8-b0ab-4f39-8285-d0bebde3db36"/>
         <field name="key">gen_key.c58849</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio:
             studio_customization.studio_report_docume_cc6e44f8-b0ab-4f39-8285-d0bebde3db36_document customization
         </field>
@@ -1934,13 +1747,11 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_b2cff792-49a3-458f-a161-82ccce76c3a5_document
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_b2cff792-49a3-458f-a161-82ccce76c3a5_document
         </field>
         <field name="priority">16</field>
@@ -2050,12 +1861,10 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="studio_customization.studio_report_docume_b2cff792-49a3-458f-a161-82ccce76c3a5"/>
         <field name="key">gen_key.80af03</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio:
             studio_customization.studio_report_docume_b2cff792-49a3-458f-a161-82ccce76c3a5_document customization
         </field>
@@ -2147,14 +1956,12 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">
             studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document_copy_2
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document
             copy(2)
         </field>
@@ -2188,12 +1995,10 @@
                 </xpath>
             </data>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" ref="studio_customization.studio_customization_5be998ab-1da6-4c1b-83db-882e4da17276"/>
         <field name="key">gen_key.1dd6c2</field>
         <field name="mode">extension</field>
-        <field name="model" eval="False"/>
         <field name="name">Odoo Studio:
             studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document copy(2)
             customization
@@ -2201,85 +2006,67 @@
         <field name="priority">99</field>
         <field name="type">qweb</field>
     </record>
-    <record id="uom.product_uom_categ_form_view" model="ir.ui.view" context="{'studio': True}">
-        <field name="active" eval="True"/>
-        <field name="arch" type="xml">
-            <form string="Units of Measure categories">
-                <sheet>
-                    <group>
-                        <field name="name"/>
-                        <field name="reference_uom_id" invisible="1"/>
-                    </group>
-                    <notebook>
-                        <page string="Units of Measure" name="uom_lines">
-                            <field name="uom_ids" force_save="1"
-                                   context="{'default_uom_type': 'smaller', 'default_category_id': id}">
-                                <tree editable="bottom">
-                                    <field name="name" decoration-bf="uom_type == 'reference'"/>
-                                    <field name="uom_type" decoration-bf="uom_type == 'reference'"/>
-                                    <field name="factor" invisible="1"/>
-                                    <field name="factor_inv" invisible="1"/>
-                                    <field name="ratio" string="Ratio"
-                                           attrs="{'readonly': [('uom_type', '=', 'reference')]}" digits="[42,5]"/>
-                                    <field name="active"/>
-                                    <field name="rounding" digits="[42, 5]"/>
-                                </tree>
-                            </field>
-                        </page>
-                    </notebook>
-                </sheet>
-            </form>
-        </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
-        <field name="inherit_id" eval="False"/>
-        <field name="key" eval="False"/>
-        <field name="mode">primary</field>
+
+    <record id="uom_product_uom_categ_form_view_inherit_custom" model="ir.ui.view">
+        <field name="name">uom.category.form.inherit.custom</field>
         <field name="model">uom.category</field>
-        <field name="name">uom.category.form</field>
-        <field name="priority">16</field>
-        <field name="type">form</field>
+        <field name="inherit_id" ref="uom.product_uom_categ_form_view"/>
+        <field name="priority">10</field>
+        <field name="arch" type="xml">
+            <!-- Replace the entire broken sheet with complete structure -->
+            <xpath expr="//sheet" position="replace">
+                <group>
+                    <field name="name"/>
+                    <field name="reference_uom_id" invisible="1"/>
+                </group>
+                <notebook>
+                    <page string="Units of Measure" name="uom_lines">
+                        <field name="uom_ids"
+                               force_save="1"
+                               context="{'default_uom_type': 'smaller', 'default_category_id': id}">
+                            <list editable="bottom">
+                                <field name="name" decoration-bf="uom_type == 'reference'"/>
+                                <field name="uom_type" decoration-bf="uom_type == 'reference'"/>
+                                <field name="factor" column_invisible="True"/>
+                                <field name="factor_inv" column_invisible="True"/>
+                                <field name="ratio"
+                                       string="Ratio"
+                                       readonly="uom_type == 'reference'"
+                                       digits="[42,5]"/>
+                                <field name="active"/>
+                                <field name="rounding" digits="[42,5]"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
     </record>
+
     <record id="studio_customization.odoo_studio_uom_cate_16201a8c-bad1-44a8-8ab2-cf3e576d9cda" model="ir.ui.view"
             context="{'studio': True}">
-        <field name="active" eval="True"/>
-        <field name="arch" type="xml">
-            <data>
-                <xpath expr="//field[@name='rounding']" position="after">
-
-                </xpath>
-            </data>
-        </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
-        <field name="inherit_id" ref="uom.product_uom_categ_form_view"/>
-        <field name="key" eval="False"/>
-        <field name="mode">extension</field>
+        <field name="active" eval="False"/>
         <field name="model">uom.category</field>
-        <field name="name">Odoo Studio: uom.category.form customization</field>
-        <field name="priority">160</field>
-        <field name="type">form</field>
+        <field name="inherit_id" ref="uom.product_uom_categ_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+            </xpath>
+        </field>
     </record>
+
     <record id="studio_customization.odoo_studio_uom_cate_ed4e77fd-7f39-4cd0-8148-9eab80deabb6" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
-        <field name="arch" type="xml">
-            <data>
-                <xpath expr="//field[@name='uom_ids']" position="after">
-                    <field name="__last_update" optional="show"/>
-                </xpath>
-            </data>
-        </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
-        <field name="inherit_id" ref="uom.product_uom_categ_tree_view"/>
-        <field name="key" eval="False"/>
-        <field name="mode">extension</field>
         <field name="model">uom.category</field>
-        <field name="name">Odoo Studio: uom.category.tree customization</field>
-        <field name="priority">160</field>
-        <field name="type">tree</field>
+        <field name="inherit_id" ref="uom.product_uom_categ_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="write_date" optional="show"/>
+            </xpath>
+        </field>
     </record>
+
+
     <record id="studio_customization.studio_customization_009e74c8-574e-4b08-ae4c-62734b368ab8" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
@@ -2292,17 +2079,17 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_copy_5</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680 copy(5)
         </field>
         <field name="priority">16</field>
         <field name="type">qweb</field>
     </record>
+
+
     <record id="studio_customization.studio_customization_0cc910a4-e499-472a-b9f9-7465d71ce338" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
@@ -2312,7 +2099,7 @@
                     <div class="page">
                         <div class="row">
                             <div class="col text-center h1">
-                                <span>Contra Entry</span>
+                                <span>Contra&#160;Entry</span>
                             </div>
                         </div>
                         <div class="row">
@@ -2391,14 +2178,12 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">
             studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document_copy_1_copy_1
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_document
             copy(1) copy(1)
         </field>
@@ -2417,12 +2202,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_copy_4</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680 copy(4)
         </field>
         <field name="priority">16</field>
@@ -2440,12 +2223,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_dc2ee607-9658-4f61-9810-0b162268cb88_copy_1</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_dc2ee607-9658-4f61-9810-0b162268cb88 copy(1)
         </field>
         <field name="priority">16</field>
@@ -2463,12 +2244,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_copy_3</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680 copy(3)
         </field>
         <field name="priority">16</field>
@@ -2486,12 +2265,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_copy_2</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680 copy(2)
         </field>
         <field name="priority">16</field>
@@ -2509,13 +2286,11 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_copy_1_copy_1
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680 copy(1)
             copy(1)
         </field>
@@ -2532,14 +2307,12 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">
             studio_customization.studio_report_docume_dc2ee607-9658-4f61-9810-0b162268cb88_document_copy_1
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_dc2ee607-9658-4f61-9810-0b162268cb88_document
             copy(1)
         </field>
@@ -2558,12 +2331,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680_copy_1</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680 copy(1)
         </field>
         <field name="priority">16</field>
@@ -2581,12 +2352,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_174baa83-812e-4ac9-a3bb-4c540c93ac7b</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_174baa83-812e-4ac9-a3bb-4c540c93ac7b</field>
         <field name="priority">16</field>
         <field name="type">qweb</field>
@@ -2603,12 +2372,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_b2cff792-49a3-458f-a161-82ccce76c3a5</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_b2cff792-49a3-458f-a161-82ccce76c3a5</field>
         <field name="priority">16</field>
         <field name="type">qweb</field>
@@ -2625,12 +2392,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_cc6e44f8-b0ab-4f39-8285-d0bebde3db36</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_cc6e44f8-b0ab-4f39-8285-d0bebde3db36</field>
         <field name="priority">16</field>
         <field name="type">qweb</field>
@@ -2647,12 +2412,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_ce3e44de-1bd3-45c6-8220-cd08932c4c30</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_ce3e44de-1bd3-45c6-8220-cd08932c4c30</field>
         <field name="priority">16</field>
         <field name="type">qweb</field>
@@ -2669,12 +2432,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_dc2ee607-9658-4f61-9810-0b162268cb88</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_dc2ee607-9658-4f61-9810-0b162268cb88</field>
         <field name="priority">16</field>
         <field name="type">qweb</field>
@@ -2691,12 +2452,10 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680</field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_e45feeab-4e04-4c12-944b-99b031b54680</field>
         <field name="priority">16</field>
         <field name="type">qweb</field>
@@ -2823,8 +2582,12 @@
                                 <div class="amount-in-box row">
                                     <strong class="rupees">Rs.</strong>
                                     <strong>
-                                      <span><t t-if="o.amount"/></span>
-                                      <span><t t-esc="o.amount"/></span>
+                                        <span>
+                                            <t t-if="o.amount"/>
+                                        </span>
+                                        <span>
+                                            <t t-out="o.amount"/>
+                                        </span>
                                     </strong>
                                 </div>
                                 <div class="row mt-3">
@@ -2844,13 +2607,11 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_ce3e44de-1bd3-45c6-8220-cd08932c4c30_document
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_ce3e44de-1bd3-45c6-8220-cd08932c4c30_document
         </field>
         <field name="priority">16</field>
@@ -2866,13 +2627,11 @@
                 </t>
             </t>
         </field>
-        <field name="field_parent" eval="False"/>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
         <field name="inherit_id" eval="False"/>
         <field name="key">studio_customization.studio_report_docume_dc2ee607-9658-4f61-9810-0b162268cb88_document
         </field>
         <field name="mode">primary</field>
-        <field name="model" eval="False"/>
         <field name="name">studio_customization.studio_report_docume_dc2ee607-9658-4f61-9810-0b162268cb88_document
         </field>
         <field name="priority">16</field>

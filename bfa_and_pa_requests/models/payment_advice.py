@@ -12,109 +12,100 @@ class PaymentAdvice(models.Model):
     def _get_default_category_id(self):
         domain = [('name', '=', "Payment Advice")]
         category_type = self.env['approval.category'].search(domain, limit=1)
-        if category_type:
-            return category_type.id
-        return False
+        return category_type.id if category_type else False
 
     @api.model
     def _get_default_user_id(self):
-        # Define the domain to fetch the user
         domain = [('name', '=', "Hanumantharao p"), ('login', '=', 'hanumantharao.p@pragatigroup.com')]
         user_type = self.env['res.users'].search(domain, limit=1)
-        if user_type:
-            return user_type.id
-        else:
-            return self.env.user.id
+        return user_type.id if user_type else self.env.user.id
 
     @api.model
     def _get_default_user_id_1(self):
-        # Define the domain to fetch the user
         domain = [('name', '=', "Managing Director"), ('login', '=', 'ajay@pragatigroup.com')]
         user_type = self.env['res.users'].search(domain, limit=1)
-        if user_type:
-            return user_type.id
-        else:
-            return self.env.user.id
-
-    READONLY_STATES = {
-        'payment': [('readonly', True)],
-    }
+        return user_type.id if user_type else self.env.user.id
 
     name = fields.Char(string='Reference', required=True, copy=False,
-                       readonly=True, tracking=True,
-                       default=lambda self: _('New'), states=READONLY_STATES)
-    partner_id = fields.Many2one("res.partner", string="Vendor", required=True, tracking=True, states=READONLY_STATES)
-    vendor_refernce = fields.Char(string="Vendor Reference", tracking=True, states=READONLY_STATES)
-    order_date = fields.Date(string="Date", tracking=True, states=READONLY_STATES, required=True)
-    narration = fields.Char(string="Narration", tracking=True, states=READONLY_STATES)
-    payment_approval_id = fields.Many2one("approval.request", string="Payment Advice Approval Id", tracking=True,
-                                          readonly=True)
+                       readonly=True, tracking=True, default=lambda self: _('New'))
+
+    partner_id = fields.Many2one("res.partner", string="Vendor", required=True, tracking=True)
+    vendor_refernce = fields.Char(string="Vendor Reference", tracking=True)
+    order_date = fields.Date(string="Date", tracking=True, required=True)
+    narration = fields.Char(string="Narration", tracking=True)
+
+    payment_approval_id = fields.Many2one("approval.request", string="Payment Advice Approval Id",
+                                          tracking=True, readonly=True)
     payment_approval_status = fields.Selection([('pending', 'Pending'), ('approve', 'Approved')],
                                                string='Approval Status', default='pending', tracking=True)
+
     request_owner_id = fields.Many2one('res.users', string="Request Owner",
                                        check_company=True, domain="[('company_ids', 'in', company_id)]",
                                        default=lambda self: self.env.user, tracking=True)
-    category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id,
-                                  tracking=True)
 
-    # code for preview
+    category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id, tracking=True)
+
     original_bills = fields.Binary(string="Original Bill", attachment=True, tracking=True)
     original_bills_filename = fields.Char(string="Original Bill Filename", tracking=True)
 
-    state = fields.Selection([("draft", "Draft"), ("waiting1", "Waiting Level1"), ("waiting2", "Waiting Level2"),
-                              ("waiting3", "Waiting Level3"), ("approve", "Approved"), ('reject', 'Approval Rejected'),
-                              ('payment', 'Payment Complete'), ("cancel", "Cancel")], default="draft", store=True,
-                             tracking=True)
+    state = fields.Selection([
+        ("draft", "Draft"),
+        ("waiting1", "Waiting Level1"),
+        ("waiting2", "Waiting Level2"),
+        ("waiting3", "Waiting Level3"),
+        ("approve", "Approved"),
+        ('reject', 'Approval Rejected'),
+        ('payment', 'Payment Complete'),
+        ("cancel", "Cancel")
+    ], default="draft", tracking=True)
 
-    payment_advice_line_ids = fields.One2many("payment.advice.line", "advice_id", string="Payment Advice lines",
-                                              tracking=True, states=READONLY_STATES, required=True)
-    amount_in_words = fields.Char(string='Amount in Words', compute='_compute_amount_in_words', store=True,
-                                  tracking=True)
+    payment_advice_line_ids = fields.One2many("payment.advice.line", "advice_id",
+                                              string="Payment Advice lines", tracking=True, required=True)
+
+    amount_in_words = fields.Char(string='Amount in Words', compute='_compute_amount_in_words', store=True, tracking=True)
     currency_id = fields.Many2one('res.currency', 'Currency', required=True,
-                                  default=lambda self: self.env.company.currency_id.id, tracking=True, readonly="1")
-    approver_2 = fields.Char(string='Approver 2', store=True, tracking=True)
+                                  default=lambda self: self.env.company.currency_id.id, tracking=True, readonly=True)
+
     approver_1 = fields.Char(string='Approver 1', store=True, tracking=True)
+    approver_2 = fields.Char(string='Approver 2', store=True, tracking=True)
     approver_3 = fields.Char(string='Approver 3', store=True, tracking=True)
+
     reuse_button = fields.Boolean(default=False, tracking=True)
     company_id = fields.Many2one('res.company', string='Company', required=True,
-                                 default=lambda self: self.env.company.id,
-                                 help='The default company for this user.', context={'user_preference': True},
-                                 readonly="1")
-    location_id = fields.Many2one('stock.location', "Cost Center", tracking=True, states=READONLY_STATES,
-                                  domain=[('is_cost_center', '=', True)])
-    department_id = fields.Many2one('hr.department', 'Department', tracking=True, states=READONLY_STATES, required=True)
-    shipping_address_id = fields.Many2one('res.partner', string='Shipping Address', tracking=True,
-                                          states=READONLY_STATES)
-    terms = fields.Text(string='Terms & Conditions', tracking=True, states=READONLY_STATES)
-    user_id = fields.Many2one('res.users', string='Responsible user',
-                              default=lambda self: self.env.user)
+                                 default=lambda self: self.env.company.id, readonly=True)
+
+    # Odoo 18 Fix: Merged duplicate location/department definitions from your snippet
+    location_id = fields.Many2one('stock.location', "Cost Center", tracking=True, domain=[('is_cost_center', '=', True)])
+    department_id = fields.Many2one('hr.department', 'Department', tracking=True, required=True)
+
+    shipping_address_id = fields.Many2one('res.partner', string='Shipping Address', tracking=True)
+    terms = fields.Text(string='Terms & Conditions', tracking=True)
+    user_id = fields.Many2one('res.users', string='Responsible user', default=lambda self: self.env.user)
 
     rec_amount = fields.Float(string='Advanced Amount', compute='_compute_rec_amount', tracking=True)
     reference_amount = fields.Float('Total Project Cost')
     approve_amount = fields.Float(string='Approved Amount', compute='_compute_approve_amount', tracking=True)
     balance_amount = fields.Float(string='Balance Amount', tracking=True)
-    partner_balance_amount = fields.Float(string='Partner Balance Amount', compute='_compute_partner_balance_amount',
-                                          store=True, states=READONLY_STATES)
+    partner_balance_amount = fields.Float(string='Partner Balance Amount', compute='_compute_partner_balance_amount', store=True)
+
     payment_id = fields.Many2one('account.payment', string='Payment Id')
+
     approval_level_1 = fields.Many2one('res.users', string='Approver Level 1', domain="[('share', '=', False)]",
-                                       default=_get_default_user_id,readonly=True, tracking=True)
+                                       default=_get_default_user_id, readonly=True, tracking=True)
     approval_level_2 = fields.Many2one('res.users', string='Approver Level 2', domain="[('share', '=', False)]",
                                        default=_get_default_user_id_1, readonly=True, tracking=True)
-    approval_level_3 = fields.Many2one('res.users', string='Approver Level 3', domain="[('share', '=', False)]",
-                                       readonly=True)
+    approval_level_3 = fields.Many2one('res.users', string='Approver Level 3', domain="[('share', '=', False)]", readonly=True)
+
     payments_count = fields.Integer(string='Payments Count', compute='_compute_payment_count')
-    payments_value = fields.Float(string='Payments Value', states=READONLY_STATES)
-    journal_id = fields.Many2one('account.journal', string='Journal Id', domain=[('type', '=', 'bank')],
-                                 states=READONLY_STATES)
-    location_id = fields.Many2one('stock.location', "Cost Center", tracking=True, states=READONLY_STATES,
-                                  domain=[('is_cost_center', '=', True)])
-    department_id = fields.Many2one('hr.department', 'Department', tracking=True, states=READONLY_STATES)
-    show_approve_button = fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button',
-                                         tracking=True)
-    show_reject_button = fields.Boolean(string='Show Reject Button', compute='_compute_show_approve_button',
-                                        tracking=True)
+    payments_value = fields.Float(string='Payments Value')
+    journal_id = fields.Many2one('account.journal', string='Journal Id', domain=[('type', '=', 'bank')])
+
+    show_approve_button = fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button', tracking=True)
+    show_reject_button = fields.Boolean(string='Show Reject Button', compute='_compute_show_approve_button', tracking=True)
+
     amount_due = fields.Float(string="Amount Due")
     advice_id = fields.Many2one('payment.advice', string='Advice Id')
+
 
     # @api.onchange('department_id')
     # def _onchange_department_id(self):
@@ -503,14 +494,15 @@ class PaymentAdvice(models.Model):
         :return: An action on account.payment.
         '''
         self.ensure_one()
+        # Updated state logic for Odoo 18: added 'in_process' and 'paid'
         payments = self.env['account.payment'].search(
-            [('advice_id', '=', self.id), ('state', 'in', ['posted', 'draft'])])
+            [('advice_id', '=', self.id), ('state', 'in', ['draft', 'in_process', 'paid'])])
 
         action = {
             'name': _("Payments"),
             'type': 'ir.actions.act_window',
             'res_model': 'account.payment',
-            'view_mode': 'tree,form',
+            'view_mode': 'list,form',
             'domain': [('id', 'in', payments.ids)],
             'context': {
                 'search_default_advice_id': self.id,
@@ -522,9 +514,14 @@ class PaymentAdvice(models.Model):
     def _compute_payment_count(self):
         for advice in self:
             self.payments_value = 0
+            # Updated state logic: added 'in_process' and 'paid' to the count
             payments = self.env['account.payment'].search(
-                [('advice_id', '=', self.id), ('state', 'in', ['posted', 'draft'])])
-            payment_values = self.env['account.payment'].search([('advice_id', '=', self.id), ('state', '=', 'posted')])
+                [('advice_id', '=', self.id), ('state', 'in', ['draft', 'in_process', 'paid'])])
+
+            # Updated state logic: summed values for both 'in_process' and 'paid' states
+            payment_values = self.env['account.payment'].search(
+                [('advice_id', '=', self.id), ('state', 'in', ['in_process', 'paid'])])
+
             advice.payments_count = len(payments)
             for record in payment_values:
                 self.payments_value += record.amount

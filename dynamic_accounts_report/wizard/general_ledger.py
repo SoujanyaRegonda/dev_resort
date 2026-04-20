@@ -426,7 +426,7 @@ class GeneralView(models.TransientModel):
 
         # Get move lines base on sql query and Calculate the total balance
         # of move lines
-        base_sql = ('''SELECT l.account_id AS account_id, a.code AS code, 
+        base_sql = ('''SELECT l.account_id AS account_id, a.code AS code,
                     a.id AS id, a.name AS name,  l.id as line_id,
                     ROUND(COALESCE(SUM(l.debit),0),{}) AS debit,
                     ROUND(COALESCE(SUM(l.credit),0),{}) AS credit,
@@ -438,16 +438,16 @@ class GeneralView(models.TransientModel):
                     LEFT JOIN res_partner p ON (l.partner_id = p.id)
                     JOIN account_journal j ON (l.journal_id = j.id)
                     JOIN account_account a ON (l.account_id = a.id)
-                    LEFT JOIN account_account_account_tag acct ON 
+                    LEFT JOIN account_account_account_tag acct ON
                     (acct.account_account_id = l.account_id)
-                    LEFT JOIN account_account_tag act ON 
+                    LEFT JOIN account_account_tag act ON
                     (act.id = acct.account_account_tag_id)
                     LEFT JOIN LATERAL (
-                    SELECT jsonb_object_keys(l.analytic_distribution)::INT 
+                    SELECT jsonb_object_keys(l.analytic_distribution)::INT
                     AS keys) anl ON true
-                    LEFT JOIN account_analytic_account an 
+                    LEFT JOIN account_analytic_account an
                     ON (anl.keys = an.id)''').format(decimal_places, decimal_places, decimal_places)
-        sql = base_sql+ WHERE + new_final_filter + ''' GROUP BY l.account_id, 
+        sql = base_sql+ WHERE + new_final_filter + ''' GROUP BY l.account_id,
                    a.code,a.id,a.name,anl.keys, act.name, l.id'''
         if data.get('accounts'):
             params = tuple(where_params)
@@ -556,9 +556,9 @@ class GeneralView(models.TransientModel):
         sql = ('''
             SELECT l.id AS lid, m.id AS move_id, l.account_id AS account_id,
                    l.date AS ldate, j.code AS lcode, l.currency_id, l.amount_currency,
-                   l.ref AS lref, l.name AS lname, COALESCE(l.debit,0) AS debit, 
+                   l.ref AS lref, l.name AS lname, COALESCE(l.debit,0) AS debit,
                    COALESCE(l.credit,0) AS credit, COALESCE(SUM(l.balance),0) AS balance,
-                   m.name AS move_name, c.symbol AS currency_code, 
+                   m.name AS move_name, c.symbol AS currency_code,
                    p.name AS partner_name, anl.keys
             FROM account_move_line l
             JOIN account_move m ON (l.move_id=m.id)
@@ -567,12 +567,12 @@ class GeneralView(models.TransientModel):
             LEFT JOIN LATERAL (
                 SELECT jsonb_object_keys(l.analytic_distribution)::INT AS keys
             ) anl ON true
-            LEFT JOIN account_analytic_account an ON (anl.keys = an.id)                
+            LEFT JOIN account_analytic_account an ON (anl.keys = an.id)
             JOIN account_journal j ON (l.journal_id=j.id)
             JOIN account_account a ON (l.account_id = a.id)
             ''' + WHERE + new_final_filter + '''
-            GROUP BY l.id, m.id, l.account_id, l.date, j.code, l.currency_id, 
-                     l.amount_currency, l.ref, l.name, m.name, c.symbol, c.position, 
+            GROUP BY l.id, m.id, l.account_id, l.date, j.code, l.currency_id,
+                     l.amount_currency, l.ref, l.name, m.name, c.symbol, c.position,
                      p.name, anl.keys
             ORDER BY l.date, l.id
         ''')

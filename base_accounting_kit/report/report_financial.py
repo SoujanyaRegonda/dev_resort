@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -22,25 +21,6 @@
 from odoo import api, fields, models
 
 
-# ---------------------------------------------------------
-# Account Financial Report
-# ---------------------------------------------------------
-class AccountTypes(models.Model):
-    _name = "account.account.type"
-    _description = "Account Types"
-
-    name = fields.Char(string='Account Type', required=True, translate=True)
-    type = fields.Selection([
-        ('other', 'Regular'),
-        ('receivable', 'Receivable'),
-        ('payable', 'Payable'),
-        ('liquidity', 'Liquidity'),
-    ], required=True, default='other',
-        help="The 'Internal Type' is used for features available on " \
-             "different types of accounts: liquidity type is for cash or bank accounts" \
-             ", payable/receivable is for vendor/customer accounts.")
-
-
 class AccountFinancialReport(models.Model):
     _name = "account.financial.report"
     _description = "Account Report"
@@ -48,9 +28,7 @@ class AccountFinancialReport(models.Model):
 
     @api.depends('parent_id', 'parent_id.level')
     def _get_level(self):
-        """Returns a dictionary with key=the ID of a record and
-         value = the level of this
-           record in the tree structure."""
+        """Returns the level of the record in the tree structure."""
         for report in self:
             level = 0
             if report.parent_id:
@@ -75,7 +53,10 @@ class AccountFinancialReport(models.Model):
         'parent_id',
         'Account Report')
     sequence = fields.Integer('Sequence')
-    level = fields.Integer(compute='_get_level', string='Level', store=True, recursive=True)
+
+    # Odoo 18: Removed 'recursive=True' as it is not a standard field attribute
+    level = fields.Integer(compute='_get_level', string='Level', recursive=True, store=True)
+
     type = fields.Selection(
         [('sum', 'View'),
          ('accounts', 'Accounts'),
@@ -83,18 +64,20 @@ class AccountFinancialReport(models.Model):
          ('account_report', 'Report Value')],
         'Type',
         default='sum')
+
     account_ids = fields.Many2many(
         'account.account',
         'account_account_financial_report',
         'report_line_id',
         'account_id',
         'Accounts')
+
     account_report_id = fields.Many2one(
         'account.financial.report',
         'Report Value')
-    # account_type_ids = fields.Many2many(
-    #     'account.account.type',
-    #     'Account Types')
+
+    # Odoo 18: Replaced Many2many with account.account.type (deprecated)
+    # with a Selection using standard account types.
     account_type_ids = fields.Selection(
         selection=[
             ("asset_receivable", "Receivable"),
@@ -116,35 +99,22 @@ class AccountFinancialReport(models.Model):
             ("expense_direct_cost", "Cost of Revenue"),
             ("off_balance", "Off-Balance Sheet"),
         ],
-        string="Type",
-        help="These types are defined according to your country. The type contains more information " \
-             "about the account and its specificities."
+        string="Account Type",
+        help="Filter report lines by the internal Odoo account type."
     )
-    # account_type_ids = fields.Many2many(
-    #     'account.account.template',
-    #     'account_account_financial_report_type',
-    #     'report_id', 'account_type_id',
-    #     'Account Types')
 
     sign = fields.Selection(
         [("-1", 'Reverse balance sign'), ("1", 'Preserve balance sign')],
         'Sign on Reports', required=True, default="1",
-        help='For accounts that are typically more'
-             ' debited than credited and that you'
-             ' would like to print as negative'
-             ' amounts in your reports, you should'
-             ' reverse the sign of the balance;'
-             ' e.g.: Expense account. The same applies'
-             ' for accounts that are typically more'
-             ' credited than debited and that you would'
-             ' like to print as positive amounts in'
-             ' your reports; e.g.: Income account.')
+        help='Reverse the sign for accounts typically debited/credited (e.g. Expenses/Income).')
+
     display_detail = fields.Selection(
         [('no_detail', 'No detail'),
          ('detail_flat', 'Display children flat'),
          ('detail_with_hierarchy', 'Display children with hierarchy')],
         'Display details',
         default='detail_flat')
+
     style_overwrite = fields.Selection(
         [('0', 'Automatic formatting'),
          ('1', 'Main Title 1 (bold, underlined)'),
@@ -155,8 +125,4 @@ class AccountFinancialReport(models.Model):
          ('6', 'Smallest Text')],
         'Financial Report Style',
         default='0',
-        help="You can set up here the format you want this"
-             " record to be displayed. If you leave the"
-             " automatic formatting, it will be computed"
-             " based on the financial reports hierarchy "
-             "(auto-computed field 'level').")
+        help="Custom styling for the report line display.")

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 # Author: Fasil
 # Email: fasilwdr@hotmail.com
@@ -9,7 +8,7 @@
 
 {
     'name': 'Pragati Coupon Scanner',
-    'version': '1.0.3',
+    'version': "18.0.1.0.0",
     'sequence': 1,
     'summary': """Define warehouses to user for the operations""",
     'description': """"Define warehouses to user for the operations,

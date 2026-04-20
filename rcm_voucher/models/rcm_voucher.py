@@ -20,13 +20,11 @@ class RCMVoucher(models.Model):
         default=lambda self: _('New')
     )
 
-    READONLYSTATES = {
-        'complete': [('readonly' , True)]
-    }
+
     purchase_account_id = fields.Many2one('account.account', string="Purchase Account", required=True)
     update_stock = fields.Boolean(string="Update Stock")
     due_date = fields.Date(string="Due Date")
-    cost_centre_id = fields.Many2one('stock.location', "Cost Center", tracking=True, states=READONLYSTATES,  ondelete='cascade')
+    cost_centre_id = fields.Many2one('stock.location', "Cost Center", tracking=True,  ondelete='cascade')
     narration = fields.Text(string="Narration")
     date = fields.Date(string="Date", default=fields.Date.context_today, required=True)
     partner_id = fields.Many2one('res.partner', string="Vendor", domain="[('supplier_rank', '>', 0)]", required=True)

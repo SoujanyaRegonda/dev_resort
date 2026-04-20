@@ -1,10 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- ...............Action for order menu.............. -->
     <record id="action_for_purchase_request" model="ir.actions.act_window">
         <field name="name">Purchase Requisition</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">purchase.request</field>
-        <field name="view_mode">tree,form,search,graph,pivot,activity</field>
+        <field name="view_mode">list,form,search,graph,pivot,activity</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 no records
@@ -20,16 +21,39 @@
         <field name="arch" type="xml">
             <form string="Request For Materials">
                 <header>
-                    <button name="action_for_purchase_request_submit" class="btn btn-primary" type="object"
-                            string="Submit" states='draft'/>
-                    <button name="action_approve" string="Approve" type="object" class="btn-primary" icon="fa-check"
-                            attrs="{'invisible': [('show_approve_button', '=', False)]}"/>
-                    <button name="action_reject" string="Reject" type="object" class="btn-primary" icon="fa-check"
-                            attrs="{'invisible': [('show_reject_button', '=', False)]}"/>
-                    <button name="order_cancel" class="btn btn-primary" type="object" string="Cancel"
-                            states='draft,approve'/>
-                    <button name="order_draft" class="btn btn-secondary" type="object" string="Draft" states="cancel"/>
-                    <field name='state' widget="statusbar" statusbar_visible='draft,approve,cancel'/>/>
+                    <button name="action_for_purchase_request_submit"
+                            class="btn btn-primary"
+                            type="object"
+                            string="Submit"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_approve"
+                            string="Approve"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-check"
+                            invisible="not show_approve_button"/>
+
+                    <button name="action_reject"
+                            string="Reject"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-check"
+                            invisible="not show_reject_button"/>
+
+                    <button name="order_cancel"
+                            class="btn btn-primary"
+                            type="object"
+                            string="Cancel"
+                            invisible="state not in ['draft', 'approve']"/>
+
+                    <button name="order_draft"
+                            class="btn btn-secondary"
+                            type="object"
+                            string="Draft"
+                            invisible="state != 'cancel'"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approve,cancel"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -56,7 +80,11 @@
                             <field name="material_indent_id" domain="[('close_indent', '=', False)]"/>
                             <field name="order_date"/>
                             <!-- <field name="purchase_request_approval_id" widget="many2one_tags"/>
-                            <field name="request_approval_status" widget="radio" options="{'horizontal':true}" states='draft'/> -->
+<field name="request_approval_status"
+       widget="radio"
+       options="{'horizontal': true}"
+       invisible="state != 'draft'"/>
+                            -->
                             <field name="expect_arrival"/>
                             <field name="company_id"/>
                             <field name="location_id"/>
@@ -67,16 +95,16 @@
                         </group>
 
 
-                        <group string='Select Approvers Here'>
-                            <field name='approval_level_1' readonly="1" force_save="1"/>
-                            <field name='approval_level_2' readonly="1" force_save="1"/>
-                            <field name='approval_level_3' readonly="1" force_save="1"/>
+                        <group string="Select Approvers Here">
+                            <field name="approval_level_1" readonly="1" force_save="1"/>
+                            <field name="approval_level_2" readonly="1" force_save="1"/>
+                            <field name="approval_level_3" readonly="1" force_save="1"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Requests" name="used_for_purchase_requests" id="page_id_for_requests">
                             <field name="pr_request_line_ids">
-                                <tree editable="bottom">
+                                <list editable="bottom">
                                     <field name="product_id"/>
                                     <field name="po_numbers" string="PO Numbers"/>
                                     <field name="description"/>
@@ -87,26 +115,22 @@
                                     <field name="product_uom_id"/>
                                     <field name="remarks"/>
                                     <field name="product_uom_category_id" invisible="1"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids"/>
-                    <field name="activity_ids"/>
-                    <field name="message_ids"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
 
-    <!-- ...............order menu tree view.............. -->
+    <!-- ...............order menu list view.............. -->
     <record id="purchase_request_tree_view" model="ir.ui.view">
-        <field name="name">purchase.request.tree</field>
+        <field name="name">purchase.request.list</field>
         <field name="model">purchase.request</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name"/>
                 <field name="order_date"/>
                 <field name="expect_arrival"/>
@@ -118,7 +142,7 @@
                 <field name="material_status" string="Material Status " invisible="1"/>
                 <field name="delay_days" invisible="1"/>
 
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -128,4 +152,4 @@
     <menuitem id="purchase_request_menu_id" name="Purchase Requisitions" parent="mi_and_pr_main_menu_id"
               action="action_for_purchase_request"/>
 
-</odoo>                
+</odoo>

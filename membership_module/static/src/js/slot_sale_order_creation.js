@@ -10,7 +10,7 @@ odoo.define('membership_module.slot_sale_order_creation', function (require) {
         function createSaleOrder(button) {
             var slotId = button.data('unique-slot-id'); // Accessing data-slot-id attribute
             var productLines = []; // Ar,ray to store product details
-            
+
             console.log(slotId)
             // Loop through each product line in the table and collect product details
             $('#slot_detail_templates tbody tr').each(function(index, element) {
@@ -43,7 +43,7 @@ odoo.define('membership_module.slot_sale_order_creation', function (require) {
 
                 }
 
-                
+
             });
             console.log(productLines)
 
@@ -60,10 +60,10 @@ odoo.define('membership_module.slot_sale_order_creation', function (require) {
                         // console.log(response);
                         console.log('Sale order created successfully');
                         // console.log(typeof callback);
-                            
+
                     } else {
                         console.error('Failed to create sale order');
-                          
+
                     }
                 });
 
@@ -96,5 +96,3 @@ odoo.define('membership_module.slot_sale_order_creation', function (require) {
         });
     });
 });
-
-

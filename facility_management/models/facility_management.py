@@ -12,34 +12,37 @@ class FacilityActivity(models.Model):
     _description = 'Facility Activity'
     _order = 'id desc'
 
-    READONLYSTATES = {'done': [('readonly', True)]}
-
-    name = fields.Char(size=256, string='Sequence', states=READONLYSTATES)
-    activity_name = fields.Char('Activity Name', required="True", states=READONLYSTATES)
-    date_activity = fields.Date('Date', states=READONLYSTATES)
-    user_id = fields.Many2one('res.users','Assigned To', help="Name of the reviewer who is Assigned the Activity", ondelete="restrict", states=READONLYSTATES)
-    reviewer_id = fields.Many2one('res.users','Reviewer', help="Name of the reviewer who is reviewing the Activity", ondelete="restrict", states=READONLYSTATES)
-    date_review = fields.Date('Review Date', readonly="True", states=READONLYSTATES)
+    # Odoo 18 Fix: Removed READONLYSTATE and = parameters
+    name = fields.Char(string='Sequence', copy=False, readonly=True)
+    activity_name = fields.Char('Activity Name', required=True)
+    date_activity = fields.Date('Date')
+    user_id = fields.Many2one('res.users', 'Assigned To', help="User assigned to the Activity", ondelete="restrict")
+    reviewer_id = fields.Many2one('res.users', 'Reviewer', help="User reviewing the Activity", ondelete="restrict")
+    date_review = fields.Date('Review Date', readonly=True)
     state = fields.Selection([
-        ('draft','Draft'),
-        ('done','Done')], 'Status', default="draft", tracking=1) 
-    remark = fields.Text('Remark', states=READONLYSTATES)
+        ('draft', 'Draft'),
+        ('done', 'Done')], 'Status', default="draft", tracking=True)
+    remark = fields.Text('Remark')
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            vals['name'] = self.env['ir.sequence'].next_by_code('facility.activity') or ''
+            if not vals.get('name'):
+                vals['name'] = self.env['ir.sequence'].next_by_code('facility.activity') or ''
         return super().create(vals_list)
 
     def action_done(self):
-        self.date_review = fields.Date.today()
-        self.reviewer_id =  self.env.user.id
-        self.state = 'done'
+        for rec in self:
+            rec.write({
+                'date_review': fields.Date.today(),
+                'reviewer_id': self.env.user.id,
+                'state': 'done'
+            })
 
     def unlink(self):
         for rec in self:
-            if rec.state=='done':
-                raise UserError(_('You cannot delete an record which is not draft or cancelled.'))
+            if rec.state == 'done':
+                raise UserError(_('You cannot delete a record in "Done" state.'))
         return super(FacilityActivity, self).unlink()
 
 
@@ -49,40 +52,38 @@ class FacilityMaster(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'id desc'
 
-    READONLYSTATES = {'running': [('readonly', True)], 'done': [('readonly', True)], 'cancel': [('readonly', True)]}
-
-    name = fields.Char(string='Sequence', states=READONLYSTATES)
-    facility_name = fields.Char('Name', required="True", states=READONLYSTATES)
-    reviewer_id = fields.Many2one('res.users','Reviewer', 
-        help="Name of the reviewer who is reviewing the task", ondelete="restrict", states=READONLYSTATES)
+    # Odoo 18 Fix: Removed  and = parameters
+    name = fields.Char(string='Sequence', copy=False, readonly=True)
+    facility_name = fields.Char('Name', required=True)
+    reviewer_id = fields.Many2one('res.users', 'Reviewer', help="User reviewing the task", ondelete="restrict")
     recurring_type = fields.Selection([
         ('daily', 'Day(s)'),
         ('weekly', 'Week(s)'),
         ('monthly', 'Month(s)'),
-        ('yearly', 'Year(s)'), ], default="daily", required=True, string='Recurring Period', states=READONLYSTATES)
-    recurring_interval = fields.Integer(string="Repeat Every", default=1, required=True, states=READONLYSTATES)
-    user_id = fields.Many2one('res.users','Responsible', states=READONLYSTATES, 
-        help="Name of the person who is responsible for the task", ondelete="restrict")
-    start_date = fields.Date('Start Date', states=READONLYSTATES)
-    end_date = fields.Date('End Date', states=READONLYSTATES)
-    next_execution_date = fields.Date('Next Execution Date', states=READONLYSTATES)
+        ('yearly', 'Year(s)'), ], default="daily", required=True, string='Recurring Period')
+    recurring_interval = fields.Integer(string="Repeat Every", default=1, required=True)
+    user_id = fields.Many2one('res.users', 'Responsible', help="User responsible for the task", ondelete="restrict")
+    start_date = fields.Date('Start Date')
+    end_date = fields.Date('End Date')
+    next_execution_date = fields.Date('Next Execution Date')
     state = fields.Selection([
-        ('draft','Draft'),
-        ('running','Running'),
-        ('done','Done'),
-        ('cancel','Cancel')], 'Status', default="draft", tracking=1, states=READONLYSTATES)
-    remark = fields.Text('Remark', states=READONLYSTATES)
+        ('draft', 'Draft'),
+        ('running', 'Running'),
+        ('done', 'Done'),
+        ('cancel', 'Cancelled')], 'Status', default="draft", tracking=True)
+    remark = fields.Text('Remark')
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            vals['name'] = self.env['ir.sequence'].next_by_code('facility.master') or ''
+            if not vals.get('name'):
+                vals['name'] = self.env['ir.sequence'].next_by_code('facility.master') or ''
         return super().create(vals_list)
 
     def unlink(self):
         for rec in self:
             if rec.state not in ('draft', 'cancel'):
-                raise UserError(_('You cannot delete an record which is not draft or cancelled.'))
+                raise UserError(_('You cannot delete a record which is not draft or cancelled.'))
         return super(FacilityMaster, self).unlink()
 
     def action_running(self):
@@ -97,13 +98,13 @@ class FacilityMaster(models.Model):
     @api.model
     def create_facility_activity(self):
         ActivityObj = self.env['facility.activity']
+        today = fields.Date.today()
         master_data = self.search([
-            ('start_date', '<=', fields.date.today()), '|',
-            ('end_date', '>', fields.date.today()), ('end_date', '=', False),
+            ('start_date', '<=', today),
+            '|', ('end_date', '>', today), ('end_date', '=', False),
             ('state', '=', 'running'),
-            '|', ('next_execution_date','=',False),
-                ('next_execution_date','=',fields.date.today())
-            ])
+            '|', ('next_execution_date', '=', False), ('next_execution_date', '=', today)
+        ])
         periods = {'daily': 'days', 'weekly': 'weeks', 'monthly': 'months', 'yearly': 'years'}
         for master in master_data:
             next_date = master.next_execution_date or master.start_date

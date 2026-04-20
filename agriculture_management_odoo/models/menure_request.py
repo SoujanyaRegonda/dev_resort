@@ -23,12 +23,12 @@ class MenureRequest(models.Model):
             return location.id
         return False
 
-   
+
 
     ref = fields.Char(string='Reference', required=True, copy=False,
                       readonly=True, tracking=True,
                       default=lambda self: _('New'))
-    
+
     request_date = fields.Date(string='Request Date',
                                default=fields.Date.context_today, required=True,
                                tracking=True)
@@ -57,10 +57,10 @@ class MenureRequest(models.Model):
     product_uom_category_id = fields.Many2one(related='product_id_menure.uom_id.category_id')
     location_dest_id = fields.Many2one('stock.location', "Cost Center", store=True, readonly=False, required=True)
     zone_ids = fields.Many2many(
-    'stock.location', 
-    string="Zone area", 
-    relation='crop_menure_zone_rel',  
-    column1='menure_line_id', 
+    'stock.location',
+    string="Zone area",
+    relation='crop_menure_zone_rel',
+    column1='menure_line_id',
     column2='zone_id',
     # compute='_onchange_crop_menure_id',
     # readonly=False
@@ -69,14 +69,14 @@ class MenureRequest(models.Model):
     )
 
     beds_ids = fields.Many2many(
-    'stock.location', 
+    'stock.location',
     string="Beds",
-    relation='crop_menure_beds_rel', 
-    column1='menure_line_id', 
+    relation='crop_menure_beds_rel',
+    column1='menure_line_id',
     column2='bed_id',
     # compute='_onchange_crop_menure_id',
     # readonly=False
-   
+
 
     )
     uom_name = fields.Char(string='Uom name', related='product_id_menure.uom_name')
@@ -85,7 +85,7 @@ class MenureRequest(models.Model):
     company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company.id,
         help='The default company for this user.', context={'user_preference': True})
 
-    
+
     @api.depends('location_id')
     def _compute_location_dest_id(self):
         for record in self:
@@ -164,13 +164,13 @@ class MenureRequest(models.Model):
         self.state = 'submit'
 
         # ******************
-         
+
         for rec in self:
             for bed in rec.beds_ids:
                 print("PFFFFFFFFFFFFFGGGGGGGGGGGGGGGGG",rec.beds_ids)
                 if bed.location_confirm:
                     bed.menure_id = [(4, rec.id, 0)]
-            
+
         # **************************
 
         if self.stock_picking_id:
@@ -212,4 +212,3 @@ class MenureRequest(models.Model):
                     'location_dest_id': self.location_dest_id.id,
                 })]
             })
-

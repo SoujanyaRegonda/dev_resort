@@ -4,4 +4,3 @@ access_bank_account_manual_line,Bank Account Manual Line,model_bank_account_manu
 access_ledger_payment,Bank ledger payment,model_ledger_payment,,1,1,1,1
 access_bank_account_manual_line_in_bwa,Bank Account Manual Line In Bwa,model_bank_account_manual_line_in_bwa,,1,1,1,1
 access_ledger_payment_bill_wise_adjustments,Bank ledger payment Bill Wise Adjustments,model_ledger_payment_bill_wise_adjustments,,1,1,1,1
-

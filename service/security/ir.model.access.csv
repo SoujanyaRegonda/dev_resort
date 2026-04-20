@@ -10,4 +10,3 @@ access_service_completion_admin,service.completion_admin,model_service_completio
 
 access_service_completion_line,service.completion.line,model_service_completion_line,service.group_service_user,1,1,1,0
 access_service_completion_line_admin,service.completion.line_admin,model_service_completion_line,service.group_service_admin,1,1,1,1
-

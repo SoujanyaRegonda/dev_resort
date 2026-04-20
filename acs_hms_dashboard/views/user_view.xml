@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <record id="view_users_form_simple_modif" model="ir.ui.view">
@@ -12,10 +12,10 @@
                         <field name="is_physician" invisible="1"/>
                         <field name="is_manager" invisible="1"/>
                         <group groups="acs_hms.group_hms_receptionist">
-                            <field name="total_patients_color" readonly="0" attrs="{'invisible': [('is_physician','=',True), ('is_manager','=',False)]}" widget="color"/>
-                            <field name="total_treatments_color" readonly="0" attrs="{'invisible': [('is_physician','=',True), ('is_manager','=',False)]}" widget="color"/>
+                            <field name="total_patients_color" readonly="0" widget="color" invisible="is_physician and not is_manager"/>
+                            <field name="total_treatments_color" readonly="0" widget="color" invisible="is_physician and not is_manager"/>
                             <field name="total_shedules_color" readonly="0" widget="color"/>
-                            <field name="total_appointments_color" readonly="0" attrs="{'invisible': [('is_physician','=',True), ('is_manager','=',False)]}" widget="color"/>
+                            <field name="total_appointments_color" readonly="0" widget="color" invisible="is_physician and not is_manager"/>
                         </group>
                         <group groups="acs_hms.group_hms_receptionist">
                             <field name="birthday_color" readonly="0" widget="color"/>
@@ -56,10 +56,10 @@
                         <field name="is_physician" invisible="1"/>
                         <field name="is_manager" invisible="1"/>
                         <group groups="acs_hms.group_hms_receptionist">
-                            <field name="total_patients_color" attrs="{'invisible': [('is_physician','=',True), ('is_manager','=',False)]}" widget="color"/>
-                            <field name="total_treatments_color" attrs="{'invisible': [('is_physician','=',True), ('is_manager','=',False)]}" widget="color"/>
+                            <field name="total_patients_color" widget="color" invisible="is_physician and not is_manager"/>
+                            <field name="total_treatments_color" widget="color" invisible="is_physician and not is_manager"/>
                             <field name="total_shedules_color" widget="color"/>
-                            <field name="total_appointments_color" attrs="{'invisible': [('is_physician','=',True), ('is_manager','=',False)]}" widget="color"/>
+                            <field name="total_appointments_color" widget="color" invisible="is_physician and not is_manager"/>
                         </group>
                         <group groups="acs_hms.group_hms_receptionist">
                             <field name="birthday_color" widget="color"/>
@@ -80,7 +80,7 @@
                             <field name="avg_time_color" widget="color"/>
                         </group>
                         <group groups="account.group_account_invoice">
-                            <field name="total_open_invoice_color"  widget="color"/>
+                            <field name="total_open_invoice_color" widget="color"/>
                         </group>
                     </group>
                 </page>

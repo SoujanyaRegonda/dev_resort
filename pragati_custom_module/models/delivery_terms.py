@@ -7,5 +7,5 @@ class DeliveryTerms(models.Model):
     _description = "Delivery Terms to the Purchase Order"
 
 
-    
+
     delivery_terms = fields.Char(string= 'Delivery Terms')

@@ -13,26 +13,26 @@
                         </th>
                     </tr>
                 </table>
-                <table class="table"> 
-                    <tr> 
-                        <td>Patient : 
+                <table class="table">
+                    <tr>
+                        <td>Patient :
                             <span t-field="doc.name"/> [<span t-field="doc.code"/>]
-                        </td> 
-                        <td >Age : 
+                        </td>
+                        <td >Age :
                             <span t-field="doc.age"/>
                         </td>
                     </tr>
                     <tr>
-                        <td >Gender : 
+                        <td >Gender :
                             <span t-field="doc.gender"/>
                         </td>
                         <td >Print Date:
                             <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/>
-                        </td> 
+                        </td>
                     </tr>
                 </table>
                 <br/><br/>
-                 
+
                 <table class="table table-condensed">
                     <thead>
                         <tr class="active">

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import http, fields, _
 from odoo.http import request
@@ -35,7 +34,7 @@ class HMSPortal(CustomerPortal):
 
         order = sortings.get(sortby, sortings['date'])['order']
         count = Claim.search_count([('state','not in',['draft','cancel'])])
- 
+
         pager = portal_pager(
             url="/my/insuranceclaims",
             url_args={},

@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='product_line_ids']" position="attributes">
                 <attribute name="context">{
-                    'tree_view_ref': 'approvals.approval_product_line_view_tree',
+                    'list_view_ref': 'approvals.approval_product_line_view_tree',
                     'default_company_id': company_id,
                 }</attribute>
             </xpath>
@@ -15,11 +15,7 @@
                 <field name="hide_location" invisible="1"/>
             </xpath>
             <xpath expr="//field[@name='location']" position="attributes">
-                <attribute name="attrs">{
-                    'invisible': [('hide_location', '=', True)],
-                    'required': [('has_location', '=', 'required'), ('approval_type', '!=', 'purchase')],
-                }</attribute>
-            </xpath>
+                <attribute name="invisible">hide_location</attribute><attribute name="required">has_location == 'required' and approval_type != 'purchase'</attribute></xpath>
         </field>
     </record>
 </odoo>

@@ -55,5 +55,5 @@ class MrpWorkcenterProductivity(models.Model):
             ('workorder_id', 'in', self.workorder_id.ids),
             ('date_stop', '=', False),
             ('employee_id', '!=', False),
-        ], ['employee_id', 'workorder_id'], ['employee_id', 'workorder_id'], lazy=False)
+        ], ['employee_id:sum', 'workorder_id:sum'], ['__count'])
         # TODO make check on employees

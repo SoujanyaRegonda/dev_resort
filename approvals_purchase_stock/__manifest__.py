@@ -1,6 +1,6 @@
 {
     'name': 'Approvals - Purchase - Stock',
-    'version': '1.0',
+    'version': "18.0.1.0.0",
     'license': 'LGPL-3',
     'category': 'Human Resources/Approvals',
     'description': """ Technical module to link Approvals, Purchase and Inventory together. """,

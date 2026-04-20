@@ -57,7 +57,7 @@
                         </t>
                     </div>
 
-                    <div class="col-6 pull-right" t-if="doc.sudo().company_id.acs_prescription_qrcode">
+                    <div class="col-6 float-end" t-if="doc.sudo().company_id.acs_prescription_qrcode">
                         <span class="float-end" style="font-size: 10px;"><b>Scan to Authenticate.</b></span><br/>
                         <img t-if="doc.qr_image" t-att-src="image_data_uri(doc.qr_image)" alt="Logo" style="width: 100px;" class="float-end"/>
                     </div>

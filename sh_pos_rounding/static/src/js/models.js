@@ -3,9 +3,9 @@ odoo.define("sh_pos_rounding.screens", function (require) {
 
     const { Order } = require('point_of_sale.models');
     const Registries = require('point_of_sale.Registries');
-    var utils = require("web.utils"); 
+    var utils = require("web.utils");
     var round_pr = utils.round_precision;
-  
+
 
     const shPosOrderModel = (Order) => class shPosOrderModel extends Order {
         constructor(obj, options) {

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import models, fields, api,_
 from odoo.exceptions import UserError, ValidationError
 
@@ -24,7 +23,7 @@ class DamageLossDetails(models.Model):
     damage_loss_image = fields.Binary(string='Image', tracking=True)
     user_id = fields.Many2one('res.users', string='Responsible user',
                               default=lambda self: self.env.user)
-    
+
     def cancel_crop_damage(self):
             """
             Cancels crop damage if crop state is "draft,sowing and confirm".
@@ -42,13 +41,3 @@ class DamageLossDetails(models.Model):
             else:
                 location_dest_id = self.crop_id.location_dest_id.id
                 self.location_dest_id = location_dest_id
-
-
-
-
-
-    
-
-
-
-

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -18,7 +17,7 @@
 
 {
     'name': 'Add Products by Barcode in Invoice',
-    'version': '1.0.1',
+    'version': "18.0.1.0.0",
     'category': 'Accounting',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',
@@ -35,7 +34,7 @@
     product by barcode scan
     add product in invoice""",
     'website': 'https://www.almightycs.com',
-    'license': 'OPL-1', 
+    'license': 'OPL-1',
     "depends": ["account",'barcodes'],
     "data": [
         "views/account_invoice_view.xml",

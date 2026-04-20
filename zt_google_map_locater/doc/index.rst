@@ -6,10 +6,10 @@ The Google Map Locator app provides the address input functionality to the users
 
 
 **Table of contents**
- 
+
 .. contents::
    :local:
- 
+
 **Key Features**
 ================================================================
 
@@ -51,7 +51,7 @@ Change logs
 
 Support
 ================================================================
- 
+
 `Zehntech Technologies <https://www.zehntech.com/erp-crm/odoo-services/>`_
 
 Credits

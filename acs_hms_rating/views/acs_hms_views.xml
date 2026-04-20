@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!-- Department -->
@@ -9,11 +9,7 @@
         <field name="arch" type="xml">
             <field name="active" position="before">
                 <div class="oe_button_box" name="button_box">
-                    <button name="action_view_hms_appointment_rating"
-                        attrs="{'invisible': [('percentage_satisfaction_appointment', '=', -1)]}"
-                        class="oe_stat_button oe_percent"
-                        type="object"
-                        icon="fa-smile-o">
+                    <button name="action_view_hms_appointment_rating" class="oe_stat_button oe_percent" type="object" icon="fa-smile-o" invisible="percentage_satisfaction_appointment == -1">
                         <field string="% On Appointments" name="percentage_satisfaction_appointment" widget="statinfo"/>
                     </button>
                 </div>
@@ -54,11 +50,7 @@
         <field name="inherit_id" ref="acs_hms.view_physician_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="action_view_hms_appointment_rating"
-                    attrs="{'invisible': [('percentage_satisfaction_appointment', '=', -1)]}"
-                    class="oe_stat_button oe_percent"
-                    type="object"
-                    icon="fa-smile-o">
+                <button name="action_view_hms_appointment_rating" class="oe_stat_button oe_percent" type="object" icon="fa-smile-o" invisible="percentage_satisfaction_appointment == -1">
                     <field string="% On Appointments" name="percentage_satisfaction_appointment" widget="statinfo"/>
                 </button>
             </div>

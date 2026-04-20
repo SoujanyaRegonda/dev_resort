@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -22,7 +21,7 @@
 
 {
     'name': 'Odoo 16 Full Accounting Kit for Community',
-    'version': '16.0.2.0.14',
+    'version': "18.0.1.0.0",
     'category': 'Accounting',
     'live_test_url': 'https://www.youtube.com/watch?v=peAp2Tx_XIs',
     'summary': """Odoo 17 Accounting, Odoo 17 Accounting Reports, Odoo17 Accounting, Odoo Accounting, Odoo17 Financial Reports, Odoo17 Asset, Odoo17 Profit and Loss, PDC, Followups, Odoo17, Accounting, Odoo Apps, Reports""",
@@ -47,7 +46,7 @@
     'website': "https://www.cybrosys.com",
     'company': 'Cybrosys Techno Solutions',
     'maintainer': 'Cybrosys Techno Solutions',
-    'depends': ['base', 'account', 'sale', 'account_check_printing', 'base_account_budget','analytic'],
+    'depends': ['base', 'account', 'sale', 'account_check_printing', 'base_account_budget', 'analytic'],
     'data': [
         'security/ir.model.access.csv',
         'security/security.xml',
@@ -108,19 +107,24 @@
     ],
     'assets': {
         'web.assets_backend': [
+            # --- Dependencies (load first) ---
+            'base_accounting_kit/static/lib/jquery-3.3.1.min.js',
+            'base_accounting_kit/static/lib/bootstrap-toggle-master/js/bootstrap-toggle.min.js',
+            'base_accounting_kit/static/lib/Chart.bundle.min.js',
+
+            # --- CSS / XML / SCSS ---
             'base_accounting_kit/static/src/scss/style.scss',
             'base_accounting_kit/static/src/scss/account_asset.scss',
             'base_accounting_kit/static/lib/bootstrap-toggle-master/css/bootstrap-toggle.min.css',
+            'base_accounting_kit/static/src/xml/account_asset.xml',
+            'base_accounting_kit/static/src/xml/template.xml',
+
+            # --- JS ---
             'base_accounting_kit/static/src/js/account_dashboard.js',
             'base_accounting_kit/static/src/js/account_asset.js',
-            'base_accounting_kit/static/lib/Chart.bundle.js',
-            'base_accounting_kit/static/lib/Chart.bundle.min.js',
-            'base_accounting_kit/static/lib/Chart.min.js',
-            'base_accounting_kit/static/lib/Chart.js',
-            'base_accounting_kit/static/lib/bootstrap-toggle-master/js/bootstrap-toggle.min.js',
-            'base_accounting_kit/static/src/xml/template.xml',
         ],
     },
+
     'license': 'LGPL-3',
     'images': ['static/description/banner.gif'],
     'installable': True,

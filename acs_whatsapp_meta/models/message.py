@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import time
 from urllib.request import Request, urlopen
 import urllib
@@ -28,7 +27,7 @@ class AcsWhatsAppTemplate(models.Model):
 
             URL = "%s/%s/message_templates" % (rec.company_id.whatsapp_meta_url,rec.company_id.whatsapp_business_acccountid)
             data = {
-                "name": rec.name, 
+                "name": rec.name,
                 "language": rec.language_id.code,
                 "components": [],
                 "access_token": rec.company_id.whatsapp_meta_token
@@ -99,7 +98,7 @@ class AcsWhatsAppMessage(models.Model):
         media_data = {
             "messaging_product": "whatsapp"
         }
-        
+
         files = [('file',(file_name,open(file_path,'rb'),self.mimetype))]
         reply = requests.request("POST", Media_URL, headers=media_headers, data=media_data, files=files)
         if reply.status_code==200:
@@ -122,7 +121,7 @@ class AcsWhatsAppMessage(models.Model):
         return parameters_data
 
     def send_whatsapp_message(self):
-        for rec in self:            
+        for rec in self:
             try:
                 headers = {
                     'Content-type': 'application/json',
@@ -132,14 +131,14 @@ class AcsWhatsAppMessage(models.Model):
                 if rec.message_type=='message':
                     URL = "%s/%s/messages" % (rec.company_id.whatsapp_meta_url,rec.company_id.whatsapp_meta_phone_number_id)
                     message = {
-                            "messaging_product": "whatsapp", 
+                            "messaging_product": "whatsapp",
                             "to": to_number
                         }
                     if rec.template_id:
                         message["type"] = "template"
-                        message["template"] = { 
-                            "name": rec.template_id.name, 
-                            "language": { 
+                        message["template"] = {
+                            "name": rec.template_id.name,
+                            "language": {
                                 "code": rec.template_id.language_id.code or "en_US"
                             },
                             "components": [{
@@ -153,7 +152,7 @@ class AcsWhatsAppMessage(models.Model):
                             })
 
                     else:
-                        message["text"] = { 
+                        message["text"] = {
                             "body": rec.message
                         }
 
@@ -164,7 +163,7 @@ class AcsWhatsAppMessage(models.Model):
 
                     URL = "%s/%s/messages" % (rec.company_id.whatsapp_meta_url,rec.company_id.whatsapp_meta_phone_number_id)
                     message = {
-                        "messaging_product": "whatsapp", 
+                        "messaging_product": "whatsapp",
                         "to": to_number,
                         "type": rec.media_type,
                         rec.media_type: {

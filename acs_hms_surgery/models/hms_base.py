@@ -1,18 +1,20 @@
 # -*- encoding: utf-8 -*-
-from odoo import api, fields, models,_
+from odoo import api, fields, models, _
 
 
 class AccountMove(models.Model):
     _inherit = "account.move"
 
-    surgery_id = fields.Many2one('hms.surgery', string='Surgery', readonly=True, states={'draft': [('readonly', False)]})
+    surgery_id = fields.Many2one('hms.surgery', string='Surgery'
+                                 )
     hospital_invoice_type = fields.Selection(selection_add=[('surgery', 'Surgery')])
 
 
 class HmsPrescription(models.Model):
     _inherit = "prescription.order"
 
-    surgery_id = fields.Many2one('hms.surgery', string='Surgery', readonly=True, states={'draft': [('readonly', False)]})
+    surgery_id = fields.Many2one('hms.surgery', string='Surgery'
+                                 )
 
 
 class ACSAppointment(models.Model):
@@ -22,16 +24,19 @@ class ACSAppointment(models.Model):
         for rec in self:
             rec.surgery_count = len(rec.surgery_ids)
 
-    surgery_ids = fields.One2many('hms.surgery', 'appointment_id', string='Surgeries', groups="acs_hms_surgery.group_acs_hms_surgery_user")
-    surgery_count = fields.Integer(compute='_rec_surgery_count', string='# Surgeries', groups="acs_hms_surgery.group_acs_hms_surgery_user")
+    surgery_ids = fields.One2many('hms.surgery', 'appointment_id', string='Surgeries',
+                                  groups="acs_hms_surgery.group_acs_hms_surgery_user")
+    surgery_count = fields.Integer(compute='_rec_surgery_count', string='# Surgeries',
+                                   groups="acs_hms_surgery.group_acs_hms_surgery_user")
 
     def action_view_surgery(self):
         action = self.env["ir.actions.actions"]._for_xml_id("acs_hms_surgery.action_hms_surgery")
-        action['domain'] = [('id','in',self.surgery_ids.ids)]
-        action['context'] = {'default_patient_id': self.patient_id.id, 'default_primary_physician_id': self.physician_id.id, 'default_appointment_id': self.id}
+        action['domain'] = [('id', 'in', self.surgery_ids.ids)]
+        action['context'] = {'default_patient_id': self.patient_id.id,
+                             'default_primary_physician_id': self.physician_id.id, 'default_appointment_id': self.id}
         return action
 
-    #Method to collect common invoice related records data
+    # Method to collect common invoice related records data
     def acs_appointment_common_data(self, invoice_id):
         data = super().acs_appointment_common_data(invoice_id)
         surgery_ids = self.surgery_ids.filtered(lambda s: not s.invoice_id)
@@ -57,8 +62,10 @@ class ACSPatient(models.Model):
         for rec in self:
             rec.surgery_count = len(rec.sudo().surgery_ids)
 
-    surgery_ids = fields.One2many('hms.surgery', 'patient_id', string='Surgery', groups="acs_hms_surgery.group_acs_hms_surgery_user")
-    surgery_count = fields.Integer(compute='_rec_count', string='# Surgery', groups="acs_hms_surgery.group_acs_hms_surgery_user")
+    surgery_ids = fields.One2many('hms.surgery', 'patient_id', string='Surgery',
+                                  groups="acs_hms_surgery.group_acs_hms_surgery_user")
+    surgery_count = fields.Integer(compute='_rec_count', string='# Surgery',
+                                   groups="acs_hms_surgery.group_acs_hms_surgery_user")
     past_surgeries_ids = fields.One2many('past.surgeries', 'patient_id', string='Past Surgerys')
 
     def action_view_surgery(self):
@@ -95,10 +102,11 @@ class Physician(models.Model):
         for record in self.with_context(active_test=False):
             record.surgery_count = Surgery.search_count([('primary_physician_id', '=', record.id)])
 
-    surgery_count = fields.Integer(compute='_rec_sur_count', string='# Surgery', groups="acs_hms_surgery.group_acs_hms_surgery_user")
+    surgery_count = fields.Integer(compute='_rec_sur_count', string='# Surgery',
+                                   groups="acs_hms_surgery.group_acs_hms_surgery_user")
 
     def action_surgery_physician(self):
         action = self.env["ir.actions.actions"]._for_xml_id("acs_hms_surgery.action_hms_surgery")
-        action['domain'] = [('primary_physician_id','=',self.id)]
+        action['domain'] = [('primary_physician_id', '=', self.id)]
         action['context'] = {'default_primary_physician_id': self.id}
         return action

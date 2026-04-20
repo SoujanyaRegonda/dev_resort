@@ -110,7 +110,7 @@ class StockMoveLine(models.Model):
                                           string="Company Currency", readonly=True)
 
     @api.depends('state', 'move_id.sale_line_id.tax_id', 'product_id.taxes_id', 'product_id.supplier_taxes_id',
-                 'historical_sale_price', 'qty_done')
+                 'historical_sale_price', 'quantity')
     def _compute_historical_taxes(self):
         for line in self:
             # 1. Reset all amounts to 0.0
@@ -126,8 +126,8 @@ class StockMoveLine(models.Model):
             if current_state != 'done':
                 continue
 
-            # 2. GET THE BASE VALUE (Fix applied here: line.qty_done)
-            qty = line.qty_done or 0.0
+            # 2. GET THE BASE VALUE (MIGRATION FIX: Changed qty_done to quantity)
+            qty = line.quantity or 0.0
             base_amount = (line.historical_sale_price or 0.0) * qty
 
             # 3. IDENTIFY TAXES

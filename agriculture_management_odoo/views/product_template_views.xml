@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_product_template_form_page" model="ir.ui.view">
         <field name="name">product.template.from</field>
@@ -5,7 +6,7 @@
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='general_information']" position="after">
-                <page name="crop_planning_page" string="Crop Planning Details"  attrs="{'invisible': [('attrs_field', '!=', True)]}">
+                <page name="crop_planning_page" string="Crop Planning Details" invisible="not attrs_field">
                     <form>
                         <header>
                             <button name="get_interval_details" string="Get Intervals" type="object" id="button_interval" class="oe_highlight"/>
@@ -23,7 +24,7 @@
                                         <field name="standard_bed_length" class="oe_inline"/>
                                         <span>Ft's</span>
                                     </div>
-                                    <field name="set_interval"/> 
+                                    <field name="set_interval"/>
                                 </group>
                                 <group>
                                     <label for="no_of_seeds"/>
@@ -41,12 +42,12 @@
                             <notebook>
                                 <page name="planning_page" string="Planning Details">
                                     <field name="planning_line_ids">
-                                        <tree editable='top'>
+                                        <list editable="top">
                                             <field name="product_id" optional="hide"/>
                                             <field name="interval_period"/>
                                             <field name="expected_output"/>
                                             <field name="uom_name"/>
-                                        </tree>
+                                        </list>
                                     </field>
                                 </page>
                             </notebook>

@@ -1,32 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <template id="sale_minmum_amount" inherit_id="website_sale.cart" name="Website Minimum Amount">
-        <div class="d-flex justify-content-between" position="after">
-            <t t-if="website_sale_order.company_id.min_cart_value > website_sale_order.amount_total">
-                <p class="warning-grater-value" style="padding:10px; background-color:#b9e3ea ;">
-                    Your Sale Price must be greater than 
-                    <t t-esc="website_sale_order.company_id.min_cart_value"/>
-                </p>
-            </t>
-        </div>
-        <xpath expr="//div/a[@class='btn btn-primary float-end']" position="replace"> 
-            <t  t-if="website_sale_order.amount_total >= website_sale_order.company_id.min_cart_value and website_sale_order.website_order_line">
-                <!-- Show the button only when the minimum quantity condition is true -->
-                <a role="button"  t-if="website_sale_order.amount_total >= website_sale_order.company_id.min_cart_value and website_sale_order.website_order_line" href="/shop/checkout?express=1">
-                    <span></span>
-                    <span ></span>
-                </a>
+    <!-- Feature 1: Warning Message on the Cart Page -->
+    <!-- Target website_sale.cart to show the warning message at the top of the order overview -->
+    <template id="sale_minmum_amount" inherit_id="website_sale.cart" name="Website Minimum Amount Warning">
+        <xpath expr="//h3" position="before">
+            <t t-if="website_sale_order and website_sale_order.company_id.min_cart_value &gt; website_sale_order.amount_total">
+                <div class="alert alert-info d-flex align-items-center mb-4"
+                     role="alert"
+                     style="background-color: #b9e3ea; color: #055160; border: none;">
+                    <i class="fa fa-info-circle me-2"/>
+                    <div>
+                        Your Sale Price must be greater than
+                        <strong>
+                            <t t-out="website_sale_order.company_id.min_cart_value"
+                               t-options='{"widget": "monetary", "display_currency": website_sale_order.currency_id}'/>
+                        </strong>
+                    </div>
+                </div>
             </t>
         </xpath>
     </template>
 
-    <template id="website_sale_short_cart_summary_inherit" inherit_id="website_sale.short_cart_summary">
-        <xpath expr="//div/div/div/a" position="replace"> 
-            <t t-if="website_sale_order.amount_total >= website_sale_order.company_id.min_cart_value">
-                <!-- Show the button only when the minimum quantity condition is true -->
-                <a role="button" t-if="website_sale_order.amount_total >= website_sale_order.company_id.min_cart_value and website_sale_order.website_order_line" class="btn btn-secondary float-right" href="/shop/checkout?express=1">
-                    <span>Process Checkout</span>
-                </a> 
+    <!-- Feature 2: Disable/Replace Checkout Button -->
+    <!-- Target website_sale.navigation_buttons which now controls the checkout button in Odoo 18 -->
+    <template id="website_sale_navigation_buttons_inherit" inherit_id="website_sale.navigation_buttons">
+        <!-- We target by name='website_sale_main_button' as per the 'Original Proof' we found in the source -->
+        <xpath expr="//a[@name='website_sale_main_button']" position="replace">
+            <t t-if="website_sale_order.amount_total &gt;= website_sale_order.company_id.min_cart_value and website_sale_order.website_order_line">
+                <!-- Original Feature: Show the button only when minimum condition is met -->
+                <a role="button"
+                   name="website_sale_main_button"
+                   t-attf-class="#{_cta_classes} btn btn-primary #{not website_sale_order._is_cart_ready() and 'disabled'} #{_form_send_navigation and 'order-lg-3 w-100 w-lg-auto ms-lg-auto' or 'w-100'}"
+                   t-att-href="step_specific_values['main_button_href']">
+                    <t t-if="xmlid == 'website_sale.cart'">
+                        <span>Process Checkout</span>
+                    </t>
+                    <t t-else="">
+                        <span>Continue checkout</span>
+                        <i class="fa fa-angle-right ms-2 fw-light"/>
+                    </t>
+                </a>
+            </t>
+            <t t-else="">
+                <!-- Feature: Show a disabled button if the minimum value is not reached -->
+                <a role="button" class="btn btn-secondary disabled w-100 opacity-75" style="cursor: not-allowed;">
+                    <span>Minimum Amount Not Met</span>
+                </a>
             </t>
         </xpath>
     </template>

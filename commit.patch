@@ -11,7 +11,7 @@ index c11a283..7e69d98 100644
 @@ -913,9 +913,29 @@ class ks_dynamic_financial_base(models.Model):
          if ks_df_informations.get('account_tag_ids', []):
              ks_df_account_company_domain.append(('tag_ids', 'in', ks_df_informations.get('analytic_tags', [])))
- 
+
 -        if ks_df_informations.get('account_ids', []):
 -            if not any(len(account_id) == 0 for account_id in ks_df_informations.get('account_ids')):
 -                ks_df_account_company_domain.append(('id', 'in', ks_df_informations.get('account_ids', [])))
@@ -39,7 +39,7 @@ index c11a283..7e69d98 100644
 +            ks_df_account_company_domain.append(('id', 'in', cleaned_ids))
 +
          return WHERE, ks_df_account_company_domain
- 
+
      def ks_executive_where(self, ks_df_informations):
 @@ -1813,8 +1833,11 @@ class ks_dynamic_financial_base(models.Model):
                                             'code': ks_account_type_id.code,
@@ -66,7 +66,7 @@ index c11a283..7e69d98 100644
 +                    ks_move_lines[ks_account.code]['account_type'] = dict(
 +                        ks_account._fields['account_type'].selection).get(ks_account.account_type) or False
                      ks_move_lines[ks_account.code]['sub_type'] = ks_account.sub_sub_group_id.name
- 
+
                      if self.env['ir.config_parameter'].sudo().get_param('ks_disable_trial_en_bal', False) and \
 @@ -1945,11 +1970,12 @@ class ks_dynamic_financial_base(models.Model):
                          ks_move_lines[ks_account.code]['initial_balance'] = 0.0
@@ -79,7 +79,7 @@ index c11a283..7e69d98 100644
 +                        ks_move_lines[ks_account.code]['account_type'] = dict(
 +                            ks_account._fields['account_type'].selection).get(ks_account.account_type) or False
                          ks_move_lines[ks_account.code]['sub_type'] = ks_account.sub_sub_group_id.name
- 
+
 -
                      if ks_end_blns or ks_deb != 0 or ks_cre != 0:
                          ks_total_deb += ks_deb
@@ -87,7 +87,7 @@ index c11a283..7e69d98 100644
 @@ -3990,7 +4016,6 @@ class ks_dynamic_financial_base(models.Model):
                      line['sub_type_id'] = sub_group.id if sub_group else False
                      line['sub_type_name'] = sub_group.name if sub_group else ""
- 
+
 -
              new_id_counter = 500000
              grouped_sub_types = {}
@@ -95,31 +95,31 @@ index c11a283..7e69d98 100644
 @@ -4044,7 +4069,6 @@ class ks_dynamic_financial_base(models.Model):
                  group_data['debit'] += line.get('debit', 0.0)
                  group_data['credit'] += line.get('credit', 0.0)
- 
+
 -
              original_lines = info.get('ks_report_lines', [])
              new_report_lines = []
- 
+
 @@ -4091,17 +4115,10 @@ class ks_dynamic_financial_base(models.Model):
                              acc['list_len'] = [0, 1, 2, 3]
                              new_report_lines.append(acc)
- 
+
 -
              info['ks_report_lines'] = new_report_lines
- 
+
 -
 -
 -
 -
          return info
- 
+
 -
 -
      # Get journal filters from model account.journal
      @api.model
      def ks_fetch_journal_filters(self):
 @@ -4819,18 +4836,46 @@ class ks_dynamic_financial_base(models.Model):
- 
+
      def ks_show_df_general_ledger(self, ks_df_informations, ks_parameter=None):
          if not ks_parameter:
 -            params = {}
@@ -162,14 +162,14 @@ index c11a283..7e69d98 100644
          ks_action = self.env["ir.actions.actions"]._for_xml_id("ks_dynamic_financial_report.ks_df_gl_action")
          ks_action_ctx = ast.literal_eval(ustr(ks_action.get('context')))
          ks_ctx.update(ks_action_ctx)
- 
+
 -        ks_df_informations['account_ids'] = [ks_parameter.get('accountId', '')]
 -        if 'date' in ks_df_informations and ks_df_informations['date']['ks_process'] == 'single':
 -            # If we are coming from a report with a single date, we need to change the options to ranged
 -            # ks_df_informations['date']['ks_process'] = 'range'
 +        if 'date' in ks_df_informations and ks_df_informations['date'].get('ks_process') == 'single':
              ks_df_informations['date']['ks_interval_type'] = 'fiscalyear'
- 
+
          ks_action.update({'ks_df_informations': ks_df_informations, 'context': ks_ctx, 'ignore_session': 'read'})
 diff --git a/ks_dynamic_financial_report/static/src/js/ks_dynamic_financial_report.js b/ks_dynamic_financial_report/static/src/js/ks_dynamic_financial_report.js
 index 5cb7709..5245d61 100644
@@ -219,7 +219,7 @@ index 5cb7709..5245d61 100644
 +    var context = new Context(this.ks_df_context, params.actionContext || {}, {
 +        active_id: accountId || moveId
 +    });
- 
+
 +    params = _.omit(params, 'actionContext');
 +    if (action) {
 +        return this._rpc({

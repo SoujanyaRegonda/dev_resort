@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -15,7 +14,7 @@
 #║                      https://www.almightycs.com                      ║
 #║                                                                      ║
 #╚══════════════════════════════════════════════════════════════════════╝
-{ 
+{
     'name': 'Hospital Laboratory Management - Hospitalization',
     'summary': 'Manage Lab requests, Lab tests on Hospitalization.',
     'description': """
@@ -23,7 +22,7 @@
         Hospital Management lab tests laboratory invoices laboratory test results ACS HMS
         Hospitalization laboratory managment
     """,
-    'version': '1.0.1',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',

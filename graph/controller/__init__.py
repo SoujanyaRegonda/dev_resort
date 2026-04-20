@@ -6,7 +6,3 @@ from . import add_pest
 from . import submit_pest_request
 from . import add_harvest
 from . import submit_daily_harvest
-
-
-
-

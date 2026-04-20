@@ -49,7 +49,7 @@
 	font-size:14px;
   	height:18px;
   	overflow:hidden;
-	line-height:normal;	
+	line-height:normal;
 }
 
 .ug-videoskin-right-no-thumb .ug-thumb-desc{
@@ -161,9 +161,8 @@
     padding-right: 5px;
     padding-top: 12px;
 }
-      
+
 
 .ug-under-480.ug-videoskin-right-no-thumb .ug-video-buttons-panel{
 	display:block;
 }
-

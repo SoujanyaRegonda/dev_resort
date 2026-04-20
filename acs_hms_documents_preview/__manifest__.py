@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -20,7 +19,7 @@
     'summary': 'ACS Hospital / Patient Documents Preview.',
     'description': """Hospital / Patient Documents Preview. Document management system document preview acs hms medical
     """,
-    'version': '1.0.1',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',

@@ -21,7 +21,7 @@ patch(BomOverviewLine.prototype, "mrp_plm", {
 patch(BomOverviewLine, "mrp_plm", {
     props: {
         ...BomOverviewLine.props,
-        showOptions: { 
+        showOptions: {
             ...BomOverviewLine.showOptions,
             ecos: Boolean,
             ecoAllowed: Boolean,

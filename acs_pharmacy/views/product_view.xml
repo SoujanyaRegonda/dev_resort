@@ -12,7 +12,7 @@
                 <group name="locklot_property" string="Serial Number/lot blocking" colspan="2">
                     <field name="lot_default_locked"/>
                 </group>
-            </xpath> 
+            </xpath>
         </field>
     </record>
 

@@ -2,17 +2,18 @@
 
 import { SelectionPopup } from "@mrp_workorder_hr/components/popup";
 import { PinPopup } from "@mrp_workorder_hr/components/pin_popup";
-import core from "web.core";
-import { useService } from "@web/core/utils/hooks";
+import { useService, useBus } from "@web/core/utils/hooks"; // Added useBus
 import { patch } from "@web/core/utils/patch";
-import {MrpWorkorderListController} from "@mrp_workorder/views/list/mrp_workorder_list_controller";
+import { MrpWorkorderListController } from "@mrp_workorder/views/list/mrp_workorder_list_controller";
 
-const {onWillStart, useState, onMounted} = owl;
+// CRITICAL FIX: Import directly from "@odoo/owl", do not use global 'owl'
+import { onWillStart, useState, onMounted } from "@odoo/owl";
 
 MrpWorkorderListController.components.SelectionPopup = SelectionPopup;
 MrpWorkorderListController.components.PinPopup = PinPopup;
 
-patch(MrpWorkorderListController.prototype, "mrp_workorder_hr", {
+// Odoo 18 patch syntax drops the patch name string
+patch(MrpWorkorderListController.prototype, {
     setup() {
         this._super();
         this.popup = useState({
@@ -27,6 +28,11 @@ patch(MrpWorkorderListController.prototype, "mrp_workorder_hr", {
         });
         this.notification = useService("notification");
         this.orm = useService("orm");
+
+        // CRITICAL FIX: Replaced legacy core.bus with modern barcode service hook
+        this.barcodeService = useService("barcode");
+        useBus(this.barcodeService.bus, "barcode_scanned", (ev) => this._onBarcodeScanned(ev.detail.barcode));
+
         this.workcenterId = this.props.context.default_workcenter_id;
         this.workcenter = false;
         this.employee = useState({
@@ -66,7 +72,7 @@ patch(MrpWorkorderListController.prototype, "mrp_workorder_hr", {
         if (this.employeeId) {
             this.selectEmployee(this.employeeId);
         }
-        core.bus.on("barcode_scanned", this, this._onBarcodeScanned);
+        // core.bus.on(...) was removed here. It is now safely handled by useBus in setup().
     },
 
     // destroy: function () {

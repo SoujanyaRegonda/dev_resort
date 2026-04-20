@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <record id="view_company_form" model="ir.ui.view">
@@ -8,13 +8,13 @@
         <field name="arch" type="xml">
             <xpath expr="//group[@name='whatsapp_conf']" position="inside">
                 <group>
-                    <field name='whatsapp_meta_url'/>
-                    <field name='whatsapp_meta_phone_number_id'/>
+                    <field name="whatsapp_meta_url"/>
+                    <field name="whatsapp_meta_phone_number_id"/>
                 </group>
                 <group>
-                    <field name='whatsapp_meta_token' password="True"/>
-                    <field name='whatsapp_business_acccountid'/>
-                    <button name="get_whatsapp_templates" string="Get Templates from FB" type="object" class="oe_inline fa fa-plus oe_link mr8" attrs="{'invisible': [('whatsapp_business_acccountid','=',False)]}"/>
+                    <field name="whatsapp_meta_token" password="True"/>
+                    <field name="whatsapp_business_acccountid"/>
+                    <button name="get_whatsapp_templates" string="Get Templates from FB" type="object" class="oe_inline fa fa-plus oe_link mr8" invisible="not whatsapp_business_acccountid"/>
                 </group>
             </xpath>
         </field>

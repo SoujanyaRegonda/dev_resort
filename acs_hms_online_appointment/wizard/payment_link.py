@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of AlmightyCS. See LICENSE file for full copyright and licensing details.
 
 from werkzeug import urls
@@ -8,7 +7,7 @@ from odoo import api, fields, models, _
 
 class PaymentLinkWizard(models.TransientModel):
     _inherit = 'payment.link.wizard'
- 
+
     def _get_payment_provider_available(self, **kwargs):
         """ Select and return the providers matching the criteria.
 
@@ -16,7 +15,7 @@ class PaymentLinkWizard(models.TransientModel):
         :param int res_id: id of 'active_model' record
         :return: The compatible providers
         :rtype: recordset of `payment.provider`
-        """ 
+        """
         if kwargs.get('res_model') == 'hms.appointment':
             kwargs['acs_appointment_id'] = kwargs.get('res_id')
         return super()._get_payment_provider_available(**kwargs)

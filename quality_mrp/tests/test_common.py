@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo.tests import common
+from odoo.addons.quality_control.tests.test_common import TestQualityCommon
 
 
-class TestQualityMrpCommon(common.TransactionCase):
+class TestQualityMrpCommon(TestQualityCommon):
 
     @classmethod
     def setUpClass(cls):
@@ -14,7 +14,7 @@ class TestQualityMrpCommon(common.TransactionCase):
         cls.product_uom_id = cls.env.ref('uom.product_uom_unit').id
         cls.product = cls.env['product.product'].create({
             'name': 'Drawer',
-            'type': 'product',
+            'is_storable': True,
             'uom_id': cls.product_uom_id,
             'uom_po_id': cls.product_uom_id,
             'tracking': 'lot',
@@ -40,11 +40,13 @@ class TestQualityMrpCommon(common.TransactionCase):
                     'product_qty': 1,
                     'product_uom_id': cls.product_uom_id,
                     'sequence': 1,
+                    'manual_consumption': True,
                 }), (0, 0, {
                     'product_id': product_product_drawer_case.id,
                     'product_qty': 1,
                     'product_uom_id': cls.product_uom_id,
                     'sequence': 1,
+                    'manual_consumption': True,
                 })
             ]
         })
@@ -53,16 +55,13 @@ class TestQualityMrpCommon(common.TransactionCase):
         cls.lot_product_27_0 = cls.env['stock.lot'].create({
             'name': '0000000000030',
             'product_id': cls.product_id,
-            'company_id': cls.env.company.id,
         })
         cls.lot_product_product_drawer_drawer_0 = cls.env['stock.lot'].create({
 
             'name': '0000000010001',
             'product_id': cls.product_product_drawer_drawer.id,
-            'company_id': cls.env.company.id,
         })
         cls.lot_product_product_drawer_case_0 = cls.env['stock.lot'].create({
             'name': '0000000020045',
             'product_id': product_product_drawer_case.id,
-            'company_id': cls.env.company.id,
         })

@@ -18,7 +18,7 @@
 //                 var selectedPlanName = result[0].plan_name;
 //                 var selectedMembershipId = result[0].membership_id[0].toString() ;
 
-       
+
 
 //                 if (selectedPlanName === planName && selectedMembershipId === membershipId) {
 //                     console.log("runnnn")
@@ -43,7 +43,7 @@
 //                 console.error('Plan not found.');
 //             }
 //         });
-        
+
 //      }
 
 //     window.onClickBuyButton = onClickBuyButton;
@@ -80,7 +80,7 @@ odoo.define('membership_module.custom_membership', function (require) {
                         },
                     }).then(function (response) {
                         if (response.success) {
-                            
+
                             // Check if the current URL is already '/shop/cart' to avoid unnecessary redirection
                             console.log('yewwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww',response.success)
                             // if (window.location.pathname !== '/shop/cart') {
@@ -104,4 +104,3 @@ odoo.define('membership_module.custom_membership', function (require) {
     window.onClickBuyButton = onClickBuyButton;
 
 });
-

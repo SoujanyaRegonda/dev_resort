@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': 'Dynamic Financial Report',
 
@@ -36,7 +35,7 @@
 
     'currency': 'EUR',
 
-    'version': '16.0.1.0.0',
+    'version': "18.0.1.0.0",
 
     'price': '95.2',
 
@@ -51,22 +50,36 @@
     'depends': ['base', 'mail', 'account', 'sale'],
 
     'auto_install': True,
+    'data': [
+        'security/ir.model.access.csv',
+        'data/ks_dfr_account_data.xml',
+        'data/ks_dynamic_financial_report.xml',
+        'security/ks_access_file.xml',
+        'views/ks_mail_template.xml',
+        'views/ks_searchtemplate.xml',
+        'views/ks_base_template.xml',
+        'views/ks_dfr_account_type.xml',
+        # 'views/ks_general_ledger.xml',
 
-    'data': ['security/ir.model.access.csv', 'data/ks_dfr_account_data.xml', 'data/ks_dynamic_financial_report.xml',
-             'security/ks_access_file.xml',
-             'views/ks_mail_template.xml', 'views/ks_searchtemplate.xml', 'views/ks_base_template.xml',
-             'views/ks_dfr_account_type.xml',
-             # 'views/ks_general_ledger.xml',
-             'views/ks_res_config_settings.xml'],
+        'views/ks_res_config_settings.xml'
+    ],
+    'assets': {
+        'web.assets_backend': [
+            'ks_dynamic_financial_report/static/src/scss/ks_dynamic_financial_report.scss',
+            'ks_dynamic_financial_report/static/src/scss/ks_pdf.scss',
 
-    'assets': {'web.assets_backend': ['ks_dynamic_financial_report/static/src/scss/ks_dynamic_financial_report.scss',
-                                      'ks_dynamic_financial_report/static/src/scss/ks_pdf.scss',
-                                      'ks_dynamic_financial_report/static/src/js/ks_dynamic_financial_report.js',
-                                      'ks_dynamic_financial_report/static/src/js/ks_dynamic_action_manager.js',
-                                      'ks_dynamic_financial_report/static/src/js/journal_search.js',
-                                      'ks_dynamic_financial_report/static/src/js/account_search.js',
-                                      # 'ks_dynamic_financial_report/static/src/js/add_all_accounts.js',
-                                      ],
-               'web.assets_common': ['ks_dynamic_financial_report/static/src/xml/ks_dynamic_financial_report.xml',
-                                     'ks_dynamic_financial_report/static/src/xml/ks_many2many_widget.xml']},
+            # 2. JS: Load Action Manager and Search helpers FIRST
+            'ks_dynamic_financial_report/static/src/js/ks_dynamic_action_manager.js',
+            'ks_dynamic_financial_report/static/src/js/journal_search.js',
+            'ks_dynamic_financial_report/static/src/js/account_search.js',
+            # 'ks_dynamic_financial_report/static/src/js/add_all_accounts.js',
+
+            # 3. JS: Load the main Financial Report Widget LAST
+            'ks_dynamic_financial_report/static/src/js/ks_dynamic_financial_report.js',
+
+            # 4. XML Templates (OWL)
+            'ks_dynamic_financial_report/static/src/xml/ks_dynamic_financial_report.xml',
+            'ks_dynamic_financial_report/static/src/xml/ks_many2many_widget.xml',
+        ],
+    },
 }

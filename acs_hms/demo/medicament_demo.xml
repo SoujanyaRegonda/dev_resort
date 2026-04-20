@@ -230,7 +230,7 @@
             <field name="image_1920" type="base64" file="acs_hms/static/src/img/medicines/Tablets2.jpg"/>
             <field name="default_code">ALMIGHTYCS-M9</field>
         </record> -->
- 
+
         <record id="product.product_product_6" model="product.product">
             <field name="name">REDOTREX 500mg Injection 5ml</field>
             <field name="type">product</field>
@@ -250,7 +250,7 @@
             <field name="image_1920" type="base64" file="acs_hms/static/src/img/medicines/drug.png"/>
             <field name="default_code">ALMIGHTYCS-VC</field>
         </record>
-        
+
         <record id="product.product_product_4_product_template" model="product.template">
             <field name="name">CITOX DT</field>
             <field name="hospital_product_type">medicament</field>
@@ -280,7 +280,7 @@
             <field name="image_1920" type="base64" file="acs_hms/static/src/img/medicines/Tablets2.jpg"/>
             <field name="default_code">ALMIGHTYCS-M13</field>
         </record>
-        
+
         <record id="product.product_product_7_product_template" model="product.template">
             <field name="name">Remdesivir</field>
             <field name="hospital_product_type">medicament</field>
@@ -454,6 +454,6 @@
             <field name="image_1920" type="base64" file="acs_hms/static/src/img/medicines/tablets.png"/>
             <field name="default_code">ALMIGHTYCS-M31</field>
         </record>
-        
+
     </data>
 </odoo>

@@ -18,9 +18,7 @@ class FreightChargeAdvice(models.Model):
     #         return self.env.user.id
 
     # Setting the rec_name to document_number
-    READONLY_STATES = {
-        'payment': [('readonly', True)],
-    }
+
     _rec_name = 'document_number'
 
     document_number = fields.Char(
@@ -38,7 +36,7 @@ class FreightChargeAdvice(models.Model):
     )
     vehicle_number = fields.Char(string="Vehicle Number", required=True)
     date = fields.Date(string="Date", default=fields.Date.context_today)
-    vendor_name = fields.Char(related='account_id.name', string="Vendor Name", store=True)
+    vendor_name = fields.Char(related='account_id.name', string="Vendor Name")
     account_id = fields.Many2one('res.partner', string="Account", required=True)
     amount = fields.Float(string='Amount', compute='_compute_amount', tracking=True)
     narration = fields.Text(string="Narration")
@@ -49,7 +47,7 @@ class FreightChargeAdvice(models.Model):
                                        default=lambda self: self.env.user, tracking=True)
     department_id = fields.Many2one(
         'hr.department',
-        string='Department', states=READONLY_STATES,
+        string='Department',
         help='Select the department', tracking=True, required=True
     )
     company_id = fields.Many2one('res.company', string='Company', required=True,
@@ -106,9 +104,9 @@ class FreightChargeAdvice(models.Model):
     )
 
     partner_balance_amount = fields.Float(string='Partner Balance Amount', compute='_compute_partner_balance_amount',
-                                          store=True, states=READONLY_STATES)
+                                          store=True)
 
-    terms = fields.Text(string='Terms & Conditions', tracking=True, states=READONLY_STATES)
+    terms = fields.Text(string='Terms & Conditions', tracking=True)
 
     order_line_ids = fields.One2many('freight.charge.advice.line', 'advice_id', string="Order Lines")
     payments_count = fields.Integer(string='Payments Count', compute='_compute_payment_count')
@@ -399,32 +397,26 @@ class FreightChargeAdvice(models.Model):
         :return: An action on account.payment.
         '''
         self.ensure_one()
-        payments = self.env['account.payment'].search(
-            [('freight_advice_id', '=', self.id), ('state', 'in', ['posted', 'draft'])])
-
-        action = {
+        return {
             'name': _("Payments"),
             'type': 'ir.actions.act_window',
             'res_model': 'account.payment',
-            'view_mode': 'tree,form',
-            'domain': [('id', 'in', payments.ids)],
+            'view_mode': 'list,form',
+            # Removed the state filter here so it shows the payment regardless of its state
+            'domain': [('freight_advice_id', '=', self.id)],
             'context': {
-                'search_default_freight_advice_id': self.id,
                 'default_freight_advice_id': self.id,
             },
         }
-        return action
 
     def _compute_payment_count(self):
         for advice in self:
-            # self.payments_value = 0
-            payments = self.env['account.payment'].search(
-                [('freight_advice_id', '=', self.id), ('state', 'in', ['posted', 'draft'])])
-            payment_values = self.env['account.payment'].search(
-                [('freight_advice_id', '=', self.id), ('state', '=', 'posted')])
-            advice.payments_count = len(payments)
-            # for record in payment_values:
-            #     self.payments_value += record.amount
+            # Replaced ['posted', 'draft'] with a check to include everything except cancelled
+            count = self.env['account.payment'].search_count([
+                ('freight_advice_id', '=', advice.id),
+                ('state', '!=', 'cancel')
+            ])
+            advice.payments_count = count
 
     def action_register_payment(self):
         return {
@@ -452,10 +444,9 @@ class FreightChargeAdviceLine(models.Model):
 
     advice_id = fields.Many2one('freight.charge.advice', string="Freight Charge Advice", ondelete="cascade")
     account_id = fields.Many2one('res.partner', string="Account")
-    vendor_name = fields.Char(related='account_id.name', string="Vendor Name", store=True)
+    vendor_name = fields.Char(related='account_id.name', string="Vendor Name")
     amount = fields.Float(string="Amount")
     product_id = fields.Many2one('product.product', string="product", readonly=True)
-    # invoice_id = fields.Many2one('account.move', string="Invoice", related='advice_id.invoice_id', store=True)
     remarks = fields.Text(string="Remarks")
     invoice_ids = fields.Many2many(
         'account.move',

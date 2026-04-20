@@ -1,77 +1,77 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import re
-
-from odoo import api, fields, models
+from odoo import api, fields, models, _
 from odoo.exceptions import UserError
-from odoo.osv.expression import expression
+from odoo.tools import SQL
 
 
 class SaleReport(models.Model):
     _inherit = 'sale.report'
 
+    order_id = fields.Many2one('sale.order', 'Order', readonly=True)
+
     avg_days_to_confirm = fields.Float(
-        'Average Days To Confirm', readonly=True, store=False,  # needs store=False to prevent showing up as a 'measure' option
-        help="Average days to confirm a sales order after its creation. Due to a hack needed to calculate this, \
-              every record will show the same average value, therefore only use this as an aggregated value with group_operator=avg")
+        'Average Days To Confirm',
+        readonly=True,
+        store=False,
+        aggregator="avg",
+        help="Average days to confirm a sales order after its creation."
+    )
+
     invoice_status = fields.Selection([
         ('upselling', 'Upselling Opportunity'),
         ('invoiced', 'Fully Invoiced'),
         ('to invoice', 'To Invoice'),
         ('no', 'Nothing to Invoice')
-        ], string="Invoice Status", readonly=True)
+    ], string="Invoice Status", readonly=True)
 
     def _select_additional_fields(self):
         res = super()._select_additional_fields()
+        res['order_id'] = "s.id"
         res['invoice_status'] = "s.invoice_status"
         return res
 
     def _group_by_sale(self):
         res = super()._group_by_sale()
-        res += """,
-            s.invoice_status"""
+        res += ", s.id, s.invoice_status"
         return res
 
     @api.model
     def read_group(self, domain, fields, groupby, offset=0, limit=None, orderby=False, lazy=True):
-        """ This is a hack to allow us to correctly calculate the average of SO specific date values since
-            the normal report query result will duplicate SO values across its SO lines during joins and
-            lead to incorrect aggregation values.
-
-            Only the AVG operator is supported for avg_days_to_confirm.
         """
-        avg_days_to_confirm = next((field for field in fields if re.search(r'\bavg_days_to_confirm\b', field)), False)
+        Maintains custom logic: Queries sale_order directly to avoid
+        distorted averages caused by report joins.
+        """
+        # Identify the custom field in the request
+        avg_field_name = 'avg_days_to_confirm'
+        avg_field_spec = next((f for f in fields if avg_field_name in f), None)
 
-        if avg_days_to_confirm:
-            fields.remove(avg_days_to_confirm)
-            if any(field.split(':')[1].split('(')[0] != 'avg' for field in [avg_days_to_confirm] if field):
-                raise UserError("Value: 'avg_days_to_confirm' should only be used to show an average. If you are seeing this message then it is being accessed incorrectly.")
+        if avg_field_spec:
+            if ':' in avg_field_spec and 'avg' not in avg_field_spec:
+                raise UserError(_("The field 'avg_days_to_confirm' only supports the 'average' aggregator."))
+            fields = [f for f in fields if f != avg_field_spec]
 
-        res = []
-        if fields:
-            res = super(SaleReport, self).read_group(domain, fields, groupby, offset=offset, limit=limit, orderby=orderby, lazy=lazy)
+        res = super().read_group(domain, fields, groupby, offset=offset, limit=limit, orderby=orderby, lazy=lazy)
 
-        if not res and avg_days_to_confirm:
-            res = [{}]
+        if avg_field_spec:
+            if not res:
+                res = [{}]
 
-        if avg_days_to_confirm:
-            query = """ SELECT AVG(days_to_confirm.so_days_to_confirm)::decimal(16,2) AS avg_days_to_confirm
-                          FROM (
-                              SELECT DATE_PART('day', s.date_order::timestamp - s.create_date::timestamp) AS so_days_to_confirm
-                              FROM sale_order s
-                              WHERE s.id IN (
-                                  SELECT "sale_report"."order_id" FROM %s WHERE %s)
-                              ) AS days_to_confirm
-                    """
+            report_query = self._where_calc(domain)
+            sub_query_sql = report_query.select(SQL.identifier(self._table, 'order_id'))
 
-            # NB: date_order is named date in sale.report
-            subdomain = domain + [('company_id', '=', self.env.company.id), ('date', '!=', False)]
-            subtables, subwhere, subparams = expression(subdomain, self).query.get_sql()
+            query = SQL("""
+                SELECT AVG(EXTRACT(EPOCH FROM (s.date_order - s.create_date)) / 86400.0)
+                FROM sale_order s
+                WHERE s.id IN %s
+            """, sub_query_sql)
 
-            self.env.cr.execute(query % (subtables, subwhere), subparams)
-            res[0].update({
-                '__count': 1,
-                avg_days_to_confirm.split(':')[0]: self.env.cr.fetchall()[0][0],
-            })
+            self.env.cr.execute(query)
+            avg_val = self.env.cr.fetchone()[0] or 0.0
+
+            for row in res:
+                row[avg_field_name] = avg_val
+                if '__count' not in row:
+                    row['__count'] = 1
+
         return res

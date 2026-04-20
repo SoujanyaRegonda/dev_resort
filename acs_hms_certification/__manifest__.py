@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -22,7 +21,7 @@
         This Module will Add functionality to provide certificate to Patients. Maintain history of certificate allocation.
         Certification hospital certificate medical certificate patient certification ACS HMS
     """,
-    'version': '1.0.1',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',

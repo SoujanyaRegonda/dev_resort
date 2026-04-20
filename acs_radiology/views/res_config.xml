@@ -58,7 +58,7 @@
                                 <field name="acs_radiology_invoice_policy"/>
                             </div>
                         </div>
-                        <div attrs="{'invisible': [('acs_radiology_invoice_policy','!=','in_advance')]}" >
+                        <div invisible="acs_radiology_invoice_policy != 'in_advance'">
                             <div class="o_setting_left_pane">
                                 <field name="acs_check_radiology_payment"/>
                             </div>

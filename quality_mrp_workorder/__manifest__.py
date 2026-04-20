@@ -1,4 +1,5 @@
-
+# -*- encoding: utf-8 -*-
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 {
     'name': 'MRP features for Quality Control',
@@ -8,7 +9,7 @@
     'summary': 'Quality Management with MRP',
     'depends': ['quality_control', 'mrp_workorder', 'barcodes'],
     'description': """
-    Adds Quality Control to workorders.
+Adds Quality Control to workorders.
 """,
     "data": [
         'views/quality_views.xml',
@@ -21,6 +22,10 @@
     'assets': {
         'web.assets_backend': [
             'quality_mrp_workorder/static/src/**/*.xml',
+            'quality_mrp_workorder/static/src/**/*.js',
+        ],
+        'web.assets_tests': [
+            'quality_mrp_workorder/static/tests/tours/**/*',
         ],
     },
     'auto_install': True,

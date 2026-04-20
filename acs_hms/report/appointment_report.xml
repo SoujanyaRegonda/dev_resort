@@ -2,7 +2,7 @@
 <odoo>
     <template id="report_consumed_product_table">
         <table class="table table-sm o_main_table mt16">
-            <thead> 
+            <thead>
                 <tr>
                     <th>Sr.No</th>
                     <th>Medicine</th>

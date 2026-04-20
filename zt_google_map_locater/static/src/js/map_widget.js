@@ -3,20 +3,27 @@ import { registry } from "@web/core/registry";
 import { useInputField } from "@web/views/fields/input_field_hook";
 import { loadJS } from "@web/core/assets";
 import { useService } from "@web/core/utils/hooks";
-const { Component, useRef, onMounted, onWillStart, useState } = owl;
-var rpc = require('web.rpc');
+import { Component, useRef, onMounted, onWillStart, useState } from "@odoo/owl"; // ✅ Modern OWL Import
+
 export class AddressAutocompleteFieldError extends Error {}
+
 export class AddressAutocompleteField extends Component {
     static template = 'FieldAddressAutocomplete';
 
     setup() {
         super.setup();
-        this.rpc = useService("rpc");
+        // ✅ Use the ORM service for model queries instead of raw RPC
+        this.orm = useService("orm");
+
         this.input = useRef('inputAddress');
         this.mapContainer = useRef('mapContainer');
         this.state = useState({ apiKeyAvailable: true });
 
-        useInputField({ getValue: () => this.props.value || "", refName: "inputAddress" });
+        // Safely get value from the modern Odoo 18 props record
+        useInputField({
+            getValue: () => this.props.record ? this.props.record.data[this.props.name] : (this.props.value || ""),
+            refName: "inputAddress"
+        });
 
         onMounted(() => {
             // Ensure Google Maps API is loaded before initializing autocomplete
@@ -32,32 +39,31 @@ export class AddressAutocompleteField extends Component {
         });
 
         onWillStart(async () => {
-            // Fetch API key from server
+            // Fetch API key from server using modern ORM call
             let apiKey;
             try {
-                apiKey = await rpc.query({
-                    model: 'res.google.api',
-                    method: 'api_key_get',
-                    args: [],
-                });               
-            } catch (error) {  
-                this.state.apiKeyAvailable = false;              
+                // ✅ Replaced rpc.query with this.orm.call
+                apiKey = await this.orm.call('res.google.api', 'api_key_get', []);
+            } catch (error) {
+                console.warn("Failed to fetch Google Maps API Key", error);
+                this.state.apiKeyAvailable = false;
                 return;
             }
 
-            if (!apiKey) {    
-                this.state.apiKeyAvailable = false;           
+            if (!apiKey) {
+                this.state.apiKeyAvailable = false;
                 return;
             }
+
             try {
                 await loadJS(
                     `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&callback=initMap`
-                );                
+                );
             } catch (error) {
                 this.state.apiKeyAvailable = false;
-                return;              
+                return;
             }
-            
+
             // Load jQuery from CDN
             const jQueryScript = document.createElement('script');
             jQueryScript.src = 'https://code.jquery.com/jquery-3.6.0.min.js';
@@ -71,12 +77,12 @@ export class AddressAutocompleteField extends Component {
     initializeJQuery() {
         var $ = jQuery.noConflict(true);
         $(document).ready(function() {
-            $('.o_content').on('scroll', function() {                
+            $('.o_content').on('scroll', function() {
                 $('.pac-container').hide();
             });
             $('.o_form_sheet_bg').on('scroll', function() {
                 $('.pac-container').hide();
-            }); 
+            });
         });
     }
 
@@ -94,7 +100,14 @@ export class AddressAutocompleteField extends Component {
             autocomplete.addListener('place_changed', async () => {
                 const place = autocomplete.getPlace();
                 if (place.geometry) {
-                    this.props.update(place.formatted_address);
+
+                    // ✅ Odoo 18 standard field update method
+                    if (this.props.record && this.props.record.update) {
+                        this.props.record.update({ [this.props.name]: place.formatted_address });
+                    } else if (this.props.update) {
+                        this.props.update(place.formatted_address); // Fallback for older components
+                    }
+
                     this.updateMap(place.geometry.location);
                     const addressComponents = place.address_components;
 
@@ -111,7 +124,7 @@ export class AddressAutocompleteField extends Component {
                     let crm_zip = "";
                     let crm_street = "";
                     let crm_street_2 = "";
-            
+
                     for (const component of addressComponents) {
                         if (component.types.includes("locality")) {
                             city = component.long_name;
@@ -137,12 +150,12 @@ export class AddressAutocompleteField extends Component {
                         if (component.types.includes("street_number")) {
                             street_2 = component.long_name;
                             crm_street_2 = component.long_name;
-                        }  
+                        }
                     }
-            
+
                     // Combine state and country into the desired format
-                    const stateCountry = `${state} (${country_abbr})`;                   
-                    
+                    const stateCountry = `${state} (${country_abbr})`;
+
                     // Update the existing country and state fields with the fetched IDs
                     const stateField = document.getElementById("state_id");
                     if (stateField) {
@@ -154,7 +167,7 @@ export class AddressAutocompleteField extends Component {
                     }
                     const statelabelField = document.getElementById("state_label");
                     if (statelabelField) {
-                        setTimeout(() => {                       
+                        setTimeout(() => {
                         statelabelField.value = state;
                         }, 10);
                     }
@@ -171,7 +184,7 @@ export class AddressAutocompleteField extends Component {
                         countrylabelField.value = country;
                         }, 10);
                     }
-                   
+
                     const countryField = document.getElementById("country_id");
                     if (countryField) {
                         countryField.value = country;
@@ -183,54 +196,54 @@ export class AddressAutocompleteField extends Component {
                     const cityField = document.getElementById("city");
                     if (cityField) {
                         setTimeout(() => {
-                            cityField.value = city;                            
+                            cityField.value = city;
                         }, 10);
                     }
                     const crmcityField = document.getElementById("city_1");
                     if (crmcityField) {
                         setTimeout(() => {
-                            crmcityField.value = crm_city;                            
+                            crmcityField.value = crm_city;
                         }, 10);
                     }
-            
+
                     const zipField = document.getElementById("zip");
                     if (zipField) {
                         setTimeout(() => {
-                            zipField.value = zip;                          
-                        }, 10);                        
+                            zipField.value = zip;
+                        }, 10);
                     }
                     const crmzipField = document.getElementById("zip_1");
                     if (crmzipField) {
                         setTimeout(() => {
-                            crmzipField.value = crm_zip;                          
-                        }, 10);                        
+                            crmzipField.value = crm_zip;
+                        }, 10);
                     }
-            
+
                     const streetField = document.getElementById("street");
                     if (streetField) {
                         setTimeout(() => {
-                            streetField.value = street;                            
+                            streetField.value = street;
                         }, 10);
                     }
                     const crmstreetField = document.getElementById("street_1");
                     if (crmstreetField) {
                         setTimeout(() => {
-                            crmstreetField.value = crm_street;                            
+                            crmstreetField.value = crm_street;
                         }, 10);
                     }
-            
+
                     const street2Field = document.getElementById("street2");
                     if (street2Field) {
                         setTimeout(() => {
-                            street2Field.value = street_2;                            
-                        }, 10);                        
+                            street2Field.value = street_2;
+                        }, 10);
                     }
 
                     const crmstreet2Field = document.getElementById("street2_1");
                     if (crmstreet2Field) {
                         setTimeout(() => {
-                            crmstreet2Field.value = crm_street_2;                            
-                        }, 10);                        
+                            crmstreet2Field.value = crm_street_2;
+                        }, 10);
                     }
                 }
             });
@@ -245,11 +258,9 @@ export class AddressAutocompleteField extends Component {
             throw new AddressAutocompleteFieldError(`Please enter a valid address without special characters.`);
         }
     }
-    
-    
 
     initializeMap() {
-        const defaultLocation = { lat: 37.7749, lng: -122.4194 }; 
+        const defaultLocation = { lat: 37.7749, lng: -122.4194 };
         // Default location (San Francisco, CA)
         if (this.mapContainer.el) {
             const map = new google.maps.Map(this.mapContainer.el, {

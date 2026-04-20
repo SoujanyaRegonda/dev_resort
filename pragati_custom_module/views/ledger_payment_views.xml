@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="ledger_payment_transction_form_inherit" model="ir.ui.view">
         <field name="name">ledger.payment.form.inherit</field>
@@ -7,23 +8,23 @@
 
             <button name="action_confirm" position="before">
                 <field name="is_approval_user" invisible="1"/>
-
                 <button name="send_for_approval" type="object" string="Submit" class="btn-primary"
-                        attrs="{'invisible': [('state','!=','draft')]}"/>
-
+                        invisible="state != 'draft'"/>
                 <button name="approve_bank_receipt" type="object" string="Approve" class="btn-primary"
-                        attrs="{'invisible': ['|',('is_approval_user', '==', False),('state','!=','submit')]}"/>
+                        invisible="is_approval_user == False or state != 'submit'"/>
             </button>
 
-            <button name="action_confirm" position="replace">
-                <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
-                        attrs="{'invisible': [('state','!=','approve')]}"/>
+            <button name="action_confirm" position="attributes">
+                <attribute name="invisible">state != 'approve'</attribute>
+                <attribute name="class">btn-primary</attribute>
             </button>
 
             <xpath expr="//sheet/group" position="after">
                 <group string="Approvals">
                     <group>
-                        <field name="department_id" options="{'no_create': True}"/>
+                        <field name="department_id" options="{'no_create': True}"
+                               readonly="state in ['submit', 'approve', 'post', 'recocile', 'cancel']"
+                        />
                         <field name="category_id" readonly="1"/>
                         <field name="approve_status" readonly="1"/>
                     </group>
@@ -31,23 +32,24 @@
                     <group>
                         <label for="approval_level_1" string="Approver Level 1"/>
                         <div class="o_row">
-                            <field name="approval_level_1" readonly="1" force_save="1"/>
+                            <field name="approval_level_1" readonly="1" force_save="1"
+                                   />
                             <field name="l1_done" readonly="1" widget="boolean_toggle"
-                                   attrs="{'invisible': [('approval_level_1', '=', False)]}"/>
+                                   invisible="not approval_level_1"/>
                         </div>
 
                         <label for="approval_level_2" string="Approver Level 2"/>
                         <div class="o_row">
                             <field name="approval_level_2" readonly="1" force_save="1"/>
                             <field name="l2_done" readonly="1" widget="boolean_toggle"
-                                   attrs="{'invisible': [('approval_level_2', '=', False)]}"/>
+                                   invisible="not approval_level_2"/>
                         </div>
 
                         <label for="approval_level_3" string="Approver Level 3"/>
                         <div class="o_row">
                             <field name="approval_level_3" readonly="1" force_save="1"/>
                             <field name="l3_done" readonly="1" widget="boolean_toggle"
-                                   attrs="{'invisible': [('approval_level_3', '=', False)]}"/>
+                                   invisible="not approval_level_3"/>
                         </div>
                     </group>
                 </group>

@@ -5,4 +5,3 @@ class ProductTemplate(models.Model):
 
 
 	calories_count = fields.Float(string="Calories")
-

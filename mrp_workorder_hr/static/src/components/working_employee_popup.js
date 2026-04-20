@@ -2,7 +2,7 @@
 
 import { MrpTimer } from "@mrp/widgets/timer";
 import { useService } from "@web/core/utils/hooks";
-import time from 'web.time';
+import { deserializeDateTime } from "@web/core/l10n/dates";
 
 const { Component, onWillStart } = owl;
 
@@ -67,7 +67,8 @@ export class WorkingEmployeePopup extends Component {
             let duration = pl.duration;
             const ongoingTimerIndex = pl.date_end.indexOf(null);
             if (ongoingTimerIndex != -1) {
-                const additionalDuration = now.diff(moment(time.auto_str_to_date(pl.date_start[ongoingTimerIndex])), 'seconds') / 60;
+const startDateTime = deserializeDateTime(pl.date_start[ongoingTimerIndex]).toJSDate();
+const additionalDuration = now.diff(moment(startDateTime), 'seconds') / 60;
                 duration += additionalDuration;
             }
             return {

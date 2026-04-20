@@ -49,7 +49,7 @@ class ProductSelectionWizard(models.TransientModel):
             elif rec.product_wizard_line_ids and not rec.select_all:
                 for line in rec.product_wizard_line_ids:
                     line.select_record = False
-                    
+
     def button_submit(self):
         selected_lines = self.product_wizard_line_ids.filtered('select_record')
         purchase_order = self.purchase_order_id

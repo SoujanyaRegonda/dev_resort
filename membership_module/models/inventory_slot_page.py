@@ -5,7 +5,7 @@ class ProductProduct(models.Model):
 
 
     plan_id = fields.Many2one("membership.planning", string="Plan Name")
-    plan_name = fields.Char(related="plan_id.plan_name", string="Plan Name", store=True)
+    plan_name = fields.Char(related="plan_id.plan_name", string="Plan Name")
 
     @api.onchange('plan_id')
     def onchange_plan_id(self):
@@ -17,4 +17,4 @@ class ProductTemplate(models.Model):
 
 
     plan_id = fields.Many2one("membership.planning", string="Plan Name")
-    plan_name = fields.Char(related="plan_id.plan_name", string="Plan Name", store=True)
+    plan_name = fields.Char(related="plan_id.plan_name", string="Plan Name")

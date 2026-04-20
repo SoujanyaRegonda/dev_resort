@@ -1,7 +1,7 @@
 <odoo>
-    <!--  Inherit the Invoice Analysis tree view  -->
+    <!--  Inherit the Invoice Analysis list view  -->
     <record id="view_account_invoice_report_tree_pos_inherit" model="ir.ui.view">
-        <field name="name">account.invoice.report.tree.inherit.pos</field>
+        <field name="name">account.invoice.report.list.inherit.pos</field>
         <field name="model">account.invoice.report</field>
         <field name="inherit_id" ref="account.account_invoice_report_view_tree"/>
         <field name="arch" type="xml">
@@ -35,9 +35,9 @@
 
         <!--<?xml version="1.0" encoding="UTF-8"?>-->
         <!--<odoo>-->
-        <!--    &lt;!&ndash; Inherit the Invoice Analysis tree view &ndash;&gt;-->
+        <!--    &lt;!&ndash; Inherit the Invoice Analysis list view &ndash;&gt;-->
         <!--    <record id="view_account_invoice_report_tree_pos_inherit" model="ir.ui.view">-->
-        <!--        <field name="name">account.invoice.report.tree.inherit.pos</field>-->
+        <!--        <field name="name">account.invoice.report.list.inherit.pos</field>-->
         <!--        <field name="model">account.invoice.report</field>-->
         <!--        <field name="inherit_id" ref="account.account_invoice_report_view_tree"/>-->
         <!--        <field name="arch" type="xml">-->

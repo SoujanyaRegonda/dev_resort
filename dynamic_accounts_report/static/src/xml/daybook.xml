@@ -30,8 +30,6 @@
 
                         </tr>
                     </thead>
-                    <!--                    <tbody style="width:100%;">-->
-                    <!--                    </tbody>-->
                     <tbody>
                         <t t-foreach="report_lines" t-as="account">
                             <t t-set="common_id" t-value="0"/>
@@ -52,18 +50,15 @@
                                         </span>
                                         <td class="mon_fld">
                                             <t t-esc="currency[0]"/>
-
-                                            <t t-raw="account['debit']"/>
+                                            <t t-out="account['debit']"/>
                                         </td>
                                         <td class="mon_fld">
                                             <t t-esc="currency[0]"/>
-
-                                            <t t-raw="account['credit']"/>
+                                            <t t-out="account['credit']"/>
                                         </td>
                                         <td class="mon_fld">
                                             <t t-esc="currency[0]"/>
-
-                                            <t t-raw="account['balance']"/>
+                                            <t t-out="account['balance']"/>
                                         </td>
                                         <t t-set="common_id"
                                            t-value="'a'+account['id']"/>
@@ -79,20 +74,17 @@
                                             <t t-esc="account['date']"/>
                                         </span>
                                         <td class="mon_fld">
-
-                                            <t t-raw="account['debit']"/>
+                                            <t t-out="account['debit']"/>
                                             <t t-esc="currency[0]"/>
 
                                         </td>
                                         <td class="mon_fld">
-
-                                            <t t-raw="account['credit']"/>
+                                            <t t-out="account['credit']"/>
                                             <t t-esc="currency[0]"/>
 
                                         </td>
                                         <td class="mon_fld">
-
-                                            <t t-raw="account['balance']"/>
+                                            <t t-out="account['balance']"/>
                                             <t t-esc="currency[0]"/>
 
                                         </td>
@@ -147,36 +139,33 @@
                             <label class="" for="date_from">Start Date :
                             </label>
                             <div class="input-group date" id="date_from"
-                                 data-target-input="nearest">
+                                 data-bs-target-input="nearest">
+                                <!-- Odoo 18 Fix: data-target to data-bs-target -->
                                 <input type="text" name="date_from"
                                        class="form-control datetimepicker-input"
-                                       data-target="#date_from"
+                                       data-bs-target="#date_from"
                                        t-att-name="prefix"/>
-                                <div class="input-group-append"
-                                     data-target="#date_from"
-                                     data-bs-toggle="datetimepicker">
-                                    <span class="input-group-text">
-                                        <span class="fa fa-calendar" role="img"
-                                              aria-label="Calendar"></span>
-                                    </span>
+                                <div class="input-group-text"
+                                     data-bs-target="#date_from"
+                                     data-bs-toggle="datetimepicker" style="cursor: pointer;">
+                                    <span class="fa fa-calendar" role="img"
+                                          aria-label="Calendar"></span>
                                 </div>
                             </div>
 
                             <label class="" for="date_to">End Date :</label>
                             <div class="input-group date" id="date_to"
-                                 data-target-input="nearest">
-
+                                 data-bs-target-input="nearest">
+                                <!-- Odoo 18 Fix: data-target to data-bs-target -->
                                 <input type="text" name="date_to"
                                        class="form-control datetimepicker-input"
-                                       data-target="#date_to"
+                                       data-bs-target="#date_to"
                                        t-att-name="prefix"/>
-                                <div class="input-group-append"
-                                     data-target="#date_to"
-                                     data-bs-toggle="datetimepicker">
-                                    <span class="input-group-text">
-                                        <span class="fa fa-calendar" role="img"
-                                              aria-label="Calendar"></span>
-                                    </span>
+                                <div class="input-group-text"
+                                     data-bs-target="#date_to"
+                                     data-bs-toggle="datetimepicker" style="cursor: pointer;">
+                                    <span class="fa fa-calendar" role="img"
+                                          aria-label="Calendar"></span>
                                 </div>
                             </div>
 
@@ -275,10 +264,6 @@
                     </button>
 
                 </div>
-                <!--                    </div>-->
-
-                <!--                </div>-->
-
             </div>
         </div>
     </t>
@@ -287,7 +272,7 @@
         <tr t-attr-class="db-table-div a{{ id }}">
             <td colspan="10">
                 <table class="table table-sm o_main_table"
-                       style="display compact; margin-bottom: 0 !important;">
+                       style="display: compact; margin-bottom: 0 !important;">
                     <thead>
                         <tr style="">
                             <th>Date</th>
@@ -295,10 +280,9 @@
                             <th>Partner</th>
                             <th>Move</th>
                             <th>Entry Label</th>
-                            <th>Debit</th>
-                            <th>Credit</th>
-                            <th>Balance</th>
-
+                            <th class="text-end">Debit</th>
+                            <th class="text-end">Credit</th>
+                            <th class="text-end">Balance</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -343,72 +327,66 @@
                                     <t t-esc="account_line.lname"/>
                                 </td>
                                 <t t-if="currency_position == 'before'">
+                                    <!-- Odoo 18 Fix: text-righ to text-end -->
                                     <td t-att-style="style"
-                                        class="text-right">
+                                        class="text-end">
                                         <t t-if="account_line.debit == 0">
                                             <span>-</span>
                                         </t>
                                         <t t-else="">
                                             <t t-esc="currency_symbol"/>
                                             <t t-esc="account_line.debit"/>
-                                            <!--                                        <t t-esc="Math.round(account_line.debit * Math.pow(10, 2)) / Math.pow(10, 2)"/>-->
                                         </t>
                                     </td>
                                     <td t-att-style="style"
-                                        class="text-right">
+                                        class="text-end">
                                         <t t-if="account_line.credit == 0">
                                             <span>-</span>
                                         </t>
                                         <t t-else="">
                                             <t t-esc="currency_symbol"/>
                                             <t t-esc="account_line.credit"/>
-                                            <!--                                        <t t-esc="Math.round(account_line.credit * Math.pow(10, 2)) / Math.pow(10, 2)"/>-->
                                         </t>
                                     </td>
                                     <td t-att-style="style"
-                                        class="text-right">
+                                        class="text-end">
                                         <t t-if="account_line.balance == 0">
                                             <span>-</span>
                                         </t>
                                         <t t-else="">
                                             <t t-esc="currency_symbol"/>
                                             <t t-esc="account_line.balance"/>
-                                            <!--                                        <t t-esc="Math.round(account_line.balance * Math.pow(10, 2)) / Math.pow(10, 2)"/>-->
                                         </t>
                                     </td>
                                 </t>
                                 <t t-else="">
-                                    <td t-att-style="style" class="amt">
+                                    <td t-att-style="style" class="amt text-end">
                                         <t t-if="account_line.debit == 0">
                                             <span>-</span>
                                         </t>
                                         <t t-else="">
                                             <t t-esc="account_line.debit"/>
-                                            <!--                                        <t t-esc="Math.round(account_line.debit * Math.pow(10, 2)) / Math.pow(10, 2)"/>-->
                                             <t t-esc="currency_symbol"/>
                                         </t>
                                     </td>
-                                    <td t-att-style="style" class="amt">
+                                    <td t-att-style="style" class="amt text-end">
                                         <t t-if="account_line.credit == 0">
                                             <span>-</span>
                                         </t>
                                         <t t-else="">
                                             <t t-esc="account_line.credit"/>
-                                            <!--                                        <t t-esc="Math.round(account_line.credit * Math.pow(10, 2)) / Math.pow(10, 2)"/>-->
                                             <t t-esc="currency_symbol"/>
                                         </t>
                                     </td>
-                                    <td t-att-style="style" class="amt">
+                                    <td t-att-style="style" class="amt text-end">
                                         <t t-if="account_line.balance == 0">
                                             <span>-</span>
                                         </t>
                                         <t t-else="">
                                             <t t-esc="account_line.balance"/>
-                                            <!--                                        <t t-esc="Math.round(account_line.balance * Math.pow(10, 2)) / Math.pow(10, 2)"/>-->
                                             <t t-esc="currency_symbol"/>
                                         </t>
                                     </td>
-
                                 </t>
                             </tr>
                         </t>
@@ -417,5 +395,4 @@
             </td>
         </tr>
     </t>
-
 </templates>

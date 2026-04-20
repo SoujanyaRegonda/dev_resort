@@ -1,6 +1,4 @@
-# -*- coding: utf-8 -*-
-
-from odoo import api,fields,models,_
+from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from datetime import datetime
 
@@ -8,11 +6,34 @@ from datetime import datetime
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
-    ref_physician_id = fields.Many2one('res.partner', ondelete='restrict', string='Referring Physician', 
-        index=True, help='Referring Physician', readonly=True, states={'draft': [('readonly', False)]})
-    appointment_id = fields.Many2one('hms.appointment',  string='Appointment', readonly=True, states={'draft': [('readonly', False)]})
-    procedure_id = fields.Many2one('acs.patient.procedure',  string='Patient Procedure', readonly=True, states={'draft': [('readonly', False)]})
-    hospital_invoice_type = fields.Selection(selection_add=[('appointment', 'Appointment'), ('treatment','Treatment'), ('procedure','Procedure')])
+    # These must be moved to the XML view.
+    ref_physician_id = fields.Many2one(
+        'res.partner',
+        ondelete='restrict',
+        string='Referring Physician',
+        index=True,
+        help='Referring Physician'
+    )
+
+    appointment_id = fields.Many2one(
+        'hms.appointment',
+        string='Appointment'
+    )
+
+    procedure_id = fields.Many2one(
+        'acs.patient.procedure',
+        string='Patient Procedure'
+    )
+
+    hospital_invoice_type = fields.Selection(
+        selection_add=[
+            ('appointment', 'Appointment'),
+            ('treatment', 'Treatment'),
+            ('procedure', 'Procedure')
+        ],
+        default='appointment',
+        ondelete={'appointment': 'set default', 'treatment': 'set default', 'procedure': 'set default'}
+    )
 
 
 class AccountPayment(models.Model):
@@ -39,9 +60,7 @@ class AccountPayment(models.Model):
     #     for payment in payments:
     #         payment.write({'amount': 0.0})
 
-
-
-            # Add any additional logic here if needed
+    # Add any additional logic here if needed
 
     # You can also add a cron job to periodically check and update payment amounts
 
@@ -86,4 +105,3 @@ class AccountPayment(models.Model):
 #         payments = self.browse(payment_ids)
 #         for payment in payments:
 #             payment.write({'locked': False})
-

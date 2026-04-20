@@ -55,7 +55,7 @@
 }
 
 .ug-button-play.ug-skin-alexis.ug-button-hover{
-	background-position:0px -35px;	
+	background-position:0px -35px;
 }
 
 .ug-button-play.ug-skin-alexis.ug-stop-mode{
@@ -100,7 +100,7 @@
     height: 35px;
     width: 35px;
     margin-top:5px;
-    background-position: 0px 0px;	
+    background-position: 0px 0px;
 }
 
 .ug-zoompanel.ug-skin-alexis .ug-zoompanel-plus{
@@ -137,7 +137,7 @@
 .ug-gallery-wrapper .ug-grid-panel .grid-arrow-down.ug-skin-alexis{
 	width:40px;
 	height:25px;
-	background-position:0px -0px;	
+	background-position:0px -0px;
 	background-image:url('images/grid_arrow_down.png');
 }
 
@@ -161,7 +161,7 @@
 }
 
 .ug-gallery-wrapper .ug-grid-panel .grid-arrow-up.ug-skin-alexis.ug-button-hover{
-	background-position:0px -25px;	
+	background-position:0px -25px;
 }
 
 .ug-gallery-wrapper .ug-grid-panel .grid-arrow-up.ug-skin-alexis.ug-button-hover.ug-button-disabled,
@@ -192,7 +192,7 @@
 .ug-gallery-wrapper .ug-grid-panel .grid-arrow-right.ug-skin-alexis{
 	width:40px;
 	height:40px;
-	background-position:0px 0px;	
+	background-position:0px 0px;
 	background-image:url('images/grid_arrow_right.png');
 }
 
@@ -266,7 +266,7 @@
 }
 
 .ug-strip-panel .ug-strip-arrow-right.ug-skin-alexis .ug-strip-arrow-tip{
-	background-image:url('images/arrows_strip_right.png');	
+	background-image:url('images/arrows_strip_right.png');
 }
 
 .ug-strip-panel .ug-strip-arrow-left.ug-skin-alexis.ug-button-hover .ug-strip-arrow-tip,
@@ -296,7 +296,7 @@
 }
 
 .ug-strip-panel .ug-strip-arrow-down.ug-skin-alexis .ug-strip-arrow-tip{
-	background-image:url('images/arrows_strip_down.png');	
+	background-image:url('images/arrows_strip_down.png');
 }
 
 .ug-strip-panel .ug-strip-arrow-up.ug-skin-alexis.ug-button-hover .ug-strip-arrow-tip,
@@ -329,7 +329,7 @@
 
 .ug-gallery-wrapper .ug-handle-tip-left.ug-button-hover.ug-skin-alexis,
 .ug-gallery-wrapper .ug-handle-tip-right.ug-button-hover.ug-skin-alexis{
-	background-position:0px 0px;	
+	background-position:0px 0px;
 }
 
 .ug-gallery-wrapper .ug-handle-tip-left.ug-skin-alexis.ug-button-closed{
@@ -344,7 +344,7 @@
 
 .ug-gallery-wrapper .ug-handle-tip-left.ug-skin-alexis.ug-button-closed.ug-button-hover{
 	background-position:0px 0px;
-	
+
 }
 
 .ug-gallery-wrapper .ug-handle-tip-right.ug-skin-alexis.ug-button-closed.ug-button-hover{
@@ -355,7 +355,7 @@
 /* top and bottom handle */
 
 .ug-gallery-wrapper .ug-handle-tip-top.ug-skin-alexis,
-.ug-gallery-wrapper .ug-handle-tip-bottom.ug-skin-alexis{	
+.ug-gallery-wrapper .ug-handle-tip-bottom.ug-skin-alexis{
 	width:36px;
 	height:19px;
 	background-image:url('images/grid_handle_up.png');
@@ -370,7 +370,7 @@
 
 .ug-gallery-wrapper .ug-handle-tip-top.ug-skin-alexis.ug-button-hover,
 .ug-gallery-wrapper .ug-handle-tip-bottom.ug-skin-alexis.ug-button-hover{
-	background-position:0px 0px;	
+	background-position:0px 0px;
 }
 
 .ug-gallery-wrapper .ug-handle-tip-top.ug-skin-alexis.ug-button-closed,
@@ -382,4 +382,3 @@
 .ug-gallery-wrapper .ug-handle-tip-bottom.ug-skin-alexis.ug-button-closed.ug-button-hover{
 	background-position:-72px 0px;
 }
-

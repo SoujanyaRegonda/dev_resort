@@ -21,7 +21,7 @@
                     <notebook>
                         <page>
                             <field name="line_ids" readonly="1">
-                                <tree>
+                                <list>
                                     <field name="date"/>
                                     <field name="name"/>
                                     <field name="invoice_number"/>
@@ -43,7 +43,7 @@
                                     <field name="certificate_no"/>
                                     <field name="tag_name"/>
                                     <field name="remarks"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>
@@ -52,14 +52,14 @@
         </field>
     </record>
 
-    <!-- Tree View -->
+    <!-- List View -->
     <record id="view_tree_tds_report" model="ir.ui.view">
-        <field name="name">view.tree.tds.report</field>
+        <field name="name">view.list.tds.report</field>
         <field name="model">tds.report</field>
         <field name="arch" type="xml">
-            <tree string="TDS Report">
+            <list>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -67,7 +67,7 @@
     <record id="action_tds_report" model="ir.actions.act_window">
         <field name="name">TDS Report</field>
         <field name="res_model">tds.report</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
     </record>
 
     <!-- Menu Item -->

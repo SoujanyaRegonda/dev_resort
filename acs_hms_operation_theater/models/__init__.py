@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from . import ot_booking
 from . import hms_base

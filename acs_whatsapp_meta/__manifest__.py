@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -19,7 +18,7 @@
     'name' : 'WhatsApp Meta API Integration (Whatsapp official API) (BETA)',
     'summary': 'Odoo WhatsApp Integration to send Watsapp messages from Odoo using official Meta API',
     'category' : 'Extra-Addons',
-    'version': '1.0.3',
+    'version': "18.0.1.0.0",
     'license': 'OPL-1',
     'depends' : ['acs_whatsapp'],
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
