@@ -39,8 +39,8 @@ class MrpWorkorder(models.Model):
 
     # current_quality_check_id = fields.Many2one('quality.check', string="Current Quality Check", check_company=True)
     date_finished = fields.Datetime(string="End Date")
-    date_planned_finished = fields.Datetime(string='Scheduled End Date')
-    date_planned_start = fields.Datetime(string='Scheduled Start Date')
+    date_finished = fields.Datetime(string='Scheduled End Date')
+    date_start = fields.Datetime(string='Scheduled Start Date')
     date_start = fields.Datetime(string="Start Date")
     display_name = fields.Char(string="Display Name")
     duration = fields.Float(string="Real Duration")

@@ -302,8 +302,11 @@ onWillStart(async () => {
      */
     ksSetDfRepInfo(values) {
         this.ks_df_reports_ids       = values.ks_df_reports_ids || [];
-        // CRITICAL: Default to empty object to prevent "reading properties of undefined"
-        this.ks_df_report_opt        = values.ks_df_informations || {};
+        this.ks_df_report_opt        = values.ks_df_informations || {
+            ks_diff_filter: { ks_debit_credit_visibility: true, ks_diff_filter_enablity: false },
+            ks_differ: { ks_intervals: [] },
+            date: {}
+        };
         this.ks_df_context           = values.context || {};
         this.ks_report_manager_id    = values.ks_report_manager_id;
         this.ks_remarks              = values.ks_remarks || '';
@@ -332,8 +335,11 @@ onWillStart(async () => {
      */
     ksSetReportInfo(values) {
         this.ks_df_reports_ids       = values.ks_df_reports_ids || [];
-        // CRITICAL: Default to empty object to prevent "reading properties of undefined"
-        this.ks_df_report_opt        = values.ks_df_informations || {};
+        this.ks_df_report_opt        = values.ks_df_informations || {
+            ks_diff_filter: { ks_debit_credit_visibility: true, ks_diff_filter_enablity: false },
+            ks_differ: { ks_intervals: [] },
+            date: {}
+        };
         this.ks_df_context           = values.context || {};
         this.ks_report_manager_id    = values.ks_report_manager_id;
         this.ks_remarks              = values.ks_remarks || '';

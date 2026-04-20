@@ -40,7 +40,7 @@ class ProductTemplate(models.Model):
     def _compute_ribbon_domain_id(self):
         for rec in self:
             if rec.qty_available < 2:
-                rec.ribbon_domain_id = rec.env['product.ribbon'].search([('html', '=', 'Out of stock')], limit=1)
+                rec.ribbon_domain_id = rec.env['product.ribbon'].search([('name', '=', 'Out of stock')], limit=1)
                 rec.allow_out_of_stock_order = False
             else:
                 rec.ribbon_domain_id = False

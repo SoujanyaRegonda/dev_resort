@@ -302,85 +302,74 @@ class ks_dynamic_financial_base(models.Model):
                                     ks_report=None):
         """ compute the balance, debit and credit for the provided accounts
         """
-        ks_mapping = {
-            'balance': "COALESCE(SUM(debit),0) - COALESCE(SUM(credit), 0) as balance",
-            'debit': "COALESCE(SUM(debit), 0) as debit",
-            'credit': "COALESCE(SUM(credit), 0) as credit",
-        }
         ks_res = {}
-        if current_year:
-            self = self.with_context(date_from=prv_year_dates['date_from'])
-        else:
-            self = self.with_context(date_from=self._context.get('date_from'))
-        self = self.with_context(company_id=ks_df_informations.get('company_id'))
+        ks_mapping = {'balance': 0.0, 'debit': 0.0, 'credit': 0.0}
+
+        flat_account_ids = []
         for account in accounts:
             for rec in account:
+                flat_account_ids.append(rec.id)
                 ks_res[rec.id] = dict.fromkeys(ks_mapping, 0.0)
-        if accounts:
-            # Odoo 18: _query_get() is removed from account.move.line.
-            # We rebuild equivalent SQL via direct domain construction.
-            aml_model = self.env['account.move.line'].with_context(
-                strict_range=True if self._context.get('date_from') else False)
-            aml_domain = aml_model._check_company_domain(self.env.companies)
-            if self._context.get('date_to'):
-                aml_domain += [('date', '<=', self._context['date_to'])]
-            if self._context.get('date_from') and self._context.get('strict_range', True):
-                aml_domain += [('date', '>=', self._context['date_from'])]
-            if self._context.get('state') == 'posted':
-                aml_domain += [('move_id.state', '=', 'posted')]
-            elif self._context.get('state') == 'draft':
-                aml_domain += [('move_id.state', '=', 'draft')]
-            _query = aml_model._where_calc(aml_domain)
-            aml_model.sudo()._apply_ir_rules(_query)
-            ks_tables, ks_where_clause, ks_where_params = _query.get_sql()
-            ks_tables = ks_tables.replace('"', '') if ks_tables else "account_move_line"
-            wheres = [""]
-            if ks_where_clause.strip():
-                wheres.append(ks_where_clause.strip())
-            # --- INJECT CUSTOM FILTER FOR P&L BALANCES ---
-            if ks_df_informations.get('ks_ignore_closing_entry'):
-                wheres.append(
-                    "account_move_line.move_id IN (SELECT id FROM account_move WHERE is_closing_entry IS NULL OR is_closing_entry = False)")
-            # ---------------------------------------------
-            ks_filters = " AND ".join(wheres)
 
-            if prv_year_dates:
-                ks_context = dict(self._context or {})
-                if ks_context.get('date_to'):
-                    ks_where_params[0] = str(prv_year_dates['date_to'])
-                if ks_context.get('date_from'):
-                    ks_where_params[1] = str(prv_year_dates['date_from'])
+        if not flat_account_ids:
+            return ks_res
 
-            request = "SELECT account_id as id, " + ', '.join(ks_mapping.values()) + \
-                      " FROM " + ks_tables + \
-                      " WHERE account_id IN %s " \
-                      + ks_filters + \
-                      " GROUP BY account_id"
-            account_ids = []
-            for account in accounts:
-                for rec in account:
-                    account_ids.append(rec.id)
-            ks_params = (tuple(account_ids),) + tuple(ks_where_params)
-            self.env.cr.execute(request, ks_params)
-            for row in self.env.cr.dictfetchall():
-                # row['balance'] = 0 - row['balance']
-                if self.ks_name == 'Balance Sheet':
-                    if (ks_report.ks_parent_id and "Earnings" in ks_report.ks_parent_id.display_name) or \
-                            ks_report.ks_name == 'EQUITY' or \
-                            ks_report.ks_parent_id.display_name == 'EQUITY':
-                        if ks_report.ks_name == 'Retained Earnings':
-                            row['balance'] = row['balance']
-                        else:
-                            row['balance'] = 0 - row['balance']
-                    elif (ks_report.ks_parent_id and "Liabilities" in ks_report.ks_parent_id.display_name) or \
-                            ks_report.ks_name == ' LIABILITIES' or \
-                            ks_report.ks_parent_id.display_name == ' LIABILITIES' or \
-                            ks_report.ks_name == 'Plus Non Current Liabilities':
-                        row['balance'] = 0 - row['balance']
-                    ks_res[row['id']] = row
-                else:
-                    row['balance'] = 0 - row['balance']
-                    ks_res[row['id']] = row
+        aml_model = self.env['account.move.line'].with_context(
+            strict_range=True if self._context.get('date_from') else False)
+
+        aml_domain = aml_model._check_company_domain(self.env.companies)
+        if self._context.get('date_to'):
+            aml_domain += [('date', '<=', self._context['date_to'])]
+        if self._context.get('date_from') and self._context.get('strict_range', True):
+            aml_domain += [('date', '>=', self._context['date_from'])]
+        if self._context.get('state') == 'posted':
+            aml_domain += [('move_id.state', '=', 'posted')]
+        elif self._context.get('state') == 'draft':
+            aml_domain += [('move_id.state', '=', 'draft')]
+
+        if ks_df_informations.get('ks_ignore_closing_entry'):
+            aml_domain += [('move_id.is_closing_entry', '!=', True)]
+
+        if prv_year_dates:
+            # Drop old date domains to apply previous year dates safely
+            aml_domain = [d for d in aml_domain if d[0] != 'date']
+            if prv_year_dates.get('date_to'):
+                aml_domain += [('date', '<=', prv_year_dates['date_to'])]
+            if prv_year_dates.get('date_from'):
+                aml_domain += [('date', '>=', prv_year_dates['date_from'])]
+
+        aml_domain += [('account_id', 'in', flat_account_ids)]
+
+        # Odoo 18 specific grouped reading
+        groups = aml_model.sudo()._read_group(
+            domain=aml_domain,
+            groupby=['account_id'],
+            aggregates=['debit:sum', 'credit:sum']
+        )
+
+        for account, debit, credit in groups:
+            acc_id = account.id
+            balance = debit - credit
+
+            if self.ks_name == 'Balance Sheet':
+                if (ks_report.ks_parent_id and "Earnings" in ks_report.ks_parent_id.display_name) or \
+                        ks_report.ks_name == 'EQUITY' or \
+                        ks_report.ks_parent_id.display_name == 'EQUITY':
+                    if ks_report.ks_name != 'Retained Earnings':
+                        balance = 0 - balance
+                elif (ks_report.ks_parent_id and "Liabilities" in ks_report.ks_parent_id.display_name) or \
+                        ks_report.ks_name == ' LIABILITIES' or \
+                        ks_report.ks_parent_id.display_name == ' LIABILITIES' or \
+                        ks_report.ks_name == 'Plus Non Current Liabilities':
+                    balance = 0 - balance
+            else:
+                balance = 0 - balance
+
+            if acc_id in ks_res:
+                ks_res[acc_id]['debit'] = debit
+                ks_res[acc_id]['credit'] = credit
+                ks_res[acc_id]['balance'] = balance
+
         return ks_res
 
     def ks_fetch_report_account_lines(self, ks_df_informations):
@@ -2770,7 +2759,6 @@ class ks_dynamic_financial_base(models.Model):
                 ks_periods_options_list.append(ks_period_options)
         return ks_periods_options_list
 
-
     def ks_build_detailed_gen_move_lines(self, offset=0, ks_account=0, ks_df_informations=False,
                                          fetch_range=100):  # fetch_range defaults to FETCH_RANGE globally in Ksolves
         '''
@@ -4198,45 +4186,37 @@ class ks_dynamic_financial_base(models.Model):
 
     @api.model
     def ks_build_consolidate_query(self, ks_df_informations):
+        WHERE = self.ks_df_build_where_clause(ks_df_informations)
+
+        # Manually append the date bounds
+        if ks_df_informations.get('date'):
+            if ks_df_informations['date'].get('ks_process') == 'range':
+                WHERE += " AND l.date >= '%s' AND l.date <= '%s'" % (ks_df_informations['date']['ks_start_date'],
+                                                                     ks_df_informations['date']['ks_end_date'])
+            else:
+                WHERE += " AND l.date <= '%s'" % ks_df_informations['date']['ks_end_date']
+
         select = """
-                SELECT to_char("account_move_line".date, 'MM') as month,
-                       to_char("account_move_line".date, 'YYYY') as yyyy,
-                       COALESCE(SUM("account_move_line".balance), 0) as balance,
-                       COALESCE(SUM("account_move_line".debit), 0) as debit,
-                       COALESCE(SUM("account_move_line".credit), 0) as credit,
+                SELECT to_char(l.date, 'MM') as month,
+                       to_char(l.date, 'YYYY') as yyyy,
+                       COALESCE(SUM(l.balance), 0) as balance,
+                       COALESCE(SUM(l.debit), 0) as debit,
+                       COALESCE(SUM(l.credit), 0) as credit,
                        j.id as journal_id,
                        j.name as journal_name, j.code as journal_code,
-                       account.name as account_name, account.code as account_code,
-                       j.company_id, account_id
-                FROM %s, account_journal j, account_account account, res_company c
+                       a.name as account_name, a.code as account_code,
+                       j.company_id, l.account_id
+                FROM account_move_line l
+                JOIN account_move m ON l.move_id = m.id
+                JOIN account_journal j ON l.journal_id = j.id
+                JOIN account_account a ON l.account_id = a.id
+                JOIN res_company c ON j.company_id = c.id
                 WHERE %s
-                  AND "account_move_line".journal_id = j.id
-                  AND "account_move_line".account_id = account.id
-                  AND j.company_id = c.id
-                GROUP BY month, account_id, yyyy, j.id, account.id, j.company_id
-                ORDER BY j.id, account_code, yyyy, month, j.company_id
-            """
-        ks_df_informations['ks_filter_context'] = self.ks_filter_context(ks_df_informations)
-        # Odoo 18: account.move.line._query_get() removed; rebuild via _where_calc
-        _filter_ctx = ks_df_informations['ks_filter_context']
-        aml_ctx = self.env['account.move.line'].sudo().with_context(_filter_ctx)
-        _domain = aml_ctx._check_company_domain(self.env.companies)
-        if _filter_ctx.get('date_to'):
-            _domain += [('date', '<=', _filter_ctx['date_to'])]
-        if _filter_ctx.get('date_from'):
-            _domain += [('date', '>=', _filter_ctx['date_from'])]
-        if _filter_ctx.get('state') == 'posted':
-            _domain += [('move_id.state', '=', 'posted')]
-        elif _filter_ctx.get('state') == 'draft':
-            _domain += [('move_id.state', '=', 'draft')]
-        if _filter_ctx.get('journal_ids'):
-            _domain += [('journal_id', 'in', _filter_ctx['journal_ids'])]
-        _query_obj = aml_ctx._where_calc(_domain)
-        aml_ctx._apply_ir_rules(_query_obj)
-        ks_tables, ks_where_clause, ks_where_params = _query_obj.get_sql()
-        # 2.Fetch data from DB
-        select = select % (ks_tables, ks_where_clause)
-        self.env.cr.execute(select, ks_where_params)
+                GROUP BY month, l.account_id, yyyy, j.id, a.id, j.company_id
+                ORDER BY j.id, a.code, yyyy, month, j.company_id
+            """ % WHERE
+
+        self.env.cr.execute(select)
         return self.env.cr.dictfetchall()
 
     def ks_month_details(self, ks_df_informations):
@@ -5468,6 +5448,36 @@ class ks_dynamic_financial_base(models.Model):
         ks_df_informations['selected_analytic_account_names'] = ks_added_analytic_accounts.mapped('name')
 
     @api.model
+    def _get_sql_from_query(self, query):
+        try:
+            sql_obj = query.select()
+        except TypeError:
+            sql_obj = query.select('id')  # Handles varied Odoo 18 iterations
+
+        try:
+            # Odoo 18: Extract embedded params string from SQL object
+            sql_bytes = self.env.cr.mogrify(sql_obj)
+            sql_str = sql_bytes.decode('utf-8')
+            params = []
+        except Exception:
+            # Fallback for earlier versions
+            sql_str, params = sql_obj if isinstance(sql_obj, tuple) else query.select()
+
+        import re
+        match = re.search(r'FROM\s+(.*?)\s+WHERE\s+(.*)', sql_str, re.IGNORECASE | re.DOTALL)
+        if match:
+            tables = match.group(1)
+            where = match.group(2)
+            # Clip off the tailing sorts/groups
+            where = re.split(r'\s+(ORDER BY|LIMIT|OFFSET|GROUP BY)\s+', where, flags=re.IGNORECASE)[0]
+            return tables, where, params
+
+        match_from = re.search(r'FROM\s+(.*)', sql_str, re.IGNORECASE | re.DOTALL)
+        tables = match_from.group(1) if match_from else '"account_move_line"'
+        tables = re.split(r'\s+(ORDER BY|LIMIT|OFFSET|GROUP BY)\s+', tables, flags=re.IGNORECASE)[0]
+        return tables, "1=1", params
+
+    @api.model
     def _query_get(self, ks_df_informations, ks_domain=None):
         # domain = self._get_options_domain(options) + (domain or [])
         ks_domain = ks_domain or []
@@ -5495,7 +5505,7 @@ class ks_dynamic_financial_base(models.Model):
         # Wrap the query with 'company_id IN (...)' to avoid bypassing company access rights.
         self.env['account.move.line'].sudo()._apply_ir_rules(query)
 
-        return query.get_sql()
+        return query._get_sql_from_query(query)
 
     def ks_fetch_analytic_account_tag(self, ks_df_informations, ks_eariler_informations):
         ks_df_informations['analytic_tags'] = ks_eariler_informations and ks_eariler_informations.get(
