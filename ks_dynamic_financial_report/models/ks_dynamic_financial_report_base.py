@@ -5557,7 +5557,7 @@ class ks_dynamic_financial_base(models.Model):
             ks_module, ks_view_name = ks_view_name.split('.')
 
         # Redirect — Odoo 18: _xmlid_lookup returns (id, model, res_id); use _get_id for res_id
-        ks_view_id = self.env['ir.model.data']._get_id(ks_module, ks_view_name)
+        ks_view_id = self.env['ir.model.data']._xmlid_to_res_id(f"{ks_module}.{ks_view_name}")
         return {
             'type': 'ir.actions.act_window',
             'view_mode': 'form',

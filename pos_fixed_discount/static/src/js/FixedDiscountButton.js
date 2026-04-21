@@ -6,6 +6,9 @@ import { ControlButtons }    from "@point_of_sale/app/screens/product_screen/con
 import { NumberPopup }       from "@point_of_sale/app/utils/input_popups/number_popup";
 import { makeAwaitable }     from "@point_of_sale/app/store/make_awaitable_dialog";
 
+// 1. Add the static import here
+import { AlertDialog }       from "@web/core/confirmation_dialog/confirmation_dialog";
+
 export class FixedDiscountButton extends Component {
     static template = "pos_fixed_discount.FixedDiscountButton";
     static props = { '*': true };
@@ -26,8 +29,9 @@ export class FixedDiscountButton extends Component {
 
     async onClick() {
         if (this.isOrderEmpty) {
+            // 2. Reference the statically imported AlertDialog
             this.dialog.add(
-                (await import("@web/core/confirmation_dialog/confirmation_dialog")).AlertDialog,
+                AlertDialog,
                 {
                     title: _t("No Items in Order"),
                     body:  _t("Please add items to the order before applying a discount."),

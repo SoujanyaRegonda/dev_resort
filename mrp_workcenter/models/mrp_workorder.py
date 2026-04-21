@@ -15,10 +15,10 @@ class MrpWorkorder(models.Model):
     _inherit = 'mrp.workorder'
     _description = 'Work Order'
 
-    def _read_group_workcenter_id(self, workcenters, domain, order):
+    def _read_group_workcenter_id(self, workcenters, domain, order=None):
         workcenter_ids = self.env.context.get('default_workcenter_id')
         if not workcenter_ids:
-            workcenter_ids = workcenters._search([], order=order, access_rights_uid=SUPERUSER_ID)
+            workcenter_ids = workcenters.sudo()._search([], order=order)
         return workcenters.browse(workcenter_ids)
 
     name = fields.Char(

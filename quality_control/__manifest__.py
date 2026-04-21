@@ -8,7 +8,7 @@
     'sequence': 120,
     'summary': 'Control the quality of your products',
     'website': 'https://www.odoo.com/app/quality',
-    'depends': ['quality', 'spreadsheet_edition'],
+    'depends': ['quality'],
     'description': """
 Quality Control
 ===============

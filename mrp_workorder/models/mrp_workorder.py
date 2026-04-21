@@ -18,6 +18,7 @@ from odoo.http import request
 
 
 class MrpProductionWorkcenterLine(models.Model):
+    _name = 'mrp.workorder'
     _inherit = ['mrp.workorder', 'barcodes.barcode_events_mixin']
 
     quality_point_ids = fields.Many2many('quality.point', compute='_compute_quality_point_ids', store=True)
@@ -39,14 +40,17 @@ class MrpProductionWorkcenterLine(models.Model):
 
     is_last_lot = fields.Boolean('Is Last lot', compute='_compute_is_last_lot')
     is_first_started_wo = fields.Boolean('Is The first Work Order', compute='_compute_is_last_unfinished_wo')
-    is_last_unfinished_wo = fields.Boolean('Is Last Work Order To Process', compute='_compute_is_last_unfinished_wo', store=False)
+    is_last_unfinished_wo = fields.Boolean('Is Last Work Order To Process', compute='_compute_is_last_unfinished_wo',
+                                           store=False)
     lot_id = fields.Many2one(related='current_quality_check_id.lot_id', readonly=False)
     move_id = fields.Many2one(related='current_quality_check_id.move_id', readonly=False)
     move_line_id = fields.Many2one(related='current_quality_check_id.move_line_id', readonly=False)
     move_line_ids = fields.One2many(related='move_id.move_line_ids')
-    quality_state = fields.Selection(related='current_quality_check_id.quality_state', string="Quality State", readonly=False)
+    quality_state = fields.Selection(related='current_quality_check_id.quality_state', string="Quality State",
+                                     readonly=False)
     qty_done = fields.Float(related='current_quality_check_id.qty_done', readonly=False)
-    test_type_id = fields.Many2one('quality.point.test_type', 'Test Type', related='current_quality_check_id.test_type_id')
+    test_type_id = fields.Many2one('quality.point.test_type', 'Test Type',
+                                   related='current_quality_check_id.test_type_id')
     test_type = fields.Char(related='test_type_id.technical_name')
     user_id = fields.Many2one(related='current_quality_check_id.user_id', readonly=False)
     worksheet_page = fields.Integer('Worksheet page')
@@ -76,7 +80,9 @@ class MrpProductionWorkcenterLine(models.Model):
     def _compute_quality_point_ids(self):
         for workorder in self:
             quality_points = workorder.operation_id.quality_point_ids
-            quality_points = quality_points.filtered(lambda qp: (not qp.product_ids or workorder.production_id.product_id in qp.product_ids) and (qp.company_id == workorder.company_id))
+            quality_points = quality_points.filtered(
+                lambda qp: (not qp.product_ids or workorder.production_id.product_id in qp.product_ids) and (
+                            qp.company_id == workorder.company_id))
             workorder.quality_point_ids = quality_points
 
     @api.depends('operation_id')
@@ -102,7 +108,8 @@ class MrpProductionWorkcenterLine(models.Model):
     @api.depends('check_ids')
     def _compute_finished_product_check_ids(self):
         for wo in self:
-            wo.finished_product_check_ids = wo.check_ids.filtered(lambda c: c.finished_product_sequence == wo.qty_produced)
+            wo.finished_product_check_ids = wo.check_ids.filtered(
+                lambda c: c.finished_product_sequence == wo.qty_produced)
 
     @api.depends('check_ids.quality_state')
     def _compute_done_check_ids(self):
@@ -179,7 +186,7 @@ class MrpProductionWorkcenterLine(models.Model):
         """
         # Create another quality check if necessary
         next_check = self.current_quality_check_id.next_check_id
-        if next_check.component_id != self.current_quality_check_id.product_id or\
+        if next_check.component_id != self.current_quality_check_id.product_id or \
                 next_check.point_id != self.current_quality_check_id.point_id:
             # TODO: manage reservation here
 
@@ -269,7 +276,8 @@ class MrpProductionWorkcenterLine(models.Model):
             if not self.env.context.get('mrp_display'):
                 main_employee = self.env.user.employee_id.id
                 if not self.env.user.employee_id:
-                    raise UserError(_("You need to link this user to an employee of this company to process the work order"))
+                    raise UserError(
+                        _("You need to link this user to an employee of this company to process the work order"))
             else:
                 connected_employees = self.env['hr.employee'].get_employees_connected()
                 if len(connected_employees) == 0:
@@ -277,7 +285,8 @@ class MrpProductionWorkcenterLine(models.Model):
                 main_employee = self.env['hr.employee'].get_session_owner()
                 if not main_employee:
                     raise UserError(_("There is no session chief. Please log in."))
-            if any(main_employee not in [emp.id for emp in wo.allowed_employees] and not wo.all_employees_allowed for wo in self):
+            if any(main_employee not in [emp.id for emp in wo.allowed_employees] and not wo.all_employees_allowed for wo
+                   in self):
                 raise UserError(_("You are not allowed to work on the workorder"))
 
         res = super().button_start(raise_on_invalid_state=raise_on_invalid_state)
@@ -289,7 +298,9 @@ class MrpProductionWorkcenterLine(models.Model):
                         check._update_component_quantity()
 
             if main_employee:
-                if (len(wo.allowed_employees) == 0 or main_employee in [emp.id for emp in wo.allowed_employees]) and wo.state not in ('done', 'cancel'):
+                if (len(wo.allowed_employees) == 0 or main_employee in [emp.id for emp in
+                                                                        wo.allowed_employees]) and wo.state not in (
+                        'done', 'cancel'):
                     wo.start_employee(self.env['hr.employee'].browse(main_employee).id)
                     wo.employee_ids |= self.env['hr.employee'].browse(main_employee)
 
@@ -308,10 +319,12 @@ class MrpProductionWorkcenterLine(models.Model):
             if check.test_type in ['register_consumed_materials', 'register_byproducts', 'instructions']:
                 check.quality_state = 'pass'
             else:
-                raise UserError(_("You need to complete Quality Checks using the Shop Floor before marking Work Order as Done."))
+                raise UserError(
+                    _("You need to complete Quality Checks using the Shop Floor before marking Work Order as Done."))
 
     def action_propose_change(self, change_type, check_id):
-        change_type_to_title = {'update_step': 'Update Instructions', 'remove_step': 'Remove Step', 'set_picture': 'Change Picture'}
+        change_type_to_title = {'update_step': 'Update Instructions', 'remove_step': 'Remove Step',
+                                'set_picture': 'Change Picture'}
         return {
             'type': 'ir.actions.act_window',
             'res_model': 'propose.change',
@@ -330,7 +343,8 @@ class MrpProductionWorkcenterLine(models.Model):
         if self.current_quality_check_id:
             team = self.current_quality_check_id.team_id
         else:
-            team = self.env['quality.alert.team'].search(['|', ('company_id', '=', self.company_id.id), ('company_id', '=', False)], limit=1)
+            team = self.env['quality.alert.team'].search(
+                ['|', ('company_id', '=', self.company_id.id), ('company_id', '=', False)], limit=1)
         return {
             'type': 'ir.actions.act_window',
             'res_model': 'quality.check',
@@ -392,7 +406,8 @@ class MrpProductionWorkcenterLine(models.Model):
             production = wo.production_id
 
             move_raw_ids = wo.move_raw_ids.filtered(lambda m: m.state not in ('done', 'cancel'))
-            move_finished_ids = wo.move_finished_ids.filtered(lambda m: m.state not in ('done', 'cancel') and m.product_id != wo.production_id.product_id)
+            move_finished_ids = wo.move_finished_ids.filtered(
+                lambda m: m.state not in ('done', 'cancel') and m.product_id != wo.production_id.product_id)
             previous_check = self.env['quality.check']
             for point in wo.quality_point_ids:
                 # Check if we need a quality control for this point
@@ -414,11 +429,13 @@ class MrpProductionWorkcenterLine(models.Model):
                     if point.test_type == 'register_byproducts':
                         moves = move_finished_ids.filtered(lambda m: m.product_id == point.component_id)
                         if not moves:
-                            moves = production.move_finished_ids.filtered(lambda m: not m.operation_id and m.product_id == point.component_id)
+                            moves = production.move_finished_ids.filtered(
+                                lambda m: not m.operation_id and m.product_id == point.component_id)
                     elif point.test_type == 'register_consumed_materials':
                         moves = move_raw_ids.filtered(lambda m: m.product_id == point.component_id)
                         if not moves:
-                            moves = production.move_raw_ids.filtered(lambda m: not m.operation_id and m.product_id == point.component_id)
+                            moves = production.move_raw_ids.filtered(
+                                lambda m: not m.operation_id and m.product_id == point.component_id)
                     else:
                         check = self.env['quality.check'].create(values)
                         previous_check.next_check_id = check
@@ -457,7 +474,8 @@ class MrpProductionWorkcenterLine(models.Model):
 
         backorder = False
         # Trigger the backorder process if we produce less than expected
-        if float_compare(self.qty_producing, self.qty_remaining, precision_rounding=self.product_uom_id.rounding) == -1 and self.is_first_started_wo:
+        if float_compare(self.qty_producing, self.qty_remaining,
+                         precision_rounding=self.product_uom_id.rounding) == -1 and self.is_first_started_wo:
             backorder = self.production_id._split_productions()[1:]
             for workorder in backorder.workorder_ids:
                 if workorder.product_tracking == 'serial':
@@ -468,7 +486,8 @@ class MrpProductionWorkcenterLine(models.Model):
         else:
             if self.operation_id:
                 backorder = (self.production_id.procurement_group_id.mrp_production_ids - self.production_id).filtered(
-                    lambda p: p.workorder_ids.filtered(lambda wo: wo.operation_id == self.operation_id).state not in ('cancel', 'done')
+                    lambda p: p.workorder_ids.filtered(lambda wo: wo.operation_id == self.operation_id).state not in (
+                        'cancel', 'done')
                 )[:1]
             else:
                 index = list(self.production_id.workorder_ids).index(self)
@@ -489,7 +508,8 @@ class MrpProductionWorkcenterLine(models.Model):
             if not self.env.context.get('no_start_next'):
                 next_wo = self.env['mrp.workorder']
                 if self.operation_id:
-                    next_wo = backorder.workorder_ids.filtered(lambda wo: wo.operation_id == self.operation_id and wo.state in ('ready', 'progress'))
+                    next_wo = backorder.workorder_ids.filtered(
+                        lambda wo: wo.operation_id == self.operation_id and wo.state in ('ready', 'progress'))
                 else:
                     index = list(self.production_id.workorder_ids).index(self)
                     if backorder.workorder_ids[index].state in ('ready', 'progress'):
@@ -562,7 +582,8 @@ class MrpProductionWorkcenterLine(models.Model):
         if self.state != 'done':
             loss_id = self.env['mrp.workcenter.productivity.loss'].search([('loss_type', '=', 'productive')], limit=1)
             if len(loss_id) < 1:
-                raise UserError(_("You need to define at least one productivity loss in the category 'Productive'. Create one from the Manufacturing app, menu: Configuration / Productivity Losses."))
+                raise UserError(
+                    _("You need to define at least one productivity loss in the category 'Productive'. Create one from the Manufacturing app, menu: Configuration / Productivity Losses."))
             action = self.record_production()
             self._set_default_time_log(loss_id)
             if action is not True:
@@ -580,7 +601,8 @@ class MrpProductionWorkcenterLine(models.Model):
         data = {
             'mrp.workorder': self.read(self._get_fields_for_tablet(), load=False)[0],
             'quality.check': self.check_ids._get_fields_for_tablet(sorted_check_list),
-            'operation': self.operation_id.read(self.operation_id._get_fields_for_tablet())[0] if self.operation_id else {},
+            'operation': self.operation_id.read(self.operation_id._get_fields_for_tablet())[
+                0] if self.operation_id else {},
             'working_state': self.workcenter_id.working_state,
             'has_bom': bool(self.production_id.bom_id),
             'views': {
@@ -616,7 +638,8 @@ class MrpProductionWorkcenterLine(models.Model):
         last30op = sorted([item['duration'] / item['qty_produced'] for item in last30op])
         # show rainbow man only for the best time in the last 30 days.
         if last30op:
-            show_rainbow = show_rainbow and float_compare((self.duration / self.qty_producing), last30op[0], precision_digits=2) <= 0
+            show_rainbow = show_rainbow and float_compare((self.duration / self.qty_producing), last30op[0],
+                                                          precision_digits=2) <= 0
 
         score = 3
         if self.check_ids:
@@ -625,7 +648,8 @@ class MrpProductionWorkcenterLine(models.Model):
 
         return {
             'duration': self.duration,
-            'position': bisect_left(last30op, self.duration), # which position regarded other workorders ranked by duration
+            'position': bisect_left(last30op, self.duration),
+            # which position regarded other workorders ranked by duration
             'quality_score': score,
             'show_rainbow': show_rainbow,
         }
@@ -646,14 +670,21 @@ class MrpProductionWorkcenterLine(models.Model):
 
     def _web_gantt_reschedule_is_relation_candidate(self, master, slave, start_date_field_name, stop_date_field_name):
         return self != slave \
-            and super()._web_gantt_reschedule_is_relation_candidate(master, slave, start_date_field_name, stop_date_field_name)
+            and super()._web_gantt_reschedule_is_relation_candidate(master, slave, start_date_field_name,
+                                                                    stop_date_field_name)
 
-    def _web_gantt_reschedule_compute_dates(self, date_candidate, search_forward, start_date_field_name, stop_date_field_name):
-        from_date, to_date = self.workcenter_id._get_first_available_slot(date_candidate, self.duration_expected, forward=search_forward, leaves_to_ignore=self.leave_id)
+    def _web_gantt_reschedule_compute_dates(self, date_candidate, search_forward, start_date_field_name,
+                                            stop_date_field_name):
+        from_date, to_date = self.workcenter_id._get_first_available_slot(date_candidate, self.duration_expected,
+                                                                          forward=search_forward,
+                                                                          leaves_to_ignore=self.leave_id)
         return [from_date, to_date]
 
-    def _web_gantt_reschedule_write_new_dates(self, new_start_date, new_stop_date, start_date_field_name, stop_date_field_name):
-        return super(MrpProductionWorkcenterLine, self.with_context(bypass_duration_calculation=True))._web_gantt_reschedule_write_new_dates(new_start_date, new_stop_date, start_date_field_name, stop_date_field_name)
+    def _web_gantt_reschedule_write_new_dates(self, new_start_date, new_stop_date, start_date_field_name,
+                                              stop_date_field_name):
+        return super(MrpProductionWorkcenterLine,
+                     self.with_context(bypass_duration_calculation=True))._web_gantt_reschedule_write_new_dates(
+            new_start_date, new_stop_date, start_date_field_name, stop_date_field_name)
 
     def _web_gantt_progress_bar_workcenter_id(self, res_ids, start, stop):
         self.env['mrp.workorder'].check_access('read')
@@ -684,8 +715,18 @@ class MrpProductionWorkcenterLine(models.Model):
         }
 
     @api.model
-    def get_gantt_data(self, domain, groupby, read_specification, limit=None, offset=0, unavailability_fields=[], progress_bar_fields=None, start_date=None, stop_date=None, scale=None):
-        gantt_data = super(MrpProductionWorkcenterLine, self.with_context(prefix_product=True)).get_gantt_data(domain, groupby, read_specification, limit=limit, offset=offset, unavailability_fields=unavailability_fields, progress_bar_fields=progress_bar_fields, start_date=start_date, stop_date=stop_date, scale=scale)
+    def get_gantt_data(self, domain, groupby, read_specification, limit=None, offset=0, unavailability_fields=[],
+                       progress_bar_fields=None, start_date=None, stop_date=None, scale=None):
+        gantt_data = super(MrpProductionWorkcenterLine, self.with_context(prefix_product=True)).get_gantt_data(domain,
+                                                                                                               groupby,
+                                                                                                               read_specification,
+                                                                                                               limit=limit,
+                                                                                                               offset=offset,
+                                                                                                               unavailability_fields=unavailability_fields,
+                                                                                                               progress_bar_fields=progress_bar_fields,
+                                                                                                               start_date=start_date,
+                                                                                                               stop_date=stop_date,
+                                                                                                               scale=scale)
         if 'workcenter_id' not in gantt_data['unavailabilities']:
             workcenter_ids = set()
             if groupby and 'workcenter_id' in groupby:
@@ -697,7 +738,9 @@ class MrpProductionWorkcenterLine(models.Model):
                     res_id = record['workcenter_id']['id'] if record.get('workcenter_id') else False
                     workcenter_ids.add(res_id)
             start, stop = fields.Datetime.from_string(start_date), fields.Datetime.from_string(stop_date)
-            gantt_data['unavailabilities']['workcenter_id'] = self._gantt_unavailability('workcenter_id', workcenter_ids, start, stop, scale)
+            gantt_data['unavailabilities']['workcenter_id'] = self._gantt_unavailability('workcenter_id',
+                                                                                         workcenter_ids, start, stop,
+                                                                                         scale)
         return gantt_data
 
     @api.model
@@ -723,7 +766,8 @@ class MrpProductionWorkcenterLine(models.Model):
 
         result = {}
         for workcenter in workcenters:
-            result[workcenter.id] = [{'start': interval[0], 'stop': interval[1]} for interval in unavailability_mapping[workcenter.id]]
+            result[workcenter.id] = [{'start': interval[0], 'stop': interval[1]} for interval in
+                                     unavailability_mapping[workcenter.id]]
         return result
 
     def _get_fields_for_tablet(self):
@@ -759,10 +803,12 @@ class MrpProductionWorkcenterLine(models.Model):
             wo.duration = wo.get_duration()
             wo.duration_unit = round(wo.duration / max(wo.qty_produced, 1), 2)
             if wo.duration_expected:
-                wo.duration_percent = max(-2147483648, min(2147483647, 100 * (wo.duration_expected - wo.duration) / wo.duration_expected))
+                wo.duration_percent = max(-2147483648, min(2147483647, 100 * (
+                            wo.duration_expected - wo.duration) / wo.duration_expected))
             else:
                 wo.duration_percent = 0
-        return super(MrpProductionWorkcenterLine, self.env['mrp.workorder'].browse(wo_ids_without_employees))._compute_duration()
+        return super(MrpProductionWorkcenterLine,
+                     self.env['mrp.workorder'].browse(wo_ids_without_employees))._compute_duration()
 
     @api.depends('employee_ids')
     def _compute_employee_id(self):
@@ -786,7 +832,8 @@ class MrpProductionWorkcenterLine(models.Model):
 
     def start_employee(self, employee_id):
         self.ensure_one()
-        if employee_id in self.employee_ids.ids and any(not t.date_end for t in self.time_ids if t.employee_id.id == employee_id):
+        if employee_id in self.employee_ids.ids and any(
+                not t.date_end for t in self.time_ids if t.employee_id.id == employee_id):
             return
         self.employee_ids = [Command.link(employee_id)]
         time_data = self._prepare_timeline_vals(self.duration, fields.Datetime.now())
@@ -852,7 +899,8 @@ class MrpProductionWorkcenterLine(models.Model):
 
     def _cal_cost(self, date=False):
         if date:
-            return super()._cal_cost(date) + sum(self.time_ids.filtered(lambda t: t.date_end and t.date_end <= date).mapped('total_cost'))
+            return super()._cal_cost(date) + sum(
+                self.time_ids.filtered(lambda t: t.date_end and t.date_end <= date).mapped('total_cost'))
         else:
             return super()._cal_cost(date) + sum(self.time_ids.mapped('total_cost'))
 
@@ -878,7 +926,8 @@ class MrpProductionWorkcenterLine(models.Model):
 
         loss_id = self.env['mrp.workcenter.productivity.loss'].search([('loss_type', '=', 'productive')], limit=1)
         if len(loss_id) < 1:
-            raise UserError(_("You need to define at least one productivity loss in the category 'Productive'. Create one from the Manufacturing app, menu: Configuration / Productivity Losses."))
+            raise UserError(
+                _("You need to define at least one productivity loss in the category 'Productive'. Create one from the Manufacturing app, menu: Configuration / Productivity Losses."))
 
         wo.state = 'done'
         self._set_default_time_log(loss_id)
@@ -916,7 +965,8 @@ class MrpProductionWorkcenterLine(models.Model):
         expected_machine_cost = super()._compute_expected_operation_cost()
         if without_employee_cost:
             return expected_machine_cost
-        expected_labour_cost = (self.duration_expected / 60) * self.workcenter_id.employee_costs_hour * (self.operation_id.employee_ratio or 1)
+        expected_labour_cost = (self.duration_expected / 60) * self.workcenter_id.employee_costs_hour * (
+                    self.operation_id.employee_ratio or 1)
         return expected_machine_cost + expected_labour_cost
 
     def _get_current_theorical_operation_cost(self, without_employee_cost=False):
@@ -926,7 +976,8 @@ class MrpProductionWorkcenterLine(models.Model):
         return current_machine_cost + self._get_current_theorical_employee_cost()
 
     def _get_current_theorical_employee_cost(self):
-        return (self.get_duration() / 60) * self.workcenter_id.employee_costs_hour * (self.operation_id.employee_ratio or 1)
+        return (self.get_duration() / 60) * self.workcenter_id.employee_costs_hour * (
+                    self.operation_id.employee_ratio or 1)
 
     def _compute_current_operation_cost(self):
         current_machine_cost = super()._compute_current_operation_cost()
@@ -938,12 +989,27 @@ class MrpProductionWorkcenterLine(models.Model):
         return super().end_all()
 
     def action_mrp_workorder_dependencies(self, action_name):
+        # Fetch the base window action using the standard v18 helper
         action = self.env['ir.actions.act_window']._for_xml_id('mrp.action_mrp_workorder_%s' % action_name)
-        ref = 'mrp_workorder.workcenter_line_gantt_production_dependencies' if action_name == 'production' else 'mrp_workorder.mrp_workorder_view_gantt_dependencies'
 
-        if self.env.user.has_group('mrp.group_mrp_workorder_dependencies'):
-            action['views'] = [(self.env.ref(ref).id, 'gantt')] + [(id, kind) for id, kind in action['views'] if kind != 'gantt']
+        # Determine which Enterprise-only XML ID we would normally look for
+        ref_xml_id = 'mrp_workorder.workcenter_line_gantt_production_dependencies' if action_name == 'production' else 'mrp_workorder.mrp_workorder_view_gantt_dependencies'
+
+        # DEFENSIVE CHECK: Use raise_if_not_found=False to prevent the system crash
+        # if the Gantt view is missing (which is standard for Community Edition)
+        gantt_view = self.env.ref(ref_xml_id, raise_if_not_found=False)
+
+        # Only inject the Gantt view if the record actually exists and the user has the group
+        if gantt_view and self.env.user.has_group('mrp.group_mrp_workorder_dependencies'):
+            action['views'] = [(gantt_view.id, 'gantt')] + [(id, kind) for id, kind in action['views'] if
+                                                            kind != 'gantt']
+        else:
+            # FALLBACK: If the view is missing, ensure 'gantt' is removed from
+            # the views list so the UI defaults to List or Kanban
+            action['views'] = [(id, kind) for id, kind in action['views'] if kind != 'gantt']
+
         return action
+
 
     def _prepare_timeline_vals(self, duration, date_start, date_end=False):
         time_data = super()._prepare_timeline_vals(duration=duration, date_start=date_start, date_end=date_end)

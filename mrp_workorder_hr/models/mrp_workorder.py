@@ -152,7 +152,7 @@ class MrpWorkorder(models.Model):
         return super().get_working_duration()
 
     def _cal_cost(self, times=None):
-        res = super()._cal_cost(times=times)
+        res = super()._cal_cost()
         times = times or self.time_ids
         res += sum(times.mapped('total_cost'))
         return res
