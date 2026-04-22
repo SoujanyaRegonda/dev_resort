@@ -50,7 +50,8 @@ class ServiceCompletion(models.Model):
                                        default=lambda self: self.env.user, tracking=True, readonly=True)
     category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id,
                                   tracking=True)
-    original_bills = fields.Binary(string="Original Bill", attachment=True, tracking=True)
+    original_bills = fields.Binary(string="Original Bill", attachment=True)
+    original_bills_file_name = fields.Char(string="Original Bill", tracking=True)
     expect_arrival = fields.Datetime(string="Expected Completion", tracking=True)
     ask_confirm = fields.Boolean(string="Ask Confirmation", tracking=True)
 

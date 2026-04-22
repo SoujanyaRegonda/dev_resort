@@ -96,7 +96,7 @@
                                     <button name="open_pdf_viewer" string="View" type="object" class="oe_highlight"/>
                                 </span>
                             </div>
-
+                            <field name="original_bills_filename" invisible="1"/>
                             <field name="ask_confirm" invisible="1" readonly="state == 'approve'"/>
                             <field name="company_id" readonly="1"/>
                             <field name="shipping_address_id"/>

@@ -1,34 +1,48 @@
 # -*- coding: utf-8 -*-
-from odoo import models
+# Part of BrowseInfo. See LICENSE file for full copyright and licensing details.
+
+from odoo import models, api
+
+
+class ProductProduct(models.Model):
+    _inherit = 'product.product'
+
+    @api.model
+    def _load_pos_data_fields(self, config_id):
+        fields_list = super(
+            ProductProduct, self)._load_pos_data_fields(config_id)
+        fields_list += ['virtual_available','type','is_storable',
+                        'qty_available', 'incoming_qty', 'outgoing_qty', 'quant_text', 'name']
+        return fields_list
+
 
 class PosSession(models.Model):
     _inherit = 'pos.session'
+    
+    def _load_pos_data_models(self, config_id):
+        res = super()._load_pos_data_models(config_id)
+        res.append('stock.location')
+        return res
 
-    def _loader_params_product_product(self):
-        result = super()._loader_params_product_product()
-        # FIXED: Ensure we don't duplicate fields and cause ORM crashes
-        new_fields = [
-            'type', 'virtual_available', 'qty_available',
-            'incoming_qty', 'outgoing_qty', 'quant_text',
+    
+class StockLocation(models.Model):
+    _inherit ='stock.location'
+    
+    @api.model
+    def _load_pos_data_domain(self, data):
+        return [('id', '=', self.id)]
+
+    @api.model
+    def _load_pos_data_fields(self):
+        return [
+           'id','name'
         ]
-        for field in new_fields:
-            if field not in result['search_params']['fields']:
-                result['search_params']['fields'].append(field)
-        return result
-
-    def _pos_ui_models_to_load(self):
-        result = super()._pos_ui_models_to_load()
-        if 'stock.location' not in result:
-            result.append('stock.location')
-        return result
-
-    def _loader_params_stock_location(self):
+        
+    def _load_pos_data(self, data):
+        domain = []
+        fields = self._load_pos_data_fields()
+        data = self.search_read(domain, fields, load=False)
         return {
-            'search_params': {
-                'domain': [('id', 'in', self.config_id.stock_location_id.ids)],
-                'fields': ['id', 'name'],
-            }
+            'data': data,
+            'fields': fields
         }
-
-    def _get_pos_ui_stock_location(self, params):
-        return self.env['stock.location'].search_read(**params['search_params'])

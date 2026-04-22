@@ -3,11 +3,12 @@
     <t t-name="pos_extension.OrderLine"
        t-inherit="point_of_sale.Orderline"
        t-inherit-mode="extension">
-        <xpath expr="//div[hasclass('product-price')]" position="after">
-            <div class="product-mrp text-muted fs-6 ms-2 align-self-center">
-                MRP:
-                <t t-esc="line.mrp_price_display"/>
-            </div>
+
+        <xpath expr="//ul[hasclass('info-list')]" position="inside">
+            <li class="mrp-info text-muted fw-bold pt-1" style="font-size: 0.85rem;">
+                MRP: <t t-esc="line.mrp_price_display"/>
+            </li>
         </xpath>
+
     </t>
 </templates>

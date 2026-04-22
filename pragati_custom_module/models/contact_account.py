@@ -174,7 +174,8 @@ class AccountMove(models.Model):
     schedule_date = fields.Date(string='Schedule Date')
 
     journal_id_name = fields.Char(string="Journal Name", related="journal_id.name")
-    original_bill = fields.Binary(string='Original Bill', store=True, tracking=True)
+    original_bill = fields.Binary(string='Original Bill', store=True, attchment=True)
+    original_bill_file_name = fields.Char(string='Original Bill', tracking=True)
     bill_reference = fields.Char(string='MRN Bill Reference', tracking=True)
     account_approval_id = fields.Many2one("approval.request", string="Account Approval Id")
     account_approval_status = fields.Selection(

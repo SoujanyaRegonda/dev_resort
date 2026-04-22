@@ -132,7 +132,8 @@ class StockPicking(models.Model):
 
 
 
-    original_bill = fields.Binary(string='Original Bill / DC', store=True, tracking=True)
+    original_bill = fields.Binary(string='Original Bill / DC', store=True)
+    original_bill_file_name = fields.Binary(string='Original Bill Name', tracking=True)
     approver_1 = fields.Char(string='Approver 1', compute='_compute_approvers_names', store=True)
     approver_2 = fields.Char(string='Approver 2', compute='_compute_approvers_names', store=True)
     reuse_button = fields.Boolean(default=False, copy=False)

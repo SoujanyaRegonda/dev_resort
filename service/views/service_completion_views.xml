@@ -79,7 +79,7 @@
                                     <button name="open_pdf_viewer" string="View" type="object" class="oe_highlight"/>
                                 </span>
                             </div>
-
+                            <field name="original_bills_file_name" invisible="1"/>
                             <field name="expect_arrival" string="Expected Completion" readonly="state == 'complete'"/>
                             <field name="company_id"/>
                             <field name="journal_id" readonly="1"/>

@@ -45,7 +45,7 @@ class PaymentAdvice(models.Model):
 
     category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id, tracking=True)
 
-    original_bills = fields.Binary(string="Original Bill", attachment=True, tracking=True)
+    original_bills = fields.Binary(string="Original Bill", attachment=True)
     original_bills_filename = fields.Char(string="Original Bill Filename", tracking=True)
 
     state = fields.Selection([

@@ -6,31 +6,25 @@ import { SelectionPopup } from '@mrp_workorder_hr/components/popup';
 import { WorkingEmployeePopup } from '@mrp_workorder_hr/components/working_employee_popup';
 import { patch } from "@web/core/utils/patch";
 import { PinPopup } from '@mrp_workorder_hr/components/pin_popup';
+import { onMounted } from "@odoo/owl"; // ✅ FIXED: Replaced legacy `const { onMounted } = owl;`
 
-const { onMounted } = owl;
-
-// ✅ FIXED: Removed the 'mrp_workorder_hr' string argument
 patch(Tablet.prototype, {
     setup() {
-        // ✅ FIXED: Replaced this._super() with super.setup()
         super.setup(...arguments);
 
         this.notification = useService("notification");
-        this.popup.SelectionPopup = {
-            isShown: false,
-            data: {},
-        };
-        this.popup.PinPopup = {
-            isShown: false,
-            data: {},
-        };
-        this.popup.WorkingEmployeePopup = {
-            isShown: false,
-            data: {},
-        };
+
+        // Safety check in case this.popup is not yet initialized by the parent
+        this.popup = this.popup || {};
+        this.popup.SelectionPopup = { isShown: false, data: {} };
+        this.popup.PinPopup = { isShown: false, data: {} };
+        this.popup.WorkingEmployeePopup = { isShown: false, data: {} };
+
+        this.state = this.state || {};
         this.state.tabletEmployeeIds = [];
         this.employee = this.props.action.context.employee_id;
         this.actionRedirect = false;
+
         useBus(this.workorderBus, "popupEmployeeManagement", this.popupEmployeeManagement);
         onMounted(() => this.checkEmployeeLogged());
     },
@@ -108,12 +102,13 @@ patch(Tablet.prototype, {
     },
 
     redirectToAction(employeeId, pin) {
-        this.actionRedirect(employeeId, pin);
+        if (this.actionRedirect) {
+            this.actionRedirect(employeeId, pin);
+        }
         this.actionRedirect = false;
     },
 
     get isBlocked() {
-        // ✅ FIXED: Replaced this._super()
         let isBlocked = super.isBlocked;
         if (this.data.employee_list.length !== 0 && !this.data.employee_id) {
             isBlocked = true;
@@ -132,7 +127,6 @@ patch(Tablet.prototype, {
     },
 
     async _onBarcodeScanned(barcode) {
-        // ✅ FIXED: Replaced this._super.bind(this)
         const employee = await this.orm.call("mrp.workcenter", "get_employee_barcode", [this.workcenterId, barcode])
         if (employee) {
             this.startEmployee(employee);
@@ -142,7 +136,6 @@ patch(Tablet.prototype, {
     },
 
     async _onWillStart() {
-        // ✅ FIXED: Replaced this._super call
         const employeeId = this.props.action.context.employee_id;
         if (employeeId) {
             await this.startEmployee(employeeId);

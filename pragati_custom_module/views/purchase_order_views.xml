@@ -23,12 +23,13 @@
                 <field name="request_owner_id" readonly="1"/>
                 <label for="original_bills"/>
                 <div class="o_row">
-                    <field name="original_bills" string="Attachment" filename="original_bills_filename"/>
+                    <field name="original_bills" string="Attachment" filename="original_bills_file_name"/>
                     <span>
                         <button name="open_pdf_viewer" string="View" type="object" class="oe_highlight"/>
                     </span>
                 </div>
                 <field name="original_bill" invisible="1"/>
+                <field name="original_bills_file_name" invisible="1"/>
                 <field name="category_id" groups="base.group_no_one"/>
             </xpath>
 

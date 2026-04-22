@@ -263,16 +263,16 @@
             <value eval="{'noupdate': False}" />
         </function>
 
-        <record id="base.res_partner_rule_private_employee" model="ir.rule">
-            <field name="domain_force">[
-                '|', '|', '|', '|',
-                    ('user_id','=',user.id),
-                    ('id','=',user.partner_id.id),
-                    ('parent_id.user_id','=',user.id),
-                    ('id','=',user.company_id.partner_id.id),
-                    ('type', '!=', 'private')
-                ]</field>
-        </record>
+<!--        <record id="base.res_partner_rule_private_employee" model="ir.rule">-->
+<!--            <field name="domain_force">[-->
+<!--                '|', '|', '|', '|',-->
+<!--                    ('user_id','=',user.id),-->
+<!--                    ('id','=',user.partner_id.id),-->
+<!--                    ('parent_id.user_id','=',user.id),-->
+<!--                    ('id','=',user.company_id.partner_id.id),-->
+<!--                    ('type', '!=', 'private')-->
+<!--                ]</field>-->
+<!--        </record>-->
 
         <record id="acs_all_contacts_access_rule" model="ir.rule">
             <field name="name">All Contacts</field>

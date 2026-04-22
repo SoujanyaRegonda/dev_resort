@@ -2,62 +2,60 @@
 
 import { SelectionPopup } from "@mrp_workorder_hr/components/popup";
 import { PinPopup } from "@mrp_workorder_hr/components/pin_popup";
-import { useService, useBus } from "@web/core/utils/hooks"; // Added useBus
+import { useService, useBus } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { MrpWorkorderListController } from "@mrp_workorder/views/list/mrp_workorder_list_controller";
-
-// CRITICAL FIX: Import directly from "@odoo/owl", do not use global 'owl'
 import { onWillStart, useState, onMounted } from "@odoo/owl";
 
-MrpWorkorderListController.components.SelectionPopup = SelectionPopup;
-MrpWorkorderListController.components.PinPopup = PinPopup;
+MrpWorkorderListController.components = {
+    ...MrpWorkorderListController.components,
+    SelectionPopup,
+    PinPopup,
+};
 
-// Odoo 18 patch syntax drops the patch name string
 patch(MrpWorkorderListController.prototype, {
     setup() {
-        this._super();
+        // ✅ FIXED: Replaced legacy `this._super()`
+        super.setup(...arguments);
+
         this.popup = useState({
-            PinPopup: {
-                isShown: false,
-                data: {},
-            },
-            SelectionPopup: {
-                isShown: false,
-                data: {},
-            }
+            PinPopup: { isShown: false, data: {} },
+            SelectionPopup: { isShown: false, data: {} }
         });
+
         this.notification = useService("notification");
         this.orm = useService("orm");
-
-        // CRITICAL FIX: Replaced legacy core.bus with modern barcode service hook
         this.barcodeService = useService("barcode");
+
         useBus(this.barcodeService.bus, "barcode_scanned", (ev) => this._onBarcodeScanned(ev.detail.barcode));
 
         this.workcenterId = this.props.context.default_workcenter_id;
         this.workcenter = false;
+
         this.employee = useState({
-            name: false || this.props.context.employee_name,
-            id: 0 || this.props.context.employee_id,
+            name: this.props.context.employee_name || false,
+            id: this.props.context.employee_id || 0,
         });
+
         onWillStart(async () => {
             await this.onWillStart();
         });
+
         onMounted(() => {
              this.onMount();
         });
     },
 
     async onWillStart() {
-        if (!this.workcenterId) {
-            return;
-        }
+        if (!this.workcenterId) return;
+
         const workcenter = await this.orm.read(
             "mrp.workcenter", [this.workcenterId], ["allow_employee", "employee_ids"]
         );
         this.workcenter = workcenter[0];
-        if (!this.workcenter.allow_employee) {
-            return;
-        }
+
+        if (!this.workcenter.allow_employee) return;
+
         const fieldsToRead = ["id", "name"];
         const employees_domain = [];
         if (this.workcenter.employee_ids.length) {
@@ -72,21 +70,16 @@ patch(MrpWorkorderListController.prototype, {
         if (this.employeeId) {
             this.selectEmployee(this.employeeId);
         }
-        // core.bus.on(...) was removed here. It is now safely handled by useBus in setup().
     },
 
-    // destroy: function () {
-    //     core.bus.off("barcode_scanned", this, this._onBarcodeScanned);
-    //     this._super();
-    // },
-
     openEmployeeSelection() {
-        const employeeList = this.employees.map(employee => Object.create({
+        const employeeList = this.employees.map(employee => ({
             id: employee.id,
             item: employee,
             label: employee.name,
-            isSelected: employee === this.employee.id,
+            isSelected: employee.id === this.employee.id,
         }));
+
         this.popup.SelectionPopup = {
             data: { title: this.env._t("Select Employee"), list: employeeList },
             isShown: true,
@@ -96,9 +89,11 @@ patch(MrpWorkorderListController.prototype, {
     async selectEmployee(employeeId, pin) {
         const employee = this.employees.find(e => e.id === employeeId);
         const employee_function = this.employee.name && this.employee.id === employeeId ? "logout" : "login";
+
         const pinValid = await this.orm.call(
             "hr.employee", employee_function, [employeeId, pin],
         );
+
         if (!pinValid && this.popup.PinPopup.isShown) {
             this.notification.add(this.env._t("Wrong password !"), {type: "danger"});
             return;
@@ -110,20 +105,17 @@ patch(MrpWorkorderListController.prototype, {
 
         if (employee_function === "login") {
             this.notification.add(this.env._t("Logged in!"), {type: "success"});
-            this.employee = {
-                name: employee.name,
-                id: employee.id,
-            };
-            if (this.context.openRecord) {
+            // ✅ FIXED: Safely mutating the useState object instead of overwriting it
+            this.employee.name = employee.name;
+            this.employee.id = employee.id;
+
+            if (this.context && this.context.openRecord) {
                 this.openRecord(...this.context.openRecord);
             }
         } else {
-            this.employee = {
-                name: false,
-                id: 0,
-            };
+            this.employee.name = false;
+            this.employee.id = 0;
         }
-        this.render(true);
     },
 
     closePopup(popupName) {
@@ -138,9 +130,9 @@ patch(MrpWorkorderListController.prototype, {
     },
 
     async _onBarcodeScanned(barcode) {
-        const employee = await this.orm.call("mrp.workcenter", "get_employee_barcode", [this.workcenterId, barcode])
-        if (employee) {
-            this.selectEmployee(employee);
+        const employeeId = await this.orm.call("mrp.workcenter", "get_employee_barcode", [this.workcenterId, barcode])
+        if (employeeId) {
+            this.selectEmployee(employeeId);
         } else {
             this.notification.add(this.env._t("This employee is not allowed on this workcenter"), {type: "danger"});
         }
@@ -148,12 +140,20 @@ patch(MrpWorkorderListController.prototype, {
 
     async openRecord(record, mode) {
         if (this.employees && !this.employee.name) {
+            if (!this.context) this.context = {};
             this.context.openRecord = [record, mode];
             this.openEmployeeSelection();
             return;
         }
-        delete this.context.openRecord;
+
+        if (this.context && this.context.openRecord) {
+            delete this.context.openRecord;
+        }
+
+        if (!this.context) this.context = {};
         Object.assign(this.context, {employee_id: this.employee.id});
-        this._super(...arguments);
+
+        // ✅ FIXED: Replaced legacy `this._super`
+        return super.openRecord(record, mode);
     },
 });

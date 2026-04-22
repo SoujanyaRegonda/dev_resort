@@ -1,52 +1,95 @@
 # -*- coding: utf-8 -*-
 # Part of BrowseInfo. See LICENSE file for full copyright and licensing details.
 
+
 {
     "name": "POS Stock in Odoo",
-    "version": "18.0.0.1",
+    "version": "18.0.1.3",
     "category": "Point of Sale",
-    "depends": ["base", "sale_management", "stock", "point_of_sale"],
-    "author": "BrowseInfo",
-    "summary": "Display POS stock quantity on POS screen, product stock in POS, POS order stock, mobile POS inventory management, warehouse quantity and product qty in point of sale.",
-    "price": 29,
-    "currency": "EUR",
+    "depends": ['base', 'sale_management', 'stock', 'point_of_sale'],
+    "author": "BROWSEINFO",
+    'summary': 'Display POS Stock Quantity on POS screen stock Product stock in POS product stock Quantity POS Order stock POS Mobile POS Inventory management pos stocks pos item stock point of sale stock POS Product Warehouse Quantity pos product qty pos product Quantity',
+    'price': 29,
+    'currency': "EUR",
     "description": """
-POS Stock in Odoo
+    odoo pos stock point of sales stocks pos stocks
+    odoo pos inventory POS Stock - Available Qty
+    odoo stock in pos odoo pos current stock of products
 
-This module helps display product stock in the POS screen and control
-ordering behavior based on available or on-hand quantity.
+    odoo point of sales stock point of sale stocks point of sales stocks odoo
+    odoo point of sales inventory point of sales Stock - Available Qty odoo
+    odoo stock in point of sales odoo point of sales current stock of products odoo
 
-Main features:
-- Show stock in POS
-- Show on-hand or available quantity
-- Restrict POS orders when stock is unavailable
-- Allow threshold-based stock denial
-- Choose stock badge position
-- Choose stock source from all warehouses or current session warehouse
-- Show low-stock products
-- Sync product stock in POS
+
+    odoo point of sale stock point of sales stocks point of sale stocks odoo
+    odoo point of sale inventory point of sale Stock - Available Qty odoo
+    odoo stock in point of sale odoo point of sale current stock of products odoo
+
+    pos 
+    Purpose :- 
+    odoo Display Stock in POS Display Stock Quantity on POS
+    odoo POS warning stock Warning on POS 
+    odoo POS stock management odoo Stock management on POS Product stock on POS
+    odoo POS product stock POS product stock on hand Display product stock on POS
+    odoo Point of sale stock odoo Display Stock in Point of Sales 
+    odoo Display Stock Quantity on Point of Sales odoo Point of Sales warning stock  Warning on Point of Sales
+    odoo Point of Sales stock management odoo Stock management on Point of Sales
+    odoo Product stock on Point of Sales odoo Point of sales product stock 
+    odoo Point of sales product stock on hand Display product stock on Point of Sales,
+
+    odoo Point of sales stock odoo Display Stock in Point of Sales 
+    odoo Display Stock Quantity on Point of Sale odoo Point of Sales warning stock  Warning on Point of Sales odoo
+    odoo Point of Sale stock management odoo Stock management on Point of Sales odoo
+    odoo Product stock on Point of Sale odoo Point of sales product stock odoo
+    odoo Point of sale product stock on hand Display product stock on Point of Sale odoo
     """,
-    "website": "https://www.browseinfo.com",
+    "website": "https://www.browseinfo.com/demo-request?app=bi_pos_stock&version=18&edition=Community",
     "data": [
-        "views/custom_pos_config_view.xml",
+        'views/custom_pos_config_view.xml',
     ],
-    "assets": {
-        "point_of_sale._assets_pos": [
-            "bi_pos_stock/static/src/css/stock.css",
-            "bi_pos_stock/static/src/js/SyncStock.js",
-            "bi_pos_stock/static/src/js/models.js",
-            "bi_pos_stock/static/src/js/Chrome.js",
-            "bi_pos_stock/static/src/js/ProductLowStock.js",
-            "bi_pos_stock/static/src/js/LowStockLine.js",
-            "bi_pos_stock/static/src/js/OrderWidget.js",
-            "bi_pos_stock/static/src/js/LowStockProducts.js",
-            "bi_pos_stock/static/src/js/Screens/ProductScreen.js",
-            "bi_pos_stock/static/src/js/Screens/ProductsWidget.js",
-            "bi_pos_stock/static/src/xml/**/*",
+    'assets': {
+        'point_of_sale._assets_pos': [
+            'bi_pos_stock/static/src/css/stock.css',
+            'bi_pos_stock/static/src/css/price_display.css',
+
+            'bi_pos_stock/static/src/app/generic_components/product_card/product_card.xml',
+            'bi_pos_stock/static/src/app/generic_components/product_card/product_card.js',
+
+            # New Extension Files
+            'bi_pos_stock/static/src/app/generic_components/product_card/product_price_extension.js',
+            'bi_pos_stock/static/src/app/generic_components/product_card/product_price_extension.xml',
+
+            'bi_pos_stock/static/src/app/screens/product_screen/product_list/product_list.js',
+            'bi_pos_stock/static/src/app/screens/product_screen/product_low_stock_screen/product_low_stock_screen.js',
+            'bi_pos_stock/static/src/app/screens/product_screen/product_low_stock_screen/product_low_stock_screen.xml',
+
+            'bi_pos_stock/static/src/app/screens/product_screen/product_low_stock_screen/low_stock_line/low_stock_line.js',
+            'bi_pos_stock/static/src/app/screens/product_screen/product_low_stock_screen/low_stock_line/low_stock_line.xml',
+
+            'bi_pos_stock/static/src/app/generic_components/order_widget/order_widget.js',
+            'bi_pos_stock/static/src/app/generic_components/order_widget/order_widget.xml',
+
+            'bi_pos_stock/static/src/app/navbar/navbar.js',
+            'bi_pos_stock/static/src/app/navbar/navbar.xml',
+
+            # 'bi_pos_stock/static/src/app/store/models.js',
+            'bi_pos_stock/static/src/app/store/combo_configurator_popup/combo_configurator_popup.js',
+            'bi_pos_stock/static/src/app/store/combo_configurator_popup/combo_configurator_popup.xml',
+        ],
+
+        'pos_self_order.assets': [
+            'bi_pos_stock/static/src/app/self_order/css/stock.css',
+            'bi_pos_stock/static/src/app/self_order/self_order.xml',
+            'bi_pos_stock/static/src/app/self_order/self_order_product.js',
+            'bi_pos_stock/static/src/app/self_order/bi_warning_popup.js',
+            'bi_pos_stock/static/src/app/self_order/bi_warning_popup.xml',
+
         ],
     },
     "auto_install": False,
     "installable": True,
-    "images": ["static/description/Banner.gif"],
-    "license": "OPL-1",
+    "live_test_url": 'https://www.browseinfo.com/demo-request?app=bi_pos_stock&version=18&edition=Community',
+    "images": ['static/description/Banner.gif'],
+    'license': 'OPL-1',
 }
+# vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4:

@@ -29,10 +29,11 @@
                             <field name="location_dest_id"/>
                         </group>
                         <group>
-                            <field name="disease_image" widget="image"/>
+                            <field name="disease_image" widget="image" filename="disease_image_file_name"/>
                         </group>
                     </group>
                     <field name="note" placeholder="Add description for disease"/>
+                    <field name="disease_image_file_name" invisible="1"/>
                 </sheet>
                 <chatter/>
             </form>

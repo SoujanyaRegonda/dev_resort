@@ -48,7 +48,7 @@ class BillsApproval(models.Model):
                                   tracking=True)
 
     # code for preview
-    original_bills = fields.Binary(string="Original Bill", attachment=True, tracking=True)
+    original_bills = fields.Binary(string="Original Bill", attachment=True)
     original_bills_filename = fields.Char(string="Original Bill Filename", tracking=True)
 
     expect_arrival = fields.Datetime(string="Expected Arrival", tracking=True)

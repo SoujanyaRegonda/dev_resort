@@ -40,7 +40,7 @@ class FreightChargeAdvice(models.Model):
     account_id = fields.Many2one('res.partner', string="Account", required=True)
     amount = fields.Float(string='Amount', compute='_compute_amount', tracking=True)
     narration = fields.Text(string="Narration")
-    attachment = fields.Binary(string="Attachment", attachment=True, tracking=True)
+    attachment = fields.Binary(string="Attachment", attachment=True)
     attachment_filename = fields.Char(string="Attachment Filename", tracking=True)
     request_owner_id = fields.Many2one('res.users', string="Request Owner",
                                        check_company=True, domain="[('company_ids', 'in', company_id)]",

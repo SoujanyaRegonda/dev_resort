@@ -1,27 +1,39 @@
-Version 16.0.0.1 : (06/04/2023)
-   -- When we create pos order at that time get an error "product is not iterable" fixed that issue.
+version :-> 18.0.0.1 [27/01/2025]
 
-Version 16.0.0.2 : (26/07/2023)
-Improvements:
-1)Set the Stock position to your liking.
-2)​Customize POS stock presentation with your company colors or your preference
-3)​Low Product stock can see in POS Screen
-4)Users can total the number of items of pos order
+:- fix issue of update total quantity in the product that have variant.
 
+version :-> 18.0.0.2 [07/03/2025]
+	- fixed issue for traceback while select variant product.
 
-Version 16.0.0.3 : (03/08/23)
-Improvements:
--Remove outgoing qty and incoming qty from Stock Type selection field and remove functionality related to it which is available on the pos configuration screen
+version :-> 18.0.0.3 [10/03/2025]
+	- fixed issue for traceback while add product continue.
 
-=> 16.0.0.4 : Improved an index as per latest improvements.
+version :-> 18.0.0.4 [18/03/2025]
+	- fixed issue for Deny POS Order When Product Qty goes down to functionality.
 
-Version 16.0.0.5 : (28/08/23)
-   -While click on product that time double quantity was add in cart so solved that issue.
+version :-> 18.0.0.5 [19/03/2025]
+	- fixed issue for product variant qty functionality.
 
-Version 16.0.0.6 : (29/08/23)
-   -Solved issue while click on the pay button.
+version :-> 18.0.0.6 [02/05/2025]
+	- fixed issue for picking location for refund.
 
-Version 16.0.0.7 : (01/09/23)
-   -Solved Issue while open pos restaurant.
+version :-> 18.0.0.7 [17/07/2025]
+	- [IMP] updated stock display functionality in pos self order.
 
-=> 16.0.0.8 : Add French, Spanish , Arabic and Dutch translation in module also improved an index.
+version :-> 18.0.0.8 [11/09/2025]
+	- Fixed an issue where adding a product to a heavily loaded line caused the system to freeze or get stuck.
+
+version : -> 18.0.0.9 [26/09/2025]
+	- Updated and Optimized the Freeze the screen Issue;
+
+version : -> 18.0.1.0 [06/10/2025]
+	- Updated Code Related Product variant with Out of stock configuration wise alertdialog shows; async pay() method added conditions.
+
+version : -> 18.0.1.1 [09/10/2025]
+	- Updated Code Related Product Which Is Service type that product for stock show remove and not show alert dialog for that.
+	
+version : -> 18.0.1.2 [20/01/2026]
+	- Fixed POS Combo Product stock display in configurator cards, now correctly reflecting configuration-based and in-cart quantity deductions.
+
+Version : 18.0.1.3 [02/02/2026]
+	- Fixed an issue where goods-type products without inventory tracking were incorrectly handled in pos; they now function correctly as service products.

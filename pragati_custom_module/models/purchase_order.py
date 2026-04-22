@@ -63,14 +63,15 @@ class PurchaseOrder(models.Model):
     sgst_tax = fields.Float(string='SGST', compute='_compute_sgst_amount', store=True)
     amount_in_words = fields.Char(string='Amount in Words', compute='_compute_amount_in_words', store=True)
     warranty = fields.Char(string='Warranty')
-    original_bill = fields.Binary(string='Original Bill', store=True, tracking=True)
+    original_bill = fields.Binary(string='Original Bill', store=True)
     approval_level_1 = fields.Many2one('res.users', string='Approver Level 1', domain="[('share', '=', False)]",
                                        readonly=True)
     approval_level_2 = fields.Many2one('res.users', string='Approver Level 2', domain="[('share', '=', False)]",
                                        readonly=True)
     approval_level_3 = fields.Many2one('res.users', string='Approver Level 3', domain="[('share', '=', False)]",
                                        readonly=True, )
-    original_bills = fields.Binary(string="Original Bill", attachment=True, tracking=True)
+    original_bills = fields.Binary(string="Original Bill", attachment=True)
+    original_bills_file_name = fields.Char(string="Original Bill Name", tracking=True)
     state = fields.Selection(
         selection_add=[('draft', 'RFQ / Draft PO'), ("waiting1", "Waiting Level1"), ("waiting2", "Waiting Level2"),
                        ("waiting3", "Waiting Level3"), ("approve", "Approved"), ('reject', 'Rejected'), ('sent',)])

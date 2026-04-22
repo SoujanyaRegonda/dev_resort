@@ -39,7 +39,8 @@ class ServiceOrder(models.Model):
 
     category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id,
                                   tracking=True)
-    original_bills = fields.Binary(string="Original Bill", attachment=True, tracking=True)
+    original_bills = fields.Binary(string="Original Bill", attachment=True)
+    original_bills_filename = fields.Char(string="Original Bill", tracking=True)
 
     expect_arrival = fields.Datetime(string="Expected Completion", tracking=True, default=fields.Datetime.now)
     ask_confirm = fields.Boolean(string="Ask Confirmation", default=False, tracking=True)
