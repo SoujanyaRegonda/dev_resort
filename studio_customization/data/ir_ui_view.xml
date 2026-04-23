@@ -2023,10 +2023,10 @@
                 <notebook>
                     <page string="Units of Measure" name="uom_lines">
                         <field name="uom_ids" nolabel="1">
-                            <list editable="bottom">
+                            <list editable="bottom" model="uom.uom">
                                 <field name="name"/>
                                 <field name="uom_type"/>
-                                <field name="category_id" invisible="1"/>
+                                <field name="category_id" column_invisible="True"/>
                                 <field name="ratio"/>
                                 <field name="active"/>
                             </list>

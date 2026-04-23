@@ -128,14 +128,20 @@ class product(models.Model):
     @api.model
     def sync_product(self):
         notifications = []
-        pos_configs = self.env['pos.config'].sudo().search([('pos_display_stock', '=', True)])
+        # FIX 1: Filter by current company so it ignores Gaddipati when in Bio Pharma
+        pos_configs = self.env['pos.config'].sudo().search([
+            ('pos_display_stock', '=', True),
+            ('company_id', '=', self.env.company.id)
+        ])
         for config in pos_configs:
             if config:
-                prod_fields = self._load_pos_data_fields(config.id)
+                # FIX 2: Add .sudo() to self so base methods don't crash reading the config
+                prod_fields = self.sudo()._load_pos_data_fields(config.id)
                 config._notify('PRODUCT_MODIFIED', {
-                    'product.product': self.read(prod_fields, load=False)
+                    'product.product': self.sudo().read(prod_fields, load=False)
                 })
         return True
+
 
     def get_low_stock_products(self,low_stock):
         products=self.search([('is_storable', '=' , True),('available_in_pos', '=', True)]);

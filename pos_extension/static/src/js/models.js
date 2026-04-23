@@ -9,8 +9,11 @@ import { Orderline } from "@point_of_sale/app/generic_components/orderline/order
 patch(PosOrder.prototype, {
     export_for_printing() {
         const result = super.export_for_printing(...arguments);
-        result.sub_total = this.get_sub_total_price();
-        result.mrp_price = this.get_mrp_price();
+        result.sub_total = this.get_sub_total_price() || 0.0;
+        result.mrp_price = this.get_mrp_price() || 0.0;
+
+        // Failsafe: Ensure amount_total is always a strict number
+        result.amount_total = result.amount_total || 0.0;
         return result;
     },
 
@@ -43,8 +46,24 @@ patch(PosOrder.prototype, {
     }
 });
 
-// PATCH 2: The POS Order Line (Formatting data for the UI)
+// PATCH 2: The POS Order Line (Formatting data for the UI & Receipt)
 patch(PosOrderline.prototype, {
+
+    // NEW: Intercept receipt data to prevent base Odoo modules from crashing
+    export_for_printing() {
+        const result = super.export_for_printing(...arguments);
+
+        // BUGFIX: Provide a strict number for the French certification module
+        // so it stops crashing the receipt lifecycle.
+        result.taxed_lst_unit_price = result.taxed_lst_unit_price || 0.0;
+
+        // Safeguard standard price just in case another module converted it to a string
+        if (typeof result.price !== 'number') {
+            result.price = parseFloat(result.price) || 0.0;
+        }
+        return result;
+    },
+
     getDisplayData() {
         const data = super.getDisplayData();
         const mrp = this.get_price_with_tax_before_discount() || 0;

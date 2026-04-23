@@ -1,6 +1,9 @@
+import json
+import ast
 from odoo import http
 from odoo.http import request
 from odoo.addons.website_sale.controllers.main import WebsiteSale as BaseWebsiteSale
+
 
 class MyWebsiteCart(BaseWebsiteSale):
 
@@ -22,7 +25,38 @@ class MyWebsiteCart(BaseWebsiteSale):
 
     @http.route(['/shop/cart/update_json'], type='json', auth="public", methods=['POST'], website=True, csrf=False)
     def cart_update_json(self, product_id, line_id=None, add_qty=None, set_qty=None, **kw):
-        """ Exact match to Odoo 18 website_sale signature """
+        """ Robust fix for Odoo 18 attribute parsing """
+
+        # Odoo 18 expects these two specific keys
+        keys_to_parse = ['no_variant_attribute_values', 'custom_values']
+
+        for key in keys_to_parse:
+            if key in kw:
+                val = kw[key]
+
+                # 1. If it's a string, safely parse it
+                if isinstance(val, str):
+                    try:
+                        # Try standard JSON first
+                        val = json.loads(val)
+                    except (ValueError, TypeError):
+                        try:
+                            # Fallback for single quotes e.g., "[{'value': 1}]"
+                            val = ast.literal_eval(val)
+                        except (ValueError, TypeError, SyntaxError):
+                            val = []
+
+                # 2. If it parsed into a single dictionary, wrap it in a list
+                if isinstance(val, dict):
+                    val = [val]
+
+                # 3. If it's somehow still not a list, force it to be an empty list to prevent crash
+                if not isinstance(val, list):
+                    val = []
+
+                # Reassign the cleaned data back to kwargs
+                kw[key] = val
+
         return super(MyWebsiteCart, self).cart_update_json(
             product_id=product_id,
             line_id=line_id,
