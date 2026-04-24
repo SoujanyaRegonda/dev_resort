@@ -39,9 +39,6 @@
 
                     <div class="oe_structure"/>
 
-                    <t t-set="in_fmt"
-                       t-value="lambda n: (('-' if float(n or 0) &lt; 0 else '') + (lambda s: (','.join([s[::-1][i:i+2] for i in range(3, len(s), 2)])[::-1] + (',' if len(s) &gt; 3 else '') + s[-3:]) if len(s) &gt; 3 else s)(str(int(abs(float(n or 0))))) + '.' + ('%0.2f' % abs(float(n or 0))).split('.')[1]) if float(n or 0) != 0 else '0.00'"/>
-
                     <t t-set="ks_start" t-value="js_data['ks_df_informations']['date'].get('ks_start_date')"/>
                     <t t-set="ks_end" t-value="js_data['ks_df_informations']['date'].get('ks_end_date')"/>
                     <t t-set="period_str"
@@ -110,7 +107,8 @@
                                             <td class="ks_amt">
                                                 <t t-if="a.get('initial_balance') != '' and a.get('initial_balance') != None">
                                                     <t t-set="init_bal" t-value="float(a.get('initial_balance', 0.0))"/>
-                                                    <span t-esc="in_fmt(abs(init_bal))"/>
+                                                    <span t-esc="abs(init_bal)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                     <t t-if="init_bal &gt; 0">Dr</t>
                                                     <t t-elif="init_bal &lt; 0">Cr</t>
                                                 </t>
@@ -120,12 +118,14 @@
                                         <t t-if="has_dr_cr">
                                             <td class="ks_amt">
                                                 <t t-if="a.get('debit') != '' and a.get('debit') != None">
-                                                    <span t-esc="in_fmt(a.get('debit'))"/>
+                                                    <span t-esc="float(a.get('debit', 0.0) or 0.0)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                 </t>
                                             </td>
                                             <td class="ks_amt">
                                                 <t t-if="a.get('credit') != '' and a.get('credit') != None">
-                                                    <span t-esc="in_fmt(a.get('credit'))"/>
+                                                    <span t-esc="float(a.get('credit', 0.0) or 0.0)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                 </t>
                                             </td>
                                         </t>
@@ -135,10 +135,12 @@
                                                 <t t-set="bal" t-value="float(a.get('balance', 0.0))"/>
                                                 <span t-esc="company.currency_id.symbol"/>
                                                 <t t-if="a.get('is_net_section')">
-                                                    <span t-esc="in_fmt(abs(bal))"/>
+                                                    <span t-esc="abs(bal)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                 </t>
                                                 <t t-else="">
-                                                    <span t-esc="in_fmt(abs(bal))"/>
+                                                    <span t-esc="abs(bal)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                     <t t-if="bal &gt; 0">Dr</t>
                                                     <t t-elif="bal &lt; 0">Cr</t>
                                                 </t>
@@ -403,9 +405,6 @@
                    t-value="request.env['res.company'].sudo().browse(js_data['ks_df_informations'].get('company_id'))"/>
 
                 <div class="page">
-                    <t t-set="in_fmt"
-                       t-value="lambda n: ('-' if n &lt; 0 else '') + ((str(int(abs(n)))[:-3] and ','.join([str(int(abs(n)))[:-3][max(0, i-2):i] for i in range(len(str(int(abs(n)))[:-3]), 0, -2)][::-1]) + ',' + str(int(abs(n)))[-3:] or str(int(abs(n)))) + '.' + ('%0.2f' % abs(n)).split('.')[1])"/>
-
                     <style>
                         /* Professional PDF Report Styling */
                         .ks_pdf_tb_table {
@@ -550,24 +549,30 @@
                                         </td>
 
                                         <td class="ks_amt">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('initial_debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('initial_debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('initial_credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('initial_credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
 
                                         <td class="ks_amt">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
 
                                         <td class="ks_amt" style="color:#000000;">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('ending_debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('ending_debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider" style="color:#000000;">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('ending_credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('ending_credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
 
                                         <td class="text-center">
@@ -601,22 +606,28 @@
                                             <span t-esc="js_data['ks_subtotal'][line]['name']"/>
                                         </td>
                                         <td class="ks_amt">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('initial_debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('initial_debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('initial_credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('initial_credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('ending_debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('ending_debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('ending_credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('ending_credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td colspan="3"></td>
                                     </tr>
@@ -682,9 +693,6 @@
 
                 <div class="page">
                     <div class="oe_structure"/>
-
-                    <t t-set="in_fmt"
-                       t-value="lambda n: (('-' if float(n or 0) &lt; 0 else '') + (lambda s: (','.join([s[::-1][i:i+2] for i in range(3, len(s), 2)])[::-1] + (',' if len(s) &gt; 3 else '') + s[-3:]) if len(s) &gt; 3 else s)(str(int(abs(float(n or 0))))) + '.' + ('%0.2f' % abs(float(n or 0))).split('.')[1]) if float(n or 0) != 0 else '0.00'"/>
 
                     <div class="container-fluid" style="padding: 0px;">
                         <t t-if="request.env['ir.config_parameter'].sudo().get_param('ks_enable_ledger_in_bal')">
@@ -787,7 +795,9 @@
                                                 </td>
                                                 <td colspan="2" style="border: 1px solid #7a7a7a;"></td>
                                                 <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; white-space: nowrap;">
-                                                    <span t-esc="'₹ ' + in_fmt(abs(forced_init_bal))"/>
+                                                    <span t-esc="'₹ '"/>
+                                                    <span t-esc="abs(forced_init_bal)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                     <span t-if="forced_init_bal &lt; 0">Cr</span>
                                                     <span t-else="">Dr</span>
                                                 </td>
@@ -808,7 +818,9 @@
                                                     <td colspan="2" style="border: 1px solid #7a7a7a;"></td>
                                                     <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; white-space: nowrap;">
                                                         <t t-set="i_bal" t-value="sub_line.get('balance', 0.0)"/>
-                                                        <span t-esc="'₹ ' + in_fmt(abs(i_bal))"/>
+                                                        <span t-esc="'₹ '"/>
+                                                        <span t-esc="abs(i_bal)"
+                                                              t-options="{'widget': 'float', 'precision': 2}"/>
                                                         <span t-if="i_bal &lt; 0">Cr</span>
                                                         <span t-else="">Dr</span>
                                                     </td>
@@ -838,14 +850,18 @@
                                                         </t>
                                                     </td>
                                                     <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; vertical-align: top; white-space: nowrap;">
-                                                        <span t-esc="in_fmt(sub_line.get('debit', 0.0))"/>
+                                                        <span t-esc="float(sub_line.get('debit', 0.0) or 0.0)"
+                                                              t-options="{'widget': 'float', 'precision': 2}"/>
                                                     </td>
                                                     <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; vertical-align: top; white-space: nowrap;">
-                                                        <span t-esc="in_fmt(sub_line.get('credit', 0.0))"/>
+                                                        <span t-esc="float(sub_line.get('credit', 0.0) or 0.0)"
+                                                              t-options="{'widget': 'float', 'precision': 2}"/>
                                                     </td>
                                                     <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; vertical-align: top; white-space: nowrap;">
                                                         <t t-set="row_bal" t-value="sub_line.get('balance', 0.0)"/>
-                                                        <span t-esc="'₹ ' + in_fmt(abs(row_bal))"/>
+                                                        <span t-esc="'₹ '"/>
+                                                        <span t-esc="abs(row_bal)"
+                                                              t-options="{'widget': 'float', 'precision': 2}"/>
                                                         <span t-if="row_bal &lt; 0">Cr</span>
                                                         <span t-else="">Dr</span>
                                                     </td>
@@ -886,14 +902,20 @@
                                                 Total:
                                             </td>
                                             <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; white-space: nowrap;">
-                                                <span t-esc="'₹ ' + in_fmt(account_info.get('debit', 0.0))"/>
+                                                <span t-esc="'₹ '"/>
+                                                <span t-esc="float(account_info.get('debit', 0.0) or 0.0)"
+                                                      t-options="{'widget': 'float', 'precision': 2}"/>
                                             </td>
                                             <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; white-space: nowrap;">
-                                                <span t-esc="'₹ ' + in_fmt(account_info.get('credit', 0.0))"/>
+                                                <span t-esc="'₹ '"/>
+                                                <span t-esc="float(account_info.get('credit', 0.0) or 0.0)"
+                                                      t-options="{'widget': 'float', 'precision': 2}"/>
                                             </td>
                                             <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; white-space: nowrap;">
                                                 <t t-set="final_bal" t-value="account_info.get('balance', 0.0)"/>
-                                                <span t-esc="'₹ ' + in_fmt(abs(final_bal))"/>
+                                                <span t-esc="'₹ '"/>
+                                                <span t-esc="abs(final_bal)"
+                                                      t-options="{'widget': 'float', 'precision': 2}"/>
                                                 <span t-if="final_bal &lt; 0">Cr</span>
                                                 <span t-else="">Dr</span>
                                             </td>
