@@ -16,10 +16,20 @@ class MrpWorkcenter(models.Model):
 
     def action_work_order(self):
         action = super().action_work_order()
-        # for the call to literal_eval
-        context = action.get('context', '{}')
-        context = context.replace('active_id', str(self.id))
-        action['context'] = dict(literal_eval(context), employee_id=request.session.get('employee_id'))
+
+        # 1. Get the context from the action (default to empty dict if not present)
+        # In Odoo 18, this is usually already a dict.
+        context = action.get('context', {})
+
+        if isinstance(context, str):
+            context = literal_eval(context)
+
+        context.update({
+            'active_id': self.id,
+            'employee_id': request.session.get('employee_id')
+        })
+
+        action['context'] = context
         return action
 
     def get_employee_barcode(self, barcode):
