@@ -4,13 +4,33 @@ import { patch } from "@web/core/utils/patch";
 import { _t } from "@web/core/l10n/translation";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment_screen";
+import { AccountMoveService } from "@account/services/account_move_service";
 import { onMounted } from "@odoo/owl";
 
-patch(PaymentScreen.prototype, {
+/** * 1. FIX THE "JUMP" AND PDF DATA:
+ * Using the XML ID ('account.account_invoices') ensures Odoo fetches the
+ * correct filename format from the database. The 'additionalContext'
+ * ensures the report engine knows exactly which invoice to print.
+ */
+patch(AccountMoveService.prototype, {
+    async downloadPdf(accountMoveId) {
+        // We REMOVED 'return await'.
+        // This fires the action but immediately releases the UI.
+        this.action.doAction('account.account_invoices', {
+            additionalContext: {
+                active_ids: [accountMoveId],
+                active_model: 'account.move',
+            },
+        });
 
-    /**
-     * 1. Auto-check the invoice requirement the moment the payment screen loads.
-     */
+        // Return immediately so the cashier can see the receipt screen
+        return true;
+    },
+});
+/** * 2. MANDATORY INVOICE LOGIC:
+ * Ensures the invoice toggle is always on and cannot be turned off.
+ */
+patch(PaymentScreen.prototype, {
     setup() {
         super.setup(...arguments);
         onMounted(() => {
@@ -20,38 +40,21 @@ patch(PaymentScreen.prototype, {
         });
     },
 
-    /**
-     * 2. Override the CORRECT Odoo 18 method attached to the Invoice checkbox.
-     * This prevents the cashier from unchecking it.
-     */
     toggleIsToInvoice() {
-        // If it is already set to true, the user is trying to uncheck it. Block it.
         if (this.currentOrder.is_to_invoice()) {
             this.dialog.add(AlertDialog, {
                 title: _t('Invoice Mandatory'),
                 body: _t('Invoice generation is mandatory and cannot be disabled.'),
             });
         } else {
-            // If it is somehow false, allow the standard toggle to check it.
             super.toggleIsToInvoice(...arguments);
         }
     },
 
-    /**
-     * 3. Final safeguard: Ensure the order is marked for invoice before validation.
-     * This catches any edge cases where the UI lock was somehow bypassed.
-     */
     async _finalizeValidation() {
-        if (!this.currentOrder) {
-            return false;
-        }
-
-        // Auto-check invoice if it somehow bypassed the UI locks
-        if (!this.currentOrder.is_to_invoice()) {
+        if (this.currentOrder && !this.currentOrder.is_to_invoice()) {
             this.currentOrder.set_to_invoice(true);
         }
-
-        // Proceed with standard payment finalization
         return await super._finalizeValidation(...arguments);
     }
 });
