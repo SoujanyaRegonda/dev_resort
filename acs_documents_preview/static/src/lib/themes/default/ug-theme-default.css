@@ -3,7 +3,7 @@
 .ug-gallery-wrapper .ug-theme-panel{
 	position:absolute;
 	xbackground-color:red;
-	z-index:11;		
+	z-index:11;
 }
 
 .ug-theme-panel .ug-strip-panel{
@@ -23,7 +23,7 @@
 }
 
 .ug-theme-default .ug-default-button-fullscreen.ug-button-hover{
-	background-position:0px -50px;	
+	background-position:0px -50px;
 }
 
 .ug-theme-default .ug-default-button-fullscreen.ug-fullscreenmode{
@@ -48,7 +48,7 @@
 }
 
 .ug-theme-default .ug-default-button-fullscreen-single.ug-button-hover{
-	background-position:0px -50px;	
+	background-position:0px -50px;
 }
 
 .ug-theme-default .ug-default-button-fullscreen-single.ug-fullscreenmode{
@@ -73,7 +73,7 @@
 }
 
 .ug-theme-default .ug-default-button-play.ug-button-hover{
-	background-position:0px -50px;	
+	background-position:0px -50px;
 }
 
 .ug-theme-default .ug-default-button-play.ug-stop-mode{
@@ -97,7 +97,7 @@
 }
 
 .ug-theme-default .ug-default-button-play-single.ug-button-hover{
-	background-position:0px -50px;	
+	background-position:0px -50px;
 }
 
 .ug-theme-default .ug-default-button-play-single.ug-stop-mode{
@@ -116,7 +116,7 @@
 	width:23px;
 	height:23px;
 	z-index:5;
-	cursor:pointer;	
+	cursor:pointer;
 }
 
 .ug-default-button-hidepanel .ug-default-button-hidepanel-bg{
@@ -152,4 +152,3 @@
 .ug-default-button-hidepanel.ug-button-hidden-mode.ug-button-hover .ug-default-button-hidepanel-tip{
 	background-position: 0px -21px;
 }
-

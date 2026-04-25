@@ -3,7 +3,7 @@
 #
 #    Cybrosys Technologies Pvt. Ltd.
 #
-#    Copyright (C) 2022-TODAY Cybrosys Technologies(<https://www.cybrosys.com>)
+#    Copyright (C) 2024-TODAY Cybrosys Technologies(<https://www.cybrosys.com>)
 #    Author: Cybrosys Techno Solutions(<https://www.cybrosys.com>)
 #
 #    You can modify it under the terms of the GNU LESSER
@@ -21,30 +21,36 @@
 #############################################################################
 {
     'name': "Export View PDF",
-    'description': """Export View PDFf""",
+    'version': '18.0.1.0.0',
+    'category': 'Extra Tools',
     'summary': """Export Current List View in PDF Format""",
-    'version': '16.0.1.0.0',
+    'description': """This module will add option to export the details of the 
+     current list vie in the PDF format.""",
     'author': 'Cybrosys Techno Solutions',
     'company': 'Cybrosys Techno Solutions',
     'maintainer': 'Cybrosys Techno Solutions',
     'website': "https://www.cybrosys.com",
-    'depends': ['base', 'account'],
+    'depends': ['base','web'],
     'data':
         [
-            'views/pdf.xml',
-            'views/pdf_group_by_template.xml',
+            'data/export_paper_format.xml',
+            'report/export_pdf_group_by_template.xml',
+            'report/export_pdf_template.xml',
+            'report/ir_exports_report.xml',
         ],
     'assets': {
         'web.assets_backend': [
-            'export_view_pdf/static/src/views/pdf_export.js',
-            'export_view_pdf/static/src/views/list_button_view.xml'
+            'export_view_pdf/static/src/js/export_dialog.js',
+            'export_view_pdf/static/src/js/pdf_export.js',
+            'export_view_pdf/static/src/xml/export_dialog.xml',
+            'export_view_pdf/static/src/xml/export_pdf_dropdown.xml'
         ]
     },
     'images': [
-        'static/description/banner.png'
+        'static/description/banner.jpg'
     ],
     'license': 'LGPL-3',
     'installable': True,
-    'application': True,
     'auto_install': False,
+    'application': False,
 }

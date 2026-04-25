@@ -1,6 +1,6 @@
 {
     'name': 'Master Production Schedule',
-    'version': '1.0',
+    'version': "18.0.1.0.0",
     'license': 'LGPL-3',
     'category': 'Manufacturing/Manufacturing',
     'sequence': 50,

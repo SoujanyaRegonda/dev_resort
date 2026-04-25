@@ -82,7 +82,7 @@ class SaleOrderLine(models.Model):
             return product_id.id
         return False
 
-    
+
     loyalty_program_id = fields.Many2one('loyalty.program', string = "Program Name")
     product_id = fields.Many2one(
         comodel_name='product.product',

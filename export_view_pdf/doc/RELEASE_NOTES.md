@@ -1,8 +1,8 @@
 ## Module <export_view_pdf>
 
-#### 18.11.2022
-#### Version 16.0.1.0.0
+#### 29.11.2024
+#### Version 18.0.1.0.0
 #### ADD
-- Initial commit for export_view_pdf
+- Initial commit for Export View PDF
 
 

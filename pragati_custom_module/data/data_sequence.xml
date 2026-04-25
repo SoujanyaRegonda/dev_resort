@@ -6,25 +6,23 @@
         <field name="padding">6</field>
         <field name="company_id" eval="False"/>
     </record>
-     <record id="approval_category_data_bank_receipt" model="approval.category">
-            <field name="name">Bank Receipt</field>
-            <field name="image" type="base64" file="approvals/static/src/img/plane-departure-solid.svg"/>
-            <field name="sequence">100</field>
-            <field name="has_date">optional</field>
-            <field name="has_period">no</field>
-            <field name="has_product">no</field>
-            <field name="has_quantity">no</field>
-            <field name="has_amount">no</field>
-            <field name="has_reference">no</field>
-            <field name="has_partner">no</field>
-            <field name="has_payment_method">no</field>
-            <field name="has_location">no</field>
-            <field name="requirer_document">optional</field>
-            <field name="approval_minimum">1</field>
-            <field name="manager_approval">approver</field>
-            <field name="automated_sequence">True</field>
-            <field name="sequence_code">BRAPP/24-25/</field>
-            <field name="approver_sequence">True</field>
 
-        </record>
+    <record id="approval_category_data_bank_receipt" model="approval.category">
+        <field name="name">Bank Receipt</field>
+        <field name="sequence">100</field>
+        <field name="has_date">optional</field>
+        <field name="has_period">no</field>
+        <field name="has_product">no</field>
+        <field name="has_quantity">no</field>
+        <field name="has_amount">no</field>
+        <field name="has_reference">no</field>
+        <field name="has_partner">no</field>
+        <field name="has_payment_method">no</field>
+        <field name="has_location">no</field>
+        <field name="approval_minimum">1</field>
+        <field name="manager_approval">approver</field>
+        <field name="automated_sequence">True</field>
+        <field name="sequence_code">BRAPP/24-25/</field>
+        <field name="approver_sequence">True</field>
+    </record>
 </data>

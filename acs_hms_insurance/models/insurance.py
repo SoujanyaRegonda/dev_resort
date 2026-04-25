@@ -1,7 +1,5 @@
-# -*- coding: utf-8 -*-
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning, Warning
-
+from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning
 
 class AcsInsurancePlan(models.Model):
     _name = 'acs.insurance.plan'
@@ -21,7 +19,7 @@ class AcsInsurancePlan(models.Model):
     app_insurance_percentage = fields.Float(string="Appointment Insured Percentage")
     app_insurance_limit = fields.Float(string="Appointment Insurance Limit")
     create_claim = fields.Boolean(string="Appointment Create Claim")
-    
+
     allow_pharmacy_insurance = fields.Boolean(string="Insured Pharmacy", default=False)
     pha_insurance_type = fields.Selection([
         ('percentage', 'Percentage'),
@@ -52,7 +50,7 @@ class AcsInsurancePolicyRules(models.Model):
     product_id = fields.Many2one('product.template', string='Product')
     rule_type = fields.Selection([
         ('percentage', 'Percentage'),
-        ('amount', 'Amount'), 
+        ('amount', 'Amount'),
     ], string='Type', default='percentage')
     percentage = fields.Float('Percentage')
     amount = fields.Float('Amount')
@@ -72,7 +70,7 @@ class InsuranceCompany(models.Model):
     patient_share_product_id = fields.Many2one('product.product', 'Patient Share Product', ondelete='restrict')
     policy_rule_ids = fields.One2many("acs.insurance.policy.rule", "insurance_company_id", string="Policy Patient Share Rules")
 
-    #ACS NOTE: To avoid dependcay issue this code is here. 
+    #ACS NOTE: To avoid dependcay issue this code is here.
     #Move to related module if new one is creatd.
     @api.model
     def GetInsuranceCompany(self, args, **kwargs):
@@ -98,7 +96,7 @@ class Insurance(models.Model):
     _name = 'hms.patient.insurance'
     _description = "Patient Insurance"
     _rec_name = 'policy_number'
-    
+
     patient_id = fields.Many2one('hms.patient', string ='Patient', ondelete='restrict', required=True)
     insurance_company_id = fields.Many2one('hms.insurance.company', string ="Insurance Company", required=True)
     insurance_plan_id = fields.Many2one('acs.insurance.plan', string ="Insurance Plan")
@@ -116,7 +114,7 @@ class Insurance(models.Model):
     app_insurance_percentage = fields.Float(string="Appointment Insured Percentage")
     app_insurance_limit = fields.Float(string="Appointment Insurance Limit")
     create_claim = fields.Boolean(string="Appointment Create Claim")
-    
+
     allow_pharmacy_insurance = fields.Boolean(string="Insured Pharmacy", default=False)
     pha_insurance_type = fields.Selection([
         ('percentage', 'Percentage'),
@@ -134,7 +132,7 @@ class Insurance(models.Model):
 
     def _compute_display_name(self):
         for rec in self:
-            name = rec.policy_number 
+            name = rec.policy_number
             if rec.insurance_plan_id:
                 name += ' - ' + rec.insurance_plan_id.name
             elif rec.insurance_company_id:
@@ -192,7 +190,7 @@ class InsuranceChecklistTemp(models.Model):
 class RequiredDocuments(models.Model):
     _name = 'hms.insurance.req.doc'
     _description = "Insurance Req Doc"
-    
+
     name = fields.Char('Name')
     active = fields.Boolean('Active', default=True)
 

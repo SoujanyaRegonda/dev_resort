@@ -47,23 +47,28 @@ class OpenPaymentRegisterWizard(models.TransientModel):
 
     def action_create_payment(self):
         for rec in self:
-            payment = self.env['account.payment'].create({
-                'journal_id': self.journal_id.id,
-                'payment_type': 'outbound',  # Changed to 'outbound' for vendor payment
-                'partner_type': 'supplier',  # Added partner_type for vendor payment
-                'partner_id': self.partner_id.id,
-                'amount': self.amount,
-                'freight_advice_id': self.advice_id.id,
-                'payment_method_line_id': self.payment_method_line_id.id,
-                'partner_bank_id': self.partner_bank_id.id,
-                'date': self.payment_date,
-                'ref': self.communication
+            # 1. Strip 'default_advice_id' from the context before creating the payment
+            payment_env = self.env['account.payment'].with_context(default_advice_id=False)
+
+            payment = payment_env.create({
+                'journal_id': rec.journal_id.id,
+                'payment_type': 'outbound',
+                'partner_type': 'supplier',
+                'partner_id': rec.partner_id.id,
+                'amount': rec.amount,
+                'freight_advice_id': rec.advice_id.id,
+                'payment_method_line_id': rec.payment_method_line_id.id,
+                'partner_bank_id': rec.partner_bank_id.id,
+                'date': rec.payment_date,
+                'memo': rec.communication
             })
             payment.action_post()
-            if payment:
-                self.advice_id.state = 'payment'
-        return payment
 
+            if payment:
+                rec.advice_id.state = 'payment'
+
+        # 2. Close the wizard cleanly instead of returning the recordset
+        return {'type': 'ir.actions.act_window_close'}
 
 
     @api.depends('payment_type', 'journal_id')

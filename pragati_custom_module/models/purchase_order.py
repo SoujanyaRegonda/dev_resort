@@ -7,17 +7,10 @@ from collections import defaultdict
 class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
 
-    READONLY_STATES = {
-        'purchase': [('readonly', True)],
-        'done': [('readonly', True)],
-        'cancel': [('readonly', True)],
-    }
-
     pr_request_ids = fields.Many2many(
         'purchase.request',
         string='PR Links',
         domain="[('state', '=', 'approve')]",
-        states=READONLY_STATES
     )
 
     def _get_default_category_id(self):
@@ -56,10 +49,10 @@ class PurchaseOrder(models.Model):
     category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id)
     approve_status = fields.Selection([('pending', 'Pending'), ('approve', 'Approved')],
                                       string='Approval Status', default='pending')
-    date_order = fields.Datetime('PO date', required=True, states=READONLY_STATES, index=True, copy=False,
+    date_order = fields.Datetime('PO date', required=True, index=True, copy=False,
                                  default=fields.Datetime.now,
                                  help="Depicts the date within which the Quotation should be confirmed and converted into a purchase order.")
-    reuse_button = fields.Boolean(default=False, tracking=True, states=READONLY_STATES, )
+    reuse_button = fields.Boolean(default=False, tracking=True)
     pr_completion = fields.Boolean(string='PR Completion?', default=False, tracking=True)
     narration = fields.Char(string=' PO Narration', )
     approver_1 = fields.Char(string='Approver 1', store=True)
@@ -70,19 +63,20 @@ class PurchaseOrder(models.Model):
     sgst_tax = fields.Float(string='SGST', compute='_compute_sgst_amount', store=True)
     amount_in_words = fields.Char(string='Amount in Words', compute='_compute_amount_in_words', store=True)
     warranty = fields.Char(string='Warranty')
-    original_bill = fields.Binary(string='Original Bill', store=True, tracking=True)
+    original_bill = fields.Binary(string='Original Bill', store=True)
     approval_level_1 = fields.Many2one('res.users', string='Approver Level 1', domain="[('share', '=', False)]",
                                        readonly=True)
     approval_level_2 = fields.Many2one('res.users', string='Approver Level 2', domain="[('share', '=', False)]",
                                        readonly=True)
     approval_level_3 = fields.Many2one('res.users', string='Approver Level 3', domain="[('share', '=', False)]",
                                        readonly=True, )
-    original_bills = fields.Binary(string="Original Bill", attachment=True, tracking=True)
+    original_bills = fields.Binary(string="Original Bill", attachment=True)
+    original_bills_file_name = fields.Char(string="Original Bill Name", tracking=True)
     state = fields.Selection(
         selection_add=[('draft', 'RFQ / Draft PO'), ("waiting1", "Waiting Level1"), ("waiting2", "Waiting Level2"),
                        ("waiting3", "Waiting Level3"), ("approve", "Approved"), ('reject', 'Rejected'), ('sent',)])
 
-    department_id = fields.Many2one('hr.department', 'Department', tracking=True, states=READONLY_STATES)
+    department_id = fields.Many2one('hr.department', 'Department', tracking=True)
 
     show_approve_button = fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button',
                                          tracking=True)
@@ -97,6 +91,7 @@ class PurchaseOrder(models.Model):
             self.approval_level_3 = self.department_id.approver3.id if self.department_id.approver3 else False
         else:
             self.approval_level_1 = False
+            self.approval_level_2 = False
             self.approval_level_2 = False
             self.approval_level_3 = False
 
@@ -275,7 +270,7 @@ class PurchaseOrder(models.Model):
     #                 main_qty = po_order.product_qty
 
     #                 product_qtys_list = []
-    #                 for pr_rec in record.pr_request_id:                        
+    #                 for pr_rec in record.pr_request_id:
     #                     for line in pr_rec.pr_request_line_ids:
     #                         # print(line.product_id.name,"PR id pr_productTTtttttttttttttt11111ttttttttttttttt")
     #                         if line.product_id.id == po_order.product_id.id:

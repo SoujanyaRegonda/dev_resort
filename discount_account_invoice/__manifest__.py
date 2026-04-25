@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #################################################################################
 # Author      : Webkul Software Pvt. Ltd. (<https://webkul.com/>)
 # Copyright(c): 2015-Present Webkul Software Pvt. Ltd.
@@ -17,7 +16,7 @@
   "name"                 :  "Discounts On Invoices And Bills",
   "summary"              :  """Discount on invoice/bill lines and invoices/bills along with fixed and percentage discount""",
   "category"             :  "Accounting",
-  "version"              :  "1.2.1",
+  "version": "18.0.1.0.0",
   "sequence"             :  1,
   "author"               :  "Webkul Software Pvt. Ltd.",
   "license"              :  "Other proprietary",
@@ -42,7 +41,7 @@ Customer discount
 Purchase discount
 Discount per product""",
   "live_test_url"        :  "http://odoodemo.webkul.com/?module=discount_account_invoice",
-  "depends"              :  ['account'],
+  "depends"              :  ['account','sale'],
   "data"                 :  [
                              'security/security.xml',
                              'views/res_config_settings_view.xml',

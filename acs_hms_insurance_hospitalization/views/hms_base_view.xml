@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!-- Hospitalization -->
@@ -8,18 +8,32 @@
         <field name="inherit_id" ref="acs_hms_hospitalization.view_acs_hospitalization_form"/>
         <field name="arch" type="xml">
             <button name="action_create_invoice" position="after">
-                <button name="create_package_invoice" type="object" string="Create Package Bill/Invoice" attrs="{'invisible': ['|',('package_id', '=', False), ('package_invoice_id', '!=', False)]}" groups="account.group_account_invoice"/>
+                <button name="create_package_invoice"
+                        type="object"
+                        string="Create Package Bill/Invoice"
+                        groups="account.group_account_invoice"
+                        invisible="not package_id or package_invoice_id"/>
                 <field name="package_invoice_id" invisible="1"/>
             </button>
+
             <div name="button_box" position="inside">
-                <button name="action_claim_view" type="object" class="oe_stat_button" icon="fa-pencil-square-o" groups="acs_hms_insurance.group_hms_insurance_officer">
+                <button name="action_claim_view"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-pencil-square-o"
+                        groups="acs_hms_insurance.group_hms_insurance_officer">
                     <field string="Claims" name="claim_count" widget="statinfo"/>
                 </button>
-                <button name="action_patient_doc_view" string="Patient Doc" type="object" class="oe_stat_button" icon="fa-pencil-square-o"/>
+                <button name="action_patient_doc_view"
+                        string="Patient Doc"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-file-text-o"/>
             </div>
+
             <xpath expr="//field[@name='relative_number']" position="after">
-                <field name="cashless" invisible="1"/>
-                <field name="package_id" invisible="1"/>
+                <field name="cashless" invisible="1" readonly="state in ['cancel', 'done']"/>
+                <field name="package_id" invisible="1" readonly="state in ['cancel', 'done']"/>
             </xpath>
         </field>
     </record>

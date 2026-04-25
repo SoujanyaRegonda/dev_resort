@@ -6,7 +6,7 @@ import { BomOverviewSpecialLine } from "@mrp/components/bom_overview_special_lin
 patch(BomOverviewSpecialLine, "mrp_plm", {
     props: {
         ...BomOverviewSpecialLine.props,
-        showOptions: { 
+        showOptions: {
             ...BomOverviewSpecialLine.showOptions,
             ecos: Boolean,
             ecoAllowed: Boolean,

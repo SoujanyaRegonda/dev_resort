@@ -1,38 +1,113 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Prescription Line -->
-    <record id="view_hms_prescription_line_form" model="ir.ui.view">
-        <field name="name">prescription.line.form</field>
-        <field name="model">prescription.line</field>
-        <field name="arch" type="xml">
-            <form string="Prescription Line">
-                <group>
-                    <group>
-                        <field name="product_id"/>
-                        <field name="active_component_ids" widget="many2many_tags" />
-                        <field name="prnt" colspan="2"/>
-                        <label for="dose"/>
-                        <div class="o_row">
-                            <field name="dose"/>
-                            <span><field name="dosage_uom_id"/></span>
-                        </div>
-                        <field name="common_dosage_id" />
-                        <field name="product_uom_category_id" invisible="1"/>
-                    </group>
-                    <group>
-                        <field name="allow_substitution"/>
-                        <field name="route_id" invisible="1" />
-                        <field name="treatment_id"/>
-                    </group>
-                    <group>
-                        <field name="quantity"/>
-                        <field name="short_comment"/>
-                    </group>
-                </group>
+    <odoo>
+        <record id="view_prescription_order_form" model="ir.ui.view">
+            <field name="name">prescription.order.form</field>
+            <field name="model">prescription.order</field>
+            <field name="arch" type="xml">
+                <form string="Prescription Order">
+                    <header>
+                        <button name="action_prescribe"
+                                invisible="state != 'draft'"
+                                string="Prescribe"
+                                type="object"
+                                class="oe_highlight"/>
 
-            </form>
-        </field>
-    </record>
+                        <button name="action_cancel"
+                                invisible="state != 'draft'"
+                                string="Cancel"
+                                type="object"/>
+
+                        <field name="state" widget="statusbar" statusbar_visible="draft,prescription"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="patient_id" readonly="state != 'draft'"/>
+                                <field name="patient_age"/>
+                                <field name="physician_id" readonly="state != 'draft'"/>
+                            </group>
+                            <group>
+                                <field name="prescription_date" readonly="state != 'draft'"/>
+                                <field name="appointment_id" readonly="state != 'draft'"/>
+                                <field name="treatment_id" readonly="state != 'draft'"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Prescription Lines">
+                                <field name="prescription_line_ids" readonly="state != 'draft'"
+                                       context="{'default_patient_id': patient_id, 'default_physician_id': physician_id}">
+                                    <list editable="bottom">
+                                        <field name="product_id"/>
+                                        <field name="active_component_ids" widget="many2many_tags" optional="hide"/>
+                                        <field name="dose"/>
+                                        <field name="dosage_uom_id"/>
+                                        <field name="common_dosage_id"/>
+                                        <field name="quantity"/>
+                                        <field name="short_comment"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Other Info">
+                                <group>
+                                    <field name="group_id" readonly="state != 'draft'"/>
+                                    <field name="acs_kit_id" readonly="state != 'draft'"/>
+                                    <field name="acs_kit_qty" readonly="state != 'draft'"/>
+<!--                                    <field name="diseases_ids" widget="many2many_tags" readonly="state != 'draft'"/>-->
+                                    <field name="company_id" groups="base.group_multi_company"
+                                           options="{'no_create': True}"/>
+                                </group>
+                            </page>
+                        </notebook>
+                        <field name="notes" placeholder="Notes..." readonly="state != 'draft'"/>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_prescription_line_form" model="ir.ui.view">
+            <field name="name">prescription.line.form</field>
+            <field name="model">prescription.line</field>
+            <field name="arch" type="xml">
+                <form string="Prescription Line">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="product_id"/>
+                                <field name="active_component_ids" widget="many2many_tags"/>
+                                <field name="prnt" colspan="2"/>
+                                <label for="dose"/>
+                                <div class="o_row">
+                                    <field name="dose"/>
+                                    <span>
+                                        <field name="dosage_uom_id"/>
+                                    </span>
+                                </div>
+                                <field name="common_dosage_id"/>
+                                <field name="product_uom_category_id" invisible="1"/>
+                            </group>
+                            <group>
+                                <field name="allow_substitution"/>
+                                <field name="route_id" invisible="1"/>
+                                <field name="treatment_id"/>
+                            </group>
+                            <group>
+                                <field name="quantity"/>
+                                <field name="short_comment"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </odoo>
 
     <record id="view_hms_prescription_line_search" model="ir.ui.view">
         <field name="name">prescription.line.search</field>
@@ -47,11 +122,15 @@
                 <field name="quantity"/>
                 <newline/>
                 <group expand="0" string="Group By...">
-                    <filter string="Prescription ID" name="name_groupby" domain="[]" context="{'group_by':'prescription_id'}"/>
-                    <filter string="Allow substitution" name="allow_substitution_groupby" domain="[]" context="{'group_by':'allow_substitution'}"/>
+                    <filter string="Prescription ID" name="name_groupby" domain="[]"
+                            context="{'group_by':'prescription_id'}"/>
+                    <filter string="Allow substitution" name="allow_substitution_groupby" domain="[]"
+                            context="{'group_by':'allow_substitution'}"/>
                     <filter string="Print" name="prnt_groupby" domain="[]" context="{'group_by':'prnt'}"/>
-                    <filter string="Comment" name="short_comment_groupby" domain="[]" context="{'group_by':'short_comment'}"/>
-                    <filter string="Medication Template" name="product_id_groupby" domain="[]" context="{'group_by':'product_id'}"/>
+                    <filter string="Comment" name="short_comment_groupby" domain="[]"
+                            context="{'group_by':'short_comment'}"/>
+                    <filter string="Medication Template" name="product_id_groupby" domain="[]"
+                            context="{'group_by':'product_id'}"/>
                     <filter string="Quantity" name="quantity_groupby" domain="[]" context="{'group_by':'quantity'}"/>
                 </group>
             </search>
@@ -60,17 +139,18 @@
 
     <!-- Prescription -->
     <record id="view_hms_prescription_order_tree" model="ir.ui.view">
-        <field name="name">prescription.order.tree</field>
+        <field name="name">prescription.order.list</field>
         <field name="model">prescription.order</field>
         <field name="arch" type="xml">
-            <tree string="ACS Prescription Order" decoration-info="state=='prescription'" decoration-muted="state=='canceled'">
+            <list decoration-info="state=='prescription'" decoration-muted="state=='canceled'">
                 <field name="name"/>
                 <field name="prescription_date"/>
                 <field name="patient_id"/>
                 <field name="physician_id"/>
-                <field name="state" decoration-info="state=='draft'" decoration-danger="state=='cancel'" decoration-success="state=='prescription'" widget="badge"/>
+                <field name="state" decoration-info="state=='draft'" decoration-danger="state=='cancel'"
+                       decoration-success="state=='prescription'" widget="badge"/>
                 <field name="company_id" groups="base.group_multi_company"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -78,17 +158,29 @@
         <field name="name">prescription.order.form</field>
         <field name="model">prescription.order</field>
         <field name="arch" type="xml">
-            <form string="ACS Prescription Order" >
+            <form string="ACS Prescription Order">
                 <header>
-                    <button name="button_confirm" states="draft" string="Confirm" type="object" class="oe_highlight" groups="acs_hms.group_hms_jr_doctor"/>
-                    <button name="print_report" string="Print" type="object" states="prescription"/>
-                    <button name="action_prescription_send" string="Send by Email" type="object" states="prescription"/>
-                    <button name="button_reset" states="prescription" string="Reset to Draft" type="object" groups="acs_hms.group_hms_jr_doctor"/>
+                    <button name="button_confirm" invisible="state != 'draft'" string="Confirm" type="object"
+                            class="oe_highlight"
+                            groups="acs_hms.group_hms_jr_doctor"/>
+
+                    <button name="print_report" string="Print" type="object" invisible="state != 'prescription'"/>
+
+                    <button name="action_prescription_send" string="Send by Email" type="object"
+                            invisible="state != 'prescription'"/>
+
+                    <button name="button_reset" invisible="state != 'prescription'" string="Reset to Draft"
+                            type="object"
+                            groups="acs_hms.group_hms_jr_doctor"/>
+
                     <field name="state" widget="statusbar" statusbar_visible="draft,prescription"/>
                 </header>
-                <div class="alert alert-error text-center" role="alert" style="margin-bottom:0px; background-color:#f8b9b9;"  attrs="{'invisible': [('alert_count','=',0)]}">
+
+                <div class="alert alert-error text-center" role="alert"
+                     style="margin-bottom:0px; background-color:#f8b9b9;" invisible="alert_count == 0">
                     <field name="medical_alert_ids" nolabel="1" widget="many2many_tags"/>
                 </div>
+
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                     </div>
@@ -97,106 +189,112 @@
                             <field name="name" class="oe_inline"/>
                         </h1>
                     </div>
-                        
+
                     <group>
                         <group>
                             <field name="patient_id"/>
                             <field name="patient_age" invisible="1"/>
                             <field name="physician_id"/>
-                            <field name="group_id" domain="[('physician_id','=',physician_id),'|',('diseases_id','in',diseases_ids),('diseases_id','=',False)]"/>
+<!--                            <field name="group_id"-->
+<!--                                   domain="[('physician_id','=',physician_id), '|', ('diseases_id','in',diseases_ids), ('diseases_id','=',False)]"/>-->
                         </group>
                         <group>
-                            <field name="diseases_ids" widget="many2many_tags"/>
+<!--                            <field name="diseases_ids" widget="many2many_tags"/>-->
                             <field name="prescription_date"/>
                             <field name="alert_count" invisible="1"/>
                             <field name="pregnancy_warning"/>
                         </group>
                     </group>
+
                     <notebook>
                         <page name="prescription_lines" string="Prescription Lines">
                             <group>
                                 <group>
-                                    <label for="acs_kit_id" attrs="{'invisible': [('state','!=', 'draft')]}"/>
-                                    <div name="acs_kit_id" attrs="{'invisible': [('state','!=', 'draft')]}">
+                                    <label for="acs_kit_id" invisible="state != 'draft'"/>
+                                    <div name="acs_kit_id" invisible="state != 'draft'">
                                         <field name="acs_kit_id" nolabel="1" options="{'no_create': True}"/>
-                                        <!-- <field name="acs_kit_qty" class="oe_inline" nolabel="1" attrs="{'invisible': [('acs_kit_id','=', False)]}"/> -->
-                                        <button name="get_acs_kit_lines" string="Add Kit Products" type="object" class="oe_inline fa fa-arrow-right oe_link" attrs="{'invisible': [('acs_kit_id','=', False)]}"/>
+                                        <button name="get_acs_kit_lines" string="Add Kit Products" type="object"
+                                                class="oe_inline fa fa-arrow-right oe_link" invisible="not acs_kit_id"/>
                                     </div>
                                 </group>
                                 <group>
                                     <label for="old_prescription_id"/>
-                                    <div name='old_prescription_id'>
-                                        <field name="old_prescription_id" domain="[('patient_id','=',patient_id),('state','=','prescription')]" nolabel="1" options="{'no_create': True}"/>
-                                        <button name="get_prescription_lines" string="Get Lines" type="object" class="oe_inline fa fa-arrow-right oe_link" attrs="{'invisible': ['|',('old_prescription_id','=', False), ('state','!=', 'draft')]}"/>
+                                    <div name="old_prescription_id">
+                                        <field name="old_prescription_id"
+                                               domain="[('patient_id','=',patient_id),('state','=','prescription')]"
+                                               nolabel="1" options="{'no_create': True}"/>
+                                        <button name="get_prescription_lines" string="Get Lines" type="object"
+                                                class="oe_inline fa fa-arrow-right oe_link"
+                                                invisible="old_prescription_id == False or state != 'draft'"/>
                                     </div>
                                 </group>
                             </group>
-                            <field name="prescription_line_ids" nolabel="1" colspan="4" context="{'default_appointment_id': appointment_id}" widget="section_and_note_one2many">
-                                <tree string="Prescription Line" editable="bottom">
+
+                            <field name="prescription_line_ids" nolabel="1" colspan="4"
+                                   context="{'default_appointment_id': appointment_id}"
+                                   widget="section_and_note_one2many">
+                                <list editable="bottom">
                                     <control>
                                         <create name="add_line_control" string="Add a line"/>
-                                        <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>
-                                        <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>
+                                        <create name="add_section_control" string="Add a section"
+                                                context="{'default_display_type': 'line_section'}"/>
+                                        <create name="add_note_control" string="Add a note"
+                                                context="{'default_display_type': 'line_note'}"/>
                                     </control>
                                     <field name="id" invisible="1"/>
                                     <field name="display_type" invisible="1"/>
                                     <field name="sequence" widget="handle"/>
                                     <field name="product_id" string="Medicine Name"/>
-                                    <field name="name" required="1" widget="section_and_note" attrs="{ 'readonly': [('id', '!=', False)]}" optional="hide"/>
+                                    <field name="name" required="1" widget="section_and_note" optional="hide"
+                                           readonly="id != False"/>
                                     <field name="active_component_ids" widget="many2many_tags" optional="hide"/>
                                     <field name="allow_substitution" optional="hide"/>
-                                    <!-- <field name="common_dosage_id"/> -->
+
                                     <field name="befr_breakfast"/>
-                                    <field name="bbf_qty" attrs="{'invisible': [('befr_breakfast','=', False)]}"/>
-                                    <!-- <field name="befr_breakfast_text" attrs="{'invisible': [('befr_breakfast','=', False)]}"/> -->
+                                    <field name="bbf_qty" invisible="not befr_breakfast"/>
 
                                     <field name="aft_bf"/>
-                                    <field name="af_qty" attrs="{'invisible': [('aft_bf','=', False)]}"/>
+                                    <field name="af_qty" invisible="not aft_bf"/>
                                     <field name="befr_lunch"/>
-                                    <field name="bl_qty" attrs="{'invisible': [('befr_lunch','=', False)]}"/>
-                                    <!-- <field name="aft_lunch"/> -->
-                                    <!-- <field name="al_qty" attrs="{'invisible': [('aft_lunch','=', False)]}"/> -->
-                                    <!-- <field name="al_qty"/> -->
-                                    <!-- <field name="night"/> -->
-                                    <!-- <field name="night_qty" attrs="{'invisible': [('night','=', False)]}"/> -->
-                                    <!-- <field name="total_qty"/> -->
-                                    <!-- <field name="dose" attrs="{'required': [('display_type', '=', False)]}" string="Qty Dose"/> -->
+                                    <field name="bl_qty" invisible="not befr_lunch"/>
+
                                     <field name="dosage_uom_id" optional="hide" groups="uom.group_uom"/>
-                                    <field name="product_uom_category_id" invisible="0" optional="hide"/>
-                                    <!-- <field name="qty_per_day" attrs="{'required': [('display_type', '=', False)]}" optional="hide"/> -->
-                                    <field name="days" attrs="{'required': [('display_type', '=', False)]}"/>
-                                    <!-- <field name="manual_prescription_qty" invisible="1"/> -->
-                                    <!-- <field name="manual_quantity" invisible="1"/> -->
-                                    <!-- <field name="quantity" attrs="{'readonly': [('manual_prescription_qty', '=', False)], 'required': [('display_type', '=', False)]}" string="Total Qty" force_save="1"/> -->
+                                    <field name="product_uom_category_id" invisible="1" optional="hide"/>
+                                    <field name="days" required="not display_type"/>
+
                                     <field name="qty_available" readonly="1" optional="hide"/>
                                     <field name="prnt" invisible="1"/>
                                     <field name="short_comment"/>
                                     <field name="treatment_id" invisible="1"/>
-                                </tree>
+                                </list>
                             </field>
+
                             <notebook>
                                 <page name="basic_treatmentplan" string="Treatments Plan">
                                     <field name="treatment_line_ids" nolabel="1" colspan="2">
-                                        <tree string="Line" editable="bottom">
+                                        <list editable="bottom">
                                             <field name="product_id" expand="1" required="1"/>
                                             <field name="date" required="1"/>
-                                        </tree>
+                                        </list>
                                     </field>
                                 </page>
                             </notebook>
                         </page>
+
                         <page name="info" string="General Information">
                             <group>
                                 <group>
                                     <field name="appointment_id" domain="[('patient_id','=',patient_id)]"/>
                                 </group>
                                 <group>
-                                    <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                                    <field name="company_id" groups="base.group_multi_company"
+                                           options="{'no_create': True}"/>
                                     <field name="treatment_id" domain="[('patient_id','=',patient_id)]"/>
                                 </group>
                             </group>
                         </page>
                     </notebook>
+
                     <group>
                         <field name="follow_up"/>
                     </group>
@@ -204,15 +302,10 @@
                         <field name="notes" colspan="4"/>
                     </group>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
-
     <record id="view_hms_prescription_order_search" model="ir.ui.view">
         <field name="name">prescription.order.search</field>
         <field name="model">prescription.order</field>
@@ -221,7 +314,8 @@
                 <field name="name"/>
                 <field name="prescription_date"/>
                 <field name="patient_id"/>
-                <field name="prescription_line_ids" string="Medicine" filter_domain="[('prescription_line_ids.product_id', 'ilike', self)]"/>
+                <field name="prescription_line_ids" string="Medicine"
+                       filter_domain="[('prescription_line_ids.product_id', 'ilike', self)]"/>
                 <field name="physician_id"/>
                 <field name="treatment_id"/>
                 <field name="company_id"/>
@@ -229,12 +323,17 @@
                 <newline/>
                 <group expand="0" string="Group By...">
                     <filter string="Patient" name="patient_id_groupby" domain="[]" context="{'group_by':'patient_id'}"/>
-                    <filter string="Prescription Date" name="prescription_date_groupby" domain="[]" context="{'group_by':'prescription_date'}"/>
-                    <filter string="Prescribing Doctor" name="physician_id_groupby" domain="[]" context="{'group_by':'physician_id'}"/>
-                    <filter name="today" string="Today's Prescription" domain="[('prescription_date','&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0))), ('prescription_date','&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)))]"/>
+                    <filter string="Prescription Date" name="prescription_date_groupby" domain="[]"
+                            context="{'group_by':'prescription_date'}"/>
+                    <filter string="Prescribing Doctor" name="physician_id_groupby" domain="[]"
+                            context="{'group_by':'physician_id'}"/>
+                    <filter name="today" string="Today's Prescription"
+                            domain="[('prescription_date','&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0))), ('prescription_date','&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)))]"/>
                     <filter string="Company" name="company_group" domain="[]" context="{'group_by':'company_id'}"/>
-                    <filter string="Appointment" name="appointment_id_groupby" domain="[]" context="{'group_by':'appointment_id'}"/>
-                    <filter string="Treatment" name="treatment_id_groupby" domain="[]" context="{'group_by':'treatment_id'}"/>
+                    <filter string="Appointment" name="appointment_id_groupby" domain="[]"
+                            context="{'group_by':'appointment_id'}"/>
+                    <filter string="Treatment" name="treatment_id_groupby" domain="[]"
+                            context="{'group_by':'treatment_id'}"/>
                 </group>
             </search>
         </field>
@@ -245,10 +344,10 @@
         <field name="model">prescription.order</field>
         <field name="type">kanban</field>
         <field name="arch" type="xml">
-            <kanban  class="oe_background_grey">
+            <kanban class="oe_background_grey">
                 <field name="name"/>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div class="oe_kanban_content">
                             <div class="oe_kanban_vignette oe_semantic_html_override">
                                 <div class="oe_kanban_details">
@@ -308,7 +407,7 @@
         <field name="name">Prescription Order</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">prescription.order</field>
-        <field name="view_mode">tree,kanban,form,calendar,pivot</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot</field>
         <field name="search_view_id" ref="view_hms_prescription_order_search"/>
         <field name="view_id" ref="view_hms_prescription_order_tree"/>
         <field name="context">{'search_default_today': 1}</field>

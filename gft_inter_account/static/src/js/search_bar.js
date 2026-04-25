@@ -1,55 +1,49 @@
-odoo.define('gft_inter_account.search_bar', function (require) {
-    "use strict";
+/** @odoo-module **/
 
-    $(document).ready(function() {
-        console.log("Document is ready");
+import { registry } from "@web/core/registry";
 
-        // Wait for the window to load completely
-        $(window).on('load', function() {
-            console.log("Window loaded");
+/**
+ * Modern Odoo 18 implementation of the Search Bar filter.
+ * We replace the deprecated legacy publicWidget and jQuery with a
+ * lightweight, native Odoo 18 background service.
+ */
+const rayazorpaySearchService = {
+    start() {
+        console.log("Search Bar background service initialized");
 
-            // Delegate event handler to a parent element
-            $(document).on('keyup', '#rayazorpaySearch', function () {
-                console.log("Keyup event triggered");
+        // Attach a global event listener, delegating the event just like the old selector: 'body'
+        document.body.addEventListener('keyup', (ev) => {
+            // Only execute if the user is typing in our specific input field
+            if (ev.target && ev.target.id === 'rayazorpaySearch') {
+                const filter = ev.target.value.toUpperCase();
 
-                // Get the input value and convert to uppercase for case-insensitive comparison
-                var input, filter, rows, row, i, txtValue;
-                input = $(this);
-                filter = input.val().toUpperCase();
-                
-                console.log("Number of rows found: " + filter);
+                // Find the closest notebook (standard Odoo form notebook)
+                const notebook = ev.target.closest('.o_notebook');
+                if (!notebook) {
+                    console.warn("Notebook element not found");
+                    return;
+                }
 
-                var notebook = input.closest('.o_notebook');
-                console.log("Notebook element: ", notebook);
-                
-                rows = notebook.find('table tbody tr.o_data_row');
-                console.log("Number of rows found: " + rows.length);
-                // console.log("Number of rows found: " + rows);
+                // Target rows in the list view inside the One2many field
+                const rows = notebook.querySelectorAll('table tbody tr.o_data_row');
 
-                for (i = 0; i < rows.length; i++) {
-                    row = $(rows[i]);
-                    var match = false;
-                    // txtValue = row.find("td[name='customer_name']").text().toUpperCase();
-                    // console.log(txtValue)
-                    row.find('td').each(function() {
-                        var cellText = $(this).text().toUpperCase();
-                        if (cellText.indexOf(filter) > -1) {
+                rows.forEach(row => {
+                    let match = false;
+
+                    // Iterate through cells (Customer Name, Amount, etc.) to find text match
+                    row.querySelectorAll('td').forEach(cell => {
+                        if (cell.textContent.toUpperCase().includes(filter)) {
                             match = true;
-                            return false; // Break the loop
                         }
                     });
-                    if (match) {
-                        row.show();
-                    } else {
-                        row.hide();
-                    }
-                    // if (txtValue.indexOf(filter) > -1) {
-                    //     row.show();
-                    // } else {
-                    //     row.hide();
-                    // }
-                }
-            });
+
+                    // Toggle visibility based on match using vanilla JS
+                    row.style.display = match ? '' : 'none';
+                });
+            }
         });
-    });
-});
+    }
+};
+
+// Register this as a core service so it loads globally in the backend
+registry.category("services").add("rayazorpay_search", rayazorpaySearchService);

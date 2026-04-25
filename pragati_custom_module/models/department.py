@@ -6,6 +6,3 @@ class ResUsers(models.Model):
     approver1 = fields.Many2one('res.users', string="Approver 1")
     approver2 = fields.Many2one('res.users', string="Approver 2")
     approver3 = fields.Many2one('res.users', string="Approver 3")
-
-
-

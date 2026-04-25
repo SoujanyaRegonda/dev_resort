@@ -1,5 +1,5 @@
-# -*- coding: utf-8 -*-
 from odoo import models, fields, api
+import re
 import calendar
 import datetime
 from datetime import datetime
@@ -12,19 +12,41 @@ class DashBoard(models.Model):
     _inherit = 'account.move'
 
     def get_current_company_value(self):
-        """Optimized company retrieval with caching"""
-        cookies_cids = [int(r) for r in request.httprequest.cookies.get('cids').split(",")] \
-            if request.httprequest.cookies.get('cids') \
-            else [request.env.user.company_id.id]
+        """Optimized company retrieval with caching - FIXED for Odoo 18"""
+        cookies_cids = []
+        try:
+            cids_str = request.httprequest.cookies.get('cids')
+        except (RuntimeError, AttributeError):
+            cids_str = None
 
-        for company_id in cookies_cids:
-            if company_id not in self.env.user.company_ids.ids:
-                cookies_cids.remove(company_id)
+        if cids_str:
+            # Safely parse both comma and hyphen separators (handling Odoo 18 branches)
+            for part in re.split(r'[,|-]', cids_str):
+                part = part.strip()
+                if part.isdigit():
+                    cookies_cids.append(int(part))
+
+        # Fallback to user's company if no valid cookies found
         if not cookies_cids:
-            cookies_cids = [self.env.company.id]
-        if len(cookies_cids) == 1:
-            cookies_cids.append(0)
-        return cookies_cids
+            try:
+                cookies_cids = [request.env.user.company_id.id]
+            except (RuntimeError, AttributeError):
+                cookies_cids = [self.env.company.id]
+
+        # Filter companies the user actually has access to
+        user_company_ids = self.env.user.company_ids.ids
+        valid_cids = [cid for cid in cookies_cids if cid in user_company_ids]
+
+        # Use main company if no valid cookies remain after filtering
+        if not valid_cids:
+            valid_cids = [self.env.company.id]
+
+        # Ensure single company has 0 as second element (Odoo convention for some dashboard widgets)
+        if len(valid_cids) == 1:
+            valid_cids.append(0)
+
+        return valid_cids
+
 
     @api.model
     def get_income_this_year(self, *post):
@@ -43,7 +65,7 @@ class DashBoard(models.Model):
 
         # Single optimized query using JOIN and CASE statements
         query = """
-            SELECT 
+            SELECT
                 TO_CHAR(aml.date, 'Month') as month,
                 SUM(CASE WHEN aa.internal_group = 'income' THEN aml.debit - aml.credit ELSE 0 END) as income,
                 SUM(CASE WHEN aa.internal_group = 'expense' THEN aml.debit - aml.credit ELSE 0 END) as expense
@@ -97,7 +119,7 @@ class DashBoard(models.Model):
             'posted',) else "aml.parent_state IN ('posted', 'draft')"
 
         query = """
-            SELECT 
+            SELECT
                 TO_CHAR(aml.date, 'Month') as month,
                 SUM(CASE WHEN aa.internal_group = 'income' THEN aml.debit - aml.credit ELSE 0 END) as income,
                 SUM(CASE WHEN aa.internal_group = 'expense' THEN aml.debit - aml.credit ELSE 0 END) as expense
@@ -147,7 +169,7 @@ class DashBoard(models.Model):
             'posted',) else "aml.parent_state IN ('posted', 'draft')"
 
         query = """
-            SELECT 
+            SELECT
                 EXTRACT(DAY FROM aml.date)::int as date,
                 SUM(CASE WHEN aa.internal_group = 'income' THEN aml.debit - aml.credit ELSE 0 END) as income,
                 SUM(CASE WHEN aa.internal_group = 'expense' THEN aml.debit - aml.credit ELSE 0 END) as expense
@@ -197,7 +219,7 @@ class DashBoard(models.Model):
         day_list = list(range(1, days_in_month + 1))
 
         query = """
-            SELECT 
+            SELECT
                 EXTRACT(DAY FROM aml.date)::int as date,
                 SUM(CASE WHEN aa.internal_group = 'income' THEN aml.debit - aml.credit ELSE 0 END) as income,
                 SUM(CASE WHEN aa.internal_group = 'expense' THEN aml.debit - aml.credit ELSE 0 END) as expense
@@ -241,7 +263,7 @@ class DashBoard(models.Model):
         states_condition = "am.state = 'posted'" if post == ('posted',) else "am.state IN ('posted', 'draft')"
 
         query = """
-            SELECT 
+            SELECT
                 rp.name as partner,
                 SUM(am.amount_total) as amount
             FROM account_move am
@@ -282,7 +304,7 @@ class DashBoard(models.Model):
         states_condition = "am.state = 'posted'" if post == ('posted',) else "am.state IN ('posted', 'draft')"
 
         query = """
-            SELECT 
+            SELECT
                 rp.name as partner,
                 SUM(am.amount_total) as amount
             FROM account_move am
@@ -331,7 +353,7 @@ class DashBoard(models.Model):
             date_condition = "AND EXTRACT(YEAR FROM am.invoice_date_due) = EXTRACT(YEAR FROM CURRENT_DATE)"
 
         query = """
-            SELECT 
+            SELECT
                 rp.name as due_partner,
                 SUM(am.amount_total) as amount
             FROM account_move am
@@ -381,7 +403,7 @@ class DashBoard(models.Model):
             date_condition = "AND EXTRACT(YEAR FROM am.invoice_date_due) = EXTRACT(YEAR FROM CURRENT_DATE)"
 
         query = """
-            SELECT 
+            SELECT
                 rp.name as bill_partner,
                 SUM(am.amount_total) as amount
             FROM account_move am
@@ -433,7 +455,7 @@ class DashBoard(models.Model):
 
         # Single query for both invoice and refund data
         query = """
-            SELECT 
+            SELECT
                 rp.name as customers,
                 am.commercial_partner_id as parent,
                 SUM(CASE WHEN am.move_type = 'out_invoice' THEN am.amount_total ELSE 0 END) as invoice_amount,
@@ -446,7 +468,7 @@ class DashBoard(models.Model):
                 {}
             GROUP BY rp.name, am.commercial_partner_id
             HAVING SUM(CASE WHEN am.move_type = 'out_invoice' THEN am.amount_total ELSE 0 END) > 0
-            ORDER BY (SUM(CASE WHEN am.move_type = 'out_invoice' THEN am.amount_total ELSE 0 END) - 
+            ORDER BY (SUM(CASE WHEN am.move_type = 'out_invoice' THEN am.amount_total ELSE 0 END) -
                       SUM(CASE WHEN am.move_type = 'out_refund' THEN am.amount_total ELSE 0 END)) DESC
             LIMIT 10
         """.format(states_condition, date_condition)
@@ -472,7 +494,7 @@ class DashBoard(models.Model):
         states_condition = "state = 'posted'" if post == ('posted',) else "state IN ('posted', 'draft')"
 
         query = """
-            SELECT 
+            SELECT
                 SUM(CASE WHEN move_type = 'out_invoice' THEN amount_total ELSE 0 END) as customer_invoice,
                 SUM(CASE WHEN move_type = 'in_invoice' THEN amount_total ELSE 0 END) as supplier_invoice,
                 SUM(CASE WHEN move_type = 'out_refund' THEN amount_total ELSE 0 END) as credit_note,
@@ -500,12 +522,12 @@ class DashBoard(models.Model):
         states_condition = "state = 'posted'" if post == ('posted',) else "state IN ('posted', 'draft')"
 
         query = """
-            SELECT 
+            SELECT
                 SUM(CASE WHEN move_type = 'out_invoice' THEN amount_total_signed ELSE 0 END) as customer_invoice,
                 SUM(CASE WHEN move_type = 'in_invoice' THEN -amount_total_signed ELSE 0 END) as supplier_invoice,
-                SUM(CASE WHEN move_type = 'out_invoice' AND payment_state = 'paid' 
+                SUM(CASE WHEN move_type = 'out_invoice' AND payment_state = 'paid'
                      THEN amount_total_signed - amount_residual_signed ELSE 0 END) as customer_paid,
-                SUM(CASE WHEN move_type = 'in_invoice' AND payment_state = 'paid' 
+                SUM(CASE WHEN move_type = 'in_invoice' AND payment_state = 'paid'
                      THEN -(amount_total_signed - amount_residual_signed) ELSE 0 END) as supplier_paid
             FROM account_move
             WHERE move_type IN ('out_invoice', 'in_invoice')
@@ -535,12 +557,12 @@ class DashBoard(models.Model):
         states_condition = "state = 'posted'" if post == ('posted',) else "state IN ('posted', 'draft')"
 
         query = """
-            SELECT 
+            SELECT
                 SUM(CASE WHEN move_type = 'out_invoice' THEN amount_total_signed ELSE 0 END) as customer_invoice,
                 SUM(CASE WHEN move_type = 'in_invoice' THEN -amount_total_signed ELSE 0 END) as supplier_invoice,
-                SUM(CASE WHEN move_type = 'out_invoice' AND payment_state = 'paid' 
+                SUM(CASE WHEN move_type = 'out_invoice' AND payment_state = 'paid'
                      THEN amount_total_signed - amount_residual_signed ELSE 0 END) as customer_paid,
-                SUM(CASE WHEN move_type = 'in_invoice' AND payment_state = 'paid' 
+                SUM(CASE WHEN move_type = 'in_invoice' AND payment_state = 'paid'
                      THEN -(amount_total_signed - amount_residual_signed) ELSE 0 END) as supplier_paid
             FROM account_move
             WHERE move_type IN ('out_invoice', 'in_invoice')
@@ -611,7 +633,7 @@ class DashBoard(models.Model):
 
         today = date.today()
         query = """
-            SELECT 
+            SELECT
                 SUM(CASE WHEN aa.internal_group = 'income' THEN aml.debit - aml.credit ELSE 0 END) as income,
                 SUM(CASE WHEN aa.internal_group = 'expense' THEN aml.debit - aml.credit ELSE 0 END) as expense
             FROM account_move_line aml
@@ -1144,7 +1166,7 @@ class DashBoard(models.Model):
             'posted',) else "aml.parent_state IN ('posted', 'draft')"
 
         query = """
-            SELECT 
+            SELECT
                 SUM(aml.debit) - SUM(aml.credit) as profit,
                 aa.internal_group
             FROM account_move_line aml
@@ -1168,7 +1190,7 @@ class DashBoard(models.Model):
             'posted',) else "aml.parent_state IN ('posted', 'draft')"
 
         query = """
-            SELECT 
+            SELECT
                 SUM(aml.debit) - SUM(aml.credit) as profit,
                 aa.internal_group
             FROM account_move_line aml
@@ -1316,7 +1338,7 @@ class DashBoard(models.Model):
             'posted',) else "aml.parent_state IN ('posted', 'draft')"
 
         query = """
-            SELECT 
+            SELECT
                 aa.name,
                 SUM(aml.balance) as balance,
                 MIN(aa.id) as id

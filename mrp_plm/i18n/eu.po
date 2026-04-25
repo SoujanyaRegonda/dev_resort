@@ -1,7 +1,7 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # * mrp_plm
-# 
+#
 # Translators:
 # Martin Trigaux, 2017
 # Eneko <eastigarraga@codesyntax.com>, 2018

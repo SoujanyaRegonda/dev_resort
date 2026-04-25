@@ -1,6 +1,6 @@
 {
     'name': 'Agriculture Management',
-    'version': '16.0.2.0.0',
+    'version': "18.0.1.0.0",
     'summary': 'Agriculture Management for Pragati Group',
     'sequence': 4,
     'description': """Agriculture Management module connects to the inventory""",
@@ -11,7 +11,7 @@
     'license': 'LGPL-3',
     'depends': [
         'base', 'stock', 'l10n_in'],
-    
+
     'data': [
         'security/user_groups.xml',
         'security/ir.model.access.csv',

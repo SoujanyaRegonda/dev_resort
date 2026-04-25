@@ -12,7 +12,7 @@ class ResCompany(models.Model):
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
-    commission_product_id = fields.Many2one('product.product', related='company_id.commission_product_id', 
+    commission_product_id = fields.Many2one('product.product', related='company_id.commission_product_id',
         string='Commission Product', readonly=False)
-    commission_on_invoice_amount = fields.Boolean(related='company_id.commission_on_invoice_amount', 
+    commission_on_invoice_amount = fields.Boolean(related='company_id.commission_on_invoice_amount',
         string="Commission on Invoice Amount", readonly=False)

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -21,7 +20,7 @@
     'description': """Manage Documents at single place or see all related documents directly on patint.
     Patient Document Management System. hospital management medical management ACS HMS
     """,
-    'version': '1.0.3',
+    'version': "18.0.1.0.0",
     'category': 'Medical',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',

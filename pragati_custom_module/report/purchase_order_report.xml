@@ -10,8 +10,8 @@
     <template id="purchase_order_inherited_report">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
-                <t t-call="web.external_layout"> <br/> 
-                    
+                <t t-call="web.external_layout"> <br/>
+
                     <style type="text/css">
                         .table-ar {
                             width: 100%;
@@ -37,12 +37,12 @@
                             width: 350px;
                             height:350px;
                         }
-                        
+
 
                     </style>
                     <div class="page">
                         <div style="border: 2px solid black;width: 980px; height:500px;margin:0px; padding:0px;">
-                            
+
                             <h1 style="margin: 0px; text-align:center">Purchase Order</h1>
                             <div style="border: 2px solid transperent;width:980px;height:450px;">
                                 <div style="float: left; width: 400px;">
@@ -50,7 +50,7 @@
                                     <p style="padding: 10px"><b>PR Link:</b>
                                         <t t-foreach="doc.pr_request_ids" t-as="approve">
                                             <t t-if="approve.name"/><t t-esc="approve.name"/><t t-unless="approve==doc.pr_request_ids[-1]">, </t>
-                                        </t> 
+                                        </t>
                                     </p>
                                 </div>
 
@@ -60,7 +60,7 @@
                                     <p style="padding: 10px"><b>PR Date:</b>
                                         <t t-foreach="doc.pr_request_ids" t-as="approve">
                                             <t t-if="approve.order_date"/><t t-esc="approve.order_date"/><t t-unless="approve==doc.pr_request_ids[-1]">, </t>
-                                        </t> 
+                                        </t>
                                     </p>
                                 </div>
                                 <div>
@@ -91,15 +91,15 @@
                                                     </p><br/>
 
                                                     <p><u><b>Shipping Address:</b></u></p>
-                                                    <p style="margin-bottom:0px;">     
+                                                    <p style="margin-bottom:0px;">
                                                         <b><t t-esc="doc.company_id.name"/></b></p>
                                                     <p style="margin-top:0px;">
                                                         <t t-esc="doc.company_id.street"/><t t-esc="', '"/><t t-esc="doc.company_id.street2"/><t t-esc="', '"/>
                                                         <t t-esc="doc.company_id.city"/><t t-esc="', '"/><t t-esc="doc.company_id.state_id.name"/>
                                                         <t t-esc="', '"/><t t-esc="doc.company_id.zip"/><t t-esc="', '"/><t t-esc="doc.company_id.country_id.name"/>
-                                                    </p>       
-                                                    
-                                                    
+                                                    </p>
+
+
                                                 </div>
                                             </td>
                                         </tr>
@@ -115,7 +115,7 @@
                                     <td><b>S.No</b></td>
                                     <td><b>Product</b></td>
                                     <td><b>Description</b></td>
-                                    <td><b>HSN Code</b></td>                         
+                                    <td><b>HSN Code</b></td>
                                     <td><b>Qty</b></td>
                                     <td><b>UOM</b></td>
                                     <td><b>Unit Price</b></td>
@@ -131,8 +131,8 @@
                                     <tr>
                                         <td><t t-esc="counter"/></td>
                                         <td><t t-if="record.product_id.name"/><t t-esc="record.product_id.name"/></td>
-                                        <td><t t-if="record.name"/><t t-esc="record.name"/></td> 
-                                        <td><t t-if="record.product_id.l10n_in_hsn_code"/><t t-esc="record.product_id.l10n_in_hsn_code"/></td>                                                                       
+                                        <td><t t-if="record.name"/><t t-esc="record.name"/></td>
+                                        <td><t t-if="record.product_id.l10n_in_hsn_code"/><t t-esc="record.product_id.l10n_in_hsn_code"/></td>
                                         <td><t t-if="record.product_qty"/><t t-esc="record.product_qty"/></td>
                                         <td><t t-if="record.product_uom.name"/><t t-esc="record.product_uom.name"/></td>
                                         <td><t t-if="record.price_unit"/><t t-esc="record.price_unit"/></td>
@@ -219,16 +219,16 @@
                         <!-- Box for the authorized persons -->
                         <table class="table table-ar" style="border: 2px solid black; height: 50px; width: 980px;">
                             <thead>
-                                <tr>  
-                                    <td ><b>Created by:</b><t t-esc="doc.request_owner_id.name"/></td> 
+                                <tr>
+                                    <td ><b>Created by:</b><t t-esc="doc.request_owner_id.name"/></td>
                                     <td ><b>Approver 1: </b><t t-esc="doc.approver_1"/></td>
 
-                                    <td ><b>Approver 2: </b><t t-esc="doc.approver_2"/></td>                        
+                                    <td ><b>Approver 2: </b><t t-esc="doc.approver_2"/></td>
                                     <td ><b>Approver 3: </b> <t t-esc="doc.approver_3"/></td>
-                                     
+
                                 </tr>
                             </thead>
-                            
+
                         </table>
                     </div>
                 </t>

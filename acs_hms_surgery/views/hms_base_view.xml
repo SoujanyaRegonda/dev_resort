@@ -8,20 +8,21 @@
         <field name="inherit_id" ref="acs_hms.view_patient_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="action_view_surgery" type="object" class="oe_stat_button" icon="fa-bed" groups="acs_hms_surgery.group_acs_hms_surgery_user">
+                <button name="action_view_surgery" type="object" class="oe_stat_button" icon="fa-bed"
+                        groups="acs_hms_surgery.group_acs_hms_surgery_user">
                     <field string="Surgery" name="surgery_count" widget="statinfo"/>
                 </button>
             </div>
             <xpath expr="//notebook/page[@name='diseases']//field[@name='patient_diseases_ids']" position="after">
                 <separator string="Past Surgeries" groups="acs_hms_surgery.group_acs_hms_surgery_user"/>
                 <field name="past_surgeries_ids" groups="acs_hms_surgery.group_acs_hms_surgery_user">
-                    <tree editable="top">
+                    <list editable="top">
                         <field name="date"/>
                         <field name="description"/>
                         <field name="complication"/>
                         <field name="result"/>
                         <field name="hosp_or_doctor"/>
-                    </tree>
+                    </list>
                 </field>
             </xpath>
         </field>
@@ -33,7 +34,8 @@
         <field name="inherit_id" ref="acs_hms_base.view_physician_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="action_surgery_physician" type="object" groups="acs_hms_surgery.group_acs_hms_surgery_user" class="oe_stat_button" icon="fa-bed">
+                <button name="action_surgery_physician" type="object"
+                        groups="acs_hms_surgery.group_acs_hms_surgery_user" class="oe_stat_button" icon="fa-bed">
                     <field string="Surgery" name="surgery_count" widget="statinfo"/>
                 </button>
             </div>
@@ -46,7 +48,8 @@
         <field name="inherit_id" ref="acs_hms.view_hospital_hms_treatment_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button class="oe_stat_button" groups="acs_hms_surgery.group_acs_hms_surgery_user" type="object" name="action_view_surgery" title="Surgery" icon="fa-bed" string="Surgery" widget="statinfo"/>
+                <button class="oe_stat_button" groups="acs_hms_surgery.group_acs_hms_surgery_user" type="object"
+                        name="action_view_surgery" title="Surgery" icon="fa-bed" string="Surgery" widget="statinfo"/>
             </div>
         </field>
     </record>
@@ -57,7 +60,8 @@
         <field name="inherit_id" ref="acs_hms.view_hms_prescription_order_form"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='info']//field[@name='treatment_id']" position="after">
-                <field name="surgery_id" domain="[('patient_id','=',patient_id)]" groups="acs_hms_surgery.group_acs_hms_surgery_user"/>
+                <field name="surgery_id" domain="[('patient_id','=',patient_id)]"
+                       groups="acs_hms_surgery.group_acs_hms_surgery_user" readonly="state != 'draft'"/>
             </xpath>
         </field>
     </record>
@@ -68,7 +72,8 @@
         <field name="inherit_id" ref="acs_hms.view_hms_appointment_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="action_view_surgery" type="object" class="oe_stat_button" icon="fa-bed" groups="acs_hms_surgery.group_acs_hms_surgery_user">
+                <button name="action_view_surgery" type="object" class="oe_stat_button" icon="fa-bed"
+                        groups="acs_hms_surgery.group_acs_hms_surgery_user">
                     <field string="Surgery" name="surgery_count" widget="statinfo"/>
                 </button>
             </div>

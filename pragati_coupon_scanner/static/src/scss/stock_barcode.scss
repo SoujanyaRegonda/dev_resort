@@ -48,7 +48,7 @@
     >ul {
       display: inline-block;
     }
-    
+
     .o_stock_barcode_container {
         span.o_stock_barcode_laser {
             @include o-position-absolute(50%, -15px, auto, -15px);

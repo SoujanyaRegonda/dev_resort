@@ -32,6 +32,3 @@
 #         'workorder_id',
 #         string='Related Work Orders'
 #     )
-
-
-

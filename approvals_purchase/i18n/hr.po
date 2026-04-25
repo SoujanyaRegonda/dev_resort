@@ -1,13 +1,13 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # 	* approvals_purchase
-# 
+#
 # Translators:
 # Tina Milas, 2022
 # Vladimir Vrgoč, 2022
 # Martin Trigaux, 2022
 # Bole <bole@dajmi5.com>, 2022
-# 
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~14.4+e\n"

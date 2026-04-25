@@ -8,9 +8,6 @@ class MaterialIndent(models.Model):
     _inherit = ["mail.thread", 'mail.activity.mixin']
     _description = 'Material Indent Module'
 
-    READONLY_STATES = {
-        'complete': [('readonly', True)],
-    }
 
     def _get_default_category_id(self):
         domain = [('name', '=', "Material Indent")]
@@ -64,7 +61,7 @@ class MaterialIndent(models.Model):
                                  help='The default company for this user.', context={'user_preference': True},
                                  tracking=True)
     location_id = fields.Many2one('stock.location', "Cost Center", readonly=False, tracking=True)
-    department_id = fields.Many2one('hr.department', 'Department', tracking=True, states=READONLY_STATES, required=True)
+    department_id = fields.Many2one('hr.department', 'Department', tracking=True, required=True)
     reuse_button = fields.Boolean(default=False, tracking=True)
     picking_type_id = fields.Many2one(
         'stock.picking.type', 'Operation Type', default=_get_default_picking_type_id,

@@ -15,17 +15,17 @@ odoo.define("sh_pos_multi_warehouse.ProductsWidget", function (require) {
                     var product = list[i]
                     var location_dic = self.env.pos.db.quant_by_product_id[product.id];
                     if (location_dic) {
-                        
+
                         if(!('sh_pos_stock' in product)){
                             product["sh_pos_stock"] = 0;
                             for (var key in location_dic) {
-                               
+
                                     var warehouse = self.env.pos.db.warehouse_by_id[key];
                                     if (warehouse) {
                                         if (self.env.pos.config.sh_warehouse_tags.includes(warehouse.id) && self.env.pos.config.sh_enable_multi_warehouse) {
                                             if (self.env.pos.config.sh_stock_type == "available_quantity") {
                                                 product["sh_pos_stock"] =  product["sh_pos_stock"] + location_dic[key]["on_hand"];
-                                                
+
                                             }
                                             if (self.env.pos.config.sh_stock_type == "available_quantity_unreserved") {
                                                 product["sh_pos_stock"] = product["sh_pos_stock"] + location_dic[key]["un_reserved"];
@@ -34,13 +34,13 @@ odoo.define("sh_pos_multi_warehouse.ProductsWidget", function (require) {
                                     }
                                 }
                         }
-                        
-                    } 
+
+                    }
                 }
                 return list
             }
         };
 
     Registries.Component.extend(ProductsWidget, WHStockProductsWidget);
-   
+
 });

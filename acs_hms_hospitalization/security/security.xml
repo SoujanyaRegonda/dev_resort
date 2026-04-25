@@ -26,7 +26,7 @@
         <field name="implied_ids" eval="[(4, ref('acs_hms_hospitalization.group_acs_hms_hospitalization_executive'))]"/>
         <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
-    
+
     <data noupdate="1">
 
         <record id="acs_hospitalization_department_rule" model="ir.rule">
@@ -104,4 +104,3 @@
 
     </data>
 </odoo>
-

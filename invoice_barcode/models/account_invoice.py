@@ -20,7 +20,7 @@ class AccountMove(models.Model):
             'account_id': account_id.id,
             'display_type': 'product',
         }
- 
+
     def on_barcode_scanned(self, barcode):
         if barcode and self.state=='draft':
             lot = False

@@ -13,14 +13,3 @@ class PosOrder(models.Model):
                 for payment in order.payment_ids
             ]
             order.payment_methods_display = '\n'.join(lines)
-
-
-
-
-
-
-
-
-
-
-

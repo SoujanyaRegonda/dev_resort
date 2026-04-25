@@ -5,4 +5,3 @@ class ProductTemplate(models.Model):
 
 
     check_product_is_menure_pest = fields.Selection([('none','None'),('menure', 'Menure'), ('pest', 'Pest')],default='none')
-    

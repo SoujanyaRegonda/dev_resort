@@ -101,4 +101,3 @@ class SaleOrderLine(models.Model):
                 rec.product_uom = uom_normal.id
             else:
                 rec.product_uom = rec.product_uom.id
-

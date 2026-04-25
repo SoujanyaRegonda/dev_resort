@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <template id="acs_image_editor" name="ACS TUI imageEditor">
-        
+
         <body>
             <div id="tui-image-editor-container"></div>
 
@@ -16,7 +16,7 @@
             <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/1.3.3/FileSaver.min.js"
             ></script>
             <link type="text/css" href="https://uicdn.toast.com/tui-color-picker/v2.2.6/tui-color-picker.css" rel="stylesheet"></link>
-    
+
             <script type='text/javascript' src='/acs_hms_body_chart/static/src/js/tui-image-editor.js'></script>
             <script type='text/javascript' src='/acs_hms_body_chart/static/src/js/white-theme.js'></script>
             <script type='text/javascript' src='/acs_hms_body_chart/static/src/js/black-theme.js'></script>

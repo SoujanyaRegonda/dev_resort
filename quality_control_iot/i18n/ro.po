@@ -3,16 +3,15 @@
 # 	* quality_control_iot
 # 
 # Translators:
-# Hongu Cosmin <cosmin513@gmail.com>, 2022
-# Martin Trigaux, 2022
+# Wil Odoo, 2024
 # Lyall Kindmurr, 2024
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0beta+e\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-09-23 08:24+0000\n"
-"PO-Revision-Date: 2022-09-22 05:48+0000\n"
+"POT-Creation-Date: 2024-09-25 09:28+0000\n"
+"PO-Revision-Date: 2024-09-25 09:44+0000\n"
 "Last-Translator: Lyall Kindmurr, 2024\n"
 "Language-Team: Romanian (https://app.transifex.com/odoo/teams/41243/ro/)\n"
 "MIME-Version: 1.0\n"
@@ -24,7 +23,7 @@ msgstr ""
 #. module: quality_control_iot
 #: model:ir.model.fields,field_description:quality_control_iot.field_quality_check_wizard__ip
 msgid "Domain Address"
-msgstr "Adresa de domeniu"
+msgstr "Adresă de domeniu"
 
 #. module: quality_control_iot
 #: model:ir.model.fields,field_description:quality_control_iot.field_quality_check_wizard__identifier

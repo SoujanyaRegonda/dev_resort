@@ -39,6 +39,3 @@ access_planning_period_admin,planning.period.admin,model_planning_period,agricul
 access_location_type,location.type,model_location_type,,1,1,1,1
 
 access_cancel_crop_wizard,access.cancel.crop.wizard,model_cancel_crop_wizard,,1,1,1,1
-
-
-

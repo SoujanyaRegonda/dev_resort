@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -17,7 +16,7 @@
 #╚══════════════════════════════════════════════════════════════════════╝
 {
     'name': 'Set User/Partner/Customer image using Webcam',
-    'version': '1.0.1',
+    'version': "18.0.1.0.0",
     'summary': 'Set User/Partner/Customer image using Webcam Image By AlmightyCS',
     'description': """
         Webcam Image image by webcam product image partner image employee image customer image user image by webcam
@@ -35,7 +34,7 @@
     'assets': {
         'web.assets_backend': [
             'acs_webcam/static/src/scss/backend.scss',
-        ],    
+        ],
     },
     'images': [
         'static/description/acs_webcam_almightycs_cover.jpg',

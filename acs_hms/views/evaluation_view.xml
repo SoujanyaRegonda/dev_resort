@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <record id="view_acs_patient_evaluation_form" model="ir.ui.view">
@@ -7,9 +7,11 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_done" states="draft" groups="acs_hms.group_hms_jr_doctor,acs_hms.group_hms_nurse" type="object" string="Done" class="oe_highlight"/>
-                    <button name="action_cancel" string="Cancel" states="draft" type="object"/>
-                    <button name="action_draft" string="Draft" states="cancel" type="object"/>
+                    <button name="action_done" invisible="state != 'draft'"
+                            groups="acs_hms.group_hms_jr_doctor,acs_hms.group_hms_nurse" type="object" string="Done"
+                            class="oe_highlight"/>
+                    <button name="action_cancel" string="Cancel" invisible="state != 'draft'" type="object"/>
+                    <button name="action_draft" string="Draft" invisible="state != 'cancel'" type="object"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
                 </header>
                 <sheet>
@@ -21,14 +23,17 @@
                     </div>
                     <group>
                         <group>
-                            <field name="patient_id"/>
+                            <field name="patient_id" readonly="state in ['cancel', 'done']"/>
                             <field name="age" readonly="1"/>
-                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"
+                                   readonly="state in ['cancel', 'done']"/>
                         </group>
                         <group>
-                            <field name="physician_id"/>
-                            <field name="date"/>
-                            <field name="appointment_id" domain="[('patient_id','=', patient_id)]" context="{'default_patient_id': patient_id, 'default_physician_id': physician_id}"/>
+                            <field name="physician_id" readonly="state in ['cancel', 'done']"/>
+                            <field name="date" readonly="state in ['cancel', 'done']"/>
+                            <field name="appointment_id" domain="[('patient_id','=', patient_id)]"
+                                   context="{'default_patient_id': patient_id, 'default_physician_id': physician_id}"
+                                   readonly="state in ['cancel', 'done']"/>
                         </group>
                     </group>
                     <notebook>
@@ -37,56 +42,59 @@
                                 <group>
                                     <label for="weight"/>
                                     <div class="o_row">
-                                        <field name="weight"/>
+                                        <field name="weight" readonly="state in ['cancel', 'done']"/>
                                         <field name="acs_weight_name"/>
                                     </div>
                                     <label for="height"/>
                                     <div class="o_row">
-                                        <field name="height"/>
+                                        <field name="height" readonly="state in ['cancel', 'done']"/>
                                         <field name="acs_height_name"/>
                                     </div>
                                     <label for="temp"/>
                                     <div class="o_row">
-                                        <field name="temp"/>
+                                        <field name="temp" readonly="state in ['cancel', 'done']"/>
                                         <field name="acs_temp_name"/>
                                     </div>
                                     <label for="puls"/>
                                     <div>
-                                        <field name="puls"/>
+                                        <field name="puls" readonly="state in ['cancel', 'done']"/>
                                     </div>
 
                                 </group>
 
                                 <group>
-                                    <field name="rr"/>
+                                    <field name="rr" readonly="state in ['cancel', 'done']"/>
                                     <label string="Systolic/Diastolic BP" for="systolic_bp"/>
                                     <div name="systolic_bp">
-                                        <div class="oe_inline" style="display: inline;" >
-                                            <field name="systolic_bp" class="oe_inline"/>/<field name="diastolic_bp" class="oe_inline"/>
+                                        <div class="oe_inline" style="display: inline;">
+                                            <field name="systolic_bp" class="oe_inline"
+                                                   readonly="state in ['cancel', 'done']"/>/
+                                            <field name="diastolic_bp" class="oe_inline"
+                                                   readonly="state in ['cancel', 'done']"/>
                                         </div>
                                     </div>
                                     <label for="spo2"/>
                                     <div class="o_row">
-                                        <field name="spo2"/>
+                                        <field name="spo2" readonly="state in ['cancel', 'done']"/>
                                         <field name="acs_spo2_name"/>
                                     </div>
                                     <div>
-                                        <field name="slep"/>
+                                        <field name="slep" readonly="state in ['cancel', 'done']"/>
                                     </div>
                                     <div>
-                                        <field name="bow"/>
+                                        <field name="bow" readonly="state in ['cancel', 'done']"/>
                                     </div>
                                 </group>
                                 <group>
-                                     <label for="apt"/>
+                                    <label for="apt"/>
                                     <div>
-                                        <field name="apt"/>
+                                        <field name="apt" readonly="state in ['cancel', 'done']"/>
                                     </div>
                                 </group>
                                 <group>
                                     <label for="uri"/>
                                     <div>
-                                        <field name="uri"/>
+                                        <field name="uri" readonly="state in ['cancel', 'done']"/>
                                     </div>
                                 </group>
                                 <group>
@@ -96,59 +104,59 @@
                                     <field name="bmi_state"/>
                                 </group>
                             </group>
-                            <div class="oe_inline" style="display: flex; flex-direction:row;" >
+                            <div class="oe_inline" style="display: flex; flex-direction:row;">
                                 <label string="ANY NEW COMPLIANTS:" for="anc"/>
                                 <div name="anc" class="oe_inline">
                                     <span style="margin-left: 70px; margin-right: 2px;">Yes</span>
-                                    <field name="yes_box1" class="oe_inline"/>
+                                    <field name="yes_box1" class="oe_inline" readonly="state in ['cancel', 'done']"/>
                                     <span style="margin-left: 10px; margin-right: 2px;">No</span>
-                                    <field name="no_box1" class="oe_inline"/>
+                                    <field name="no_box1" class="oe_inline" readonly="state in ['cancel', 'done']"/>
                                 </div>
-
                             </div>
-                            <field name="anc" attrs="{'invisible': [('yes_box1', '=', False)]}"/>
-                            <div class="oe_inline" style="display: flex; flex-direction:row;" >
-                                <label string="ANY CHANGES IN MEDICATION:" for="anc"/>
-                                <div name="anc" class="oe_inline">
+                            <field name="anc" invisible="not yes_box1" readonly="state in ['cancel', 'done']"/>
+                            <div class="oe_inline" style="display: flex; flex-direction:row;">
+                                <label string="ANY CHANGES IN MEDICATION:" for="anm"/>
+                                <div name="anm" class="oe_inline">
                                     <span style="margin-left: 26px; margin-right: 2px;">Yes</span>
-                                    <field name="yes_box2" class="oe_inline"/>
+                                    <field name="yes_box2" class="oe_inline" readonly="state in ['cancel', 'done']"/>
                                     <span style="margin-left: 10px; margin-right: 2px;">No</span>
-                                    <field name="no_box2" class="oe_inline"/>
+                                    <field name="no_box2" class="oe_inline" readonly="state in ['cancel', 'done']"/>
                                 </div>
                             </div>
-                            <field name="anm" attrs="{'invisible': [('yes_box2', '=', False)]}"/>
-                            <div class="oe_inline" style="display: flex; flex-direction:row;" >
-                                <label string="ANY IMPROVEMENT" for="anc"/>
-                                <div name="anc" class="oe_inline">
+                            <field name="anm" invisible="not yes_box2" readonly="state in ['cancel', 'done']"/>
+                            <div class="oe_inline" style="display: flex; flex-direction:row;">
+                                <label string="ANY IMPROVEMENT" for="ai"/>
+                                <div name="ai" class="oe_inline">
                                     <span style="margin-left: 93px; margin-right: 2px;">Yes</span>
-                                    <field name="yes_box3" class="oe_inline"/>
+                                    <field name="yes_box3" class="oe_inline" readonly="state in ['cancel', 'done']"/>
                                     <span style="margin-left: 10px; margin-right: 2px;">No</span>
-                                    <field name="no_box3" class="oe_inline"/>
+                                    <field name="no_box3" class="oe_inline" readonly="state in ['cancel', 'done']"/>
                                 </div>
                             </div>
-                            <field name="ai" attrs="{'invisible': [('yes_box3', '=', False)]}"/>
-                            <!-- <separator string="Pain Level"/> -->
+                            <field name="ai" invisible="not yes_box3" readonly="state in ['cancel', 'done']"/>
+
                             <group>
                                 <group>
-
-                                    
                                     <label for="pain_level"/>
                                     <div class="o_row">
-                                        <field name="pain_level"/>
-                                        <span><button name="%(acs_hms.action_acs_pain_level)d" type="action" icon="fa-question-circle" title="Pain Level"/></span>
+                                        <field name="pain_level" readonly="state in ['cancel', 'done']"/>
+                                        <span>
+                                            <button name="%(acs_hms.action_acs_pain_level)d" type="action"
+                                                    icon="fa-question-circle" title="Pain Level"/>
+                                        </span>
                                     </div>
                                     <field name="pain" colspan="2" nolabel="1"/>
                                 </group>
                             </group>
 
 
-                            
+
                             <!-- **************************************h*************************************** -->
                                     <!-- <label for="bloodp"/>
                                     <div>
                                         <field name="bloodp"/>
                                     </div> -->
-                                    
+
                                     <!-- <label for="pr"/>
                                     <div class="o_row">
                                         <field name="pr"/>
@@ -159,7 +167,7 @@
                                         <field name="rbs"/>
                                         <field name="acs_rbs_name"/>
                                     </div> -->
-                                
+
                             <!-- <separator string="Systemic Examination"/>
                             <group>
                                 <group>
@@ -202,11 +210,7 @@
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -220,8 +224,8 @@
                 <field name="patient_id"/>
                 <field name="date"/>
                 <group expand="0" string="Group By...">
-                     <filter string="Patient" name="patient_groupby" domain="[]" context="{'group_by':'patient_id'}"/>
-                    <filter string="Date" name="date_groupby" domain="[]" context="{'group_by':'date'}" />
+                    <filter string="Patient" name="patient_groupby" domain="[]" context="{'group_by':'patient_id'}"/>
+                    <filter string="Date" name="date_groupby" domain="[]" context="{'group_by':'date'}"/>
                     <filter string="State" name="state_groupby" domain="[]" context="{'group_by':'state'}"/>
                 </group>
             </search>
@@ -232,13 +236,13 @@
         <field name="name">treatment.list</field>
         <field name="model">acs.patient.evaluation</field>
         <field name="arch" type="xml">
-            <tree string="Patient Evaluation">
+            <list>
                 <field name="name"/>
                 <field name="patient_id"/>
                 <field name="date"/>
                 <field name="state"/>
                 <field name="company_id" groups="base.group_multi_company"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -271,7 +275,7 @@
         <field name="name">Patient Evaluation</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">acs.patient.evaluation</field>
-        <field name="view_mode">tree,form,calendar,pivot</field>
+        <field name="view_mode">list,form,calendar,pivot</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found
@@ -293,7 +297,7 @@
             <sheet position="after">
                 <footer>
                     <button name="create_evaluation" type="object" string="Create" class="oe_highlight"/>
-                    <button string="Cancel" class="oe_link" special="cancel" />
+                    <button string="Cancel" class="oe_link" special="cancel"/>
                 </footer>
             </sheet>
         </field>

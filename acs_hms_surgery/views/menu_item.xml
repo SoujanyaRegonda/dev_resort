@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    
-    <!-- Surgery --> 
+
+    <!-- Surgery -->
     <menuitem id="main_menu_surgery" name="Surgery" sequence="26" groups="acs_hms_surgery.group_acs_hms_surgery_user" web_icon="acs_hms_surgery,static/description/icon.png"/>
- 
+
     <menuitem id="menu_surgery" name="Surgery" action="action_hms_surgery" parent="main_menu_surgery"/>
 
     <menuitem id="menu_package" name="Package" action="acs_hms_package_action" parent="main_menu_surgery"/>

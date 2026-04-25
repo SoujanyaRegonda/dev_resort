@@ -4,10 +4,10 @@
 
 {
     "name": "POS Stock in Odoo",
-    "version": "16.0.0.8",
+    "version": "18.0.1.3",
     "category": "Point of Sale",
     "depends": ['base', 'sale_management', 'stock', 'point_of_sale'],
-    "author": "BrowseInfo",
+    "author": "BROWSEINFO",
     'summary': 'Display POS Stock Quantity on POS screen stock Product stock in POS product stock Quantity POS Order stock POS Mobile POS Inventory management pos stocks pos item stock point of sale stock POS Product Warehouse Quantity pos product qty pos product Quantity',
     'price': 29,
     'currency': "EUR",
@@ -43,28 +43,52 @@
     odoo Product stock on Point of Sale odoo Point of sales product stock odoo
     odoo Point of sale product stock on hand Display product stock on Point of Sale odoo
     """,
-    "website": "https://www.browseinfo.com",
+    "website": "https://www.browseinfo.com/demo-request?app=bi_pos_stock&version=18&edition=Community",
     "data": [
         'views/custom_pos_config_view.xml',
     ],
     'assets': {
-        'point_of_sale.assets': [
+        'point_of_sale._assets_pos': [
             'bi_pos_stock/static/src/css/stock.css',
-            'bi_pos_stock/static/src/js/SyncStock.js',
-            'bi_pos_stock/static/src/js/models.js',
-            'bi_pos_stock/static/src/js/Chrome.js',
-            'bi_pos_stock/static/src/js/ProductLowStock.js',
-            'bi_pos_stock/static/src/js/LowStockLine.js',
-            'bi_pos_stock/static/src/js/OrderWidget.js',
-            'bi_pos_stock/static/src/js/LowStockProducts.js',
-            'bi_pos_stock/static/src/js/Screens/ProductScreen.js',
-            'bi_pos_stock/static/src/js/Screens/ProductsWidget.js',
-            'bi_pos_stock/static/src/xml/**/*',
+            'bi_pos_stock/static/src/css/price_display.css',
+
+            'bi_pos_stock/static/src/app/generic_components/product_card/product_card.xml',
+            'bi_pos_stock/static/src/app/generic_components/product_card/product_card.js',
+
+            # New Extension Files
+            'bi_pos_stock/static/src/app/generic_components/product_card/product_price_extension.js',
+            'bi_pos_stock/static/src/app/generic_components/product_card/product_price_extension.xml',
+
+            'bi_pos_stock/static/src/app/screens/product_screen/product_list/product_list.js',
+            'bi_pos_stock/static/src/app/screens/product_screen/product_low_stock_screen/product_low_stock_screen.js',
+            'bi_pos_stock/static/src/app/screens/product_screen/product_low_stock_screen/product_low_stock_screen.xml',
+
+            'bi_pos_stock/static/src/app/screens/product_screen/product_low_stock_screen/low_stock_line/low_stock_line.js',
+            'bi_pos_stock/static/src/app/screens/product_screen/product_low_stock_screen/low_stock_line/low_stock_line.xml',
+
+            'bi_pos_stock/static/src/app/generic_components/order_widget/order_widget.js',
+            'bi_pos_stock/static/src/app/generic_components/order_widget/order_widget.xml',
+
+            'bi_pos_stock/static/src/app/navbar/navbar.js',
+            'bi_pos_stock/static/src/app/navbar/navbar.xml',
+
+            # 'bi_pos_stock/static/src/app/store/models.js',
+            'bi_pos_stock/static/src/app/store/combo_configurator_popup/combo_configurator_popup.js',
+            'bi_pos_stock/static/src/app/store/combo_configurator_popup/combo_configurator_popup.xml',
+        ],
+
+        'pos_self_order.assets': [
+            'bi_pos_stock/static/src/app/self_order/css/stock.css',
+            'bi_pos_stock/static/src/app/self_order/self_order.xml',
+            'bi_pos_stock/static/src/app/self_order/self_order_product.js',
+            'bi_pos_stock/static/src/app/self_order/bi_warning_popup.js',
+            'bi_pos_stock/static/src/app/self_order/bi_warning_popup.xml',
+
         ],
     },
     "auto_install": False,
     "installable": True,
-    "live_test_url": 'https://youtu.be/X1GSrJl9iWY',
+    "live_test_url": 'https://www.browseinfo.com/demo-request?app=bi_pos_stock&version=18&edition=Community',
     "images": ['static/description/Banner.gif'],
     'license': 'OPL-1',
 }

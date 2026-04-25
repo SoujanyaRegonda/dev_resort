@@ -94,6 +94,7 @@ class PurchaseRequest(models.Model):
             self.approval_level_1 = False
             self.approval_level_2 = False
             self.approval_level_3 = False
+
     def _compute_purchase_count(self):
         for rec in self:
             purchase_order_ids = self.env['purchase.order'].search([('pr_request_ids', 'in', rec.id)])
@@ -103,7 +104,7 @@ class PurchaseRequest(models.Model):
         purchase_order_ids = self.env['purchase.order'].search([('pr_request_ids', 'in', self.id)])
         return {
             'name': _('Purchase Order'),
-            'view_mode': 'tree,form',
+            'view_mode': 'list,form',
             'res_model': 'purchase.order',
             'type': 'ir.actions.act_window',
             'target': 'current',
@@ -163,7 +164,8 @@ class PurchaseRequest(models.Model):
                 l1 = []
                 for stock_move in self.material_indent_id.stock_picking_id.move_ids.filtered(
                         lambda m: m.product_id == line.product_id):
-                    issued = stock_move.quantity_done
+                    # MIGRATION UPDATE: Changed quantity_done to quantity for Odoo 18
+                    issued = stock_move.quantity
                     l1.append(issued)
                     line.quantity -= issued
                     line.issued_quantity = l1[0]

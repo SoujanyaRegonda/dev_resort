@@ -18,4 +18,4 @@ class MrpProduction(models.Model):
     )
     expired_date = fields.Date( string = "Date")
     total_quantity = fields.Integer( string = "quantity")
-    product_quantity_loss = fields.Integer( string = "loss_quantity")
+    product_quantity_loss = fields.Float( string = "loss_quantity")

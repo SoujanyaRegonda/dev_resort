@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -32,8 +31,8 @@ class ACSProductKitLine(models.Model):
     acs_kit_id = fields.Many2one('acs.product.kit', string='Kit')
     product_template_id = fields.Many2one('product.template', string='Kit Product')
     product_id = fields.Many2one('product.product', string='Product')
-    name = fields.Char(related='product_id.name', readonly="1")
-    uom_id = fields.Many2one(related='product_id.uom_id' , string="Unit of Measure", readonly="1")
+    name = fields.Char(related='product_id.name')
+    uom_id = fields.Many2one(related='product_id.uom_id' , string="Unit of Measure")
     product_qty = fields.Float(string='Quantity', required=True, default=1.0)
     unit_price = fields.Float(related='product_id.list_price', string='Product Price')
     standard_price = fields.Float(related='product_id.standard_price', string='Cost Price')

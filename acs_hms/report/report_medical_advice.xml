@@ -40,7 +40,7 @@
                      <th style="border: 1px solid black; text-align: center;">
                         <strong>Comments</strong>
                     </th>
-                     
+
                 </tr>
             </thead>
             <tbody>
@@ -101,7 +101,7 @@
                                 <span t-field="line.name" style="font-size:12px"/>
                             </td>
                         </t>
-                        
+
                     </tr>
                 </t>
                 <t t-foreach="prescription.treatment_line_ids" t-as="line">
@@ -194,7 +194,7 @@
                 </t>
             </tbody>
         </table> -->
-    
+
 
     <template id="report_acs_medical_advice_document">
         <t t-call="web.external_layout">

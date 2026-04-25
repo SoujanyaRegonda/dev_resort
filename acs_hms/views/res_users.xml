@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <record id="view_users_form_simple_modif" model="ir.ui.view">
@@ -7,7 +7,7 @@
         <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
         <field name="arch" type="xml">
             <xpath expr="//page[last()]" position="after">
-                <page name="physician_data" string="Physician Data" attrs="{'invisible': [('physician_id','=',False)]}">
+                <page name="physician_data" string="Physician Data" invisible="not physician_id">
                     <field name="physician_id" invisible="1"/>
                     <group>
                         <group>

@@ -5,9 +5,9 @@
         <field name="parent_id" ref="website.main_menu"/>
         <field name="sequence" type="int">80</field>
     </record>
-    
 
-    
+
+
     <!-- .........................memberships template.................. -->
     <template id="membership_page_template" name="Kanban View">
         <t t-call="website.layout">
@@ -51,9 +51,9 @@
                             </div>
                         </a>
                     </t>
-                </div>  -->   
+                </div>  -->
             </div>
-        </t>    
+        </t>
     </template>
 
 
@@ -84,9 +84,9 @@
                                 <button class="btn btn-primary" type="button" t-attf-onclick="onClickBuyButton('{{ planning.id }}', '{{ planning.plan_name }}', '{{ planning.membership_id.id }}')">Buy plan</button>
                             </div>
 
-                        </div>  
+                        </div>
                     </t>
-                </div> 
+                </div>
             </div>
         </t>
     </template>
@@ -140,7 +140,7 @@
                         </div>
                     </div>
                 </t>
-                
+
             </div>
         </t>
     </template>
@@ -193,13 +193,13 @@
                         <p t-attf-id="messageSlot{{ slot.id }}"></p>
                     </div>
                 </t>
-                
+
             </div>
         </t>
     </template>
-   
 
-    
+
+
 
 
     <template id="membership_module.error_template" name="Error Template">

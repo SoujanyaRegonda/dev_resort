@@ -16,5 +16,3 @@ access_payment_advice_line_admin,payment.advice.line.admin,model_payment_advice_
 
 access_open_payment_register_wizard,open.payment.register.wizard,model_open_payment_register_wizard,bfa_and_pa_requests.group_bills_user,1,1,1,1
 access_open_payment_register_wizard_admin,open.payment.register.wizard.admin,model_open_payment_register_wizard,bfa_and_pa_requests.group_bills_admin,1,1,1,1
-
-

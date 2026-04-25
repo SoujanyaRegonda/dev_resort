@@ -8,7 +8,7 @@
         <field name="inherit_id" ref="acs_hms.view_physician_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button class="oe_stat_button" type="object"  name="commission_action" icon="fa-list" string="Commissions" groups="acs_commission.group_acs_commission_user"/> 
+                <button class="oe_stat_button" type="object" name="commission_action" icon="fa-list" string="Commissions" groups="acs_commission.group_acs_commission_user"/>
             </div>
 
             <field name="vat" position="after">
@@ -16,7 +16,7 @@
             </field>
 
             <xpath expr="//notebook" position="inside">
-                <page name="commission" string="Business Commissions" groups="acs_commission.group_acs_commission_user" attrs="{'invisible': [('provide_commission','=',False)]}">
+                <page name="commission" string="Business Commissions" groups="acs_commission.group_acs_commission_user" invisible="not provide_commission">
                     <group>
                         <group>
                             <field name="commission_role_id"/>
@@ -29,28 +29,28 @@
                     </group>
 
                     <field name="commission_rule_ids" context="{'default_rule_type': 'user'}">
-                        <tree editable="bottom">
+                        <list editable="bottom">
                             <field name="sequence" widget="handle"/>
                             <field name="role_id" invisible="1"/>
                             <field name="rule_on"/>
-                            <field name="product_category_id" attrs="{'invisible': [('rule_on','!=','product_category')], 'required': [('rule_on','=','product_category')]}"/>
-                            <field name="product_id" attrs="{'invisible': [('rule_on','!=','product')], 'required': [('rule_on','=','product')]}"/>
+                            <field name="product_category_id" invisible="rule_on != 'product_category'" required="rule_on == 'product_category'"/>
+                            <field name="product_id" invisible="rule_on != 'product'" required="rule_on == 'product'"/>
                             <field name="type"/>
-                            <field name="percentage" attrs="{'invisible': [('type','!=','percentage')], 'required': [('type','=','percentage')]}"/>
-                            <field name="amount" attrs="{'invisible': [('type','!=','amount')], 'required': [('type','=','amount')]}"/>
-                        </tree>
+                            <field name="percentage" invisible="type != 'percentage'" required="type == 'percentage'"/>
+                            <field name="amount" invisible="type != 'amount'" required="type == 'amount'"/>
+                        </list>
                     </field>
 
-                    <separator string="Target Rules" attrs="{'invisible': [('target_based_commission','=',False)]}"/>
-                    <field name="commission_target_rule_ids" context="{'default_rule_type': 'user'}" attrs="{'invisible': [('target_based_commission','=',False)]}">
-                        <tree editable="bottom">
+                    <separator string="Target Rules" invisible="not target_based_commission"/>
+                    <field name="commission_target_rule_ids" context="{'default_rule_type': 'user'}" invisible="not target_based_commission">
+                        <list editable="bottom">
                             <field name="sequence" widget="handle"/>
                             <field name="rule_type" invisible="1"/>
                             <field name="role_id" invisible="1"/>
                             <field name="target_amount"/>
                             <field name="percentage"/>
                             <field name="description"/>
-                        </tree>
+                        </list>
                     </field>
 
                     <i class="fa fa-info fa-3x text-info float-left" role="img" aria-label="Info" title="Info"/>

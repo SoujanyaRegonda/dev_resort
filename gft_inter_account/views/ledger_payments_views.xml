@@ -6,14 +6,15 @@
             <form string="Internal Transactions">
                 <header>
                     <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+
                     <button name="submit_reconciliation_records" type="object" string="Reconcile" class="btn-primary"
-                            states='post'/>
+                            invisible="state != 'post'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div name="button_box" class="oe_button_box">
-                        <button name="action_internal_journal_entries" type="object"
-                                class="oe_stat_button" icon="fa-bars">
+                        <button name="action_internal_journal_entries" type="object" class="oe_stat_button"
+                                icon="fa-bars">
                             <div class="o_stat_info">
                                 <field name="journal_entries" class="o_stat_value"/>
                                 <span class="o_stat_text">Journal Entries</span>
@@ -26,55 +27,52 @@
                     <group>
                         <group>
                             <field name="ledger_or_bill" invisible="1"/>
-                            <field name="date"/>
-                            <field name="boole" widget="radio" groups='base.group_no_one'/>
-                            <field name="amount"/>
-                            <field name="reconciled_amount" states='post,recocile'/>
-                            <field name="amount_paid" states='recocile'/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="boole" widget="radio" groups='base.group_no_one' readonly="state != 'draft'"/>
+                            <field name="amount" readonly="state != 'draft'"/>
 
-                            <!-- <field name="relation_id"/> -->
+                            <field name="reconciled_amount" invisible="state not in ['post','recocile']"/>
+                            <field name="amount_paid" invisible="state != 'recocile'"/>
                         </group>
                         <group>
-                            <field name="source_acc"/>
-                            <field name="dest_acc"/>
-                            <field name="journal_id"/>
+                            <field name="source_acc" readonly="state != 'draft'"/>
+                            <field name="dest_acc" readonly="state != 'draft'"/>
+                            <field name="journal_id" readonly="state != 'draft'"/>
                             <field name="is_complete_trans" groups='base.group_no_one'/>
                             <field name="transaction_id" groups='base.group_no_one'/>
                         </group>
                         <group>
-                            <field name="narration" placeholder="Enter narration for BRS..."/>
-                            <field name="cheque_number"/>
+                            <field name="narration" placeholder="Enter narration for BRS..."
+                                   readonly="state != 'draft'"/>
+                            <field name="cheque_number" readonly="state != 'draft'"/>
+                            <field name="company_id" readonly="state != 'draft'"/>
                         </group>
                     </group>
-                    <notebook states='post,recocile'>
-                        <page>
+
+                    <notebook invisible="state not in ['post','recocile']">
+                        <page string="Invoices">
                             <div class="text-center">
                                 <input type="text" placeholder="Search for invoice..." id="rayazorpaySearch"
                                        name="payment_search"/>
                             </div>
-                            <field name="bank_manual_line_ids">
-                                <tree editable="bottom">
+                            <field name="bank_manual_line_ids" readonly="state == 'recocile'">
+                                <list editable="bottom">
                                     <field name="is_manual_reconcile"/>
                                     <field name="name"/>
                                     <field name="provider_reference"/>
                                     <field name="customer_name" string="Customer Name"/>
                                     <field name="date"/>
                                     <field name="amount"/>
-
                                     <field name="ledger_pay_id" invisible="1"/>
                                     <field name="invoice_id"/>
                                     <field name="manual_reconcile_amount"/>
                                     <field name="commsn"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -84,14 +82,17 @@
         <field name="name">ledger.payment.list</field>
         <field name="model">ledger.payment</field>
         <field name="arch" type="xml">
-            <tree string="Patient Evaluation">
+            <list>
                 <!-- <field name="boole"/> -->
                 <!-- <field name="patient_id"/> -->
                 <field name="name"/>
                 <!-- <field name="state"/> -->
-                <!--                <button name="submit_reconciliation_records" type="object" string="Reconcile" class="btn-primary"-->
-                <!--                        states='post'/>-->
-            </tree>
+                <!--                <button name="submit_reconciliation_records"
+        type="object"
+        string="Reconcile"
+        class="btn-primary"
+        invisible="state != 'post'"/>-->
+            </list>
         </field>
     </record>
 
@@ -99,7 +100,7 @@
     <record id="ledger_payment_transaction_action" model="ir.actions.act_window">
         <field name="name">Bank Receipts</field>
         <field name="res_model">ledger.payment</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="view_id" ref="gft_inter_account.ledger_payment_transaction_tree"/>
         <field name="domain">[('ledger_or_bill', '=', 'ledger')]</field>
         <field name="context">{'default_ledger_or_bill': 'ledger'}</field>

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import _, api, fields, models
 from odoo.tools import email_split, format_datetime
@@ -127,7 +126,7 @@ class Patient(models.Model):
             if company_id.create_auto_users and record.email and not record.user_ids:
                 record.sudo().create_patient_related_user()
         return res
- 
+
     def create_patient_related_user(self):
         for record in self:
             company_id = record.company_id or self.env.user.sudo().company_id
@@ -149,7 +148,7 @@ class Patient(models.Model):
                 # prepare for the signup process
                 record.partner_id.signup_prepare()
 
-            #ACS NOTE: incase of sigup from website it takes portal user. 
+            #ACS NOTE: incase of sigup from website it takes portal user.
             #And no need to send invitation when user it self is doing signup
             if not self.env.context.get('website_id'):
                 record.sudo().send_invitaion_email()

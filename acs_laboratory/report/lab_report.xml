@@ -24,7 +24,7 @@
             </t>
         </tr>
     </template>
-    
+
     <template id="report_lab_result_table">
         <table class="table table-sm o_main_table mt16">
             <thead>
@@ -109,7 +109,7 @@
                 </t>
             </div>
             <div class="col-6" name="qrcode">
-                <div class="pull-right" t-if="doc.sudo().company_id.acs_labresult_qrcode">
+                <div class="float-end" t-if="doc.sudo().company_id.acs_labresult_qrcode">
                     <img t-if="doc.qr_image" t-att-src="image_data_uri(doc.qr_image)" alt="LAB Result QR" style="width: 100px;height: 100px" class="float-end"/>
                 </div>
             </div>

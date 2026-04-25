@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
@@ -55,20 +54,20 @@ class PestRequests(models.Model):
         domain="[('category_id', '=', product_uom_category_id)]")
     product_uom_category_id = fields.Many2one(related='product_id_pest.uom_id.category_id')
     zone_ids = fields.Many2many(
-    'stock.location', 
-    string="Zone area", 
+    'stock.location',
+    string="Zone area",
     relation='crop_pest_zone_rel',  # Modify the relation name
-    column1='pest_line_id', 
+    column1='pest_line_id',
     column2='zone_id',
     # compute="_onchange_crop_pest_id",
     # readonly=False
     )
 
     beds_ids = fields.Many2many(
-    'stock.location', 
+    'stock.location',
     string="Beds",
     relation='crop_pest_beds_rel',  # Modify the relation name
-    column1='pest_line_id', 
+    column1='pest_line_id',
     column2='bed_id',
     # compute="_onchange_crop_pest_id",
     # readonly=False
@@ -79,7 +78,7 @@ class PestRequests(models.Model):
     company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company.id,
         help='The default company for this user.', context={'user_preference': True})
 
-    
+
     @api.depends('location_id')
     def _compute_location_dest_id(self):
         for record in self:
@@ -141,7 +140,7 @@ class PestRequests(models.Model):
             if record.stock_change_pest <= 0:
                 raise ValidationError("Please Update the Menure Quantity")
 
-    
+
 
     def action_draft(self):
         self.state = 'draft'
@@ -205,4 +204,3 @@ class PestRequests(models.Model):
                 'pest.request') or _('New')
                 res = super(PestRequests, self).create(values)
         return res
-

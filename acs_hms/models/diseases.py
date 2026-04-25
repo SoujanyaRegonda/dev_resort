@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 
@@ -21,7 +20,7 @@ class ACSDiseases(models.Model):
     chromosome = fields.Char(string='Affected Chromosome', help='chromosome number')
     classification = fields.Selection([
         ('icd9','ICD-9'),
-        ('icd10',    'ICD-10'), 
+        ('icd10',    'ICD-10'),
         ('vaccine', 'ICD-11')], string="Classification")
     sequence = fields.Integer(string='Sequence', default=60)
 
@@ -57,7 +56,7 @@ class ACSPatientDisease(models.Model):
     diagnosed_date = fields.Date(string='Date of Diagnosis')
     healed_date = fields.Date(string='Healed')
     physician_id = fields.Many2one('hms.physician', ondelete='restrict', string='Physician',
-        help='Physician who treated or diagnosed the patient')    
+        help='Physician who treated or diagnosed the patient')
     is_allergy = fields.Boolean(string='Allergic Disease')
     pregnancy_warning = fields.Boolean(string='Pregnancy warning')
     patient_id = fields.Many2one('hms.patient', ondelete='cascade', string='Patient')
@@ -86,7 +85,7 @@ class ACSPatientDisease(models.Model):
         ], string='Allergy type',index=True)
     age = fields.Char(string='Age',
         help='Patient age at the moment of the diagnosis. Can be estimative')
-    treatment_id = fields.Many2one('hms.treatment', ondelete='cascade', 
+    treatment_id = fields.Many2one('hms.treatment', ondelete='cascade',
         string='Treatment', help="Treatment Id")
 
 
@@ -110,7 +109,7 @@ class PatientGeneticRisk(models.Model):
     _name = 'hms.patient.genetic.risk'
     _description = 'Patient Genetic Risks'
 
-    patient_id = fields.Many2one('hms.patient', ondelete='cascade', 
+    patient_id = fields.Many2one('hms.patient', ondelete='cascade',
         string='Patient', index=True)
     disease_gene = fields.Many2one('disease.gene', ondelete='restrict',
         string='Disease Gene', required=True)

@@ -1,6 +1,7 @@
 {
     'name': 'Coupon Issue Management',
-    'version': '1.0',
+    'version': "18.0.1.0.0",
+    'license': 'LGPL-3',
     'summary': 'Coupon Issue with 3-Level Approval Workflow',
     'category': 'Operations',
     'author': 'Pragati',

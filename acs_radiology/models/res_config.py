@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of AlmightyCS See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models, SUPERUSER_ID, _
@@ -7,9 +6,9 @@ from odoo import api, fields, models, SUPERUSER_ID, _
 class ResCompany(models.Model):
     _inherit = "res.company"
 
-    acs_radiology_usage_location_id = fields.Many2one('stock.location', 
+    acs_radiology_usage_location_id = fields.Many2one('stock.location',
         string='Usage Location for Consumed Radiology Test Material.')
-    acs_radiology_stock_location_id = fields.Many2one('stock.location', 
+    acs_radiology_stock_location_id = fields.Many2one('stock.location',
         string='Stock Location for Consumed Radiology Test Material')
     acs_radiology_result_qrcode = fields.Boolean(string="Print Authetication QrCode on Radiology Result", default=True)
     acs_radiology_invoice_policy = fields.Selection([('any_time', 'Anytime'), ('in_advance', 'Advance'),
@@ -21,11 +20,11 @@ class ResCompany(models.Model):
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
-    acs_radiology_usage_location_id = fields.Many2one('stock.location', 
+    acs_radiology_usage_location_id = fields.Many2one('stock.location',
         related='company_id.acs_radiology_usage_location_id',
         domain=[('usage','=','customer')],
         string='Usage Location for Consumed Radiology Test Material', readonly=False)
-    acs_radiology_stock_location_id = fields.Many2one('stock.location', 
+    acs_radiology_stock_location_id = fields.Many2one('stock.location',
         related='company_id.acs_radiology_stock_location_id',
         domain=[('usage','=','internal')],
         string='Stock Location for Consumed Radiology Test Material', readonly=False)

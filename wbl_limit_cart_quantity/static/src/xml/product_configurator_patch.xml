@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+   <t t-inherit="sale.Product" t-inherit-mode="extension">
+    <xpath expr="//QuantitySelector" position="attributes">
+        <attribute name="min">props.product.min_sale_qty or 1</attribute>
+        <attribute name="max">props.product.max_sale_qty or 0</attribute>
+    </xpath>
+</t>
+</templates>

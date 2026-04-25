@@ -13,7 +13,7 @@
                     </div>
                     <div class="d-flex sh_box">
                         <label class="sh_lbl">Message</label>
-                        <textarea 
+                        <textarea
                             placeholder="Enter Message Here.."
                             class="wp_message sh_form_element"
                             t-att-value="props.message"

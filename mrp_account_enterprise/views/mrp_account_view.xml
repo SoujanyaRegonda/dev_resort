@@ -7,18 +7,25 @@
             <field name="inherit_id" ref="mrp.mrp_workcenter_view"/>
             <field name="arch" type="xml">
                 <group name="costing" position="inside">
-                    <field name="costs_hour_account_id" groups="analytic.group_analytic_accounting"/>
+                    <field name="analytic_distribution" widget="analytic_distribution"
+                           groups="analytic.group_analytic_accounting"
+                           options="{'product_field': 'product_id'}"
+                    />
                 </group>
             </field>
         </record>
 
         <record id="mrp_workcenter_tree_view_inherited" model="ir.ui.view">
-            <field name="name">mrp.workcenter.tree.inherited</field>
+            <field name="name">mrp.workcenter.list.inherited</field>
             <field name="model">mrp.workcenter</field>
             <field name="inherit_id" ref="mrp.mrp_workcenter_tree_view" />
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='costs_hour']" position="after">
-                    <field name="costs_hour_account_id" groups="analytic.group_analytic_accounting" optional="hide"/>
+                    <field name="analytic_distribution" widget="analytic_distribution"
+                           groups="analytic.group_analytic_accounting"
+                           options="{'product_field': 'product_id'}"
+                           optional="hide"
+                    />
                 </xpath>
             </field>
         </record>
@@ -33,19 +40,6 @@
             <field name="print_report_name">'Cost Analysis - %s ' % object.name</field>
             <field name="binding_model_id" ref="mrp.model_mrp_production"/>
             <field name="binding_type">report</field>
-        </record>
-
-        <record model="ir.ui.view" id="mrp_production_form_inherit_view6">
-            <field name="name">mrp.production.form.inherit</field>
-            <field name="model">mrp.production</field>
-            <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
-            <field name="arch" type="xml">
-                <div name="button_box" position="inside">
-                    <button name="%(mrp_account_enterprise.action_cost_struct_mrp_production)d" type="action"
-                        class="oe_stat_button" icon="fa-dollar" string="Cost Analysis" attrs="{'invisible': [('state', '!=', 'done')]}">
-                    </button>
-                </div>
-            </field>
         </record>
 
         <record id="action_cost_struct_product_template" model="ir.actions.report">
@@ -67,7 +61,10 @@
                 <xpath expr="//button[@name='action_view_mos']" position="after">
                     <field name="mrp_product_qty" invisible="1" groups="mrp.group_mrp_user"/>
                     <button groups="mrp.group_mrp_user" name="action_cost_structure" type="object"
-                        class="oe_stat_button" icon="fa-dollar" string="Cost Analysis" attrs="{'invisible': [('mrp_product_qty', '=', 0)]}">
+                        class="oe_stat_button" icon="fa-dollar" invisible="mrp_product_qty == 0">
+                        <div class="o_stat_info">
+                            <span class="o_stat_text">Cost Analysis</span>
+                        </div>
                     </button>
                 </xpath>
             </field>
@@ -82,7 +79,10 @@
                 <field name="mrp_product_qty" invisible="1" groups="mrp.group_mrp_user"/>
                 <button name="action_cost_structure" type="object"
                     groups="mrp.group_mrp_user"
-                    class="oe_stat_button" icon="fa-dollar" string="Cost Analysis" attrs="{'invisible': [('mrp_product_qty', '=', 0)]}">
+                    class="oe_stat_button" icon="fa-dollar" invisible="mrp_product_qty == 0">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Cost Analysis</span>
+                    </div>
                 </button>
             </xpath>
         </field>

@@ -45,4 +45,3 @@ class AccountAccount(models.Model):
         required=True,
         help='Account type used for reports and fiscal year closure'
     )
-

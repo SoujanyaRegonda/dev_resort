@@ -1,0 +1,29 @@
+/* Modern price badge styling */
+.product-price-badge {
+    z-index: 10;
+    pointer-events: none; /* Prevents accidental clicks on the badge instead of the product */
+}
+
+.product-price-badge .badge {
+    font-size: 0.90rem !important;
+    font-weight: 700 !important;
+    padding: 0.35em 0.8em !important;
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%) !important;
+    color: #212529 !important;
+    border: 1px solid rgba(255, 255, 255, 0.5) !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15) !important;
+    transition: transform 0.1s ease-in-out;
+}
+
+/* Make it pop slightly when the cashier hovers */
+.product:hover .product-price-badge .badge {
+    transform: scale(1.08);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+}
+
+@media (max-width: 768px) {
+    .product-price-badge .badge {
+        font-size: 0.8rem !important;
+        padding: 0.3em 0.6em !important;
+    }
+}

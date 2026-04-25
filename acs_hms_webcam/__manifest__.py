@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -17,7 +16,7 @@
 #╚══════════════════════════════════════════════════════════════════════╝
 {
     'name': 'Set Patient/Physician/User image using Webcam',
-    'version': '1.0.1',
+    'version': "18.0.1.0.0",
     'summary': 'Set Patient/Physician/User image using Webcam Image By AlmightyCS',
     'description': """
         Webcam Image image by webcam Patient Physician User image partner image employee image customer image user image by webcam

@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_partner_form_inherited" model="ir.ui.view">
         <field name="name">res.partner.inherited</field>
@@ -17,18 +18,12 @@
             <xpath expr="//sheet" position="before">
                 <header>
                     <!-- Statusbar widget -->
-                    <field name="state"
-                           widget="statusbar"
-                           statusbar_visible="waiting_approval,approved,rejected"/>
+                    <field name="state" widget="statusbar" statusbar_visible="waiting_approval,approved,rejected"/>
 
                     <!-- APPROVE button -->
-                    <button name="action_approve" type="object" string="Approve"
-                            attrs="{'invisible': ['|', ('state', 'in', ['approved', 'rejected']),
-                                 ('is_current_user_approver','=', False)]}"/>
+                    <button name="action_approve" type="object" string="Approve" invisible="(state in ['approved', 'rejected'] or not is_current_user_approver)"/>
 
-                    <button name="action_reject" type="object" string="Reject"
-                            attrs="{'invisible': ['|', ('state', 'in', ['approved', 'rejected']),
-                                 ('is_current_user_approver','=', False)]}"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="(state in ['approved', 'rejected'] or not is_current_user_approver)"/>
 
 
                 </header>
@@ -48,18 +43,14 @@
             <!-- Add approval state filters after Archived filter -->
             <xpath expr="//filter[@name='inactive']" position="after">
                 <separator/>
-                <filter string="Waiting Approval" name="filter_waiting"
-                        domain="[('state', '=', 'waiting_approval')]"/>
-                <filter string="Approved" name="filter_approved"
-                        domain="[('state', '=', 'approved')]"/>
-                <filter string="Rejected" name="filter_rejected"
-                        domain="[('state', '=', 'rejected')]"/>
+                <filter string="Waiting Approval" name="filter_waiting" domain="[('state', '=', 'waiting_approval')]"/>
+                <filter string="Approved" name="filter_approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Rejected" name="filter_rejected" domain="[('state', '=', 'rejected')]"/>
             </xpath>
 
             <!-- Add group by approval status -->
             <xpath expr="//filter[@name='group_country']" position="after">
-                <filter string="Approval Status" name="group_by_state"
-                        context="{'group_by': 'state'}"/>
+                <filter string="Approval Status" name="group_by_state" context="{'group_by': 'state'}"/>
             </xpath>
 
         </field>

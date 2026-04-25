@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -92,7 +91,7 @@ class ReportJournal(models.AbstractModel):
         query = """
             SELECT rel.account_tax_id, SUM("account_move_line".balance) AS base_amount
             FROM account_move_line_account_tax_rel rel, """ + query_get_clause[
-            0] + """ 
+            0] + """
             LEFT JOIN account_move am ON "account_move_line".move_id = am.id
             WHERE "account_move_line".id = rel.account_move_line_id
                 AND am.state IN %s

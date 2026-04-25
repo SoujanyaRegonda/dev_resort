@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    
+
     <record id="view_medical_alert_tree" model="ir.ui.view">
-        <field name="name">acs.medical.alert.tree</field>
+        <field name="name">acs.medical.alert.list</field>
         <field name="model">acs.medical.alert</field>
         <field name="arch" type="xml">
-            <tree string="Medical Alert">
+            <list>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -44,7 +44,7 @@
         <field name="name">Medical Alerts</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">acs.medical.alert</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[]</field>
         <field name="context">{}</field>
         <field name="help" type="html">

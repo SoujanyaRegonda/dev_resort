@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -17,10 +16,10 @@
 #╚══════════════════════════════════════════════════════════════════════╝
 {
     'name': 'Rating in Hospital Services',
-    'version': '1.0.1',
+    'version': "18.0.1.0.0",
     'summary': 'Rating in Hospital Management System By AlmightyCS',
     'description': """
-        Manage Rating of hospital Services. Get Avg Rating of Doctor and Department. 
+        Manage Rating of hospital Services. Get Avg Rating of Doctor and Department.
         Rating in Hospital Management System By AlmightyCS
     """,
     'category': 'Industry',

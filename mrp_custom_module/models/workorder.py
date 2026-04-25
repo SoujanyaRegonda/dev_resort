@@ -33,14 +33,14 @@ class MrpWorkorder(models.Model):
     check_ids = fields.One2many('mrp.check', 'workorder_id', string='Checks')  # Depends on 'mrp.check' model
     company_id = fields.Many2one(related='production_id.company_id', string='Company')
     consumption = fields.Selection(related='production_id.consumption', string='Consumption')
-    costs_hour = fields.Float(string='Cost per hour', default=0.0, group_operator="avg")
+    costs_hour = fields.Float(string='Cost per hour', default=0.0, aggregator="avg")
     create_date = fields.Datetime(string="Created on")
     create_uid = fields.Many2one('res.users', string="Created by")
 
     # current_quality_check_id = fields.Many2one('quality.check', string="Current Quality Check", check_company=True)
     date_finished = fields.Datetime(string="End Date")
-    date_planned_finished = fields.Datetime(string='Scheduled End Date')
-    date_planned_start = fields.Datetime(string='Scheduled Start Date')
+    date_finished = fields.Datetime(string='Scheduled End Date')
+    date_start = fields.Datetime(string='Scheduled Start Date')
     date_start = fields.Datetime(string="Start Date")
     display_name = fields.Char(string="Display Name")
     duration = fields.Float(string="Real Duration")
@@ -159,5 +159,3 @@ class MrpWorkorder(models.Model):
         string='Quality State',
         default='none'
     )
-
-

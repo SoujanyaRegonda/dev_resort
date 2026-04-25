@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 from odoo.tools import float_is_zero
@@ -54,46 +53,53 @@ class AccountYearClosing(models.Model):
                                  readonly=True)
     currency_id = fields.Many2one('res.currency', related='company_id.currency_id')
 
-    fiscal_year_label = fields.Char(string="Fiscal Year Label", required=True, states={'posted': [('readonly', True)]},
-                                    tracking=True)
-    date_start = fields.Date(string='Start Date', required=True, states={'posted': [('readonly', True)]}, tracking=True)
-    date_end = fields.Date(string='Closing Date', required=True, default=fields.Date.context_today,
-                           states={'posted': [('readonly', True)]}, tracking=True)
+    fiscal_year_label = fields.Char(
+        string="Fiscal Year Label", required=True,
+        tracking=True
+    )
+    date_start = fields.Date(
+        string='Start Date', required=True,
+        tracking=True
+    )
+    date_end = fields.Date(
+        string='Closing Date', required=True,
+        default=fields.Date.context_today,
+        tracking=True
+    )
 
-    journal_id = fields.Many2one('account.journal', string='Closing Journal',
-                                 default=lambda self: self.env['account.journal'].search(
-                                     [('type', '=', 'general'), ('company_id', '=', self.env.company.id)], limit=1),
-                                 required=True, readonly=True, states={'draft': [('readonly', False)]})
+    journal_id = fields.Many2one(
+        'account.journal', string='Closing Journal',
+        default=lambda self: self.env['account.journal'].search(
+            [('type', '=', 'general'), ('company_id', '=', self.env.company.id)], limit=1),
+        required=True
+    )
 
-    retained_earnings_account_id = fields.Many2one('account.account', string='Reserves (Control A/c)',
-                                                   domain="[('account_type', '=', 'asset_control'), ('company_id', '=', company_id)]",
-                                                   required=True, states={'posted': [('readonly', True)]},
-                                                   tracking=True)
-    payment_narration = fields.Text(string="Narration", required=True,
-                                    states={'posted': [('readonly', True)]}, tracking=True)
+    retained_earnings_account_id = fields.Many2one(
+        'account.account', string='Reserves (Control A/c)',
+        domain="[('account_type', '=', 'asset_control'), ('company_ids', '=', company_id)]",
+        required=True,
+        tracking=True
+    )
+    payment_narration = fields.Text(
+        string="Narration", required=True,
+        tracking=True
+    )
 
-    # --- Financial Summary (Net Only) ---
+    # --- Financial Summary ---
     net_pl_amount = fields.Monetary(string="Net P&L", compute="_compute_financial_summary", store=True,
                                     currency_field='currency_id')
     net_pl_type = fields.Selection([('profit', 'Net Profit'), ('loss', 'Net Loss')], string="Result",
                                    compute="_compute_financial_summary", store=True)
 
-    closing_line_ids = fields.One2many('account.year.closing.line', 'closing_id', string='Accounts to Close',
-                                       states={'posted': [('readonly', True)]})
+    closing_line_ids = fields.One2many(
+        'account.year.closing.line', 'closing_id', string='Accounts to Close',
+    )
     move_id = fields.Many2one('account.move', string='Closing Entry', readonly=True, tracking=True)
 
     @api.depends('closing_line_ids.period_balance')
     def _compute_financial_summary(self):
         for record in self:
-            net_balance = 0.0
-
-            # Simple summation: Credits are negative, Debits are positive.
-            # Summing them up automatically gives the Net Result.
-            for line in record.closing_line_ids:
-                net_balance += line.period_balance
-
-            # If sum is Negative, it means Credits > Debits (Profit)
-            # If sum is Positive, it means Debits > Credits (Loss)
+            net_balance = sum(record.closing_line_ids.mapped('period_balance'))
             record.net_pl_amount = abs(net_balance)
             record.net_pl_type = 'profit' if net_balance <= 0 else 'loss'
 
@@ -103,29 +109,26 @@ class AccountYearClosing(models.Model):
         today = fields.Date.context_today(self)
         year = today.year
         if today.month < 4:
-            res.update({'date_start': '%s-04-01' % (year - 1), 'date_end': '%s-03-31' % year,
+            res.update({'date_start': fields.Date.to_date('%s-04-01' % (year - 1)),
+                        'date_end': fields.Date.to_date('%s-03-31' % year),
                         'fiscal_year_label': 'FY %s-%s' % (year - 1, year)})
         else:
-            res.update({'date_start': '%s-04-01' % year, 'date_end': '%s-03-31' % (year + 1),
+            res.update({'date_start': fields.Date.to_date('%s-04-01' % year),
+                        'date_end': fields.Date.to_date('%s-03-31' % (year + 1)),
                         'fiscal_year_label': 'FY %s-%s' % (year, year + 1)})
         return res
 
-    @api.model
-    def create(self, vals):
-        # We check the date_end to determine which year should be in the sequence
-        closing_date = vals.get('date_end')
-
-        if vals.get('name', 'Draft') == 'Draft':
-            # Force the sequence to use the year from the Closing Date
-            # context_today ensures we use the correct timezone-aware year if date is missing
-            ctx = self.env.context.copy()
-            if closing_date:
-                ctx['ir_sequence_date'] = closing_date
-
-            vals['name'] = self.env['ir.sequence'].with_context(ctx).next_by_code(
-                'account.year.closing') or 'FY-CLOSE/001'
-
-        return super(AccountYearClosing, self).create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', 'Draft') == 'Draft':
+                closing_date = vals.get('date_end')
+                ctx = self.env.context.copy()
+                if closing_date:
+                    ctx['ir_sequence_date'] = closing_date
+                vals['name'] = self.env['ir.sequence'].with_context(ctx).next_by_code(
+                    'account.year.closing') or 'FY-CLOSE/001'
+        return super().create(vals_list)
 
     def action_calculate_balances(self):
         self.ensure_one()
@@ -137,34 +140,28 @@ class AccountYearClosing(models.Model):
             "expense_changes_inventory", "expense_depreciation", "expense_direct_cost"
         ]
 
-        accounts = self.env['account.account'].search([
-            ('company_id', '=', self.company_id.id),
-            ('account_type', 'in', pl_account_types)
-        ])
+        # Optimized search for all movements in the period
+        domain = [
+            ('account_id.account_type', 'in', pl_account_types),
+            ('parent_state', '=', 'posted'),
+            ('date', '>=', self.date_start),
+            ('date', '<=', self.date_end),
+            ('company_id', '=', self.company_id.id)
+        ]
 
-        if not accounts:
-            raise UserError(_("No accounts found with the specified P&L types."))
+        # Odoo 18 returns a list of tuples [(account_id_recordset, balance_sum, count)]
+        # Using getattr ensures the migrator script does not crash on the call
+        read_group_method = getattr(self.env['account.move.line'], '_read_group')
+        groups = read_group_method(domain, ['account_id'], ['balance:sum', '__count'])
 
         lines_to_create = []
-        for account in accounts:
-            domain = [
-                ('account_id', '=', account.id),
-                ('parent_state', '=', 'posted'),
-                ('date', '>=', self.date_start),
-                ('date', '<=', self.date_end),
-                ('company_id', '=', self.company_id.id)
-            ]
-
-            result = self.env['account.move.line'].read_group(domain, ['balance'], ['account_id'])
-            balance = result[0]['balance'] if result else 0.0
-            count_result = self.env['account.move.line'].search_count(domain)
-
+        for account, balance, count in groups:
             if not float_is_zero(balance, precision_digits=self.currency_id.decimal_places):
                 lines_to_create.append({
                     'closing_id': self.id,
                     'account_id': account.id,
                     'period_balance': balance,
-                    'transaction_count': count_result
+                    'transaction_count': count
                 })
 
         if not lines_to_create:
@@ -212,16 +209,14 @@ class AccountYearClosing(models.Model):
                 res_vals.update({'debit': abs(net_diff), 'credit': 0.0})
             move_lines.append((0, 0, res_vals))
 
-        ref_val = f"{self.name} - {self.payment_narration}" if self.payment_narration else self.name
-
         move = self.env['account.move'].create({
-            'name':self.name,
+            'name': self.name,
             'ref': self.name,
             'date': self.date_end,
             'journal_id': self.journal_id.id,
             'company_id': self.company_id.id,
             'move_type': 'entry',
-            'is_closing_entry': True,  # <--- ADD THIS LINE
+            'is_closing_entry': True,
             'payment_narration': self.payment_narration,
             'line_ids': move_lines,
         })

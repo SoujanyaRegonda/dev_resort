@@ -3,17 +3,14 @@
 # 	* mrp_workorder_hr_account
 # 
 # Translators:
-# Martin Trigaux, 2022
-# Ryoko Tsuda <ryoko@quartile.co>, 2023
-# Junko Augias, 2023
 # Wil Odoo, 2024
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-02-06 13:25+0000\n"
-"PO-Revision-Date: 2022-09-22 05:47+0000\n"
+"POT-Creation-Date: 2024-09-25 09:27+0000\n"
+"PO-Revision-Date: 2024-09-25 09:44+0000\n"
 "Last-Translator: Wil Odoo, 2024\n"
 "Language-Team: Japanese (https://app.transifex.com/odoo/teams/41243/ja/)\n"
 "MIME-Version: 1.0\n"
@@ -26,6 +23,11 @@ msgstr ""
 #: model:ir.model,name:mrp_workorder_hr_account.model_account_analytic_line
 msgid "Analytic Line"
 msgstr "分析行"
+
+#. module: mrp_workorder_hr_account
+#: model:ir.model.fields,field_description:mrp_workorder_hr_account.field_mrp_report__unit_employee_cost
+msgid "Average Employee Cost / Unit"
+msgstr "平均従業員原価/単位"
 
 #. module: mrp_workorder_hr_account
 #: model:ir.model.fields,help:mrp_workorder_hr_account.field_account_analytic_line__employee_id
@@ -44,6 +46,12 @@ msgid "Employee Analytic Account Line"
 msgstr "従業員分析勘定明細"
 
 #. module: mrp_workorder_hr_account
+#: model:ir.model.fields,help:mrp_workorder_hr_account.field_mrp_report__unit_employee_cost
+msgid ""
+"Employee Cost per unit produced (in product UoM) of manufacturing order"
+msgstr "製造オーダの生産された単位 (プロダクト単位)ごとの従業員原価 "
+
+#. module: mrp_workorder_hr_account
 #: model:ir.model,name:mrp_workorder_hr_account.model_report_mrp_account_enterprise_mrp_cost_structure
 msgid "MRP Cost Structure Report"
 msgstr "MRP費用構成レポート"
@@ -54,14 +62,19 @@ msgid "Manufacturing Report"
 msgstr "製造レポート"
 
 #. module: mrp_workorder_hr_account
-#: model:ir.model,name:mrp_workorder_hr_account.model_mrp_production
-msgid "Production Order"
-msgstr "製造オーダ"
+#: model:ir.model.fields,field_description:mrp_workorder_hr_account.field_mrp_report__employee_cost
+msgid "Total Employee Cost"
+msgstr "従業員原価合計"
+
+#. module: mrp_workorder_hr_account
+#: model:ir.model.fields,help:mrp_workorder_hr_account.field_mrp_report__employee_cost
+msgid "Total cost of employees for manufacturing order"
+msgstr "製造オーダ用従業員原価合計"
 
 #. module: mrp_workorder_hr_account
 #: model:ir.model,name:mrp_workorder_hr_account.model_mrp_routing_workcenter
 msgid "Work Center Usage"
-msgstr "作業区用途"
+msgstr "作業区使用状況"
 
 #. module: mrp_workorder_hr_account
 #: model:ir.model,name:mrp_workorder_hr_account.model_mrp_workorder
@@ -76,6 +89,5 @@ msgstr "作業区 生産記録"
 #. module: mrp_workorder_hr_account
 #. odoo-python
 #: code:addons/mrp_workorder_hr_account/models/mrp_workorder.py:0
-#, python-format
-msgid "[EMPL] %s - %s"
-msgstr "[EMPL] %s - %s"
+msgid "[EMPL] %(work_order)s - %(employee)s"
+msgstr "[EMPL] %(work_order)s - %(employee)s"

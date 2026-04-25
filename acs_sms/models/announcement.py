@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -14,29 +13,27 @@ class Announcement(models.Model):
     _description = 'SMS Announcement'
     _rec_name = 'message'
 
-    READONLY_STATES = {'sent': [('readonly', True)]}
-
-    message = fields.Text(string='Announcement', states=READONLY_STATES)
-    date = fields.Date(string='Date', states=READONLY_STATES)
+    message = fields.Text(string='Announcement')
+    date = fields.Date(string='Date')
     state = fields.Selection([
         ('draft', 'Draft'),
         ('sent', 'Sent'),
-    ], string='Status', copy=False, default='draft', states=READONLY_STATES)
+    ], string='Status', copy=False, default='draft')
     announcement_type = fields.Selection([
         ('contacts', 'Contacts'),
         ('employees', 'Employees'),
-    ], string='Announcement Type', copy=False, default='contacts', states=READONLY_STATES, required=True)
+    ], string='Announcement Type', copy=False, default='contacts', required=True)
     employee_selection_type = fields.Selection([
         ('all', 'All'),
         ('department', 'Department'),
         ('employees', 'Employees'),
-    ], string='Type', copy=False, default='all', states=READONLY_STATES, required=True)
-    employee_ids = fields.Many2many("hr.employee", "employee_announement_rel", "employee_id", "announcement_id", "Employees", states=READONLY_STATES)
-    department_id = fields.Many2one("hr.department", "Department", states=READONLY_STATES)
-    partner_ids = fields.Many2many("res.partner", "partner_announement_rel", "partner_id", "announcement_id", "Contacts", states=READONLY_STATES)
-    template_id = fields.Many2one("acs.sms.template", "Template", states=READONLY_STATES)
+    ], string='Type', copy=False, default='all', required=True)
+    employee_ids = fields.Many2many("hr.employee", "employee_announement_rel", "employee_id", "announcement_id", "Employees")
+    department_id = fields.Many2one("hr.department", "Department")
+    partner_ids = fields.Many2many("res.partner", "partner_announement_rel", "partner_id", "announcement_id", "Contacts")
+    template_id = fields.Many2one("acs.sms.template", "Template")
     company_id = fields.Many2one('res.company', string='Company', required=True,
-        default=lambda self: self.env.company, states=READONLY_STATES)
+        default=lambda self: self.env.company)
 
     @api.onchange('template_id')
     def onchange_template(self):

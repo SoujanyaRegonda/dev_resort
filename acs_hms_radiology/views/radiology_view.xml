@@ -8,7 +8,8 @@
         <field name="inherit_id" ref="acs_radiology.patient_radiology_test_view"/>
         <field name="arch" type="xml">
             <field name="radiology_request_id" position="after">
-                <field name="appointment_id" domain="[('patient_id','=',patient_id)]"/> 
+                <field name="appointment_id" domain="[('patient_id','=',patient_id)]"
+                       readonly="state in ['done', 'cancel']"/>
             </field>
         </field>
     </record>
@@ -20,8 +21,10 @@
         <field name="inherit_id" ref="acs_radiology.patient_radiology_test_request_form"/>
         <field name="arch" type="xml">
             <field name="invoice_id" position="before">
-                <field name="appointment_id" domain="[('patient_id','=',patient_id)]"/>
-                <field name="treatment_id" domain="[('patient_id','=',patient_id)]"/>
+                <field name="appointment_id" domain="[('patient_id','=',patient_id)]"
+                       readonly="state in ['requested', 'accepted']"/>
+                <field name="treatment_id" domain="[('patient_id','=',patient_id)]"
+                       readonly="state in ['requested', 'accepted']"/>
             </field>
         </field>
     </record>

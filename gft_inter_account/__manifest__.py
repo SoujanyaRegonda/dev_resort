@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': 'Internal Tansaction',
     'summary': 'Send SMS notification to Employee and Customer.',

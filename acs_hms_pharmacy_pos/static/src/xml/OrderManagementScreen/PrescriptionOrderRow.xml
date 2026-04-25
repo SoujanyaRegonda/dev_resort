@@ -33,7 +33,7 @@
                 <div t-if="env.isMobile">POS Orders</div>
                 <div><t t-esc="pos_order_count"/></div>
             </div>
-            
+
         </div>
     </t>
 

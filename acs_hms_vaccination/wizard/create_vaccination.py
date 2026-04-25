@@ -33,7 +33,7 @@ class AcsCreateVaccinations(models.TransientModel):
             days = line.date_due_day
             Vaccination.create({
                 'product_id': line.product_id.id,
-                'patient_id': self.patient_id.id, 
+                'patient_id': self.patient_id.id,
                 'due_date': (base_date+ td(days=days)),
                 'state': 'scheduled',
             })

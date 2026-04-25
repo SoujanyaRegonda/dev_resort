@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -16,12 +15,12 @@
 #║                                                                      ║
 #╚══════════════════════════════════════════════════════════════════════╝
 {
-    "name": "ACS HMS Dashboards", 
+    "name": "ACS HMS Dashboards",
     "summary": "HMS Dashboard for users. Separte deashboard detials for doctor, receptionist and admin user so they can get thier related infrmation and statistics from single view",
     "description": """HMS Dashboard for users. Separte deashboard detials for doctor, receptionist and admin user so they can get thier related infrmation and statistics from single view.
         Hospital Management System hospital dashboard physician dashboard admin dashboard ACS HMS
-    """, 
-    'version': '1.0.4',
+    """,
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',

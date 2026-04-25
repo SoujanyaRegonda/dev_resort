@@ -6,9 +6,8 @@
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
              <xpath expr="//form/header" position="inside">
-                    <button name="button_draft" string="Reset to Draft" type="object" class="btn-primary" attrs="{'invisible':[('state','=','draft')]}" groups="bi_product_approval.group_type_user_res"/>
-                    <button name="button_approve" string="Approve" type="object" class="btn-primary" groups="bi_product_approval.group_type_user_res"
-                        attrs="{'invisible':[('state','=','approve')]}"/>
+                    <button name="button_draft" string="Reset to Draft" type="object" class="btn-primary" groups="bi_product_approval.group_type_user_res" invisible="state == 'draft'"/>
+                    <button name="button_approve" string="Approve" type="object" class="btn-primary" groups="bi_product_approval.group_type_user_res" invisible="state == 'approve'"/>
                     <field name="state" widget="statusbar"/>
             </xpath>
         </field>
@@ -20,11 +19,10 @@
         <field name="inherit_id" ref="product.product_normal_form_view"/>
         <field name="arch" type="xml">
              <xpath expr="//form/header" position="inside">
-                    <button name="button_draft" string="Reset to Draft" type="object" class="btn-primary" attrs="{'invisible':[('state','=','draft')]}"/>
-                    <button name="button_approve" string="Approve" type="object" class="btn-primary" groups="bi_product_approval.group_type_user_res"
-                        attrs="{'invisible':[('state','=','approve')]}"/>
+                    <button name="button_draft" string="Reset to Draft" type="object" class="btn-primary" invisible="state == 'draft'"/>
+                    <button name="button_approve" string="Approve" type="object" class="btn-primary" groups="bi_product_approval.group_type_user_res" invisible="state == 'approve'"/>
                     <field name="state" widget="statusbar"/>
             </xpath>
         </field>
-    </record> 
+    </record>
 </odoo>

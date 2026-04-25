@@ -1,4 +1,4 @@
-$(document).ready(function () {  
+$(document).ready(function () {
     var PatientPortalData = $("input[name='patient_portal_line_graph']").val();
 
     if (PatientPortalData){

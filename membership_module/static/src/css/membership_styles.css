@@ -80,9 +80,9 @@ margin:10px;
 
 
 .o_kanban_sub_sub_container_record_titles {
-		height: auto; 
+		height: auto;
 		width:auto;
-		padding: 10px; 
+		padding: 10px;
 }
 
 div.o_kanban_sub_container_records div.o_kanban_sub_sub_container_record {
@@ -137,7 +137,7 @@ div.o_kanban_sub_container_records div.o_kanban_sub_sub_container_record {
 	margin : 5px
 }
 
-																																
+
 @media only screen and (max-width: 768px) {
 		.kanban_view_container {
 				flex: 0 0 100%; /* Full width on smaller screens */
@@ -170,7 +170,7 @@ div.o_kanban_sub_container_records div.o_kanban_sub_sub_container_record {
 }
 
 .padded-container {
-    padding-right: 300px; 
+    padding-right: 300px;
 }
 
 #extra-amount-paid:checked + label {
@@ -203,7 +203,7 @@ div.o_kanban_sub_container_records div.o_kanban_sub_sub_container_record {
 }
 
 .slot-product-image{
-	max-width: 50px; 
+	max-width: 50px;
 	max-height: 50px;
 }
 

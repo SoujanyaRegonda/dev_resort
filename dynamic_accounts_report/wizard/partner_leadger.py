@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -338,12 +337,12 @@ class PartnerView(models.TransientModel):
             WHERE += " AND acc.account_type = 'liability_payable' "
 
         sql = ('''SELECT l.id AS lid,l.partner_id AS partner_id,
-                m.id AS move_id, 
-                l.account_id AS account_id, l.date AS ldate, 
+                m.id AS move_id,
+                l.account_id AS account_id, l.date AS ldate,
                 acc.account_type AS account_type,
-                j.code AS lcode, l.currency_id, 
-                l.amount_currency, l.ref AS lref, l.name AS lname, 
-                COALESCE(l.debit,0) AS debit, COALESCE(l.credit,0) AS credit, 
+                j.code AS lcode, l.currency_id,
+                l.amount_currency, l.ref AS lref, l.name AS lname,
+                COALESCE(l.debit,0) AS debit, COALESCE(l.credit,0) AS credit,
                 COALESCE(SUM(l.balance),0) AS balance,
                 m.name AS move_name, c.symbol AS currency_code,c.position
                 AS currency_position, p.name AS partner_name
@@ -354,9 +353,9 @@ class PartnerView(models.TransientModel):
                 JOIN account_journal j ON (l.journal_id=j.id)
                 JOIN account_account acc ON (l.account_id = acc.id)
                 ''' + WHERE + new_final_filter +
-               ''' GROUP BY l.id, m.id,  
-                l.account_id, l.date, j.code, l.currency_id, 
-                l.amount_currency, l.ref, l.name, m.name, c.symbol, 
+               ''' GROUP BY l.id, m.id,
+                l.account_id, l.date, j.code, l.currency_id,
+                l.amount_currency, l.ref, l.name, m.name, c.symbol,
                 c.position, p.name, acc.account_type ORDER BY l.date
                 '''
                )

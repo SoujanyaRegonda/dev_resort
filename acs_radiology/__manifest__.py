@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -15,14 +14,14 @@
 #║                      https://www.almightycs.com                      ║
 #║                                                                      ║
 #╚══════════════════════════════════════════════════════════════════════╝
-{ 
+{
     'name': 'Radiology Management',
     'summary': 'Manage Radiology requests, Radiology tests, Invoicing and related history for hospital.',
     'description': """
         This module add functionality to manage Radiology flow. radiology management system
         Hospital Management lab tests radiology invoices radiology test results ACS HMS
     """,
-    'version': '1.0.9',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',

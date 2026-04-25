@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -27,7 +26,7 @@
 
         Deze module zal functionaliteit toevoegen voor het splitsen van facturen van geselecteerde facturen van een klant. splits factuurfacturering splitsfactuur splitsen
     """,
-    'version': '1.2.3',
+    'version': "18.0.1.0.0",
     'category': 'Accounting',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'website': 'https://www.almightycs.com',

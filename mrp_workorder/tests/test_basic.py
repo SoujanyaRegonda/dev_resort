@@ -5,12 +5,12 @@ from datetime import datetime, timedelta
 from odoo import Command
 from odoo.tests import Form
 from odoo.tests.common import TransactionCase
-from odoo.addons.mrp.tests.common import TestMrpCommon
+from odoo.addons.mrp_workorder.tests.common import TestMrpWorkorderCommon
 from odoo.exceptions import ValidationError, UserError
 from freezegun import freeze_time
 
 
-class TestWorkOrderProcessCommon(TestMrpCommon):
+class TestWorkOrderProcessCommon(TestMrpWorkorderCommon):
 
     @classmethod
     def setUpClass(cls):
@@ -50,26 +50,26 @@ class TestWorkOrderProcessCommon(TestMrpCommon):
             ]})
         cls.dining_table = cls.env['product.product'].create({
             'name': 'Table (MTO)',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'serial',
         })
         cls.product_table_sheet = cls.env['product.product'].create({
             'name': 'Table Top',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'serial',
         })
         cls.product_table_leg = cls.env['product.product'].create({
             'name': 'Table Leg',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'lot',
         })
         cls.product_bolt = cls.env['product.product'].create({
             'name': 'Bolt',
-            'type': 'product',
+            'is_storable': True,
         })
         cls.product_screw = cls.env['product.product'].create({
             'name': 'Screw',
-            'type': 'product',
+            'is_storable': True,
         })
 
         cls.mrp_workcenter = cls.env['mrp.workcenter'].create({
@@ -147,15 +147,15 @@ class TestWorkOrderProcessCommon(TestMrpCommon):
         # Create MO
         product_to_build = self.env['product.product'].create({
             'name': 'Young Tom',
-            'type': 'product',
+            'is_storable': True,
         })
         product_to_use_1 = self.env['product.product'].create({
             'name': 'Botox',
-            'type': 'product',
+            'is_storable': True,
         })
         product_to_use_2 = self.env['product.product'].create({
             'name': 'Old Tom',
-            'type': 'product',
+            'is_storable': True,
         })
         bom = self.env['mrp.bom'].create({
             'product_id': product_to_build.id,
@@ -229,7 +229,7 @@ class TestWorkOrderProcessCommon(TestMrpCommon):
         form.bom_id = self.bom_laptop
         mo_laptop = form.save()
         mo_laptop.action_confirm()
-        # <field name="qty_producing" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+        # <field name="qty_producing" invisible="state == 'draft'"/>
         form = Form(mo_laptop)
         form.qty_producing = 2.0
         mo_laptop = form.save()
@@ -240,7 +240,8 @@ class TestWorkOrderProcessCommon(TestMrpCommon):
 
         workorder.button_start()
         workorder.record_production()
-        mo_laptop.move_raw_ids.quantity_done = 2.0
+        mo_laptop.move_raw_ids.quantity = 2.0
+        mo_laptop.move_raw_ids.picked = True
         mo_laptop.button_mark_done()
 
         # We check if the laptop go in the depot and not in the stock
@@ -278,7 +279,7 @@ class TestWorkOrderProcessCommon(TestMrpCommon):
         workorder = mo_laptop.workorder_ids[0]
 
         workorder.button_start()
-        serial = self.env['stock.lot'].create({'product_id': self.laptop.id, 'company_id': self.env.company.id})
+        serial = self.env['stock.lot'].create({'product_id': self.laptop.id})
         workorder.finished_lot_id = serial
         workorder.record_production()
         mo_laptop.button_mark_done()
@@ -296,15 +297,15 @@ class TestWorkOrderProcessCommon(TestMrpCommon):
         # what its intended purpose is.
         self.finished1 = self.env['product.product'].create({
             'name': 'finished1',
-            'type': 'product',
+            'is_storable': True,
         })
         self.compfinished1 = self.env['product.product'].create({
             'name': 'compfinished1',
-            'type': 'product',
+            'is_storable': True,
         })
         self.compfinished2 = self.env['product.product'].create({
             'name': 'compfinished2',
-            'type': 'product',
+            'is_storable': True,
         })
         self.workcenter1 = self.env['mrp.workcenter'].create({
             'name': 'workcenter1',
@@ -367,7 +368,8 @@ class TestWorkOrderProcessCommon(TestMrpCommon):
         self.assertEqual(workorder2.qty_remaining, 2)
 
         mo.workorder_ids.check_ids.quality_state = 'pass'
-        mo.move_raw_ids.quantity_done = 2.0
+        mo.move_raw_ids.quantity = 2.0
+        mo.move_raw_ids.picked = True
         mo.qty_producing = 2.0
         mo.with_context(debug=True).button_mark_done()
 
@@ -379,12 +381,12 @@ class TestWorkOrderProcessCommon(TestMrpCommon):
 
         finished_product = self.env['product.product'].create({
             'name': 'finished_product',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'serial',
         })
         component = self.env['product.product'].create({
             'name': 'component',
-            'type': 'product',
+            'is_storable': True,
         })
         workcenter = self.env['mrp.workcenter'].create({
             'name': 'workcenter',
@@ -427,8 +429,6 @@ class TestWorkOrderProcessCommon(TestMrpCommon):
         wo = mo.workorder_ids[0]
         wo.button_start()
         wo.action_generate_serial()
-        wo.current_quality_check_id.action_next()
-        wo.current_quality_check_id.action_next()
         result = wo.do_finish()
         wo_backorder = self.env['mrp.workorder'].browse(result['res_id'])
         self.assertEqual(len(wo_backorder.check_ids), len(wo.check_ids))
@@ -477,9 +477,9 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         production_table.action_confirm()
 
         # Initial inventory of product sheet, lags and bolt
-        lot_sheet = self.env['stock.lot'].create({'product_id': product_table_sheet.id, 'company_id': self.env.company.id})
-        lot_leg = self.env['stock.lot'].create({'product_id': product_table_leg.id, 'company_id': self.env.company.id})
-        lot_bolt = self.env['stock.lot'].create({'product_id': product_bolt.id, 'company_id': self.env.company.id})
+        lot_sheet = self.env['stock.lot'].create({'product_id': product_table_sheet.id})
+        lot_leg = self.env['stock.lot'].create({'product_id': product_table_leg.id})
+        lot_bolt = self.env['stock.lot'].create({'product_id': product_bolt.id})
 
         # Initialize inventory
         # --------------------
@@ -517,34 +517,33 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
 
         workorder = production_table.workorder_ids[0]
         self.assertEqual(workorder.state, 'waiting', "workorder state should be waiting.")
+        production_table.action_assign()
 
         # --------------------------------------------------------------
         # Process assembly line
         # ---------------------------------------------------------
-        finished_lot = self.env['stock.lot'].create({'product_id': production_table.product_id.id, 'company_id': self.env.company.id})
+        finished_lot = self.env['stock.lot'].create({'product_id': production_table.product_id.id})
         workorder.write({'finished_lot_id': finished_lot.id})
         workorder.button_start()
         workorder.qty_producing = 1.0
-        for quality_check in workorder.check_ids:
-            if quality_check.component_id.id == product_bolt.id:
-                quality_check.write({'lot_id': lot_bolt.id, 'qty_done': 1})
-                workorder.current_quality_check_id._next()
-            if quality_check.component_id.id == product_table_sheet.id:
-                quality_check.write({'lot_id': lot_sheet.id, 'qty_done': 1})
-                workorder.current_quality_check_id._next()
-            if quality_check.component_id.id == product_table_leg.id:
-                quality_check.write({'lot_id': lot_leg.id, 'qty_done': 1})
-                workorder.current_quality_check_id._next()
+        for stock_move in workorder.move_raw_ids:
+            if stock_move.product_id.id == product_bolt.id:
+                stock_move.move_line_ids.write({'lot_id': lot_bolt.id, 'quantity': 1, 'picked': True})
+            if stock_move.product_id.id == product_table_sheet.id:
+                stock_move.move_line_ids.write({'lot_id': lot_sheet.id, 'quantity': 1, 'picked': True})
+            if stock_move.product_id.id == product_table_leg.id:
+                stock_move.move_line_ids.write({'lot_id': lot_leg.id, 'quantity': 1, 'picked': True})
         self.assertEqual(workorder.state, 'progress')
 
         workorder.record_production()
         self.assertEqual(workorder.state, 'done')
         move_table_sheet = production_table.move_raw_ids.filtered(lambda x: x.product_id == product_table_sheet)
-        self.assertEqual(move_table_sheet.quantity_done, 1)
+        self.assertEqual(move_table_sheet.quantity, 1)
 
         # ---------------------------------------------------------------
         # Check consume quants and produce quants after posting inventory
         # ---------------------------------------------------------------
+        production_table.move_raw_ids.picked = True
         production_table.button_mark_done()
 
         self.assertEqual(product_screw.qty_available, 10)
@@ -602,9 +601,9 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         production_table = production_table_form.save()
         production_table.action_confirm()
         # Initial inventory of product sheet, lags and bolt
-        lot_sheet = self.env['stock.lot'].create({'product_id': product_table_sheet.id, 'company_id': self.env.company.id})
-        lot_leg = self.env['stock.lot'].create({'product_id': product_table_leg.id, 'company_id': self.env.company.id})
-        lot_bolt = self.env['stock.lot'].create({'product_id': product_bolt.id, 'company_id': self.env.company.id})
+        lot_sheet = self.env['stock.lot'].create({'product_id': product_table_sheet.id})
+        lot_leg = self.env['stock.lot'].create({'product_id': product_table_leg.id})
+        lot_bolt = self.env['stock.lot'].create({'product_id': product_bolt.id})
 
         # Initialize inventory
         # --------------------
@@ -644,39 +643,38 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         # --------------------------------------------------------------
         # Process cutting operation...
         # ---------------------------------------------------------
-        finished_lot = self.env['stock.lot'].create({'product_id': production_table.product_id.id, 'company_id': self.env.company.id})
+        production_table.action_assign()
+
+        finished_lot = self.env['stock.lot'].create({'product_id': production_table.product_id.id})
         workorders[0].write({'finished_lot_id': finished_lot.id, 'qty_producing': 1.0})
         workorders[0].button_start()
-        workorders[0].write({'lot_id': lot_sheet.id, 'qty_done': 1})
-        workorders[0].current_quality_check_id._next()
+        move_table_sheet = production_table.move_raw_ids.filtered(lambda p: p.product_id == product_table_sheet)
+        move_table_sheet.move_line_ids.write({'lot_id': lot_sheet.id, 'quantity': 1, 'picked': True})
         self.assertEqual(workorders[0].state, 'progress')
 
         workorders[0].record_production()
 
-        move_table_sheet = production_table.move_raw_ids.filtered(lambda p: p.product_id == product_table_sheet)
-        self.assertEqual(move_table_sheet.quantity_done, 1)
+        self.assertEqual(move_table_sheet.quantity, 1)
 
         # --------------------------------------------------------------
         # Process drilling operation ...
         # ---------------------------------------------------------
         workorders[1].button_start()
-        workorders[1].write({'lot_id': lot_leg.id, 'qty_done': 4})
-        workorders[1].current_quality_check_id._next()
-        workorders[1].record_production()
         move_leg = production_table.move_raw_ids.filtered(lambda p: p.product_id == product_table_leg)
+        move_leg.move_line_ids.write({'lot_id': lot_leg.id, 'quantity': 4, 'picked': True})
+        workorders[1].record_production()
         self.assertEqual(workorders[1].state, 'done')
-        self.assertEqual(move_leg.quantity_done, 4)
+        self.assertEqual(move_leg.quantity, 4)
 
         # --------------------------------------------------------------
         # Process fitting operation ...
         # ---------------------------------------------------------
         workorders[2].button_start()
         workorders[2].qty_producing = 1.0
-        workorders[2].write({'lot_id': lot_bolt.id, 'qty_done': 4})
-        workorders[2].current_quality_check_id._next()
         move_table_bolt = production_table.move_raw_ids.filtered(lambda p: p.product_id.id == product_bolt.id)
+        move_table_bolt.move_line_ids.write({'lot_id': lot_bolt.id, 'quantity': 4, 'picked': True})
         workorders[2].record_production()
-        self.assertEqual(move_table_bolt.quantity_done, 4)
+        self.assertEqual(move_table_bolt.quantity, 4)
 
         # Change the quantity of the production order to 1
         wiz = self.env['change.production.qty'].create({
@@ -687,10 +685,11 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         # ---------------------------------------------------------------
         # Check consume quants and produce quants after posting inventory
         # ---------------------------------------------------------------
+        production_table.move_raw_ids.picked = True
         production_table._post_inventory()
-        self.assertEqual(sum(move_table_sheet.mapped('quantity_done')), 1, "Wrong quantity of consumed product %s" % move_table_sheet.product_id.name)
-        self.assertEqual(sum(move_leg.mapped('quantity_done')), 4, "Wrong quantity of consumed product %s" % move_leg.product_id.name)
-        self.assertEqual(sum(move_table_bolt.mapped('quantity_done')), 4, "Wrong quantity of consumed product %s" % move_table_bolt.product_id.name)
+        self.assertEqual(sum(move_table_sheet.mapped('quantity')), 1, "Wrong quantity of consumed product %s" % move_table_sheet.product_id.name)
+        self.assertEqual(sum(move_leg.mapped('quantity')), 4, "Wrong quantity of consumed product %s" % move_leg.product_id.name)
+        self.assertEqual(sum(move_table_bolt.mapped('quantity')), 4, "Wrong quantity of consumed product %s" % move_table_bolt.product_id.name)
 
     def test_explode_from_order(self):
         # bom3 produces 2 Dozen of Doors (p6), aka 24
@@ -719,7 +718,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         man_order_form.product_uom_id = self.product_6.uom_id
         man_order = man_order_form.save()
         # reset quantities
-        self.product_1.type = "product"
+        self.product_1.is_storable = True
         self.env['stock.quant'].with_context(inventory_mode=True).create({
             'product_id': self.product_1.id,
             'inventory_quantity': 0.0,
@@ -749,8 +748,8 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         self.assertFalse(product_5_consume_moves, "Move should not create for phantom bom")
 
         # create required lots
-        lot_product_2 = self.env['stock.lot'].create({'product_id': self.product_2.id, 'company_id': self.env.company.id})
-        lot_product_4 = self.env['stock.lot'].create({'product_id': self.product_4.id, 'company_id': self.env.company.id})
+        lot_product_2 = self.env['stock.lot'].create({'product_id': self.product_2.id})
+        lot_product_4 = self.env['stock.lot'].create({'product_id': self.product_4.id})
 
         # refuel stock
         self.env['stock.quant'].create({
@@ -793,7 +792,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         for workorder in workorders:
             self.assertEqual(workorder.workcenter_id, self.workcenter_1, "Workcenter does not match.")
         self.assertEqual(kit_wo.state, 'ready', "Workorder should be in ready state.")
-        self.assertEqual(door_wo_1.state, 'ready', "Workorder should be in ready state.")
+        self.assertEqual(door_wo_1.state, 'pending', "Workorder should be in pending state.")
         self.assertEqual(door_wo_2.state, 'pending', "Workorder should be in pending state.")
         self.assertEqual(kit_wo.duration_expected, 960, "Workorder duration should be 960 instead of %s." % str(kit_wo.duration_expected))
         self.assertEqual(door_wo_1.duration_expected, 480, "Workorder duration should be 480 instead of %s." % str(door_wo_1.duration_expected))
@@ -801,7 +800,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
 
         # subbom: kit for stone tools
         kit_wo.button_start()
-        finished_lot = self.env['stock.lot'].create({'product_id': man_order.product_id.id, 'company_id': self.env.company.id})
+        finished_lot = self.env['stock.lot'].create({'product_id': man_order.product_id.id})
         kit_wo.write({
             'finished_lot_id': finished_lot.id,
             'qty_producing': 48
@@ -812,7 +811,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         self.assertEqual(kit_wo.state, 'done', "Workorder should be in done state.")
 
         # first operation of main bom
-        finished_lot = self.env['stock.lot'].create({'product_id': man_order.product_id.id, 'company_id': self.env.company.id})
+        finished_lot = self.env['stock.lot'].create({'product_id': man_order.product_id.id})
         door_wo_1.button_start()
         door_wo_1.write({
             'finished_lot_id': finished_lot.id,
@@ -832,7 +831,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         unit = self.ref("uom.product_uom_unit")
         custom_laptop = self.env['product.product'].create({
             'name': 'Drawer',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'lot',
         })
 
@@ -840,13 +839,13 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         # --------------------------------------
         product_charger = self.env['product.product'].create({
             'name': 'Charger',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'lot',
             'uom_id': unit,
             'uom_po_id': unit})
         product_keybord = self.env['product.product'].create({
             'name': 'Usb Keybord',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'lot',
             'uom_id': unit,
             'uom_po_id': unit})
@@ -890,8 +889,8 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         # Set inventory for rawmaterial charger and keybord
         # --------------------------------------------------
 
-        lot_charger = self.env['stock.lot'].create({'product_id': product_charger.id, 'company_id': self.env.company.id})
-        lot_keybord = self.env['stock.lot'].create({'product_id': product_keybord.id, 'company_id': self.env.company.id})
+        lot_charger = self.env['stock.lot'].create({'product_id': product_charger.id})
+        lot_keybord = self.env['stock.lot'].create({'product_id': product_keybord.id})
 
         # Initialize Inventory
         # --------------------
@@ -915,34 +914,35 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         # Check current status of raw materials.
         for move in mo_custom_laptop.move_raw_ids:
             self.assertEqual(move.product_uom_qty, 20, "Wrong consume quantity of raw material %s: %s instead of %s" % (move.product_id.name, move.product_uom_qty, 20))
-            self.assertEqual(move.quantity_done, 0, "Wrong produced quantity on raw material %s: %s instead of %s" % (move.product_id.name, move.quantity_done, 0))
+            self.assertEqual(move.quantity, 20, "Wrong produced quantity on raw material %s: %s instead of 20" % (move.product_id.name, move.quantity))
+            self.assertFalse(move.picked)
 
         # -----------------
         # Start production
         # -----------------
 
         # Produce 6 Unit of custom laptop will consume ( 12 Unit of keybord and 12 Unit of charger)
-        laptop_lot_001 = self.env['stock.lot'].create({'product_id': custom_laptop.id, 'company_id': self.env.company.id})
+        laptop_lot_001 = self.env['stock.lot'].create({'product_id': custom_laptop.id})
         mo_form = Form(mo_custom_laptop)
         mo_form.qty_producing = 6
         mo_form.lot_producing_id = laptop_lot_001
         mo_custom_laptop = mo_form.save()
         details_operation_form = Form(mo_custom_laptop.move_raw_ids[0], view=self.env.ref('stock.view_stock_move_operations'))
         with details_operation_form.move_line_ids.edit(0) as ml:
-            ml.qty_done = 12
+            ml.quantity = 12
         details_operation_form.save()
         details_operation_form = Form(mo_custom_laptop.move_raw_ids[1], view=self.env.ref('stock.view_stock_move_operations'))
         with details_operation_form.move_line_ids.edit(0) as ml:
-            ml.qty_done = 12
+            ml.quantity = 12
         details_operation_form.save()
 
+        mo_custom_laptop.move_raw_ids.picked = True
         action = mo_custom_laptop.button_mark_done()
-        backorder = Form(self.env[action['res_model']].with_context(**action['context']))
-        backorder.save().action_backorder()
+        Form.from_action(self.env, action).save().action_backorder()
 
         # Check consumed move after produce 6 quantity of customized laptop.
         for move in mo_custom_laptop.move_raw_ids:
-            self.assertEqual(move.quantity_done, 12, "Wrong produced quantity on raw material %s" % (move.product_id.name))
+            self.assertEqual(move.quantity, 12, "Wrong produced quantity on raw material %s" % (move.product_id.name))
         self.assertEqual(len(mo_custom_laptop.move_raw_ids), 2)
 
         # Check done move and confirmed move quantity.
@@ -955,7 +955,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         # ----------------------------
 
         # Produce 4 Unit of custom laptop will consume ( 8 Unit of keybord and 8 Unit of charger).
-        laptop_lot_002 = self.env['stock.lot'].create({'product_id': custom_laptop.id, 'company_id': self.env.company.id})
+        laptop_lot_002 = self.env['stock.lot'].create({'product_id': custom_laptop.id})
         mo_custom_laptop = mo_custom_laptop.procurement_group_id.mrp_production_ids[1]
         mo_form = Form(mo_custom_laptop)
         mo_form.qty_producing = 4
@@ -963,17 +963,17 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         mo_custom_laptop = mo_form.save()
         details_operation_form = Form(mo_custom_laptop.move_raw_ids[0], view=self.env.ref('stock.view_stock_move_operations'))
         with details_operation_form.move_line_ids.edit(0) as ml:
-            ml.qty_done = 8
+            ml.quantity = 8
         details_operation_form.save()
         details_operation_form = Form(mo_custom_laptop.move_raw_ids[1], view=self.env.ref('stock.view_stock_move_operations'))
         with details_operation_form.move_line_ids.edit(0) as ml:
-            ml.qty_done = 8
+            ml.quantity = 8
         details_operation_form.save()
 
         charger_move = mo_custom_laptop.move_raw_ids.filtered(lambda x: x.product_id.id == product_charger.id and x.state != 'done')
         keybord_move = mo_custom_laptop.move_raw_ids.filtered(lambda x: x.product_id.id == product_keybord.id and x.state !='done')
-        self.assertEqual(charger_move.quantity_done, 8, "Wrong consumed quantity of %s" % charger_move.product_id.name)
-        self.assertEqual(keybord_move.quantity_done, 8, "Wrong consumed quantity of %s" % keybord_move.product_id.name)
+        self.assertEqual(charger_move.quantity, 8, "Wrong consumed quantity of %s" % charger_move.product_id.name)
+        self.assertEqual(keybord_move.quantity, 8, "Wrong consumed quantity of %s" % keybord_move.product_id.name)
 
     def test_03_test_serial_number_defaults(self):
         """ Test that the correct serial number is suggested on consecutive work orders. """
@@ -1027,13 +1027,14 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
 
         workorders[0].open_tablet_view()
         workorder = workorders[0]
-        serial_a = self.env['stock.lot'].create({'product_id': laptop.id, 'company_id': self.env.company.id})
+        serial_a = self.env['stock.lot'].create({'product_id': laptop.id})
         workorder.finished_lot_id = serial_a
         workorder = self.env['mrp.workorder'].browse(workorder.record_production()['res_id'])
-        serial_b = self.env['stock.lot'].create({'product_id': laptop.id, 'company_id': self.env.company.id})
+        self.assertTrue(workorder)
+        serial_b = self.env['stock.lot'].create({'product_id': laptop.id})
         workorder.finished_lot_id = serial_b
         workorder = self.env['mrp.workorder'].browse(workorder.record_production()['res_id'])
-        serial_c = self.env['stock.lot'].create({'product_id': laptop.id, 'company_id': self.env.company.id})
+        serial_c = self.env['stock.lot'].create({'product_id': laptop.id})
         workorder.finished_lot_id = serial_c
         workorder.record_production()
         self.assertEqual(workorders[0].state, 'done')
@@ -1057,17 +1058,17 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         """
         drawer = self.env['product.product'].create({
             'name': 'Drawer',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'lot',
         })
         drawer_drawer = self.env['product.product'].create({
             'name': 'Drawer Black',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'lot',
         })
         drawer_case = self.env['product.product'].create({
             'name': 'Drawer Case Black',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'lot',
         })
         bom = self.env['mrp.bom'].create({
@@ -1107,13 +1108,11 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         drawer_drawer_lot = self.env['stock.lot'].create({
             'product_id': drawer_drawer.id,
             'name': 'dd0001',
-            'company_id': self.env.company.id,
         })
 
         drawer_case_lot = self.env['stock.lot'].create({
             'product_id': drawer_case.id,
             'name': 'dc0001',
-            'company_id': self.env.company.id,
         })
         self.env['stock.quant'].create({
             'product_id': drawer_drawer.id,
@@ -1134,18 +1133,15 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         lot_1 = self.env['stock.lot'].create({
             'product_id': product.id,
             'name': 'LOT000001',
-            'company_id': self.env.company.id,
         })
 
         lot_2 = self.env['stock.lot'].create({
             'product_id': product.id,
             'name': 'LOT000002',
-            'company_id': self.env.company.id,
         })
         self.env['stock.lot'].create({
             'product_id': product.id,
             'name': 'LOT000003',
-            'company_id': self.env.company.id,
         })
 
         mo_form = Form(self.env['mrp.production'])
@@ -1182,7 +1178,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         self.assertEqual(productions.lot_producing_id, lot_1 | lot_2)
         for production in productions:
             production._post_inventory()
-        self.assertEqual(sum(productions.move_finished_ids.move_line_ids.mapped('qty_done')), 2)
+        self.assertEqual(sum(productions.move_finished_ids.move_line_ids.mapped('quantity')), 2)
         self.assertEqual(productions.move_finished_ids.move_line_ids.mapped('lot_id'), lot_1 | lot_2)
 
     def test_04_test_planning_date(self):
@@ -1205,8 +1201,8 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         workorder = production_table.workorder_ids[0]
 
         # Check that the workorder is planned now and that it lasts one hour
-        self.assertAlmostEqual(workorder.date_planned_start, datetime.now(), delta=timedelta(seconds=10), msg="Workorder should be planned now.")
-        self.assertAlmostEqual(workorder.date_planned_finished, datetime.now() + timedelta(hours=1), delta=timedelta(seconds=10), msg="Workorder should be done in an hour.")
+        self.assertAlmostEqual(workorder.date_start, datetime.now(), delta=timedelta(seconds=10), msg="Workorder should be planned now.")
+        self.assertAlmostEqual(workorder.date_finished, datetime.now() + timedelta(hours=1), delta=timedelta(seconds=10), msg="Workorder should be done in an hour.")
 
     def test_04b_test_planning_date(self):
         """ Test that workorder are planned at the correct time when setting a start date """
@@ -1222,7 +1218,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         production_table_form.bom_id = self.mrp_bom_desk
         production_table_form.product_qty = 1.0
         production_table_form.product_uom_id = dining_table.uom_id
-        production_table_form.date_planned_start = date_start
+        production_table_form.date_start = date_start
         production_table = production_table_form.save()
         production_table.action_confirm()
 
@@ -1232,23 +1228,23 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         workorder = production_table.workorder_ids[0]
 
         # Check that the workorder is planned now and that it lasts one hour
-        self.assertAlmostEqual(workorder.date_planned_start, date_start, delta=timedelta(seconds=1), msg="Workorder should be planned tomorrow.")
-        self.assertAlmostEqual(workorder.date_planned_finished, date_start + timedelta(hours=1), delta=timedelta(seconds=1), msg="Workorder should be done one hour later.")
+        self.assertAlmostEqual(workorder.date_start, date_start, delta=timedelta(seconds=1), msg="Workorder should be planned tomorrow.")
+        self.assertAlmostEqual(workorder.date_finished, date_start + timedelta(hours=1), delta=timedelta(seconds=1), msg="Workorder should be done one hour later.")
 
     def test_unlink_workorder(self):
         drawer = self.env['product.product'].create({
             'name': 'Drawer',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'lot',
         })
         drawer_drawer = self.env['product.product'].create({
             'name': 'Drawer Black',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'lot',
         })
         drawer_case = self.env['product.product'].create({
             'name': 'Drawer Case Black',
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'lot',
         })
         bom = self.env['mrp.bom'].create({
@@ -1325,7 +1321,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         production_table_form.bom_id = self.mrp_bom_desk
         production_table_form.product_qty = 1.0
         production_table_form.product_uom_id = dining_table.uom_id
-        production_table_form.date_planned_start = date_start
+        production_table_form.date_start = date_start
         production_table = production_table_form.save()
         production_table.action_confirm()
 
@@ -1334,8 +1330,8 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         workorder_prev = production_table.workorder_ids[0]
 
         # Check that the workorder is planned now and that it lasts one hour
-        self.assertAlmostEqual(workorder_prev.date_planned_start, date_start, delta=timedelta(seconds=10), msg="Workorder should be planned in +30min")
-        self.assertAlmostEqual(workorder_prev.date_planned_finished, date_start + timedelta(hours=1), delta=timedelta(seconds=10), msg="Workorder should be done in +90min")
+        self.assertAlmostEqual(workorder_prev.date_start, date_start, delta=timedelta(seconds=10), msg="Workorder should be planned in +30min")
+        self.assertAlmostEqual(workorder_prev.date_finished, date_start + timedelta(hours=1), delta=timedelta(seconds=10), msg="Workorder should be done in +90min")
 
         # As soon as possible, but because of the first one, it will planned only after +90 min
         date_start = datetime.now()
@@ -1345,7 +1341,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         production_table_form.bom_id = self.mrp_bom_desk
         production_table_form.product_qty = 1.0
         production_table_form.product_uom_id = dining_table.uom_id
-        production_table_form.date_planned_start = date_start
+        production_table_form.date_start = date_start
         production_table = production_table_form.save()
         production_table.action_confirm()
 
@@ -1354,8 +1350,8 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         workorder = production_table.workorder_ids[0]
 
         # Check that the workorder is planned now and that it lasts one hour
-        self.assertAlmostEqual(workorder.date_planned_start, workorder_prev.date_planned_finished, delta=timedelta(seconds=10), msg="Workorder should be planned after the first one")
-        self.assertAlmostEqual(workorder.date_planned_finished, workorder_prev.date_planned_finished + timedelta(hours=1), delta=timedelta(seconds=10), msg="Workorder should be done one hour later.")
+        self.assertAlmostEqual(workorder.date_start, workorder_prev.date_finished, delta=timedelta(seconds=10), msg="Workorder should be planned after the first one")
+        self.assertAlmostEqual(workorder.date_finished, workorder_prev.date_finished + timedelta(hours=1), delta=timedelta(seconds=10), msg="Workorder should be done one hour later.")
 
     @freeze_time('2021-12-01')
     def test_planning_overlaps_wo_02(self):
@@ -1389,7 +1385,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
             production_table_form.bom_id = self.mrp_bom_desk
             production_table_form.product_qty = 1.0
             production_table_form.product_uom_id = dining_table.uom_id
-            production_table_form.date_planned_start = date
+            production_table_form.date_start = date
             all_production += production_table_form.save()
 
         all_production.action_confirm()
@@ -1399,10 +1395,10 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         workorder_b = all_production[4].workorder_ids[0]
 
         # Check that the workorders are planned correctly and that it lasts 24 minutes
-        self.assertAlmostEqual(workorder_a.date_planned_start, (date_start + timedelta(days=1, minutes=24)), delta=timedelta(seconds=10), msg="The workorder should be planned for the first available interval")
-        self.assertAlmostEqual(workorder_a.date_planned_finished, (date_start + timedelta(days=1, minutes=48)), delta=timedelta(seconds=10), msg="Workorder should be done in 24 minutes")
-        self.assertAlmostEqual(workorder_b.date_planned_start, (date_start + timedelta(days=1, minutes=48)), delta=timedelta(seconds=10), msg="The workorder should be planned for the first available interval")
-        self.assertAlmostEqual(workorder_b.date_planned_finished, (date_start + timedelta(days=2, minutes=12)), delta=timedelta(seconds=10), msg="Workorder should be done in 24 minutes")
+        self.assertAlmostEqual(workorder_a.date_start, (date_start + timedelta(days=1, minutes=24)), delta=timedelta(seconds=10), msg="The workorder should be planned for the first available interval")
+        self.assertAlmostEqual(workorder_a.date_finished, (date_start + timedelta(days=1, minutes=48)), delta=timedelta(seconds=10), msg="Workorder should be done in 24 minutes")
+        self.assertAlmostEqual(workorder_b.date_start, (date_start + timedelta(days=1, minutes=48)), delta=timedelta(seconds=10), msg="The workorder should be planned for the first available interval")
+        self.assertAlmostEqual(workorder_b.date_finished, (date_start + timedelta(days=2, minutes=12)), delta=timedelta(seconds=10), msg="Workorder should be done in 24 minutes")
 
     def test_change_production_1(self):
         """Change the quantity to produce on the MO while workorders are already planned."""
@@ -1451,7 +1447,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
             - calendar wc2 :[mo2 ][mo5 ]
             - calendar wc3 :[mo3  ][mo6  ]"""
         self.full_availability()
-        planned_date = datetime.now() + timedelta(minutes=30)
+        date = datetime.now() + timedelta(minutes=30)
         self.workcenter_1.alternative_workcenter_ids = self.wc_alt_1 | self.wc_alt_2
         workcenters = [self.wc_alt_2, self.wc_alt_1, self.workcenter_1]
         for i in range(3):
@@ -1460,14 +1456,14 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
             mo_form.product_id = self.product_4
             mo_form.bom_id = self.planning_bom
             mo_form.product_qty = 1
-            mo_form.date_planned_start = planned_date
+            mo_form.date_start = date
             mo = mo_form.save()
             mo.action_confirm()
             mo.button_plan()
             # Check that workcenters change
             self.assertEqual(mo.workorder_ids.workcenter_id, workcenters[i], "wrong workcenter %d" % i)
-            self.assertAlmostEqual(mo.date_planned_start, planned_date, delta=timedelta(seconds=10))
-            self.assertAlmostEqual(mo.date_planned_start, mo.workorder_ids.date_planned_start, delta=timedelta(seconds=10))
+            self.assertAlmostEqual(mo.date_start, date, delta=timedelta(seconds=10))
+            self.assertAlmostEqual(mo.date_start, mo.workorder_ids.date_start, delta=timedelta(seconds=10))
 
         for i in range(3):
             # Planning 3 more should choose workcenters in opposite order as
@@ -1478,14 +1474,14 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
             mo_form.product_id = self.product_4
             mo_form.bom_id = self.planning_bom
             mo_form.product_qty = 1
-            mo_form.date_planned_start = planned_date
+            mo_form.date_start = date
             mo = mo_form.save()
             mo.action_confirm()
             mo.button_plan()
             # Check that workcenters change
             self.assertEqual(mo.workorder_ids.workcenter_id, workcenters[i], "wrong workcenter %d" % i)
-            self.assertNotEqual(mo.date_planned_start, planned_date)
-            self.assertAlmostEqual(mo.date_planned_start, mo.workorder_ids.date_planned_start, delta=timedelta(seconds=10))
+            self.assertNotEqual(mo.date_start, date)
+            self.assertAlmostEqual(mo.date_start, mo.workorder_ids.date_start, delta=timedelta(seconds=10))
 
     def test_planning_3(self):
         """ Plan some manufacturing orders with 1 workorder on 1 workcenter
@@ -1498,37 +1494,37 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         self.workcenter_1.alternative_workcenter_ids = self.wc_alt_1 | self.wc_alt_2
         self.env['mrp.workcenter'].search([]).resource_calendar_id.write({'tz': 'UTC'})  # compute all date in UTC
 
-        planned_date = datetime.now() + timedelta(days=2)
+        date = datetime.now() + timedelta(days=2)
         mo_form = Form(self.env['mrp.production'])
         mo_form.product_id = self.product_4
         mo_form.bom_id = self.planning_bom
         mo_form.product_qty = 1
-        mo_form.date_planned_start = planned_date
+        mo_form.date_start = date
         mo = mo_form.save()
-        start = mo.date_planned_start
+        start = mo.date_start
         mo.action_confirm()
         mo.button_plan()
         self.assertEqual(mo.workorder_ids[0].workcenter_id, self.wc_alt_2, "wrong workcenter")
-        wo1_start = mo.workorder_ids[0].date_planned_start
-        wo1_stop = mo.workorder_ids[0].date_planned_finished
+        wo1_start = mo.workorder_ids[0].date_start
+        wo1_finished = mo.workorder_ids[0].date_finished
         self.assertAlmostEqual(wo1_start, start, delta=timedelta(seconds=10), msg="Wrong plannification")
-        self.assertAlmostEqual(wo1_stop, start + timedelta(minutes=85.58), delta=timedelta(seconds=10), msg="Wrong plannification")
+        self.assertAlmostEqual(wo1_finished, start + timedelta(minutes=85.58), delta=timedelta(seconds=10), msg="Wrong plannification")
 
         # second MO should be plan before as there is a free slot before
-        planned_date = planned_date - timedelta(days=1)
+        date = date - timedelta(days=1)
         mo_form = Form(self.env['mrp.production'])
         mo_form.product_id = self.product_4
         mo_form.bom_id = self.planning_bom
         mo_form.product_qty = 1
-        mo_form.date_planned_start = planned_date
+        mo_form.date_start = date
         mo = mo_form.save()
         mo.action_confirm()
         mo.button_plan()
         self.assertEqual(mo.workorder_ids[0].workcenter_id, self.wc_alt_2, "wrong workcenter")
-        wo1_start = mo.workorder_ids[0].date_planned_start
-        wo1_stop = mo.workorder_ids[0].date_planned_finished
-        self.assertAlmostEqual(wo1_start, planned_date, delta=timedelta(seconds=10), msg="Wrong plannification")
-        self.assertAlmostEqual(wo1_stop, planned_date + timedelta(minutes=85.59), delta=timedelta(seconds=10), msg="Wrong plannification")
+        wo1_start = mo.workorder_ids[0].date_start
+        wo1_finished = mo.workorder_ids[0].date_finished
+        self.assertAlmostEqual(wo1_start, date, delta=timedelta(seconds=10), msg="Wrong plannification")
+        self.assertAlmostEqual(wo1_finished, date + timedelta(minutes=85.59), delta=timedelta(seconds=10), msg="Wrong plannification")
 
     def test_planning_4(self):
         """ Plan a manufacturing orders with 1 workorder on 1 workcenter
@@ -1559,8 +1555,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         mo.button_plan()
 
         mo.action_cancel()
-        self.assertEqual(mo.workorder_ids.mapped('date_start'), [False])
-        self.assertEqual(mo.workorder_ids.mapped('date_finished'), [False])
+        self.assertEqual(len(mo.workorder_ids.mapped('leave_id')), 0)
 
     def test_planning_6(self):
         """ Marking a workorder as done before the theoretical date should update
@@ -1588,37 +1583,35 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
                 'time_cycle': 60,
             })]
         })
-        planned_date = datetime.now() + timedelta(days=2)
+        date = datetime.now() + timedelta(days=2)
         mo_form = Form(self.env['mrp.production'])
         mo_form.product_id = self.product_4
         mo_form.bom_id = self.planning_bom
         mo_form.product_qty = 1
-        mo_form.date_planned_start = planned_date
+        mo_form.date_start = date
         mo = mo_form.save()
         mo.action_confirm()
         mo.button_plan()
         wo = mo.workorder_ids
-        self.assertAlmostEqual(wo.date_planned_start, planned_date, delta=timedelta(seconds=10))
-        self.assertAlmostEqual(wo.date_planned_finished, planned_date + timedelta(minutes=60), delta=timedelta(seconds=10))
+        self.assertAlmostEqual(wo.date_start, date, delta=timedelta(seconds=10))
+        self.assertAlmostEqual(wo.date_finished, date + timedelta(minutes=60), delta=timedelta(seconds=10))
         wo.button_start()
         wo.qty_producing = 1.0
         wo.record_production()
         # Marking workorder as done should change the finished date
         self.assertAlmostEqual(wo.date_finished, datetime.now(), delta=timedelta(seconds=10))
-        self.assertAlmostEqual(wo.date_planned_finished, datetime.now(), delta=timedelta(seconds=10))
 
         mo_form = Form(self.env['mrp.production'])
         mo_form.product_id = self.product_4
         mo_form.bom_id = self.planning_bom
         mo_form.product_qty = 1
-        mo_form.date_planned_start = planned_date
+        mo_form.date_start = date
         mo = mo_form.save()
         mo.action_confirm()
         mo.button_plan()
         wo = mo.workorder_ids
         wo.button_start()
         self.assertAlmostEqual(wo.date_start, datetime.now(), delta=timedelta(seconds=10))
-        self.assertAlmostEqual(wo.date_planned_start, datetime.now(), delta=timedelta(seconds=10))
 
     def test_planning_7(self):
         """ set the workcenter capacity to 10. Produce a dozen of product tracked by
@@ -1674,52 +1667,52 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         self.planning_bom.operation_ids.time_cycle_manual = 120.0
         mo_form.bom_id = self.planning_bom
         mo_form.product_qty = 1
-        mo_form.date_planned_start = datetime(2022, 8, 8, 11, 0, 0, 0)
+        mo_form.date_start = datetime(2022, 8, 8, 11, 0, 0, 0)
         mo = mo_form.save()
         mo.action_confirm()
         mo.button_plan()
         wo = mo.workorder_ids
         wc = wo.workcenter_id
-        self.assertEqual(wo.date_planned_start, datetime(2022, 8, 8, 11, 0, 0, 0),
-                         "Date planned start should not have changed")
+        self.assertEqual(wo.date_start, datetime(2022, 8, 8, 11, 0, 0, 0),
+                         "Date start should not have changed")
         self.assertEqual(wo.duration_expected, (120.0 * 100 / wc.time_efficiency) + wc.time_start + wc.time_stop,
                          "Duration expected should be the sum of the time_cycle (taking the workcenter efficiency into account), the time_start and time_stop")
-        self.assertEqual(wo.date_planned_finished, wo.date_planned_start + timedelta(minutes=wo.duration_expected+60),
-                         "Date planned finished should take into consideration the midday break")
+        self.assertEqual(wo.date_finished, wo.date_start + timedelta(minutes=wo.duration_expected + 60),
+                         "Date finished should take into consideration the midday break")
         duration_expected = wo.duration_expected
 
         # Move the workorder in the planning so that it doesn't span across the midday break
-        wo.write({'date_planned_start': datetime(2022, 8, 8, 9, 0, 0, 0), 'date_planned_finished': datetime(2022, 8, 8, 12, 45, 0, 0)})
-        self.assertEqual(wo.date_planned_start, datetime(2022, 8, 8, 9, 0, 0, 0),
-                         "Date planned start should have changed")
+        wo.write({'date_start': datetime(2022, 8, 8, 9, 0, 0, 0), 'date_finished': datetime(2022, 8, 8, 12, 45, 0, 0)})
+        self.assertEqual(wo.date_start, datetime(2022, 8, 8, 9, 0, 0, 0),
+                         "Date start should have changed")
         self.assertEqual(wo.duration_expected, duration_expected,
                          "Duration expected should not have changed")
-        self.assertEqual(wo.date_planned_finished, wo.date_planned_start + timedelta(minutes=duration_expected),
-                         "Date planned finished should have been recomputed to be consistent with the workorder duration")
-        date_planned_finished = wo.date_planned_finished
+        self.assertEqual(wo.date_finished, wo.date_start + timedelta(minutes=duration_expected),
+                         "Date finished should have been recomputed to be consistent with the workorder duration")
+        date_finished = wo.date_finished
 
         # Extend workorder one hour to the left
-        wo.write({'date_planned_start': datetime(2022, 8, 8, 8, 0, 0, 0)})
-        self.assertEqual(wo.date_planned_start, datetime(2022, 8, 8, 8, 0, 0, 0),
-                         "Date planned start should have changed")
+        wo.write({'date_start': datetime(2022, 8, 8, 8, 0, 0, 0)})
+        self.assertEqual(wo.date_start, datetime(2022, 8, 8, 8, 0, 0, 0),
+                         "Date start should have changed")
         self.assertEqual(wo.duration_expected, duration_expected + 60,
                          "Duration expected should have been extended by one hour")
-        self.assertEqual(wo.date_planned_finished, date_planned_finished,
-                         "Date planned finished should not have changed")
-        self.assertEqual(wo.date_planned_finished, wo.date_planned_start + timedelta(minutes=wo.duration_expected),
-                         "Date planned finished should be consistent with the workorder duration")
+        self.assertEqual(wo.date_finished, date_finished,
+                         "Date finished should not have changed")
+        self.assertEqual(wo.date_finished, wo.date_start + timedelta(minutes=wo.duration_expected),
+                         "Date finished should be consistent with the workorder duration")
         duration_expected = wo.duration_expected
 
         # Extend workorder 2 hours to the right (span across the midday break)
-        wo.write({'date_planned_finished': datetime(2022, 8, 8, 13, 45, 0, 0)})
-        self.assertEqual(wo.date_planned_start, datetime(2022, 8, 8, 8, 0, 0, 0),
-                         "Date planned start should not have changed")
+        wo.write({'date_finished': datetime(2022, 8, 8, 13, 45, 0, 0)})
+        self.assertEqual(wo.date_start, datetime(2022, 8, 8, 8, 0, 0, 0),
+                         "Date start should not have changed")
         self.assertEqual(wo.duration_expected, duration_expected + 60,
                          "Duration expected should have been extended by one hour")
-        self.assertEqual(wo.date_planned_finished, datetime(2022, 8, 8, 13, 45, 0, 0),
-                         "Date planned finished should have changed")
-        self.assertEqual(wo.date_planned_finished, wo.date_planned_start + timedelta(minutes=wo.duration_expected+60),
-                         "Date planned finished should be consistent with the workorder duration")
+        self.assertEqual(wo.date_finished, datetime(2022, 8, 8, 13, 45, 0, 0),
+                         "Date finished should have changed")
+        self.assertEqual(wo.date_finished, wo.date_start + timedelta(minutes=wo.duration_expected + 60),
+                         "Date finished should be consistent with the workorder duration")
 
     @freeze_time('2022-10-10 07:45')
     def test_planning_9(self):
@@ -1730,56 +1723,56 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         mo_form.product_id = self.product_4
         mo_form.bom_id = self.planning_bom
         mo_form.product_qty = 1
-        mo_form.date_planned_start = datetime(2022, 10, 10, 8, 0, 0, 0)
+        mo_form.date_start = datetime(2022, 10, 10, 8, 0, 0, 0)
         mo = mo_form.save()
         mo.action_confirm()
         mo.button_plan()
         wo = mo.workorder_ids
         wc = wo.workcenter_id
-        self.assertEqual(wo.date_planned_start, datetime(2022, 10, 10, 8, 0, 0, 0),
-                         "Date planned start should not have changed")
+        self.assertEqual(wo.date_start, datetime(2022, 10, 10, 8, 0, 0, 0),
+                         "Date start should not have changed")
         self.assertEqual(wo.duration_expected, (60.0 * 100 / wc.time_efficiency) + wc.time_start + wc.time_stop,
                          "Duration expected should be the sum of the time_cycle (taking the workcenter efficiency into account), the time_start and time_stop")
-        self.assertEqual(wo.date_planned_finished, wo.date_planned_start + timedelta(minutes=wo.duration_expected),
-                         "Date planned finished should take into consideration the midday break")
+        self.assertEqual(wo.date_finished, wo.date_start + timedelta(minutes=wo.duration_expected),
+                         "Date finished should take into consideration the midday break")
         duration_expected = wo.duration_expected
 
         # Edit the workorder's scheduled start date to the next day
         with Form(mo) as mo_form:
             with mo_form.workorder_ids.edit(0) as wo_line:
-                wo_line.date_planned_start = datetime(2022, 10, 11, 8, 0, 0, 0)
-        self.assertEqual(wo.date_planned_start, datetime(2022, 10, 11, 8, 0, 0, 0),
-                         "Date planned start should have changed")
+                wo_line.date_start = datetime(2022, 10, 11, 8, 0, 0, 0)
+        self.assertEqual(wo.date_start, datetime(2022, 10, 11, 8, 0, 0, 0),
+                         "Date start should have changed")
         self.assertEqual(wo.duration_expected, duration_expected,
                          "Duration expected should not have changed")
-        self.assertEqual(wo.date_planned_finished, wo.date_planned_start + timedelta(minutes=duration_expected),
-                         "Date planned finished should have been recomputed to be consistent with the workorder duration")
+        self.assertEqual(wo.date_finished, wo.date_start + timedelta(minutes=duration_expected),
+                         "Date finished should have been recomputed to be consistent with the workorder duration")
 
         # Start the workorder
         wo.button_start()
-        self.assertEqual(wo.date_planned_start, datetime(2022, 10, 10, 7, 45, 0, 0),
-                         "Date planned start should have changed")
+        self.assertEqual(wo.date_start, datetime(2022, 10, 10, 7, 45, 0, 0),
+                         "Date start should have changed")
         self.assertEqual(wo.duration_expected, duration_expected,
                          "Duration expected should have changed")
-        self.assertEqual(wo.date_planned_finished, wo.date_planned_start + timedelta(minutes=duration_expected),
-                         "Date planned finished should have been recomputed to be consistent with the workorder duration")
+        self.assertEqual(wo.date_finished, wo.date_start + timedelta(minutes=duration_expected),
+                         "Date finished should have been recomputed to be consistent with the workorder duration")
 
     def test_plan_unplan_date(self):
         """ Testing planning a workorder then cancel it and then plan it again.
         The planned date must be the same the first time and the second time the
         workorder is planned."""
         self.full_availability()
-        planned_date = datetime.now() + timedelta(days=2)
+        date = datetime.now() + timedelta(days=2)
         mo_form = Form(self.env['mrp.production'])
         mo_form.product_id = self.product_4
         mo_form.bom_id = self.planning_bom
         mo_form.product_qty = 1
-        mo_form.date_planned_start = planned_date
+        mo_form.date_start = date
         mo = mo_form.save()
         mo.action_confirm()
         # Plans the MO and checks the date.
         mo.button_plan()
-        self.assertAlmostEqual(mo.date_planned_start, planned_date, delta=timedelta(seconds=10))
+        self.assertAlmostEqual(mo.date_start, date, delta=timedelta(seconds=10))
         self.assertEqual(bool(mo.workorder_ids.exists()), True)
         leave = mo.workorder_ids.leave_id
         self.assertEqual(bool(leave.exists()), True)
@@ -1789,8 +1782,8 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         self.assertEqual(bool(leave.exists()), False)
         # Plans (again) the MO and checks the date is still the same.
         mo.button_plan()
-        self.assertAlmostEqual(mo.date_planned_start, planned_date, delta=timedelta(seconds=10))
-        self.assertAlmostEqual(mo.date_planned_start, mo.workorder_ids.date_planned_start, delta=timedelta(seconds=10))
+        self.assertAlmostEqual(mo.date_start, date, delta=timedelta(seconds=10))
+        self.assertAlmostEqual(mo.date_start, mo.workorder_ids.date_start, delta=timedelta(seconds=10))
 
     def test_kit_planning(self):
         """ Bom made of component 1 and component 2 which is a kit made of
@@ -1805,7 +1798,7 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
             - wo line 2 (comp1, qty=4)
             - wo line 3 (comp2, qty=1) """
         # avoid having reservation issues by making all components consu
-        self.product_2.type = 'consu'
+        self.product_2.is_storable = False
         # Kit bom
         self.env['mrp.bom'].create({
             'product_id': self.product_4.id,
@@ -1942,9 +1935,9 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         self.assertFalse(wo3.id in wo3._get_conflicted_workorder_ids(), "Shouldn't conflict")
 
         # Conflicted with wo1
-        wo2.write({'date_planned_start': wo1.date_planned_start, 'date_planned_finished': wo1.date_planned_finished})
+        wo2.write({'date_start': wo1.date_start, 'date_finished': wo1.date_finished})
         # Bad order of workorders (wo3-wo1-wo2) + Late
-        wo3.write({'date_planned_start': wo1.date_planned_start - timedelta(weeks=1), 'date_planned_finished': wo1.date_planned_finished - timedelta(weeks=1)})
+        wo3.write({'date_start': wo1.date_start - timedelta(weeks=1), 'date_finished': wo1.date_finished - timedelta(weeks=1)})
 
         self.assertTrue(wo2.id in wo2._get_conflicted_workorder_ids(), "Should conflict with wo1")
         self.assertTrue(wo1.id in wo1._get_conflicted_workorder_ids(), "Should conflict with wo2")
@@ -1957,16 +1950,63 @@ class TestWorkOrderProcess(TestWorkOrderProcessCommon):
         self.assertEqual(wo1.state, 'progress')
         self.assertEqual(wo2.id in wo2._get_conflicted_workorder_ids(), False, "Shouldn't have a conflict because wo1 is in progress")
 
-        wo1_date_planned_start = wo1.date_planned_start
-        wo2_date_planned_start = wo2.date_planned_start
-        wo3_date_planned_start = wo3.date_planned_start
+        wo1_date_start = wo1.date_start
+        wo2_date_start = wo2.date_start
+        wo3_date_start = wo3.date_start
 
         wo2.action_replan()  # Replan all MO of WO
 
-        self.assertEqual(wo1.date_planned_start, wo1_date_planned_start, "Planned date of Workorder 1 shouldn't change (because it is in progress)")
-        self.assertNotEqual(wo2.date_planned_start, wo2_date_planned_start, "Planned date of Workorder 2 should be updated")
-        self.assertNotEqual(wo3.date_planned_start, wo3_date_planned_start, "Planned date of Workorder 3 should be updated")
-        self.assertTrue(wo3.date_planned_start > wo2.date_planned_start, "Workorder 2 should be before the 3")
+        self.assertEqual(wo1.date_start, wo1_date_start, "Date of Workorder 1 shouldn't change (because it is in progress)")
+        self.assertNotEqual(wo2.date_start, wo2_date_start, "Date of Workorder 2 should be updated")
+        self.assertNotEqual(wo3.date_start, wo3_date_start, "Date of Workorder 3 should be updated")
+        self.assertTrue(wo3.date_start > wo2.date_start, "Workorder 2 should be before the 3")
+
+    def test_additional_workorder_sequence(self):
+        """ Test that workorders added in shopfloor are created with the correct sequence.
+        Create two MO, one with existing operations and one without:
+        """
+        mo1_form = Form(self.env['mrp.production'])
+        mo1_form.bom_id = self.bom_2
+        mo1 = mo1_form.save()
+        self.assertEqual(len(mo1.workorder_ids), 1)
+
+        # Add a first workorder to mo1
+        action = mo1.action_add_workorder()
+        wizard = Form.from_action(self.env, action)
+        self.assertEqual(wizard.blocked_by_workorder_id, mo1.workorder_ids[0])
+        wizard.name = 'Send gift-wrapped machine to the Moon'
+        wizard.workcenter_id = self.workcenter_1
+        wizard.save().add_workorder()
+        self.assertEqual(len(mo1.workorder_ids), 2)
+        self.assertListEqual(mo1.workorder_ids.mapped('sequence'), [0, 1])
+        self.assertEqual(mo1.workorder_ids[-1].name, 'Send gift-wrapped machine to the Moon')
+
+        action = mo1.action_add_workorder()
+        wizard = Form.from_action(self.env, action)
+        self.assertEqual(wizard.blocked_by_workorder_id, mo1.workorder_ids[-1])
+        wizard.blocked_by_workorder_id = mo1.workorder_ids[0]
+        wizard.name = 'Strap machine to rocket'
+        wizard.workcenter_id = self.workcenter_2
+        wizard.save().add_workorder()
+        self.assertEqual(len(mo1.workorder_ids), 3)
+        self.assertListEqual(mo1.workorder_ids.mapped('sequence'), [0, 1, 2])
+        self.assertEqual(mo1.workorder_ids[-1].blocked_by_workorder_ids, mo1.workorder_ids[:2], 'The last WO should be blocked by the first 2 WO')
+
+        # Create the second MO
+        mo2_form = Form(self.env['mrp.production'])
+        mo2_form.bom_id = self.bom_1
+        mo2 = mo2_form.save()
+        self.assertEqual(len(mo2.workorder_ids), 0)
+
+        # Add a workorder to mo2
+        action = mo2.action_add_workorder()
+        wizard = Form.from_action(self.env, action)
+        self.assertEqual(wizard.blocked_by_workorder_id.id, False)
+        wizard.name = 'Lone workorder'
+        wizard.workcenter_id = self.workcenter_3
+        wizard.save().add_workorder()
+        self.assertEqual(len(mo2.workorder_ids), 1, 'There should only be 1 WO')
+        self.assertEqual(mo2.workorder_ids.sequence, 100)
 
 
 class TestRoutingAndKits(TransactionCase):
@@ -1991,6 +2031,10 @@ class TestRoutingAndKits(TransactionCase):
             - operation 1
         """
         super(TestRoutingAndKits, cls).setUpClass()
+
+        grp_workorder = cls.env.ref('mrp.group_mrp_routings')
+        cls.env.user.write({'groups_id': [(4, grp_workorder.id)]})
+
         cls.uom_unit = cls.env['uom.uom'].search([
             ('category_id', '=', cls.env.ref('uom.product_uom_categ_unit').id),
             ('uom_type', '=', 'reference')
@@ -2001,15 +2045,15 @@ class TestRoutingAndKits(TransactionCase):
         })
         cls.compkit1 = cls.env['product.product'].create({
             'name': 'compkit1',
-            'type': 'product',
+            'is_storable': True,
         })
         cls.finished1 = cls.env['product.product'].create({
             'name': 'finished1',
-            'type': 'product',
+            'is_storable': True,
         })
         cls.compfinished1 = cls.env['product.product'].create({
             'name': 'compfinished',
-            'type': 'product',
+            'is_storable': True,
         })
         cls.workcenter_finished1 = cls.env['mrp.workcenter'].create({
             'name': 'workcenter1',
@@ -2112,7 +2156,7 @@ class TestRoutingAndKits(TransactionCase):
         })
         compkit2 = self.env['product.product'].create({
             'name': 'compkit2',
-            'type': 'product',
+            'is_storable': True,
         })
         bom_kit2 = self.env['mrp.bom'].create({
             'product_id': kit2.id,
@@ -2156,7 +2200,7 @@ class TestRoutingAndKits(TransactionCase):
         })
         compkit2 = self.env['product.product'].create({
             'name': 'compkit2',
-            'type': 'product',
+            'is_storable': True,
         })
         bom_kit2 = self.env['mrp.bom'].create({
             'product_id': kit2.id,
@@ -2193,7 +2237,6 @@ class TestRoutingAndKits(TransactionCase):
         self.finished1.tracking = 'lot'
         lot1 = self.env['stock.lot'].create({
             'product_id': self.finished1.id,
-            'company_id': self.env.company.id,
         })
         mo_form = Form(self.env['mrp.production'])
         mo_form.product_id = self.finished1
@@ -2233,7 +2276,7 @@ class TestRoutingAndKits(TransactionCase):
         self.bom_finished1.consumption = 'flexible'
         add_product = self.env['product.product'].create({
             'name': 'Additional',
-            'type': 'product',
+            'is_storable': True,
         })
         mo_form = Form(self.env['mrp.production'])
         mo_form.product_id = self.finished1
@@ -2268,7 +2311,7 @@ class TestRoutingAndKits(TransactionCase):
         self.bom_finished1.consumption = 'flexible'
         add_product = self.env['product.product'].create({
             'name': 'Additional',
-            'type': 'product',
+            'is_storable': True,
         })
         mo_form = Form(self.env['mrp.production'])
         mo_form.product_id = self.finished1

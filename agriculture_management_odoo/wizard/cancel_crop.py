@@ -49,11 +49,8 @@ class CancelCropWizard(models.TransientModel):
         res['location_dest_id'] = crop.location_dest_id.id
         res['farmer_emp'] = crop.farmer_emp.id
         return res
-    
+
     def cancel_crop_note(self):
         for record in self:
             if record.crop_id:
                 record.crop_id.write({'note_reason': record.note})
-
-
-    

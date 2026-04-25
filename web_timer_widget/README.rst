@@ -17,11 +17,10 @@ Pass start field name on 'widget_start_field' and stop field name on 'widget_sto
 
    <div>
         <button style="pointer-events: none;" class="oe_inline label label-default">
-            <field name="waiting_duration_timer_field" widget="AcsTimer" 
+            <field name="waiting_duration_timer_field" widget="AcsTimer"
             options="{'widget_start_field': 'start_datetime_field', 'widget_stop_field': 'stop_datetime_field', 'duration_field': 'waiting_duration_timer_field'}" readonly="1"/>
         </button>
     </div>
     <field name="stop_datetime_field"/>
     <field name="start_datetime_field"/>
     <field name="waiting_duration_timer_field"/> #Float field
-

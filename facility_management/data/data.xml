@@ -20,9 +20,7 @@
             <field eval="True" name="active"/>
             <field name="interval_number">1</field>
             <field name="interval_type">days</field>
-            <field name="numbercall">-1</field>
             <field name="state">code</field>
-            <field name="doall" eval="False"/>
             <field name="model_id" ref="model_facility_master"/>
             <field eval="'model.create_facility_activity()'" name="code"/>
         </record>

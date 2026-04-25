@@ -6,8 +6,8 @@ from datetime import datetime
 
 import random
 
-from odoo import api, models, fields, _
-from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT, float_round
+from odoo import api, Command, models, fields, _
+from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT, float_round, SQL
 from odoo.osv.expression import OR
 
 
@@ -15,6 +15,8 @@ class QualityPoint(models.Model):
     _inherit = "quality.point"
 
     failure_message = fields.Html('Failure Message')
+    failure_location_ids = fields.Many2many('stock.location', string="Failure Locations", domain="[('usage', '=', 'internal')]",
+                            help="If a quality check fails, a location is chosen from this list for each failed quantity.")
     measure_on = fields.Selection([
         ('operation', 'Operation'),
         ('product', 'Product'),
@@ -25,7 +27,8 @@ class QualityPoint(models.Model):
     measure_frequency_type = fields.Selection([
         ('all', 'All'),
         ('random', 'Randomly'),
-        ('periodical', 'Periodically')], string="Control Frequency",
+        ('periodical', 'Periodically'),
+        ('on_demand', 'On-demand')], string="Control Frequency",
         default='all', required=True)
     measure_frequency_value = fields.Float('Percentage')  # TDE RENAME ?
     measure_frequency_unit_value = fields.Integer('Frequency Unit Value')  # TDE RENAME ?
@@ -33,14 +36,37 @@ class QualityPoint(models.Model):
         ('day', 'Days'),
         ('week', 'Weeks'),
         ('month', 'Months')], default="day")  # TDE RENAME ?
-    is_lot_tested_fractionally = fields.Boolean(string="Lot Tested Fractionally", help="Determines if only a fraction of the lot should be tested")
-    testing_percentage_within_lot = fields.Float(help="Defines the percentage within a lot that should be tested")
+    is_lot_tested_fractionally = fields.Boolean(string="Lot Tested Fractionally", help="Determines if only a fraction of the lot should be tested",
+                                                compute="_compute_is_lot_tested_fractionally")
+    testing_percentage_within_lot = fields.Float(help="Defines the percentage within a lot that should be tested", default=100)
     norm = fields.Float('Norm', digits='Quality Tests')  # TDE RENAME ?
     tolerance_min = fields.Float('Min Tolerance', digits='Quality Tests')
     tolerance_max = fields.Float('Max Tolerance', digits='Quality Tests')
     norm_unit = fields.Char('Norm Unit', default=lambda self: 'mm')  # TDE RENAME ?
     average = fields.Float(compute="_compute_standard_deviation_and_average")
     standard_deviation = fields.Float(compute="_compute_standard_deviation_and_average")
+    spreadsheet_template_id = fields.Many2one(
+        'quality.spreadsheet.template',
+        domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
+    )
+    spreadsheet_check_cell = fields.Char(
+        related="spreadsheet_template_id.check_cell",
+        readonly=False,
+    )
+
+    @api.depends('name', 'title')
+    @api.depends_context('on_demand_wizard')
+    def _compute_display_name(self):
+        if 'on_demand_wizard' in self.env.context:
+            for record in self:
+                record.display_name = f'{record.name} - {record.title}' if record.title else record.name
+        else:
+            super()._compute_display_name()
+
+    @api.depends('testing_percentage_within_lot')
+    def _compute_is_lot_tested_fractionally(self):
+        for point in self:
+            point.is_lot_tested_fractionally = point.testing_percentage_within_lot < 100
 
     def _compute_standard_deviation_and_average(self):
         # The variance and mean are computed by the Welford’s method and used the Bessel's
@@ -119,6 +145,68 @@ class QualityPoint(models.Model):
         action['domain'] = [('point_id', '=', self.id), ('quality_state', '!=', 'none')]
         return action
 
+    def _get_checks_values(self, products, company_id, existing_checks=False):
+        quality_points_list = []
+        point_values = []
+        if not existing_checks:
+            existing_checks = []
+        for check in existing_checks:
+            point_key = (check.point_id.id, check.team_id.id, check.product_id.id)
+            quality_points_list.append(point_key)
+
+        for point in self:
+            if not point.check_execute_now():
+                continue
+            point_products = point.product_ids
+
+            if point.product_category_ids:
+                point_product_from_categories = self.env['product.product'].search([('categ_id', 'child_of', point.product_category_ids.ids), ('id', 'in', products.ids)])
+                point_products |= point_product_from_categories
+
+            if not point.product_ids and not point.product_category_ids:
+                point_products |= products
+
+            for product in point_products:
+                if product not in products:
+                    continue
+                point_key = (point.id, point.team_id.id, product.id)
+                if point_key in quality_points_list:
+                    continue
+                point_values.append({
+                    'point_id': point.id,
+                    'measure_on': point.measure_on,
+                    'team_id': point.team_id.id,
+                    'product_id': product.id,
+                })
+                quality_points_list.append(point_key)
+
+        return point_values
+
+    @api.model
+    def _get_domain(self, product_ids, picking_type_id, measure_on=False, on_demand=False):
+        """ Helper that returns a domain for quality.point based on the products and picking type
+        pass as arguments. It will search for quality point having:
+        - No product_ids and no product_category_id
+        - At least one variant from product_ids
+        - At least one category that is a parent of the product_ids categories
+
+        :param product_ids: the products that could require a quality check
+        :type product: :class:`~odoo.addons.product.models.product.ProductProduct`
+        :param picking_type_id: the products that could require a quality check
+        :type product: :class:`~odoo.addons.stock.models.stock_picking.PickingType`
+        :return: the domain for quality point with given picking_type_id for all the product_ids
+        :rtype: list
+        """
+        domain = [('picking_type_ids', 'in', picking_type_id.ids)]
+        domain_in_products_or_categs = ['|', ('product_ids', 'in', product_ids.ids), ('product_category_ids', 'parent_of', product_ids.categ_id.ids)]
+        domain_no_products_and_categs = [('product_ids', '=', False), ('product_category_ids', '=', False)]
+        domain += OR([domain_in_products_or_categs, domain_no_products_and_categs])
+        if measure_on:
+            domain += [('measure_on', '=', measure_on)]
+        domain += [('measure_frequency_type', '=' if on_demand else '!=', 'on_demand')]
+
+        return domain
+
 
 class QualityCheck(models.Model):
     _inherit = "quality.check"
@@ -143,38 +231,74 @@ class QualityCheck(models.Model):
         help="""Operation = One quality check is requested at the operation level.
                   Product = A quality check is requested per product.
                  Quantity = A quality check is requested for each new product quantity registered, with partial quantity checks also possible.""")
-    move_line_id = fields.Many2one('stock.move.line', 'Stock Move Line', check_company=True, help="In case of Quality Check by Quantity, Move Line on which the Quality Check applies")
+    move_line_id = fields.Many2one(
+        "stock.move.line",
+        "Stock Move Line",
+        check_company=True,
+        help="In case of Quality Check by Quantity, Move Line on which the Quality Check applies",
+        index="btree_not_null",
+    )
+    failure_location_id = fields.Many2one('stock.location', string="Failure Location")
     lot_name = fields.Char('Lot/Serial Number Name', related='move_line_id.lot_name', store=True)
     lot_line_id = fields.Many2one('stock.lot', store=True, compute='_compute_lot_line_id')
     qty_line = fields.Float(compute='_compute_qty_line', string="Quantity")
+    qty_passed = fields.Float('Quantity Passed', help="Quantity of product that passed the quality check", compute='_compute_qty_passed', store=True)
+    qty_failed = fields.Float('Quantity Failed', help="Quantity of product that failed the quality check", compute='_compute_qty_failed', store=True)
     uom_id = fields.Many2one(related='product_id.uom_id', string="Product Unit of Measure")
     show_lot_text = fields.Boolean(compute='_compute_show_lot_text')
     is_lot_tested_fractionally = fields.Boolean(related='point_id.is_lot_tested_fractionally')
     testing_percentage_within_lot = fields.Float(related="point_id.testing_percentage_within_lot")
     product_tracking = fields.Selection(related='product_id.tracking')
+    spreadsheet_id = fields.Many2one(
+        'quality.check.spreadsheet',
+        domain="[('company_id', 'in', company_ids)]",
+    )
+    spreadsheet_check_cell = fields.Char(
+        related="spreadsheet_id.check_cell",
+        readonly=False,
+    )
 
     @api.depends('measure_success')
     def _compute_warning_message(self):
         for rec in self:
             if rec.measure_success == 'fail':
-                rec.warning_message = _('You measured %.2f %s and it should be between %.2f and %.2f %s.') % (
-                    rec.measure, rec.norm_unit, rec.point_id.tolerance_min,
-                    rec.point_id.tolerance_max, rec.norm_unit
+                rec.warning_message = _('You measured %(measure).2f %(unit)s and it should be between %(tolerance_min).2f and %(tolerance_max).2f %(unit)s.',
+                    measure=rec.measure, unit=rec.norm_unit, tolerance_min=rec.point_id.tolerance_min,
+                    tolerance_max=rec.point_id.tolerance_max,
                 )
             else:
                 rec.warning_message = ''
 
-    @api.depends('move_line_id.qty_done')
+    @api.depends('move_line_id.quantity')
     def _compute_qty_line(self):
         for qc in self:
-            qc.qty_line = qc.move_line_id.qty_done
+            qc.qty_line = qc.move_line_id.quantity
+
+    @api.depends('qty_line', 'quality_state')
+    def _compute_qty_passed(self):
+        for qc in self:
+            if qc.quality_state == 'pass':
+                qc.qty_passed = qc.qty_line
+            else:
+                qc.qty_passed = 0
+
+    @api.depends('qty_line', 'quality_state')
+    def _compute_qty_failed(self):
+        for qc in self:
+            if qc.quality_state == 'fail':
+                qc.qty_failed = qc.qty_line
+            else:
+                qc.qty_failed = 0
 
     @api.depends('move_line_id.lot_id')
     def _compute_lot_line_id(self):
         for qc in self:
             qc.lot_line_id = qc.move_line_id.lot_id
-            if qc.lot_line_id:
+            if qc.lot_line_id and qc._update_lot_from_lot_line():
                 qc.lot_id = qc.lot_line_id
+
+    def _update_lot_from_lot_line(self):
+        return True
 
     @api.depends('measure')
     def _compute_measure_success(self):
@@ -222,25 +346,16 @@ class QualityCheck(models.Model):
     def _check_to_unlink(self):
         return True
 
+    def _measure_passes(self):
+        self.ensure_one()
+        return self.point_id.tolerance_min <= self.measure <= self.point_id.tolerance_max
+
     def do_measure(self):
         self.ensure_one()
-        if self.measure < self.point_id.tolerance_min or self.measure > self.point_id.tolerance_max:
-            return self.do_fail()
-        else:
+        if self._measure_passes():
             return self.do_pass()
-
-    def correct_measure(self):
-        self.ensure_one()
-        return {
-            'name': _('Quality Checks'),
-            'type': 'ir.actions.act_window',
-            'res_model': 'quality.check',
-            'view_mode': 'form',
-            'view_id': self.env.ref('quality_control.quality_check_view_form_small').id,
-            'target': 'new',
-            'res_id': self.id,
-            'context': self.env.context,
-        }
+        else:
+            return self.do_fail()
 
     def do_alert(self):
         self.ensure_one()
@@ -282,12 +397,97 @@ class QualityCheck(models.Model):
     def action_open_quality_check_wizard(self, current_check_id=None):
         check_ids = sorted(self.ids)
         action = self.env["ir.actions.actions"]._for_xml_id("quality_control.action_quality_check_wizard")
+        check_id = self.browse(current_check_id or check_ids[0])
+        action['name'] = check_id._get_check_action_name()
         action['context'] = self.env.context.copy()
         action['context'].update({
             'default_check_ids': check_ids,
-            'default_current_check_id': current_check_id or check_ids[0],
+            'default_current_check_id': check_id.id,
+            'default_qty_tested': check_id.qty_to_test,
         })
         return action
+
+    def action_open_spreadsheet(self):
+        if not self.spreadsheet_id:
+            self.spreadsheet_id = self._create_spreadsheet_from_template()
+        action = self.spreadsheet_id.action_open_spreadsheet()
+        action['params']['check_id'] = self.id
+        return action
+
+    def _create_spreadsheet_from_template(self):
+        self.ensure_one()
+        spreadsheet_template = self.point_id.spreadsheet_template_id
+        spreadsheet = self.env['quality.check.spreadsheet'].create({
+            'name': spreadsheet_template.name,
+            'spreadsheet_data': spreadsheet_template.spreadsheet_data,
+            'check_cell': self.point_id.spreadsheet_check_cell,
+        })
+        spreadsheet.spreadsheet_snapshot = spreadsheet_template.spreadsheet_snapshot
+        spreadsheet_template._copy_revisions_to(spreadsheet)
+        return spreadsheet
+
+    def unlink(self):
+        if self.spreadsheet_id:
+            self.spreadsheet_id.unlink()
+        return super().unlink()
+
+    def _can_move_line_to_failure_location(self):
+        self.ensure_one()
+        return self.quality_state == 'fail' and self.point_id.measure_on == 'move_line' and self.move_line_id and self.picking_id
+
+    def _move_line_to_failure_location(self, failure_location_id, failed_qty=None):
+        """ This function is used to fail move lines and can optionally:
+             - split it into failed and passed qties (i.e. 2 moves w/1 check each)
+             - send the failed qty to a failure location
+        :param failure_location_id: id of location to send failed qty to
+        :param failed_qty: qty failed on check, defaults to None, if None all quantity of the move is failed
+        """
+        for check in self:
+            if not check._can_move_line_to_failure_location():
+                continue
+            failed_qty = failed_qty or check.move_line_id.quantity
+            move_line = check.move_line_id
+            move = move_line.move_id
+            move.picked = True
+            dest_location = failure_location_id or move_line.location_dest_id.id
+            if failed_qty == move_line.quantity:
+                move_line.location_dest_id = dest_location
+                if move_line.quantity == move.quantity:
+                    move.location_dest_id = dest_location
+                return
+            move_line.quantity -= min(failed_qty, move_line.quantity)
+            failed_move_line = move_line.with_context(default_check_ids=None, no_checks=True).copy({
+                'location_dest_id': dest_location,
+                'quantity': failed_qty,
+            })
+            move.copy({
+                'location_dest_id': dest_location,
+                'move_dest_ids': move.move_dest_ids,
+                'move_orig_ids': move.move_orig_ids,
+                'product_uom_qty': 0,
+                'state': 'assigned',
+                'move_line_ids': [Command.link(failed_move_line.id)],
+                'picked': True,
+            })
+            # switch the checks, check in self should always be the failed one,
+            # new check linked to original move line will be passed check
+            new_check = self.create(failed_move_line._get_check_values(check.point_id))
+            check.move_line_id = failed_move_line
+            check.failure_location_id = dest_location
+            new_check.move_line_id = move_line
+            new_check.qty_tested = 0
+            new_check.do_pass()
+
+    def _get_check_action_name(self):
+        self.ensure_one()
+        action_name = self.title or "Quality Check"
+        if self.product_id:
+            action_name += ' : %s' % self.product_id.display_name
+        if self.qty_line and self.uom_id:
+            action_name += ' - %s %s' % (self.qty_line, self.uom_id.name)
+        if self.lot_name or self.lot_line_id:
+            action_name += ' - %s' % (self.lot_name or self.lot_line_id.name)
+        return action_name
 
 
 class QualityAlert(models.Model):
@@ -306,20 +506,18 @@ class QualityAlert(models.Model):
         }
 
     @api.depends('name', 'title')
-    def name_get(self):
-        result = []
+    def _compute_display_name(self):
         for record in self:
             name = record.name + ' - ' + record.title if record.title else record.name
-            result.append((record.id, name))
-        return result
+            record.display_name = name
 
     @api.model
     def name_create(self, name):
         """ Create an alert with name_create should use prepend the sequence in the name """
-        values = {
+        record = self.create({
             'title': name,
-        }
-        return self.create(values).name_get()[0]
+        })
+        return record.id, record.display_name
 
     @api.model
     def message_new(self, msg_dict, custom_values=None):
@@ -396,12 +594,12 @@ class ProductProduct(models.Model):
             ('company_id', '=', self.env.company.id),
             ('quality_state', '!=', 'none')
         ]
-        quality_checks_by_state = self.env['quality.check']._read_group(domain, ['product_id'], ['quality_state'])
-        for checks_data in quality_checks_by_state:
-            if checks_data['quality_state'] == 'fail':
-                quality_fail_qty = checks_data['quality_state_count']
-            elif checks_data['quality_state'] == 'pass':
-                quality_pass_qty = checks_data['quality_state_count']
+        quality_checks_by_state = self.env['quality.check']._read_group(domain, ['quality_state'], ['__count'])
+        for quality_state, count in quality_checks_by_state:
+            if quality_state == 'fail':
+                quality_fail_qty = count
+            elif quality_state == 'pass':
+                quality_pass_qty = count
 
         return quality_fail_qty, quality_pass_qty
 
@@ -413,21 +611,19 @@ class ProductProduct(models.Model):
 
         query = self.env['quality.point']._where_calc([('company_id', '=', self.env.company.id)])
         self.env['quality.point']._apply_ir_rules(query, 'read')
-        _, where_clause, where_clause_args = query.get_sql()
-        additional_where_clause = self._additional_quality_point_where_clause()
-        where_clause += additional_where_clause
-        parent_category_ids = [int(parent_id) for parent_id in self.categ_id.parent_path.split('/')[:-1]] if self.categ_id else []
 
-        self.env.cr.execute("""
-            SELECT COUNT(*)
-                FROM quality_point
-                WHERE %s
-                AND (
+        additional_where_clause = self._additional_quality_point_where_clause()
+        if additional_where_clause:
+            query.add_where(additional_where_clause)
+
+        parent_category_ids = [int(parent_id) for parent_id in self.categ_id.parent_path.split('/')[:-1]] if self.categ_id else []
+        query.add_where(SQL(
+            """
                     (
                         -- QP has at least one linked product and one is right
-                        EXISTS (SELECT 1 FROM product_product_quality_point_rel rel WHERE rel.quality_point_id = quality_point.id AND rel.product_product_id = ANY(%%s))
+                        EXISTS (SELECT 1 FROM product_product_quality_point_rel rel WHERE rel.quality_point_id = quality_point.id AND rel.product_product_id = ANY(%s))
                         -- Or QP has at least one linked product category and one is right
-                        OR EXISTS (SELECT 1 FROM product_category_quality_point_rel rel WHERE rel.quality_point_id = quality_point.id AND rel.product_category_id = ANY(%%s))
+                        OR EXISTS (SELECT 1 FROM product_category_quality_point_rel rel WHERE rel.quality_point_id = quality_point.id AND rel.product_category_id = ANY(%s))
                     )
                     OR (
                         -- QP has no linked products
@@ -435,10 +631,11 @@ class ProductProduct(models.Model):
                         -- And QP has no linked product categories
                         AND NOT EXISTS (SELECT 1 FROM product_category_quality_point_rel rel WHERE rel.quality_point_id = quality_point.id)
                     )
-                )
-        """ % (where_clause,), where_clause_args + [self.ids, parent_category_ids]
-        )
-        return self.env.cr.fetchone()[0]
+            """,
+            self.ids, parent_category_ids,
+        ))
+        rows = self.env.execute_query(query.select("COUNT(*)"))
+        return rows[0][0]
 
     def action_see_quality_control_points(self):
         self.ensure_one()
@@ -463,5 +660,5 @@ class ProductProduct(models.Model):
         ]
         return action
 
-    def _additional_quality_point_where_clause(self):
-        return ""
+    def _additional_quality_point_where_clause(self) -> SQL:
+        return SQL()

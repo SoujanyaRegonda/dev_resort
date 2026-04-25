@@ -1,8 +1,8 @@
 <odoo>
     <data>
-        <!-- Inherit product.product tree view used by Inventory at Date -->
+        <!-- Inherit product.product list view used by Inventory at Date -->
         <record id="view_product_tree_inherit_add_location" model="ir.ui.view">
-            <field name="name">product.product.tree.inherit.location</field>
+            <field name="name">product.product.list.inherit.location</field>
             <field name="model">product.product</field>
             <field name="inherit_id"
                    ref="stock.view_stock_product_tree"/> <!-- or product.product_tree_view depending on use -->
@@ -14,7 +14,7 @@
         </record>
 
         <record id="view_product_tree_inherit_add_gst" model="ir.ui.view">
-            <field name="name">product.product.tree.inherit.gst</field>
+            <field name="name">product.product.list.inherit.gst</field>
             <field name="model">product.product</field>
             <field name="inherit_id" ref="stock.product_product_stock_tree"/>
             <field name="arch" type="xml">

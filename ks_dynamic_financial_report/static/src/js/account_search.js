@@ -1,4 +1,9 @@
-odoo.ksExtraAccountFilterSearch = function(input) {
+/** @odoo-module **/
+
+// Ensure global odoo object is accessible in the Odoo 18 ES module scope
+window.odoo = window.odoo || {};
+
+window.odoo.ksExtraAccountFilterSearch = function(input) {
     // Prevent default browser behavior
     var e = window.event || {};
     if (e.preventDefault) e.preventDefault();

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -24,14 +23,14 @@
 
         Este módulo agregará funcionalidad para proporcionar certificados a clientes, proveedores, empleados y usuarios. Mantener el historial de asignación de certificados.
          Certificación de usuario Certificación Certificación de empleado Certificado de empleado Producto Certificado de garantía
-        
+
         Ce module ajoutera une fonctionnalité permettant de fournir un certificat aux clients, aux fournisseurs, aux employés et aux utilisateurs. Conserver l'historique de l'attribution des certificats.
          Certification Utilisateur Certification Certificat d'employé Certificat d'employé Certificat de garantie de produit
 
         Dieses Modul fügt Funktionalität hinzu, um Kunden, Lieferanten, Mitarbeitern und Benutzern ein Zertifikat bereitzustellen. Verwalten Sie den Verlauf der Zertifikatszuteilung.
          Zertifizierung Benutzerzertifizierung Mitarbeiterzertifikat Mitarbeiterzertifikat Produktgarantiezertifikat
     """,
-    'version': '1.0.4',
+    'version': "18.0.1.0.0",
     'category': 'Extra Addons',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',

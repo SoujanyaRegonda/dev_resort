@@ -37,7 +37,7 @@ class LoyaltyGenerateWizard(models.TransientModel):
         for wizard in self:
             if wizard.mode == 'selected':
                 return self.coupon_qty
-                
+
             else:
                 wizard.coupon_qty = wizard.coupon_qty or 0
     def _get_coupon_values(self, partner):
@@ -49,7 +49,7 @@ class LoyaltyGenerateWizard(models.TransientModel):
             'price_unit':self.price_unit,
             'partner_id': partner.id if self.mode == 'selected' else False,
             'salesperson_id':self.salesperson_id.id,
-            
+
         }
 
     def generate_coupons(self):
@@ -81,4 +81,3 @@ class CustomLoyaltyReports(models.AbstractModel):
             'doc_model': 'wizard.wizard',
             'docs': doc
         }
-

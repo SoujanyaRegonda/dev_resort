@@ -3,7 +3,7 @@
     <data>
 
         <record id="inherit_service_order_tree_view" model="ir.ui.view">
-            <field name="name">service.order.tree.inherit.complete_date</field>
+            <field name="name">service.order.list.inherit.complete_date</field>
             <field name="model">service.order</field>
             <field name="inherit_id" ref="service.service_order_tree_view"/> <!-- 👈 Replace with real external ID -->
             <field name="arch" type="xml">
@@ -35,4 +35,3 @@
 
     </data>
 </odoo>
-

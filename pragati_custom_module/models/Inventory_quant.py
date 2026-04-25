@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 
+
 class StockQuant(models.Model):
     _inherit = 'stock.quant'
 
@@ -10,11 +11,9 @@ class StockQuant(models.Model):
         store=False
     )
 
-    location_id = fields.Many2one(
-        'stock.location', "To Location",
-        compute="_compute_location_id", store=True, precompute=True, readonly=False,
-        check_company=True, required=True,
-        states={'done': [('readonly', True)]})
+    # MIGRATION FIX: Completely removed the custom override of `location_id`.
+    # It was calling a non-existent compute method, causing the system to crash.
+    # Odoo's core `stock.quant` already manages `location_id` securely.
 
     date_done = fields.Datetime(
         'Date of Transfer',

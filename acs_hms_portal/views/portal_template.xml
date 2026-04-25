@@ -1,20 +1,30 @@
 <odoo>
 
     <template id="patient_portal_layout" inherit_id="portal.portal_layout">
-        <xpath expr="//div[hasclass('o_portal_my_security')]" position="before">
+        <xpath expr="//t[@t-call='portal.side_content']" position="before">
             <div class="o_portal_my_family mt-3">
-                <h4>Family Members <i class="fa fa-group mx-1"/></h4>
+                <h4>Family Members
+                    <i class="fa fa-group mx-1"/>
+                </h4>
                 <t t-set="relatives" t-value="user_id.patient_relatives()"/>
                 <t t-if="relatives">
                     <hr class="mt-1 mb-1"/>
                     <ul>
                         <t t-foreach="relatives" t-as="relative">
-                            <li><t t-esc="relative.related_patient_id.sudo().name"/> (<t t-esc="relative.relation_id.name"/>)<a t-attf-href="/my/family/update/#{relative.id}"><i class="fa fa-pencil mx-1"/>Edit</a></li>
+                            <li>
+                                <t t-esc="relative.related_patient_id.sudo().name"/>
+                                (<t t-esc="relative.relation_id.name"/>)
+                                <a t-attf-href="/my/family/update/#{relative.id}">
+                                    <i class="fa fa-pencil mx-1"/>Edit
+                                </a>
+                            </li>
                         </t>
                     </ul>
                 </t>
                 <hr class="mt-1 mb-1"/>
-                <a href="/my/family/new"><i class="fa fa-plus mx-1"/>Add New Family Member</a>
+                <a href="/my/family/new">
+                    <i class="fa fa-plus mx-1"/>Add New Family Member
+                </a>
             </div>
         </xpath>
     </template>
@@ -23,25 +33,32 @@
     <template id="acs_family_member_fields" name="Family Memeber Fields">
         <div class="row">
             <div class="col-lg-12">
-              <div t-if="error_message" class="alert alert-danger" role="alert">
-                  <t t-foreach="error_message" t-as="err"><t t-esc="err"/><br /></t>
-              </div>
+                <div t-if="error_message" class="alert alert-danger" role="alert">
+                    <t t-foreach="error_message" t-as="err">
+                        <t t-esc="err"/>
+                        <br/>
+                    </t>
+                </div>
             </div>
             <div t-attf-class="form-group #{error.get('name') and 'o_has_error' or ''} col-xl-6">
                 <label class="col-form-label" for="name">Name</label>
-                <input type="text" name="name" t-attf-class="form-control #{error.get('name') and 'is-invalid' or ''}" t-att-value="name or record.name" t-att-readonly="'1' if record.name else None"/>
+                <input type="text" name="name" t-attf-class="form-control #{error.get('name') and 'is-invalid' or ''}"
+                       t-att-value="name or record.name" t-att-readonly="'1' if record.name else None"/>
             </div>
             <div t-attf-class="form-group #{error.get('email') and 'o_has_error' or ''} col-xl-6">
                 <label class="col-form-label" for="email">Email</label>
-                <input type="email" name="email" t-attf-class="form-control #{error.get('email') and 'is-invalid' or ''}" t-att-value="email or record.email" />
+                <input type="email" name="email"
+                       t-attf-class="form-control #{error.get('email') and 'is-invalid' or ''}"
+                       t-att-value="email or record.email"/>
             </div>
 
-            <div class="clearfix" />
+            <div class="clearfix"/>
             <div t-attf-class="form-group #{error and 'relation_id' in error and 'has-error' or ''} col-xl-6">
                 <label class="col-form-label" for="relation_id">Family Relation</label>
-                <select id="relation_id" name="relation_id" t-attf-class="form-control #{error.get('country_id') and 'is-invalid' or ''}" required="True">
+                <select id="relation_id" name="relation_id"
+                        t-attf-class="form-control #{error.get('country_id') and 'is-invalid' or ''}" required="True">
                     <t t-foreach="relations" t-as="relation">
-                        <option t-attf-value="#{relation.id}"  t-att-selected="relation.id == int(relation_id)">
+                        <option t-attf-value="#{relation.id}" t-att-selected="relation.id == int(relation_id)">
                             <t t-esc="relation.name"/>
                         </option>
                     </t>
@@ -50,12 +67,15 @@
 
             <div t-attf-class="form-group #{error.get('gov_code') and 'o_has_error' or ''} col-xl-6">
                 <label class="col-form-label" for="gov_code">Govt Code</label>
-                <input type="gov_code" name="gov_code" t-attf-class="form-control #{error.get('gov_code') and 'is-invalid' or ''}" t-att-value="gov_code or record.gov_code" />
+                <input type="gov_code" name="gov_code"
+                       t-attf-class="form-control #{error.get('gov_code') and 'is-invalid' or ''}"
+                       t-att-value="gov_code or record.gov_code"/>
             </div>
 
             <div t-attf-class="form-group #{error.get('gender') and 'o_has_error' or ''} col-xl-6">
                 <label class="col-form-label" for="gender">Gender</label>
-                <select name="gender" t-attf-class="form-control #{error.get('gender') and 'is-invalid' or ''}" required="True">
+                <select name="gender" t-attf-class="form-control #{error.get('gender') and 'is-invalid' or ''}"
+                        required="True">
                     <option value="male" t-att-selected="record and record.gender=='male'">Male</option>
                     <option value="female" t-att-selected="record and record.gender=='female'">Female</option>
                     <option value="other" t-att-selected="record and record.gender=='other'">Other</option>
@@ -64,34 +84,43 @@
 
             <div t-attf-class="form-group #{error.get('birthday') and 'o_has_error' or ''} col-xl-6">
                 <label class="col-form-label" for="birthday">Birthday</label>
-                <input type="date" name="birthday" t-attf-class="form-control #{error.get('birthday') and 'is-invalid' or ''}" t-att-value="birthday or record.birthday" />
+                <input type="date" name="birthday"
+                       t-attf-class="form-control #{error.get('birthday') and 'is-invalid' or ''}"
+                       t-att-value="birthday or record.birthday"/>
             </div>
 
             <div t-attf-class="form-group #{error.get('mobile') and 'o_has_error' or ''} col-xl-6">
                 <label class="col-form-label" for="mobile">Mobile</label>
-                <input type="tel" name="mobile" t-attf-class="form-control #{error.get('mobile') and 'is-invalid' or ''}" t-att-value="mobile or record.mobile"/>
+                <input type="tel" name="mobile"
+                       t-attf-class="form-control #{error.get('mobile') and 'is-invalid' or ''}"
+                       t-att-value="mobile or record.mobile"/>
             </div>
 
-            <div class="clearfix" />
+            <div class="clearfix"/>
             <div t-attf-class="form-group #{error.get('street') and 'o_has_error' or ''} col-xl-6">
                 <label class="col-form-label" for="street">Street</label>
-                <input type="text" name="street" t-attf-class="form-control #{error.get('street') and 'is-invalid' or ''}" t-att-value="street or record.street"/>
+                <input type="text" name="street"
+                       t-attf-class="form-control #{error.get('street') and 'is-invalid' or ''}"
+                       t-att-value="street or record.street"/>
             </div>
             <div t-attf-class="form-group #{error.get('city') and 'o_has_error' or ''} col-xl-6">
                 <label class="col-form-label" for="city">City</label>
-                <input type="text" name="city" t-attf-class="form-control #{error.get('city') and 'is-invalid' or ''}" t-att-value="city or record.city" />
+                <input type="text" name="city" t-attf-class="form-control #{error.get('city') and 'is-invalid' or ''}"
+                       t-att-value="city or record.city"/>
             </div>
             <div t-attf-class="form-group #{error.get('zip') and 'o_has_error' or ''} col-xl-6">
                 <label class="col-form-label label-optional" for="zipcode">Zip / Postal Code</label>
-                <input type="text" name="zipcode" t-attf-class="form-control #{error.get('zip') and 'is-invalid' or ''}" t-att-value="zipcode or record.zip" />
+                <input type="text" name="zipcode" t-attf-class="form-control #{error.get('zip') and 'is-invalid' or ''}"
+                       t-att-value="zipcode or record.zip"/>
             </div>
             <div t-attf-class="form-group #{error.get('country_id') and 'o_has_error' or ''} col-xl-6">
                 <label class="col-form-label" for="country_id">Country</label>
                 <select name="country_id" t-attf-class="form-control #{error.get('country_id') and 'is-invalid' or ''}">
                     <option value="">Country...</option>
                     <t t-foreach="countries or []" t-as="country">
-                        <option t-att-value="country.id" t-att-selected="country.id == int(country_id) if country_id else country.id == record.country_id.id">
-                            <t t-esc="country.name" />
+                        <option t-att-value="country.id"
+                                t-att-selected="country.id == int(country_id) if country_id else country.id == record.country_id.id">
+                            <t t-esc="country.name"/>
                         </option>
                     </t>
                 </select>
@@ -101,8 +130,9 @@
                 <select name="state_id" t-attf-class="form-control #{error.get('state_id') and 'is-invalid' or ''}">
                     <option value="">select...</option>
                     <t t-foreach="states or []" t-as="state">
-                        <option t-att-value="state.id" style="display:none;" t-att-data-country_id="state.country_id.id" t-att-selected="state.id == record.state_id.id">
-                            <t t-esc="state.name" />
+                        <option t-att-value="state.id" style="display:none;" t-att-data-country_id="state.country_id.id"
+                                t-att-selected="state.id == record.state_id.id">
+                            <t t-esc="state.name"/>
                         </option>
                     </t>
                 </select>
@@ -126,15 +156,16 @@
                         </div>
                     </section>
 
-                    <form t-attf-action="/acs/hms/family/create" method="post" role="form" class="o_portal_details acs_hms_family form-horizontal mt32">
+                    <form t-attf-action="/acs/hms/family/create" method="post" role="form"
+                          class="o_portal_details acs_hms_family form-horizontal mt32">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <input type="hidden" name="redirect" t-att-value="redirect"/>
                         <t t-call="acs_hms_portal.acs_family_member_fields"/>
                         <div class="form-group row text-center">
                             <div class="col-12">
                                 <button type="submit" class="btn btn-primary mb32 ">
-                                Confirm
-                                    <span class="fa fa-long-arrow-right" />
+                                    Confirm
+                                    <span class="fa fa-long-arrow-right"/>
                                 </button>
                             </div>
                         </div>
@@ -160,7 +191,8 @@
                         </div>
                     </section>
 
-                    <form t-attf-action="/acs/hms/family/update" method="post" role="form" class="o_portal_details acs_hms_family form-horizontal mt32">
+                    <form t-attf-action="/acs/hms/family/update" method="post" role="form"
+                          class="o_portal_details acs_hms_family form-horizontal mt32">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <input type="hidden" name="patient_id" t-att-value="record.id"/>
                         <input type="hidden" name="family_memebr" t-att-value="family_memebr"/>
@@ -170,8 +202,8 @@
                         <div class="form-group row text-center">
                             <div class="col-12">
                                 <button type="submit" class="btn btn-primary mb32 ">
-                                Confirm
-                                    <span class="fa fa-long-arrow-right" />
+                                    Confirm
+                                    <span class="fa fa-long-arrow-right"/>
                                 </button>
                             </div>
                         </div>
@@ -183,9 +215,11 @@
     </template>
 
     <!-- Portal View -->
-    <template id="portal_my_home_menu_hms" name="Portal layout : HMS Data" inherit_id="portal.portal_breadcrumbs" priority="20">
+    <template id="portal_my_home_menu_hms" name="Portal layout : HMS Data" inherit_id="portal.portal_breadcrumbs"
+              priority="20">
         <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
-            <li t-if="page_name == 'appointment' or appointment" t-attf-class="breadcrumb-item #{'active ' if not appointment else ''}">
+            <li t-if="page_name == 'appointment' or appointment"
+                t-attf-class="breadcrumb-item #{'active ' if not appointment else ''}">
                 <a t-if="appointment" t-attf-href="/my/appointments?{{ keep_query() }}">Appointments</a>
                 <t t-else="">Appointments</t>
             </li>
@@ -193,7 +227,8 @@
                 <t t-esc="appointment.name"/>
             </li>
 
-            <li t-if="page_name == 'prescription' or prescription" t-attf-class="breadcrumb-item #{'active ' if not prescription else ''}">
+            <li t-if="page_name == 'prescription' or prescription"
+                t-attf-class="breadcrumb-item #{'active ' if not prescription else ''}">
                 <a t-if="prescription" t-attf-href="/my/prescriptions?{{ keep_query() }}">Prescriptions</a>
                 <t t-else="">Prescriptions</t>
             </li>
@@ -201,7 +236,8 @@
                 <t t-esc="prescription.name"/>
             </li>
 
-            <li t-if="page_name == 'evaluation' or evaluation" t-attf-class="breadcrumb-item #{'active ' if not evaluation else ''}">
+            <li t-if="page_name == 'evaluation' or evaluation"
+                t-attf-class="breadcrumb-item #{'active ' if not evaluation else ''}">
                 <a t-if="evaluation" t-attf-href="/my/evaluations?{{ keep_query() }}">Evaluations</a>
                 <t t-else="">Evaluations</t>
             </li>
@@ -212,7 +248,8 @@
         </xpath>
     </template>
 
-    <template id="portal_my_home_appointments" name="Appointments - Portal My Home" inherit_id="portal.portal_my_home" priority="30" customize_show="True">
+    <template id="portal_my_home_appointments" name="Appointments - Portal My Home" inherit_id="portal.portal_my_home"
+              priority="30" customize_show="True">
         <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
             <t t-call="portal.portal_docs_entry">
                 <t t-set="title">Appointments</t>
@@ -222,7 +259,8 @@
         </xpath>
     </template>
 
-    <template id="portal_my_home_prescriptions" name="Prescriptions - Portal My Home  and Evaluation" inherit_id="portal.portal_my_home" priority="30" customize_show="True">
+    <template id="portal_my_home_prescriptions" name="Prescriptions - Portal My Home  and Evaluation"
+              inherit_id="portal.portal_my_home" priority="30" customize_show="True">
         <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
             <t t-call="portal.portal_docs_entry">
                 <t t-set="title">Prescriptions</t>
@@ -232,7 +270,8 @@
         </xpath>
     </template>
 
-    <template id="portal_my_home_evaluation" name="Evaluations - Portal My Home" inherit_id="portal.portal_my_home" priority="30" customize_show="True">
+    <template id="portal_my_home_evaluation" name="Evaluations - Portal My Home" inherit_id="portal.portal_my_home"
+              priority="30" customize_show="True">
         <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
             <t t-call="portal.portal_docs_entry">
                 <t t-set="title">Evaluation</t>
@@ -242,11 +281,12 @@
         </xpath>
     </template>
 
-    <template id="acs_portal_my_home_hms_actions" name="Create Evaluation &amp; Chart - Portal My Home" inherit_id="portal.portal_my_home" priority="30" customize_show="True">
-        <xpath expr="//div[hasclass('o_portal_my_home')]/h3" position="after">
+    <template id="acs_portal_my_home_hms_actions" name="Create Evaluation &amp; Chart - Portal My Home"
+              inherit_id="portal.portal_my_home" priority="30" customize_show="True">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
             <div class="row" t-if="patient_id and patient_id.id">
-                <div class="col-12 mt8 mb8" name="acs_patient_actions">
-                    <a href="/my/evaluations/create" class="btn btn-primary">
+                <div class="col-12 mt-2 mb-2" name="acs_patient_actions">
+                    <a href="/my/evaluations/create" class="btn btn-primary me-2">
                         Create Evaluation
                     </a>
                     <a href="/my/evaluations/charts" class="btn btn-primary">
@@ -286,54 +326,58 @@
                         <t t-foreach="appointments" t-as="appointment">
                             <tr>
                                 <td>
-                                    <a t-attf-href="/my/appointments/#{appointment.id}?{{ keep_query() }}"><t t-esc="appointment.name" /></a>
+                                    <a t-attf-href="/my/appointments/#{appointment.id}?{{ keep_query() }}">
+                                        <t t-esc="appointment.name"/>
+                                    </a>
                                 </td>
                                 <td>
-                                    <span t-field="appointment.date" />
+                                    <span t-field="appointment.date"/>
                                 </td>
                                 <td>
-                                    <span t-field="appointment.sudo().product_id.name" />
+                                    <span t-field="appointment.sudo().product_id.name"/>
                                 </td>
                                 <td class="tx_status text-start">
                                     <t t-if="appointment.state == 'draft'">
                                         <span class="badge rounded-pill text-bg-info">
-                                            <span class="d-none d-md-inline"> Draft</span>
+                                            <span class="d-none d-md-inline">Draft</span>
                                         </span>
                                     </t>
                                     <t t-if="appointment.state == 'waiting'">
                                         <span class="badge rounded-pill text-bg-danger">
-                                            <span class="d-none d-md-inline"> Waiting</span>
+                                            <span class="d-none d-md-inline">Waiting</span>
                                         </span>
                                     </t>
                                     <t t-if="appointment.state == 'cancel'">
                                         <span class="badge rounded-pill text-bg-muted">
-                                            <span class="d-none d-md-inline"> Cancel</span>
+                                            <span class="d-none d-md-inline">Cancel</span>
                                         </span>
                                     </t>
                                     <t t-if="appointment.state == 'done'">
                                         <span class="badge rounded-pill text-bg-success">
-                                            <span class="d-none d-md-inline"> Done</span>
+                                            <span class="d-none d-md-inline">Done</span>
                                         </span>
                                     </t>
                                     <t t-if="appointment.state == 'in_consultation'">
                                         <span class="badge rounded-pill text-bg-primary">
-                                            <span class="d-none d-md-inline"> In Consultation</span>
+                                            <span class="d-none d-md-inline">In Consultation</span>
                                         </span>
                                     </t>
                                     <t t-if="appointment.state == 'to_invoice'">
                                         <span class="badge rounded-pill text-bg-warning">
-                                            <span class="d-none d-md-inline"> To Invoice</span>
+                                            <span class="d-none d-md-inline">To Invoice</span>
                                         </span>
                                     </t>
                                     <t t-if="appointment.state == 'pause'">
                                         <span class="badge rounded-pill text-bg-it">
-                                            <span class="d-none d-md-inline"> Pause</span>
+                                            <span class="d-none d-md-inline">Pause</span>
                                         </span>
                                     </t>
                                 </td>
                                 <td>
                                     <a class="btn btn-primary" target="_blank" title="Prescription Report"
-                                        t-att-href="'/report/pdf/acs_hms.report_acs_appointment/'+str(appointment.id)">Print</a>
+                                       t-att-href="'/report/pdf/acs_hms.report_acs_appointment/'+str(appointment.id)">
+                                        Print
+                                    </a>
                                 </td>
                             </tr>
                         </t>
@@ -347,35 +391,45 @@
     </template>
 
     <template id="my_appointments_appointment" name="My Appointment">
-        <t t-call="portal.portal_layout"> 
+        <t t-call="portal.portal_layout">
             <div id="wrap">
                 <div class="container">
                     <div id="appointment_content" class="col-12 col-lg mt32">
-                        <div class="mt16 mb16 text-center" t-if="appointment.state=='draft' and not request.website.is_public_user()">
-                            <a role="button" class="btn btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalcancel" href="#">
-                                <i class="fa fa-times"> Cancel Appointment </i>
+                        <div class="mt16 mb16 text-center"
+                             t-if="appointment.state=='draft' and not request.website.is_public_user()">
+                            <a role="button" class="btn btn btn-primary" data-bs-toggle="modal"
+                               data-bs-target="#modalcancel" href="#">
+                                <i class="fa fa-times">Cancel Appointment</i>
                             </a>
                         </div>
 
                         <div role="dialog" class="modal fade" id="modalcancel">
                             <div class="modal-dialog" t-if="appointment.state=='draft'">
-                                <form t-attf-action="/acs/cancel/#{appointment.id}/appointment" method="post" role="form" class="js_accept_json modal-content js_website_submit_form">
+                                <form t-attf-action="/acs/cancel/#{appointment.id}/appointment" method="post"
+                                      role="form" class="js_accept_json modal-content js_website_submit_form">
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                     <header class="modal-header">
                                         <h4 class="modal-title">Cancel Appointment</h4>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">&amp;times;</button>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            &amp;times;
+                                        </button>
                                     </header>
                                     <main class="modal-body">
                                         <div class="form-group">
                                             <label class="col-sm-3 control-label" for="cancel_reason">Reason</label>
                                             <div class="col-sm-9">
-                                                <textarea type="text" name="cancel_reason" required="True" value="" class="form-control mb16 o_forum_post_link" placeholder="Reason to cancel Appointment"/>
+                                                <textarea type="text" name="cancel_reason" required="True" value=""
+                                                          class="form-control mb16 o_forum_post_link"
+                                                          placeholder="Reason to cancel Appointment"/>
                                             </div>
                                         </div>
                                         <div class="form-group">
                                             <div class="col-sm-offset-4">
                                                 <button type="submit" class="btn btn-primary">Submit</button>
-                                                <button type="button" class="btn btn-primary" data-dismiss="modal"><i class="fa fa-times"></i> Close </button>
+                                                <button type="button" class="btn btn-primary" data-dismiss="modal">
+                                                    <i class="fa fa-times"></i>
+                                                    Close
+                                                </button>
                                             </div>
                                         </div>
                                     </main>
@@ -384,7 +438,8 @@
                         </div>
 
                         <div class="o_portal_html_view shadow p-3" style="background-color: white;">
-                            <t t-call="acs_hms.report_acs_appointment_document" t-lang="appointment.patient_id.partner_id.lang">
+                            <t t-call="acs_hms.report_acs_appointment_document"
+                               t-lang="appointment.patient_id.partner_id.lang">
                                 <t t-set="doc" t-value="appointment.sudo()"/>
                             </t>
                         </div>
@@ -429,31 +484,35 @@
                         <t t-foreach="prescriptions" t-as="prescription">
                             <tr>
                                 <td>
-                                    <a t-attf-href="/my/prescriptions/#{prescription.id}?{{ keep_query() }}"><t t-esc="prescription.name" /></a>
+                                    <a t-attf-href="/my/prescriptions/#{prescription.id}?{{ keep_query() }}">
+                                        <t t-esc="prescription.name"/>
+                                    </a>
                                 </td>
                                 <td>
-                                    <span t-field="prescription.prescription_date" />
+                                    <span t-field="prescription.prescription_date"/>
                                 </td>
                                 <td class="tx_status text-start">
                                     <t t-if="prescription.state == 'draft'">
                                         <span class="badge rounded-pill text-bg-info">
-                                            <span class="d-none d-md-inline"> Draft</span>
+                                            <span class="d-none d-md-inline">Draft</span>
                                         </span>
                                     </t>
                                     <t t-if="prescription.state == 'prescription'">
                                         <span class="badge rounded-pill text-bg-success">
-                                            <span class="d-none d-md-inline"> Prescribed</span>
+                                            <span class="d-none d-md-inline">Prescribed</span>
                                         </span>
                                     </t>
                                     <t t-if="prescription.state == 'canceled'">
                                         <span class="badge rounded-pill text-bg-danger">
-                                            <span class="d-none d-md-inline"> Cancelled</span>
+                                            <span class="d-none d-md-inline">Cancelled</span>
                                         </span>
                                     </t>
                                 </td>
                                 <td>
                                     <a class="btn btn-primary" target="_blank" title="Prescription Report"
-                                        t-att-href="'/report/pdf/acs_hms.report_hms_prescription/'+str(prescription.id)">Print</a>
+                                       t-att-href="'/report/pdf/acs_hms.report_hms_prescription/'+str(prescription.id)">
+                                        Print
+                                    </a>
                                 </td>
                             </tr>
                         </t>
@@ -467,12 +526,13 @@
     </template>
 
     <template id="my_prescriptions_prescription" name="My Prescription">
-        <t t-call="portal.portal_layout"> 
+        <t t-call="portal.portal_layout">
             <div id="wrap">
                 <div class="container">
                     <div id="prescription_content" class="col-12 col-lg mt32">
                         <div class="o_portal_html_view shadow p-3" style="background-color: white;">
-                            <t t-call="acs_hms.report_hms_prescription_document" t-lang="prescription.patient_id.partner_id.lang">
+                            <t t-call="acs_hms.report_hms_prescription_document"
+                               t-lang="prescription.patient_id.partner_id.lang">
                                 <t t-set="doc" t-value="prescription.sudo()"/>
                             </t>
                         </div>
@@ -518,19 +578,24 @@
                         <t t-foreach="evaluations" t-as="evaluation">
                             <tr>
                                 <td>
-                                    <a t-attf-href="/my/evaluations/#{evaluation.id}?{{ keep_query() }}"><t t-esc="evaluation.name" /></a>
+                                    <a t-attf-href="/my/evaluations/#{evaluation.id}?{{ keep_query() }}">
+                                        <t t-esc="evaluation.name"/>
+                                    </a>
                                 </td>
                                 <td>
-                                    <span t-field="evaluation.date" />
+                                    <span t-field="evaluation.date"/>
                                 </td>
                                 <td>
-                                    <span t-field="evaluation.age" />
+                                    <span t-field="evaluation.age"/>
                                 </td>
                                 <td>
-                                    <span t-field="evaluation.state" />
+                                    <span t-field="evaluation.state"/>
                                 </td>
                                 <td>
-                                    <a class="btn btn-primary" target="_blank" title="Prescription Report" t-att-href="'/report/pdf/acs_hms.report_acs_evaluation/'+str(evaluation.id)">Print</a>
+                                    <a class="btn btn-primary" target="_blank" title="Prescription Report"
+                                       t-att-href="'/report/pdf/acs_hms.report_acs_evaluation/'+str(evaluation.id)">
+                                        Print
+                                    </a>
                                 </td>
                             </tr>
                         </t>
@@ -544,18 +609,21 @@
     </template>
 
     <template id="my_evaluation" name="My Evaluation">
-        <t t-call="portal.portal_layout"> 
+        <t t-call="portal.portal_layout">
             <div id="wrap">
                 <div class="container">
                     <div id="evaluation_content" class="col-12 col-lg mt32">
-                        <div class="row mt16 mb16" t-if="evaluation.state=='draft' and not request.website.is_public_user()">
-                            <a role="button" class="btn btn-link btn-block mb8" t-attf-href="/my/evaluations/create?{{ keep_query() }}">
+                        <div class="row mt16 mb16"
+                             t-if="evaluation.state=='draft' and not request.website.is_public_user()">
+                            <a role="button" class="btn btn-link btn-block mb8"
+                               t-attf-href="/my/evaluations/create?{{ keep_query() }}">
                                 <i class="fa fa-plus text-sucess"/>Create Evaluation
                             </a>
                         </div>
 
                         <div class="o_portal_html_view shadow p-3" style="background-color: white;">
-                            <t t-call="acs_hms.report_acs_evaluation_document" t-lang="evaluation.patient_id.partner_id.lang">
+                            <t t-call="acs_hms.report_acs_evaluation_document"
+                               t-lang="evaluation.patient_id.partner_id.lang">
                                 <t t-set="doc" t-value="evaluation.sudo()"/>
                             </t>
                         </div>
@@ -582,7 +650,9 @@
                 <div class="row justify-content-center">
                     <div class="col-12">
                         <div class="card p-3">
-                            <form action="/website/form/" id="form_create_aestheticwish" method="post" data-model_name="acs.patient.evaluation" class="s_website_form form-card" enctype="multipart/form-data" data-success_page="/my">
+                            <form action="/website/form/" id="form_create_aestheticwish" method="post"
+                                  data-model_name="acs.patient.evaluation" class="s_website_form form-card"
+                                  enctype="multipart/form-data" data-success_page="/my">
                                 <input type="hidden" name="patient_id" t-att-value="patient_id.id"/>
 
                                 <div class="row justify-content-center mt64 mb32">
@@ -594,51 +664,60 @@
                                 <div class="form-row ml32">
                                     <div t-attf-class="form-group col-6 form-field">
                                         <label for="weight">Weight</label>
-                                        <input type="number" step="any" class="form-control o_website_form_input" name="weight" id="weight"/>
+                                        <input type="number" step="any" class="form-control o_website_form_input"
+                                               name="weight" id="weight"/>
                                     </div>
                                     <div t-attf-class="form-group col-6 form-field">
                                         <label for="height">Height</label>
-                                        <input type="number" step="any" class="form-control o_website_form_input" name="height" id="height"/>
+                                        <input type="number" step="any" class="form-control o_website_form_input"
+                                               name="height" id="height"/>
                                     </div>
                                 </div>
 
                                 <div class="form-row ml32">
                                     <div t-attf-class="form-group col-6 form-field">
                                         <label for="temp">Temprature</label>
-                                        <input type="number" step="any" class="form-control o_website_form_input" name="temp" id="temp"/>
+                                        <input type="number" step="any" class="form-control o_website_form_input"
+                                               name="temp" id="temp"/>
                                     </div>
                                     <div t-attf-class="form-group col-6 form-field">
                                         <label for="hr">HR</label>
-                                        <input type="number" step="any" class="form-control o_website_form_input" name="hr" id="hr"/>
+                                        <input type="number" step="any" class="form-control o_website_form_input"
+                                               name="hr" id="hr"/>
                                     </div>
                                 </div>
 
                                 <div class="form-row ml32">
                                     <div t-attf-class="form-group col-6 form-field">
                                         <label for="rr">RR</label>
-                                        <input type="number" step="any" class="form-control o_website_form_input" name="rr" id="rr"/>
+                                        <input type="number" step="any" class="form-control o_website_form_input"
+                                               name="rr" id="rr"/>
                                     </div>
                                     <div t-attf-class="form-group col-6 form-field">
                                         <label for="spo2">Spo2</label>
-                                        <input type="number" step="any" class="form-control o_website_form_input" name="spo2" id="spo2"/>
+                                        <input type="number" step="any" class="form-control o_website_form_input"
+                                               name="spo2" id="spo2"/>
                                     </div>
                                 </div>
 
                                 <div class="form-row ml32">
                                     <div t-attf-class="form-group col-6 form-field">
                                         <label for="systolic_bp">Systolic BP</label>
-                                        <input type="number" step="any" class="form-control o_website_form_input" name="systolic_bp" id="systolic_bp"/>
+                                        <input type="number" step="any" class="form-control o_website_form_input"
+                                               name="systolic_bp" id="systolic_bp"/>
                                     </div>
                                     <div t-attf-class="form-group col-6 form-field">
                                         <label for="diastolic_bp">Diastolic BP</label>
-                                        <input type="number" step="any" class="form-control o_website_form_input" name="diastolic_bp" id="diastolic_bp"/>
+                                        <input type="number" step="any" class="form-control o_website_form_input"
+                                               name="diastolic_bp" id="diastolic_bp"/>
                                     </div>
                                 </div>
 
                                 <div class="form-row ml32">
                                     <div t-attf-class="form-group col-6 form-field">
                                         <label for="rbs">RBS</label>
-                                        <input type="number" step="any" class="form-control o_website_form_input" name="rbs" id="rbs"/>
+                                        <input type="number" step="any" class="form-control o_website_form_input"
+                                               name="rbs" id="rbs"/>
                                     </div>
                                 </div>
 
@@ -658,7 +737,7 @@
     </template>
 
     <template id="my_evaluation_charts" name="My Evaluation Charts">
-        <t t-call="portal.portal_layout"> 
+        <t t-call="portal.portal_layout">
             <div id="wrap">
                 <div class="container">
                     <div class="card">
@@ -672,7 +751,8 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <input type="hidden" name="patient_portal_line_graph" t-att-value="patient_id.patient_portal_line_graph"/>
+                            <input type="hidden" name="patient_portal_line_graph"
+                                   t-att-value="patient_id.patient_portal_line_graph"/>
                             <div id="ACSPatientLineChartDiv" class="mt32 mb32" style="position: relative;">
                                 <canvas id="ACSPatientLineChart"></canvas>
                             </div>

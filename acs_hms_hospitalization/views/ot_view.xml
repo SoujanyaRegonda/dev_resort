@@ -5,11 +5,11 @@
         <field name="name">acs.hospital.ot.list</field>
         <field name="model">acs.hospital.ot</field>
         <field name="arch" type="xml">
-            <tree string="Hospital OT">
+            <list>
                 <field name="name"/>
                 <field name="building_id"/>
                 <field name="note"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -60,7 +60,7 @@
         <field name="name">Operation Theater</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">acs.hospital.ot</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="domain">[]</field>
         <field name="context">{}</field>
         <field name="help" type="html">

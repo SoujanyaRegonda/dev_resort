@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <record id="view_hms_patient_insurance_form" model="ir.ui.view">
@@ -10,11 +10,11 @@
                 <group name="laboratory_insurance">
                     <separator string="Radiology"/>
                     <field name="allow_radiology_insurance"/>
-                    <field name="radiology_insurance_type" attrs="{'invisible': [('allow_radiology_insurance', '=', False)]}"/>
-                    <field name="radiology_insurance_percentage" attrs="{'invisible': ['|',('allow_radiology_insurance', '=', False),('radiology_insurance_type','=','fix')]}"/>
-                    <field name="radiology_insurance_amount" attrs="{'invisible': ['|',('allow_radiology_insurance', '=',False),('radiology_insurance_type','=','percentage')]}"/>
-                    <field name="radiology_insurance_limit" attrs="{'invisible': [('allow_radiology_insurance', '=', False)]}"/>
-                    <field name="radiology_create_claim" attrs="{'invisible': [('allow_radiology_insurance', '=', False)]}"/>
+                    <field name="radiology_insurance_type" invisible="not allow_radiology_insurance"/>
+                    <field name="radiology_insurance_percentage" invisible="(not allow_radiology_insurance or radiology_insurance_type == 'fix')"/>
+                    <field name="radiology_insurance_amount" invisible="(not allow_radiology_insurance or radiology_insurance_type == 'percentage')"/>
+                    <field name="radiology_insurance_limit" invisible="not allow_radiology_insurance"/>
+                    <field name="radiology_create_claim" invisible="not allow_radiology_insurance"/>
                 </group>
             </group>
         </field>

@@ -42,4 +42,5 @@ from . import bwa
 from . import account_account
 from . import res_partner
 from . import negative_bal_restriction
+from . import spreadsheet
 # from . import qr_code

@@ -3,7 +3,7 @@ odoo.define("sh_pos_multi_warehouse.TicketScreen", function (require) {
 
     const TicketScreen = require("point_of_sale.TicketScreen");
     const Registries = require("point_of_sale.Registries");
-    
+
     const POSTicketScreen = (TicketScreen) =>
         class extends TicketScreen {
             async _onDoRefund() {
@@ -24,7 +24,7 @@ odoo.define("sh_pos_multi_warehouse.TicketScreen", function (require) {
                 }
                 return line
             }
-            
+
         }
 
     Registries.Component.extend(TicketScreen, POSTicketScreen);

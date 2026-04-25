@@ -9,7 +9,7 @@
                     <li  class="breadcrumb-item"><a  t-att-href="'/graph/' + greenhouse">Zones</a></li>
                     <li  class="breadcrumb-item"><a  t-att-href="'/graph/' + greenhouse +'/'+menure_zone ">Add Menure</a></li>
 
-                    
+
 
 
                 </ol>
@@ -22,7 +22,7 @@
                         <div class="just-form">
                             <div class="full-form" >
                                 <!-- <div class="left-side-form"> -->
-                                
+
                                 <div class="fields-style">
                                     <div class="label-style">
 
@@ -55,7 +55,7 @@
                                             </t>
                                         </select>
 
-                                        
+
                                     </div>
 
                                 </div>
@@ -108,7 +108,7 @@
                                     </div>
                                 </div>
 
-                            
+
                                 <!-- </div> -->
                                 <!-- <div class="right-side-form">
 
@@ -121,7 +121,7 @@
                         </div>
                     </div>
 
-                    
+
                 </form>
             </div>
         </t>
@@ -133,7 +133,7 @@
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/graph layout"><i class="fa fa-home"/></a></li>
                     <li class="breadcrumb-item"><a href="/graph">Net Houses</a></li>
-                    
+
 
 
                 </ol>

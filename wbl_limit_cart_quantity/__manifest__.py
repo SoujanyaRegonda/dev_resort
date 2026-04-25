@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 ##############################################################################
 #
 #    Weblytic Labs.
@@ -21,10 +19,10 @@
 
 {
     'name': 'Limit Cart Quantity | Minimum Order Quantity | Maximum Order Quantity',
-    'version': '16.0.1.0.0',
-    'summary': """Now you can limit your customer from bulk orders of any individual product. 
+    'version': "18.0.1.0.0",
+    'summary': """Now you can limit your customer from bulk orders of any individual product.
     Add checkout restrictions based on product. so that customers can only order products in a quantity specified.""",
-    'description': """Now you can limit your customer from bulk orders of any individual product. Add checkout restrictions 
+    'description': """Now you can limit your customer from bulk orders of any individual product. Add checkout restrictions
     based on product. so that customers can only order products in a quantity specified.""",
     'category': 'eCommerce',
     'author': 'Weblytic Labs',
@@ -40,6 +38,7 @@
     'assets': {
         'web.assets_frontend': [
             'wbl_limit_cart_quantity/static/src/js/website_sale.js',
+            'wbl_limit_cart_quantity/static/src/xml/product_configurator_patch.xml',
         ],
     },
     'images': ['static/description/banner.gif'],

@@ -6,11 +6,9 @@
         <field name="arch" type="xml">
             <form string="Bank Reconciliation">
                 <header>
-                    <button name="action_print_pdf" string="Print PDF" type="object"
-                            class="btn-primary" icon="fa-print"/>
+                    <button name="action_print_pdf" string="Print PDF" type="object" class="btn-primary" icon="fa-print"/>
 
-                    <button name="action_print_excel" string="Export Excel" type="object"
-                            class="btn-success" icon="fa-file-excel-o"/>
+                    <button name="action_print_excel" string="Export Excel" type="object" class="btn-success" icon="fa-file-excel-o"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -32,50 +30,27 @@
                     </group>
 
                     <div class="text-center mb-3">
-                        <button name="action_load_transactions" string="Load Transactions" type="object"
-                                class="btn-primary" icon="fa-refresh"/>
+                        <button name="action_load_transactions" string="Load Transactions" type="object" class="btn-primary" icon="fa-refresh"/>
                     </div>
 
-                    <field name="line_ids" class="hide_delete_button force_hide_add_button"
-                           options="{'no_open': True, 'no_create': True, 'no_create_edit': True}">
-                        <tree string="Transactions"
-                              default_order="date asc"
-                              create="0"
-                              delete="0"
-                              editable="false"
-                              limit="100000"
-                              decoration-muted="is_brs_cleared==True"
-                              decoration-bf="is_brs_cleared==True"
-                        >
+                    <field name="line_ids" class="hide_delete_button force_hide_add_button" options="{'no_open': True, 'no_create': True, 'no_create_edit': True}">
+                        <list default_order="date asc" create="0" delete="0"  limit="100000" decoration-muted="is_brs_cleared==True" decoration-bf="is_brs_cleared==True">
                             <field name="brs_serial_no" string="#" width="50px" readonly="1"/>
                             <field name="is_brs_cleared" invisible="1"/>
-                            <button name="action_brs_clear_item"
-                                    type="object"
-                                    string="Pending"
-                                    class="btn btn-outline-warning btn-md rounded-pill shadow fw-bold px-1 py-1"
-                                    icon="fa-hourglass-o"
-                                    attrs="{'invisible': [('is_brs_cleared', '=', True)]}"/>
+                            <button name="action_brs_clear_item" type="object" string="Pending" class="btn btn-outline-warning btn-md rounded-pill shadow fw-bold px-1 py-1" icon="fa-hourglass-o" invisible="is_brs_cleared"/>
 
 
-                            <button name="action_brs_revert_item"
-                                    type="object"
-                                    string="Cleared"
-                                    class="btn btn-outline-success btn-md rounded-pill shadow fw-bold px-1 py-1"
-                                    icon="fa-check-square"
-                                    attrs="{'invisible': [('is_brs_cleared', '=', False)]}"/>
+                            <button name="action_brs_revert_item" type="object" string="Cleared" class="btn btn-outline-success btn-md rounded-pill shadow fw-bold px-1 py-1" icon="fa-check-square" invisible="not is_brs_cleared"/>
 
-                            <field name="brs_clearance_date" string="Clearance Date" widget="date"
-                                   attrs="{'readonly': [('is_brs_cleared', '=', False)]}"/>
+                            <field name="brs_clearance_date" string="Clearance Date" widget="date" readonly="not is_brs_cleared"/>
 
                             <field name="move_name" string="Document No" readonly="1"/>
 
                             <field name="date" string="Document Date" readonly="1"/>
 
-                            <field name="debit" readonly="1" string="Debit Amount"
-                                   attrs="{'column_invisible': [('parent.transaction_type', '=', 'credit')]}"/>
+                            <field name="debit" readonly="1" string="Debit Amount" column_invisible="parent.transaction_type == 'credit'"/>
 
-                            <field name="credit" readonly="1" string="Credit Amount"
-                                   attrs="{'column_invisible': [('parent.transaction_type', '=', 'debit')]}"/>
+                            <field name="credit" readonly="1" string="Credit Amount" column_invisible="parent.transaction_type == 'debit'"/>
 
                             <field name="cheque_number" string="Cheque No" readonly="1"/>
 
@@ -85,13 +60,12 @@
 
                             <field name="brs_counterpart_account" string="Account" readonly="1"/>
 
-                        </tree>
+                        </list>
                     </field>
 
                     <separator string="Reconciliation Summary" class="mt-4"/>
 
-                    <div class="container-fluid"
-                         style="background-color: #f9f9f9; border: 1px solid #ddd; padding: 15px; border-radius: 4px;">
+                    <div class="container-fluid" style="background-color: #f9f9f9; border: 1px solid #ddd; padding: 15px; border-radius: 4px;">
                         <div class="row">
 
                             <div class="col-3" style="border-right: 2px solid #ccc; padding-right: 15px;">
@@ -100,9 +74,7 @@
                                         <strong>Book Balance:</strong>
                                     </div>
                                     <div class="col-6 text-end">
-                                        <field name="book_balance" widget="monetary"
-                                               options="{'currency_field': 'currency_id'}" nolabel="1"
-                                               style="font-weight: bold;"/>
+                                        <field name="book_balance" widget="monetary" options="{'currency_field': 'currency_id'}" nolabel="1" style="font-weight: bold;"/>
                                     </div>
                                 </div>
                                 <div class="row mt-2">
@@ -110,23 +82,18 @@
                                         <strong>Opening Balance:</strong>
                                     </div>
                                     <div class="col-6 text-end">
-                                        <field name="opening_balance" widget="monetary"
-                                               options="{'currency_field': 'currency_id'}" nolabel="1"
-                                               style="color: black;"/>
+                                        <field name="opening_balance" widget="monetary" options="{'currency_field': 'currency_id'}" nolabel="1" style="color: black;"/>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-3"
-                                 style="border-right: 2px solid #ccc; padding-left: 15px; padding-right: 15px;">
+                            <div class="col-3" style="border-right: 2px solid #ccc; padding-left: 15px; padding-right: 15px;">
                                 <div class="row">
                                     <div class="col-7">
                                         <strong>Out Debits :</strong>
                                     </div>
                                     <div class="col-5 text-end">
-                                        <field name="uncleared_debit_amount" widget="monetary"
-                                               options="{'currency_field': 'currency_id'}" nolabel="1"
-                                               style="color: #d9534f;"/>
+                                        <field name="uncleared_debit_amount" widget="monetary" options="{'currency_field': 'currency_id'}" nolabel="1" style="color: #d9534f;"/>
                                     </div>
                                 </div>
                                 <div class="row mt-2">
@@ -134,22 +101,18 @@
                                         <strong>Debits Count :</strong>
                                     </div>
                                     <div class="col-5 text-end">
-                                        <field name="uncleared_debit_count" nolabel="1"
-                                               style="font-weight: bold; color: black;"/>
+                                        <field name="uncleared_debit_count" nolabel="1" style="font-weight: bold; color: black;"/>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-3"
-                                 style="border-right: 2px solid #ccc; padding-left: 15px; padding-right: 15px;">
+                            <div class="col-3" style="border-right: 2px solid #ccc; padding-left: 15px; padding-right: 15px;">
                                 <div class="row">
                                     <div class="col-7">
                                         <strong>Out Credits:</strong>
                                     </div>
                                     <div class="col-5 text-end">
-                                        <field name="uncleared_credit_amount" widget="monetary"
-                                               options="{'currency_field': 'currency_id'}" nolabel="1"
-                                               style="color: green;"/>
+                                        <field name="uncleared_credit_amount" widget="monetary" options="{'currency_field': 'currency_id'}" nolabel="1" style="color: green;"/>
                                     </div>
                                 </div>
                                 <div class="row mt-2">
@@ -157,8 +120,7 @@
                                         <strong>Credits Count:</strong>
                                     </div>
                                     <div class="col-5 text-end">
-                                        <field name="uncleared_credit_count" nolabel="1"
-                                               style="font-weight: bold; color: black;"/>
+                                        <field name="uncleared_credit_count" nolabel="1" style="font-weight: bold; color: black;"/>
                                     </div>
                                 </div>
                             </div>
@@ -169,9 +131,7 @@
                                         <strong>Cleared Balance:</strong>
                                     </div>
                                     <div class="col-6 text-end">
-                                        <field name="cleared_balance" widget="monetary"
-                                               options="{'currency_field': 'currency_id'}" nolabel="1"
-                                               style="font-weight: bold; font-size: 1.1em; color: #2e6b30;"/>
+                                        <field name="cleared_balance" widget="monetary" options="{'currency_field': 'currency_id'}" nolabel="1" style="font-weight: bold; font-size: 1.1em; color: #2e6b30;"/>
                                     </div>
                                 </div>
                                 <div class="row mt-1">
@@ -179,9 +139,7 @@
                                         <strong>Bank Balance:</strong>
                                     </div>
                                     <div class="col-6 text-end">
-                                        <field name="balance_end_real" widget="monetary"
-                                               options="{'currency_field': 'currency_id'}" nolabel="1"
-                                               style="border-bottom: 1px solid #ccc;"/>
+                                        <field name="balance_end_real" widget="monetary" options="{'currency_field': 'currency_id'}" nolabel="1" style="border-bottom: 1px solid #ccc;"/>
                                     </div>
                                 </div>
                                 <div class="row mt-2">
@@ -189,11 +147,7 @@
                                         <strong>Difference:</strong>
                                     </div>
                                     <div class="col-6 text-end">
-                                        <field name="unreconciled_variance" widget="monetary"
-                                               options="{'currency_field': 'currency_id'}" nolabel="1"
-                                               decoration-danger="unreconciled_variance != 0"
-                                               decoration-success="unreconciled_variance == 0"
-                                               style="font-weight: bold;"/>
+                                        <field name="unreconciled_variance" widget="monetary" options="{'currency_field': 'currency_id'}" nolabel="1" decoration-danger="unreconciled_variance != 0" decoration-success="unreconciled_variance == 0" style="font-weight: bold;"/>
                                     </div>
                                 </div>
                             </div>
@@ -202,8 +156,7 @@
 
                         <div class="row mt-3">
                             <div class="col-12 text-center">
-                                <button name="action_recalculate_balances" string="Re-Calculate Balances" type="object"
-                                        class="btn btn-secondary btn-sm" icon="fa-calculator"/>
+                                <button name="action_recalculate_balances" string="Re-Calculate Balances" type="object" class="btn btn-secondary btn-sm" icon="fa-calculator"/>
                             </div>
                         </div>
                     </div>
@@ -220,8 +173,6 @@
         <field name="view_mode">form</field>
         <field name="target">inline</field>
     </record>
-    <menuitem id="menu_bank_reconciliation_root" name="Bank Reconciliation" parent="account.menu_finance_entries"
-              sequence="55"/>
-    <menuitem id="menu_bank_reconciliation_console" name="Bank Reconciliation"
-              action="action_bank_reconciliation_console" parent="menu_bank_reconciliation_root" sequence="1"/>
+    <menuitem id="menu_bank_reconciliation_root" name="Bank Reconciliation" parent="account.menu_finance_entries" sequence="55"/>
+    <menuitem id="menu_bank_reconciliation_console" name="Bank Reconciliation" action="action_bank_reconciliation_console" parent="menu_bank_reconciliation_root" sequence="1"/>
 </odoo>

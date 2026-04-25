@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 ##############################################################################
 # Copyright (c) 2015-Present Webkul Software Pvt. Ltd. (<https://webkul.com/>)
 # See LICENSE file for full copyright and licensing details.
@@ -81,7 +80,7 @@ class PurchaseOrder(models.Model):
                         (line.discount or 0.0) / 100.0)
                 if line.global_discount_amount:
                     total_global_discount += line.global_discount_amount
-    
+
 
             IrConfigPrmtrSudo = self.env['ir.config_parameter'].sudo()
             discTax = IrConfigPrmtrSudo.get_param('account.global_discount_tax')
@@ -137,8 +136,8 @@ class PurchaseOrder(models.Model):
     # def action_view_invoice(self, invoices=False):
     #     moves = super(PurchaseOrder, self).action_view_invoice(invoices)
     #     _logger.info("=========%r",invoices)
-    #     if invoices: 
-    #         invoices._compute_amount() 
+    #     if invoices:
+    #         invoices._compute_amount()
     #         invoices.with_context({'check_move_validity':False}).action_update_discount()
     #     return moves
 
@@ -178,15 +177,15 @@ class PurchaseOrderLine(models.Model):
                     raise ValidationError("Discount can be greater than 100 percent")
                 elif line.discount_type == 'fixed' and line.discount > line.price_subtotal:
                     raise ValidationError("Discount can be greater than line subtotal price")
-                
+
     @api.onchange('product_uom_qty','discount', 'price_unit', 'taxes_id')
     def onchange_update_line_discount(self):
         for line in self:
             if line.discount:
                 line._compute_amount()
                 if line.order_id.is_global_discount_applied:
-                    line.order_id.action_update_discount()            
-                
+                    line.order_id.action_update_discount()
+
     @api.depends('product_qty', 'price_unit', 'taxes_id')
     def _compute_amount(self):
         return super(PurchaseOrderLine, self)._compute_amount()
@@ -205,7 +204,7 @@ class PurchaseOrderLine(models.Model):
             quantity = self.product_qty
         if self.global_discount_percent:
                 self.global_discount_amount = price*float(self.global_discount_percent)*quantity
-                price = price - price*float(self.global_discount_percent)    
+                price = price - price*float(self.global_discount_percent)
         return self.env['account.tax']._convert_to_tax_base_line_dict(
             self,
             partner=self.order_id.partner_id,

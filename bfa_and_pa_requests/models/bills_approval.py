@@ -22,59 +22,63 @@ class BillsApproval(models.Model):
             return journal.id
         return False
 
-    READONLY_STATES = {
-        'complete': [('readonly', True)],
-    }
+    # Odoo 18 Fix: Removed READONLY_STATE dictionary and all state= parameters
+    name = fields.Char(string='Reference', required=True, copy=False, readonly=True, tracking=True,
+                       default=lambda self: _('New'))
+    partner_id = fields.Many2one("res.partner", string="Vendor", tracking=True)
+    vendor_refernce = fields.Char(string="Vendor Reference", tracking=True)
 
-    name = fields.Char(string='Reference', required=True, copy=False,
-                       readonly=True, tracking=True,
-                       default=lambda self: _('New'), states=READONLY_STATES)
-    partner_id = fields.Many2one("res.partner", string="Vendor", tracking=True, states=READONLY_STATES)
-    vendor_refernce = fields.Char(string="Vendor Reference", tracking=True, states=READONLY_STATES)
-    complete_date = fields.Date(string="Bills Date", tracking=True, default=fields.Datetime.now(),
-                                states=READONLY_STATES)
-    date = fields.Date(string="Date", tracking=True, default=fields.Datetime.now(), states=READONLY_STATES,
-                       required=True)
+    # Fixed default values to use Date object instead of Datetime
+    complete_date = fields.Date(string="Bills Date", tracking=True, default=fields.Date.context_today)
+    date = fields.Date(string="Date", tracking=True, default=fields.Date.context_today, required=True)
+
     currency_id = fields.Many2one('res.currency', 'Currency', required=True,
                                   default=lambda self: self.env.company.currency_id.id, tracking=True, readonly=True)
-    transport = fields.Char(string="Transportation", tracking=True, states=READONLY_STATES)
-    bill_reference = fields.Char(string="Bill Reference", tracking=True, states=READONLY_STATES)
-    payment_terms_id = fields.Many2one("account.payment.term", string="Payment Terms", tracking=True,
-                                       states=READONLY_STATES)
+    transport = fields.Char(string="Transportation", tracking=True)
+    bill_reference = fields.Char(string="Bill Reference", tracking=True)
+    payment_terms_id = fields.Many2one("account.payment.term", string="Payment Terms", tracking=True)
     bills_narration = fields.Char(string="Narration", tracking=True)
     bills_approval_id = fields.Many2one("approval.request", string="Bills Approval Id", tracking=True, readonly=True)
     bills_approval_status = fields.Selection([('pending', 'Pending'), ('approve', 'Approved')],
                                              string='Approval Status', default='pending', tracking=True)
-    request_owner_id = fields.Many2one('res.users', string="Request Owner",
-                                       check_company=True, domain="[('company_ids', 'in', company_id)]",
-                                       default=lambda self: self.env.user, tracking=True)
+    request_owner_id = fields.Many2one('res.users', string="Request Owner", check_company=True,
+                                       domain="[('company_ids', 'in', company_id)]", default=lambda self: self.env.user,
+                                       tracking=True)
     category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id,
                                   tracking=True)
 
-    # code for preview 
-    original_bills = fields.Binary(string="Original Bill", attachment=True, tracking=True)
+    # code for preview
+    original_bills = fields.Binary(string="Original Bill", attachment=True)
     original_bills_filename = fields.Char(string="Original Bill Filename", tracking=True)
 
-    expect_arrival = fields.Datetime(string="Expected Arrival", tracking=True, states=READONLY_STATES)
-    state = fields.Selection([("draft", "Draft"), ("waiting1", "Waiting Level1"), ("waiting2", "Waiting Level2"),
-                              ("waiting3", "Waiting Level3"), ("approve", "Approved"), ('reject', 'Approval Rejected'),
-                              ("complete", "Completed"), ("cancel", "Cancel")], default="draft", tracking=True)
+    expect_arrival = fields.Datetime(string="Expected Arrival", tracking=True)
+    state = fields.Selection([
+        ("draft", "Draft"),
+        ("waiting1", "Waiting Level1"),
+        ("waiting2", "Waiting Level2"),
+        ("waiting3", "Waiting Level3"),
+        ("approve", "Approved"),
+        ('reject', 'Approval Rejected'),
+        ("complete", "Completed"),
+        ("cancel", "Cancel")
+    ], default="draft", tracking=True)
+
     total_amount = fields.Monetary(string='Total Amount', compute="_compute_total_amount", store=True, tracking=True)
     amount_in_words = fields.Char(string='Amount in Words', compute='_compute_amount_in_words', store=True,
                                   tracking=True)
     bills_approval_line_ids = fields.One2many("bills.approval.line", "bill_id", string="Service Completion Lines",
-                                              tracking=True, states=READONLY_STATES, required=True)
+                                              tracking=True, required=True)
+
     approver_1 = fields.Char(string='Approver 1', store=True, tracking=True)
     approver_2 = fields.Char(string='Approver 2', store=True, tracking=True)
     approver_3 = fields.Char(string='Approver 3', store=True, tracking=True)
-    reuse_button = fields.Boolean(default=False, tracking=True, states=READONLY_STATES)
+    reuse_button = fields.Boolean(default=False, tracking=True)
+
     company_id = fields.Many2one('res.company', string='Company', required=True,
-                                 default=lambda self: self.env.company.id,
-                                 help='The default company for this user.', context={'user_preference': True},
-                                 tracking=True, readonly=True)
-    location_id = fields.Many2one('stock.location', "Cost Center", tracking=True, states=READONLY_STATES,
+                                 default=lambda self: self.env.company.id, tracking=True, readonly=True)
+    location_id = fields.Many2one('stock.location', "Cost Center", tracking=True,
                                   domain=[('is_cost_center', '=', True)])
-    department_id = fields.Many2one('hr.department', 'Department', tracking=True, required=True, states=READONLY_STATES)
+    department_id = fields.Many2one('hr.department', 'Department', tracking=True, required=True)
     journal_id = fields.Many2one('account.journal', string='Journal type', default=_get_default_journal_id,
                                  readonly=True, tracking=True)
     account_move_id = fields.Many2one('account.move', string='Invoice', readonly=True, copy=False,
@@ -87,8 +91,9 @@ class BillsApproval(models.Model):
     total_wo_tax = fields.Float(string='Untaxed Amount', compute='_compute_total_wo_tax', store=True, digits=(16, 3),
                                 tracking=True)
     shipping_address_id = fields.Many2one('res.partner', string='Shipping Address', tracking=True)
-    terms = fields.Text(string='Terms & Conditions', tracking=True, states=READONLY_STATES)
-    note = fields.Text(string='Terms & Conditions ', tracking=True, states=READONLY_STATES)
+    terms = fields.Text(string='Terms & Conditions', tracking=True)
+    note = fields.Text(string='Note', tracking=True)
+
     approval_level_1 = fields.Many2one('res.users', string='Approver Level 1', domain="[('share', '=', False)]",
                                        tracking=True, readonly=True)
     approval_level_2 = fields.Many2one('res.users', string='Approver Level 2', domain="[('share', '=', False)]",
@@ -116,21 +121,21 @@ class BillsApproval(models.Model):
         for record in self:
             if record.approval_level_1 and (
                     record.approval_level_1 == record.approval_level_2 or record.approval_level_1 == record.approval_level_3):
-                raise UserError("The same Approver is selected more than once. Please check and correct it.")
+                raise UserError(_("The same Approver is selected more than once. Please check and correct it."))
 
     @api.onchange('approval_level_2')
     def _onchange_approval_level_2(self):
         for record in self:
             if record.approval_level_2 and (
                     record.approval_level_2 == record.approval_level_1 or record.approval_level_2 == record.approval_level_3):
-                raise UserError("The same Approver is selected more than once. Please check and correct it.")
+                raise UserError(_("The same Approver is selected more than once. Please check and correct it."))
 
     @api.onchange('approval_level_3')
     def _onchange_approval_level_3(self):
         for record in self:
             if record.approval_level_3 and (
                     record.approval_level_3 == record.approval_level_1 or record.approval_level_3 == record.approval_level_2):
-                raise UserError("The same Approver is selected more than once. Please check and correct it.")
+                raise UserError(_("The same Approver is selected more than once. Please check and correct it."))
 
     # Compute Total in the form BFAsed on bills_approval_line_ids
     @api.depends('bills_approval_line_ids.price_subtotal')
@@ -221,7 +226,6 @@ class BillsApproval(models.Model):
 
     def action_for_bills_approval_submit(self):
         approver_list = []
-
         if self.approval_level_1:
             approver_list.append(self.approval_level_1.id)
         if self.approval_level_2:
@@ -265,11 +269,9 @@ class BillsApproval(models.Model):
             #     record.reuse_button = True
 
             self.sudo()._get_user_approval_activities(user=self.env.user)
-            print("$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$")
             if approver_list:
                 record._create_mail_activity_to_approval(approver_list[0])
                 record.state = 'waiting1'
-                print("@@@@@@@@@@@@@@@@@@@@@@@@@")
         return True
 
     # ................Total Amount.................
@@ -285,22 +287,20 @@ class BillsApproval(models.Model):
         for order in self:
             if order.total_amount:
                 amount_words = order.currency_id.amount_to_text(order.total_amount)
-                order.amount_in_words = amount_words.title()  # Capitalize the first letter
+                order.amount_in_words = amount_words.title()
             else:
                 order.amount_in_words = ""
 
     # ..................Create Bill in Accounting...........
 
     def create_bill_in_account(self):
-        action = {}  # Initialize the action variable
+        action = {}
         for record in self:
             if not record.bills_approval_line_ids:
                 raise ValidationError(_("Please enter some Bills in the below section."))
 
             if record.bills_approval_line_ids:
-                # Check if an existing bill is already linked to the record
                 if record.account_move_id:
-                    # Open the existing bill
                     action = {
                         'name': _('Bills For Approval'),
                         'type': 'ir.actions.act_window',
@@ -310,13 +310,11 @@ class BillsApproval(models.Model):
                         'target': 'current',
                     }
                 else:
-                    # Create a new bill record in 'draft' state
                     new_invoice = self.env['account.move'].create({
                         'partner_id': record.partner_id.id,
                         'invoice_date': record.complete_date,
                         'journal_id': record.journal_id.id,
-                        'original_bill': record.original_bills,
-                        'move_type': 'in_invoice',  # Set the invoice_type to 'in_invoice' for bills
+                        'move_type': 'in_invoice',
                         'company_id': record.company_id.id,
                         # 'approve_acc_id': record.id,
                     })
@@ -340,18 +338,16 @@ class BillsApproval(models.Model):
                             'discount_type': discount_type,
                             'discount': discount_amount,
                             'tax_ids': [(6, 0, taxes_ids)],
-                            'move_id': new_invoice.id,  # Link to the new account.move record
+                            'move_id': new_invoice.id,
                         }
                         invoice_line = self.env['account.move.line'].create(invoice_line_vals)
                         invoice_line_ids.append(invoice_line.id)
 
                     new_invoice.write({'invoice_line_ids': [(6, 0, invoice_line_ids)]})
 
-                    # Link the newly created bill to the record
                     record.write({'account_move_id': new_invoice.id})
                     record.state = 'complete'
 
-                    # Open the form view of the newly created invoice
                     action = {
                         'name': _('New Bills Invoice'),
                         'type': 'ir.actions.act_window',
@@ -369,46 +365,38 @@ class BillsApproval(models.Model):
     def order_draft(self):
         self.state = 'draft'
 
-    # code for preview 
-
+    # code for preview
     def open_pdf_viewer(self):
         return {
             'type': 'ir.actions.act_url',
             'url': '/web/content/?model=bills.approval&id={}&field=original_bills'.format(self.id),
             'target': 'new',
-
         }
 
     def action_reject(self):
         for record in self:
             record.state = 'reject'
-            # record._create_mail_activity_for_reject()
         record.sudo()._get_user_approval_activities(user=self.env.user).action_done()
         return True
 
     def action_approve(self):
-
         for record in self:
             if record.state == 'waiting1':
-                # Logic for approval by level 1 approver
                 if record.approval_level_2:
                     record.state = 'waiting2'
                     record._create_mail_activity_to_approval(self.approval_level_2.id)
-                    print("%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%")  # Move to the next state
                 else:
                     record.state = 'approve'
             elif record.state == 'waiting2':
-                # Logic for approval by level 2 approver
                 if record.approval_level_3:
                     record.state = 'waiting3'
                     record._create_mail_activity_to_approval(self.approval_level_3.id)
                 else:
                     record.state = 'approve'
             elif record.state == 'waiting3':
-                # Logic for approval by level 3 approver
-                record.state = 'approve'  # Move to the final approval state
+                record.state = 'approve'
             else:
-                raise UserError("This record cannot be approved.")
+                raise UserError(_("This record cannot be approved."))
         self.sudo()._get_user_approval_activities(user=self.env.user).action_done()
         return True
 
@@ -432,7 +420,6 @@ class BillsApproval(models.Model):
                 record.show_reject_button = False
 
     def _create_mail_activity_to_approval(self, approver):
-        # Create an activity for the specified approver
         if approver:
             activity = self.env['mail.activity'].sudo().create({
                 'activity_type_id': self.env.ref('mail.mail_activity_data_todo').id,
@@ -455,7 +442,6 @@ class BillsApproval(models.Model):
             ('user_id', '=', user.id)
         ]
         activities = self.env['mail.activity'].search(domain)
-        print("############", activities)
         return activities
 
     # def _create_mail_activity_to_approval(self):
@@ -472,7 +458,7 @@ class BillsApproval(models.Model):
     #                 'display_name': 'Lab results uploaded',
     #             })
     #             return activity
-    #     return False     
+    #     return False
 
 
 class BillsCompletionLine(models.Model):
@@ -492,10 +478,8 @@ class BillsCompletionLine(models.Model):
     price_tax_subtotal = fields.Float(string='Subtotal (with Taxes)', compute='_compute_price_subtotal', store=True)
     currency_id = fields.Many2one("res.currency", string="Currency")
 
-    discount_type = fields.Selection(
-        [('fixed', 'Fixed'), ('percent', 'Percent')],
-        string="Disc Type",
-        default="percent")
+    discount_type = fields.Selection([('fixed', 'Fixed'), ('percent', 'Percent')], string="Disc Type",
+                                     default="percent")
     discount_amount = fields.Float(string="Discount", default=0.0)
     discounted_amount = fields.Float(string="Total Discount", compute='_compute_discounted_amount', store=True)
 
@@ -529,17 +513,12 @@ class BillsCompletionLine(models.Model):
                 rec.description = ''
                 rec.quantity = 0.0
 
-    # ......unit price....
     @api.depends('product_id')
     def _compute_price_unit(self):
         for line in self:
-            taxes_id = line.product_id.supplier_taxes_id
-            line.taxes_id = taxes_id
-            cost_price = line.product_id.standard_price
-            sale_price = line.product_id.list_price
-            line.price_unit = cost_price
+            line.taxes_id = line.product_id.supplier_taxes_id
+            line.price_unit = line.product_id.standard_price
 
-    # ..........subtotal...........
     @api.depends('price_unit', 'taxes_id', 'quantity', 'discount_type', 'discount_amount')
     def _compute_price_subtotal(self):
         for line in self:
@@ -553,34 +532,26 @@ class BillsCompletionLine(models.Model):
             elif line.discount_type == 'percent':
                 line.price_subtotal -= (line.price_subtotal * line.discount_amount / 100)
 
-            # Recalculate price_tax_subtotal BFAsed on price_subtotal and taxes_id
             taxes_total = sum(tax.amount for tax in line.taxes_id)
             line.price_tax_subtotal = line.price_subtotal * (1 + taxes_total / 100)
 
-    # ..........last purchase cost.......
     @api.depends('product_id')
     def _compute_last_purchase_cost(self):
         for line in self:
             purchase_invoice_lines = self.env['account.move.line'].search([
                 ('product_id', '=', line.product_id.id),
                 ('move_id.move_type', '=', 'in_invoice'),
-            ])
+            ], order='date desc, id desc', limit=1)
 
-            sorted_invoice_lines = purchase_invoice_lines.sorted(key=lambda r: (r.move_id.date, r.id), reverse=True)
-
-            purchase_invoice_line = sorted_invoice_lines[0] if sorted_invoice_lines else False
-
-            if purchase_invoice_line:
-                line.last_purchase_cost = purchase_invoice_line.price_unit
+            if purchase_invoice_lines:
+                line.last_purchase_cost = purchase_invoice_lines.price_unit
             else:
                 line.last_purchase_cost = 0.0
 
-    # ....... tax calculate.........
     @api.depends('taxes_id', 'price_subtotal')
     def _compute_taxes(self):
         for line in self:
             igst = cgst = sgst = gst = remaining_tax = 0.0
-
             for tax in line.taxes_id:
                 if 'IGST' in tax.name.upper():
                     igst += line.price_subtotal * tax.amount / 100
@@ -591,7 +562,6 @@ class BillsCompletionLine(models.Model):
                 elif 'GST' in tax.name.upper():
                     gst += line.price_subtotal * tax.amount / 100
                 else:
-                    # Handle remaining taxes here
                     remaining_tax += line.price_subtotal * tax.amount / 100
 
             gst_split = gst / 2
@@ -601,8 +571,6 @@ class BillsCompletionLine(models.Model):
             line.igst_tax = igst
             line.cgst_tax = cgst
             line.sgst_tax = sgst
-
-            # Store the remaining_tax value in the field
             line.remaining_tax = remaining_tax
 
     @api.depends('price_unit', 'taxes_id', 'quantity', 'discount_type', 'discount_amount')
@@ -614,5 +582,4 @@ class BillsCompletionLine(models.Model):
                 discount_amount = (line.price_unit * line.quantity * line.discount_amount) / 100
                 line.discounted_amount = discount_amount
             else:
-                # If neither 'fixed' nor 'percent', set discounted_amount to zero
                 line.discounted_amount = 0.0

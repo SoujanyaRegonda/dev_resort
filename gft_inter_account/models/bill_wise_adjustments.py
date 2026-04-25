@@ -5,6 +5,7 @@ from odoo.exceptions import ValidationError, UserError
 class LedgerPaymentBillWiseAdjustments(models.Model):
     _name = 'ledger.payment.bill.wise.adjustments'
     _description = 'Ledger Payment Bill Wise Adjustments'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
 
     # Define fields
 
@@ -17,7 +18,7 @@ class LedgerPaymentBillWiseAdjustments(models.Model):
     journal_id = fields.Many2one(
         'account.journal',
         string="Journal",
-        readonly=0,
+        readonly=False,
         default=lambda self: self._default_journal_id()
     )
     is_complete_trans = fields.Boolean(string='Complete Transaction', default=False)
@@ -212,7 +213,7 @@ class LedgerPaymentBillWiseAdjustments(models.Model):
             'type': 'ir.actions.act_window',
             'res_model': 'account.move',
             'domain': [('ledger_payment_bwa_id', '=', self.id)],
-            'view_mode': 'tree,form',
+            'view_mode': 'list,form',
             'target': 'current',
         }
 
@@ -307,7 +308,7 @@ class LedgerPaymentBillWiseAdjustments(models.Model):
                     invoice.is_manual_reconcile = False
                     remaining_amount -= line.manual_reconcile_amount
 
-            # if rec.amount == rec.reconciled_amount:       
+            # if rec.amount == rec.reconciled_amount:
             self.state = 'recocile'
             # else:
             #     raise ValidationError("Reconciled amount should match with the amount. Please check the reconciled amount.")

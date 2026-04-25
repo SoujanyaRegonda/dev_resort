@@ -1,77 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="report_invoice_adding_mrp_column" inherit_id="account.report_invoice_document">
 
-
- <xpath expr="//div[@id='informations']" position="inside">
+        <!-- 1. MRN Bill Reference -->
+        <xpath expr="//div[@id='informations']" position="inside">
             <t t-if="o.stock_name">
                 <div class="col-auto col-3 mw-100 mb-2" name="custom_section">
                     <strong>MRN Bill Reference:</strong>
-                        <p class="m-0" t-field="o.stock_name"/>
+                    <p class="m-0" t-field="o.stock_name"/>
                 </div>
-            </t>
- </xpath>
-
-        <!-- Change Vendor/Customer based on move_type -->
-        <xpath expr="//div[@name='address_not_same_as_shipping']//address[@t-field='o.partner_id']" position="before">
-            <t t-if="o.move_type == 'in_invoice'">
-                <strong>Vendor:</strong> <!-- Ensure 'move_type' is valid -->
-            </t>
-            <t t-elif="o.move_type == 'out_invoice'">
-                <strong>Customer:</strong> <!-- Ensure 'move_type' is valid -->
             </t>
         </xpath>
 
-        <xpath expr="//table/thead/tr/th[@name='th_priceunit']" position="replace">
+        <!-- 2. Address Labels: Adding Vendor/Customer based on move_type -->
+        <!-- Logic updated to target the address tag inside named containers -->
+        <xpath expr="//div[@name='address_not_same_as_shipping']//address" position="before">
+            <strong t-if="o.move_type == 'in_invoice'">Vendor:</strong>
+            <strong t-if="o.move_type == 'out_invoice'">Customer:</strong>
+        </xpath>
+
+        <xpath expr="//div[@name='address_same_as_shipping']//address" position="before">
+            <strong t-if="o.move_type == 'in_invoice'">Vendor:</strong>
+            <strong t-if="o.move_type == 'out_invoice'">Customer:</strong>
+        </xpath>
+
+        <xpath expr="//div[@name='no_shipping']//address" position="before">
+            <strong t-if="o.move_type == 'in_invoice'">Vendor:</strong>
+            <strong t-if="o.move_type == 'out_invoice'">Customer:</strong>
+        </xpath>
+
+        <!-- 3. Price Header Rename -->
+        <xpath expr="//th[@name='th_priceunit']" position="replace">
             <th name="th_priceunit"
                 t-attf-class="text-end {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}">
                 <span>PRICE</span>
             </th>
-
-
         </xpath>
 
-        <xpath expr="//div[@name='address_same_as_shipping']//address[@t-field='o.partner_id']" position="before">
-            <t t-if="o.move_type == 'in_invoice'">
-                <strong>Vendor:</strong> <!-- Ensure 'move_type' is valid -->
-            </t>
-            <t t-elif="o.move_type == 'out_invoice'">
-                <strong>Customer:</strong> <!-- Ensure 'move_type' is valid -->
-            </t>
+        <!-- 4. MRP Column Header: Target th_quantity for stable positioning -->
+        <xpath expr="//th[@name='th_quantity']" position="after">
+            <th name="th_mrp_price" class="text-start">
+                <span>MRP</span>
+            </th>
         </xpath>
 
-        <xpath expr="//div[@name='no_shipping']//address[@t-field='o.partner_id']" position="before">
-            <t t-if="o.move_type == 'in_invoice'">
-                <strong>Vendor:</strong> <!-- Ensure 'move_type' is valid -->
-            </t>
-            <t t-elif="o.move_type == 'out_invoice'">
-                <strong>Customer:</strong> <!-- Ensure 'move_type' is valid -->
-            </t>
-        </xpath>
-
-
-        <!-- Set MRP to zero for all products -->
-        <xpath expr="//table/tbody/t/tr/t/td[@class='text-end']" position="after">
+        <!-- 5. FIX: MRP Data Column -->
+        <!-- Changed from @class='text-end' to @name='td_quantity' for Odoo 18 compatibility -->
+        <xpath expr="//td[@name='td_quantity']" position="after">
             <td name="td_mrp_price" class="text-start">
                 <t t-if="o.move_type == 'in_invoice'">
-                    <t t-esc="'0.0'"/>  <!-- Set MRP to 0.0 for in_invoice -->
+                    <span>0.0</span>
                 </t>
                 <t t-else="">
-                    <t t-esc="line.mrp_price"/>  <!-- Display actual MRP value for out_invoice -->
+                    <span t-field="line.mrp_price"/>
                 </t>
             </td>
         </xpath>
 
-        <!-- Add MRP column header -->
-        <xpath expr="//table/thead/tr/th[@name='th_quantity']" position="after">
-            <th name="th_mrp_price" class="text-start"><span>MRP</span></th>
-        </xpath>
-
-        <!-- Add Branch Address -->
-        <xpath expr="//div[@class='row']" position="before">
-            <div class="row">
+        <!-- 6. Branch Address: Adding before the main information row -->
+        <xpath expr="//div[hasclass('row')][1]" position="before">
+            <div class="row" t-if="o.pos_order_ids">
                 <div class="col-6" style="margin-top:-120px;">
                     <h4>Branch Address:</h4>
-                    <span t-field="o.pos_order_ids.config_id.receipt_header"/> <!-- Ensure 'pos_order_ids' is defined -->
+                    <!-- Fixed: Access the first record in the collection safely -->
+                    <span t-field="o.pos_order_ids[0].config_id.receipt_header"/>
                 </div>
             </div>
         </xpath>

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models
 
@@ -13,7 +12,7 @@ class PatientBarcodeWizard(models.TransientModel):
     columns = fields.Integer(string="Columns",default="1")
     rows = fields.Integer(string="Rows",default="1")
     quantity = fields.Integer(string="Quantity",default="1")
-    starting_position = fields.Integer(compute=_starting_position,string="Position",readonly="True")
+    starting_position = fields.Integer(compute=_starting_position,string="Position")
 
 
     def print_report(self):

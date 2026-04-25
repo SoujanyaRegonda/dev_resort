@@ -9,13 +9,13 @@ class PosSession(models.Model):
 
         if 'stock.warehouse' not in result:
             result.append('stock.warehouse')
-        
+
         if 'stock.quant' not in result:
             result.append('stock.quant')
 
         if 'stock.location' not in result:
             result.append('stock.location')
-       
+
         return result
 
     def _loader_params_stock_warehouse(self):

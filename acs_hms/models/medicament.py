@@ -1,12 +1,10 @@
-# -*- coding: utf-8 -*-
-
 from odoo import api, fields, models, _
 
 class MedicamentGroupLine(models.Model):
     _name = "medicament.group.line"
     _description = "Medicament Group Line"
 
-    @api.depends('dose','days')
+    @api.depends('dose', 'days')
     def _get_total_qty(self):
         for rec in self:
             rec.quantity = rec.days * rec.dose
@@ -16,14 +14,15 @@ class MedicamentGroupLine(models.Model):
     allow_substitution = fields.Boolean(string='Allow substitution')
     prnt = fields.Boolean(string='Print', help='Check this box to print this line of the prescription.')
     dose = fields.Float(string='Dosage', digits=(16, 2), help="Amount of medication (eg, 250 mg) per dose", default=1.0)
-    dosage_uom_id = fields.Many2one('uom.uom', string='Unit of Dosage', help='Amount of Medicine (eg, mg) per dose', domain="[('category_id', '=', product_uom_category_id)]")
+    dosage_uom_id = fields.Many2one('uom.uom', string='Unit of Dosage', help='Amount of Medicine (eg, mg) per dose',
+                                    domain="[('category_id', '=', product_uom_category_id)]")
     product_uom_category_id = fields.Many2one('uom.category', related='product_id.uom_id.category_id')
-    common_dosage_id = fields.Many2one('medicament.dosage', ondelete='cascade', 
-        string='Dosage Frequency', help='Amount of medication (eg, 250 mg) per dose')
+    common_dosage_id = fields.Many2one('medicament.dosage', ondelete='cascade',
+                                       string='Dosage Frequency', help='Amount of medication (eg, 250 mg) per dose')
     short_comment = fields.Char(string='Comment', help='Short comment on the specific drug')
     days = fields.Float("Days", default=1.0)
-    quantity = fields.Float("Total Qty", compute="_get_total_qty", 
-        help="Number of units of the medicament. Example : 30 capsules of amoxicillin", store=True)
+    quantity = fields.Float("Total Qty", compute="_get_total_qty",
+                            help="Number of units of the medicament. Example : 30 capsules of amoxicillin", store=True)
     qty_per_day = fields.Float(string='Qty Per Day', default=1.0)
 
     @api.onchange('product_id')
@@ -60,26 +59,28 @@ class ACSMedicationDosage(models.Model):
     qty_per_day = fields.Float(string='Total Qty Per Day', default=1.0)
     days = fields.Float("Days", default=1.0)
     code = fields.Char(size=8, string='Code', help='Dosage Code, for example: SNOMED 229798009 = 3 times per day')
-    before_breakfast = fields.Char(string='Before Breakfast',)
-    after_breakfast = fields.Char(string='After Breakfast',)
-    before_lunch = fields.Char(string='Before Lunch',)
-    after_lunch = fields.Char(string='After Lunch',)
+    before_breakfast = fields.Char(string='Before Breakfast', )
+    after_breakfast = fields.Char(string='After Breakfast', )
+    before_lunch = fields.Char(string='Before Lunch', )
+    after_lunch = fields.Char(string='After Lunch', )
     night = fields.Char(string='Night')
+
     _sql_constraints = [('name_uniq', 'UNIQUE(name)', 'Name must be unique!')]
 
-    def name_get(self):
-        result = []
+    # Odoo 18: name_get is replaced by _compute_display_name
+    @api.depends('before_breakfast', 'after_breakfast', 'before_lunch', 'after_lunch', 'night')
+    def _compute_display_name(self):
         for record in self:
-            name = "%s, %s, %s, %s, %s" % (
-                record.before_breakfast or '',
-                record.after_breakfast or '',
-                record.before_lunch or '',
-                record.after_lunch or '',
-                record.night or '',
-            )
-            result.append((record.id, name.strip(', ')))
-        return result
-
+            parts = [
+                record.before_breakfast,
+                record.after_breakfast,
+                record.before_lunch,
+                record.after_lunch,
+                record.night
+            ]
+            # Filter out False/None values and join with comma
+            name = ", ".join(p for p in parts if p)
+            record.display_name = name
 
 
 class ACSPatientMedication(models.Model):
@@ -89,16 +90,14 @@ class ACSPatientMedication(models.Model):
 
     patient_id = fields.Many2one('hms.patient', string='Patient')
     physician_id = fields.Many2one('hms.physician', string='Physician',
-        help='Physician who prescribed the medicament')
+                                   help='Physician who prescribed the medicament')
     adverse_reaction = fields.Text(string='Adverse Reactions',
-        help='Side effects or adverse reactions that the patient experienced')
+                                   help='Side effects or adverse reactions that the patient experienced')
     notes = fields.Text(string='Extra Info')
-    is_active = fields.Boolean(string='Active', 
-        help='Check if the patient is currently taking the medication')
+    is_active = fields.Boolean(string='Active',
+                               help='Check if the patient is currently taking the medication')
     course_completed = fields.Boolean(string='Course Completed')
     product_id = fields.Many2one('product.product', string='Medication')
     discontinued_reason = fields.Char(string='Reason for discontinuation',
-        help='Short description for discontinuing the treatment')
+                                      help='Short description for discontinuing the treatment')
     discontinued = fields.Boolean(string='Discontinued')
-
-# vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4:

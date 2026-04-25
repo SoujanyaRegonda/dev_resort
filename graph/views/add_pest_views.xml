@@ -20,7 +20,7 @@
                         <div class="just-form">
                             <div class="full-form" >
                                 <div class="left-side-form">
-                                
+
                                     <div class="fields-style">
                                         <div class="label-style">
 
@@ -53,7 +53,7 @@
                                                 </t>
                                             </select>
 
-                                            
+
                                         </div>
 
                                     </div>
@@ -81,9 +81,9 @@
                                             <input type="text" id="pest_bed" name="pest_bed" required="required" readonly="readonly"/>
                                         </div>
                                     </div>
-                                
 
-                                    
+
+
                                     <div class="fields-style">
                                         <div class="label-style">
 
@@ -128,7 +128,7 @@
                                                 </t>
                                             </select>
 
-                                            
+
                                         </div>
 
                                     </div>
@@ -148,7 +148,7 @@
 
 
                         </div>
-                    </div>  
+                    </div>
 
                 </form>
             </div>
@@ -161,7 +161,7 @@
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/graph layout"><i class="fa fa-home"/></a></li>
                     <li class="breadcrumb-item"><a href="/graph">Net Houses</a></li>
-                   
+
 
                 </ol>
             </nav>

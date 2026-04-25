@@ -6,7 +6,7 @@ import { SearchModel } from "@web/search/search_model";
 export class MrpMpsSearchModel extends SearchModel {
     /**
      * When search with field bom_id, also show components of that bom
-     * 
+     *
      * @override
      */
     _getFieldDomain(field, autocompleteValues) {

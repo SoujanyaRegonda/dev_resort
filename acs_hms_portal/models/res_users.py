@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
 from odoo import api, fields, models, _
 
 class ResUsers(models.Model):
     _inherit = 'res.users'
-    
+
     @api.model
     def _signup_create_user(self, values):
         res = super(ResUsers, self)._signup_create_user(values)
@@ -16,4 +15,3 @@ class ResUsers(models.Model):
 
     def patient_relatives(self):
         return self.acs_patient_id and self.acs_patient_id.sudo().family_member_ids or False
-

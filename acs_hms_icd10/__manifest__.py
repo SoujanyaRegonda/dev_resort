@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -19,7 +18,7 @@
 {
     'name' : 'International Classification of Diseases (ICD10)',
     'summary': 'International Classification of Diseases and Diseases Category (ICD10).',
-    'version': '1.0.1',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'license': 'OPL-1',
     'depends' : ['acs_hms'],

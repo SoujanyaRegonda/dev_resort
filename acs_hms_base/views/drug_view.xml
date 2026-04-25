@@ -3,12 +3,12 @@
 
     <!-- Drug Flevour -->
     <record id="view_medicament_flavour_tree" model="ir.ui.view">
-        <field name="name">medicament.flavour.tree</field>
+        <field name="name">medicament.flavour.list</field>
         <field name="model">medicament.flavour</field>
         <field name="arch" type="xml">
-            <tree string="Medicament Flavour">
+            <list>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -33,7 +33,7 @@
         <field name="name">Flavour</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">medicament.flavour</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found
@@ -46,13 +46,13 @@
 
     <!-- Drug Form -->
     <record id="view_drug_form_tree" model="ir.ui.view">
-        <field name="name">drug.form.tree</field>
+        <field name="name">drug.form.list</field>
         <field name="model">drug.form</field>
         <field name="arch" type="xml">
-            <tree string="Drug Form">
+            <list>
                 <field name="code"/>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -96,7 +96,7 @@
         <field name="name">Drug Form</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">drug.form</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found
@@ -106,7 +106,7 @@
             </p>
         </field>
     </record>
-    
+
     <!-- Active Component -->
     <record id="view_active_comp_form" model="ir.ui.view">
         <field name="name">active.comp.form</field>
@@ -144,22 +144,22 @@
     </record>
 
     <record id="view_active_comp_tree" model="ir.ui.view">
-        <field name="name">active.comp.tree</field>
+        <field name="name">active.comp.list</field>
         <field name="model">active.comp</field>
         <field name="arch" type="xml">
-            <tree string="Active Component">
+            <list>
                 <field name="name"/>
                 <field name="amount"/>
                 <field name="uom_id"/>
-            </tree>
+            </list>
         </field>
     </record>
-    
+
     <record model="ir.actions.act_window" id="act_open_active_comp">
         <field name="name">Active Component</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">active.comp</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found
@@ -186,13 +186,13 @@
     </record>
 
     <record id="view_drug_company_tree" model="ir.ui.view">
-        <field name="name">drug.company.tree</field>
+        <field name="name">drug.company.list</field>
         <field name="model">drug.company</field>
         <field name="arch" type="xml">
-            <tree string="Drug Company">
+            <list>
                 <field name="code"/>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -216,12 +216,12 @@
             </form>
         </field>
     </record>
-    
+
     <record model="ir.actions.act_window" id="act_open_drug_company_form_view">
         <field name="name">Drug Company</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">drug.company</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p>
                 Click to add a Drug Company.
@@ -231,13 +231,13 @@
 
     <!-- Drug Route -->
     <record id="view_drug_route_tree" model="ir.ui.view">
-        <field name="name">drug.route.tree</field>
+        <field name="name">drug.route.list</field>
         <field name="model">drug.route</field>
         <field name="arch" type="xml">
-            <tree string="Drug Route">
+            <list>
                 <field name="code"/>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -281,7 +281,7 @@
         <field name="name">Route</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">drug.route</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found

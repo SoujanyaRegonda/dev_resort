@@ -16,7 +16,7 @@
 
 `1.2.10                                                        [31/05/2023]`
 ***************************************************************************
-- Improved code for insuralce policy view 
+- Improved code for insuralce policy view
 - Improved code for patient share rules.
 - Access Rights improvements
 

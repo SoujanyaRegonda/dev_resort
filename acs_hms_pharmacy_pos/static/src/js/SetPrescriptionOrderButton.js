@@ -2,7 +2,7 @@ odoo.define('pos_prescription.SetPrescriptionOrderButton', function(require) {
     'use strict';
 
     const PosComponent = require('point_of_sale.PosComponent');
-    const ProductScreen = require('point_of_sale.ProductScreen'); 
+    const ProductScreen = require('point_of_sale.ProductScreen');
     const { useListener } = require("@web/core/utils/hooks");
     const Registries = require('point_of_sale.Registries');
     const { isConnectionError } = require('point_of_sale.utils');

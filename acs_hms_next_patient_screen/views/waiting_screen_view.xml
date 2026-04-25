@@ -11,11 +11,11 @@
                 <field name="code"/>
                 <field name="id"/>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div class="oe_kanban_global_click o_res_partner_kanban">
                             <div class="o_kanban_tags_section oe_kanban_partner_categories">
                                 <strong class="oe_partner_heading">
-                                    <field name="name"/> 
+                                    <field name="name"/>
                                     <t t-if="record.code.raw_value">
                                         [<field name="code"/>]
                                     </t>
@@ -32,15 +32,15 @@
     </record>
 
     <record id="acs_hms_waiting_screen_tree" model="ir.ui.view">
-        <field name="name">acs.hms.waiting.screen.tree</field>
+        <field name="name">acs.hms.waiting.screen.list</field>
         <field name="model">acs.hms.waiting.screen</field>
         <field name="arch" type="xml">
-            <tree string="Waiting Screen">
+            <list>
                 <field name="name"/>
                 <field name="code"/>
                 <field name="physician_ids"/>
                 <field name="company_id" groups="base.group_multi_company"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -74,7 +74,7 @@
                         <page string="Other Information" groups="base.group_no_one">
                             <group>
                                 <group>
-                                    <field name="show_patient_name_image" />
+                                    <field name="show_patient_name_image"/>
                                     <field name="acs_patient_field_id"/>
                                 </group>
                                 <group>
@@ -86,7 +86,7 @@
                                     <field name="show_cabin"/>
                                 </group>
                                 <group>
-                                    <field name="acs_cabin_field_id" attrs="{'invisible': [('show_cabin','=',False)], 'required': [('show_cabin','=',True)]}"/>
+                                    <field name="acs_cabin_field_id" invisible="not show_cabin" required="show_cabin"/>
                                 </group>
                             </group>
                             <group>
@@ -96,17 +96,13 @@
                                 </group>
                                 <group>
                                     <field name="in_progress_state"/>
-                                    <field name="in_progress_color" widget="color" attrs="{'invisible': [('in_progress_state','=',False)]}"/>
+                                    <field name="in_progress_color" widget="color" invisible="not in_progress_state"/>
                                 </group>
                             </group>
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -114,7 +110,7 @@
     <record id="action_acs_hms_waiting_screen" model="ir.actions.act_window">
         <field name="name">Waiting Screen</field>
         <field name="res_model">acs.hms.waiting.screen</field>
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Click to add new waiting screen.

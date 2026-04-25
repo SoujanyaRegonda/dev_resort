@@ -9,9 +9,10 @@
                 <field name="ip" invisible="1"/>
                 <field name="identifier" invisible="1"/>
                 <field name="boxes" invisible="1"/>
-                <label for="device_name" attrs="{'invisible': ['|', ('test_type', 'not in', ['measure', 'picture', 'printer']), ('identifier', '=', False)]}"/>
-                <field name="device_name" readonly="1"
-                       attrs="{'invisible': ['|', ('test_type', 'not in', ['measure', 'picture', 'printer']), ('identifier', '=', False)]}"/>
+                <label for="device_name" invisible="test_type not in ['measure', 'picture', 'printer'] or not identifier"/>
+                <field name="device_name"
+                       readonly="1"
+                       invisible="test_type not in ['measure', 'picture', 'printer'] or not identifier"/>
             </xpath>
             <field name="picture" position="attributes">
                 <attribute name="widget">iot_picture</attribute>
@@ -30,12 +31,12 @@
             <xpath expr="//notebook" position="inside">
                 <page string="IoT Triggers" name="iot_triggers">
                     <field name="trigger_ids">
-                        <tree editable="top">
+                        <list editable="top">
                             <field name="sequence" widget="handle"/>
                             <field name="device_id"/>
                             <field name="key"/>
                             <field name="action"/>
-                        </tree>
+                        </list>
                     </field>
                 </page>
             </xpath>
@@ -48,13 +49,13 @@
         <field name="inherit_id" ref="iot.iot_device_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="IoT Triggers" name="iot_triggers" attrs="{'invisible': [('type', '!=', 'keyboard')]}">
+                <page string="IoT Triggers" name="iot_triggers" invisible="type != 'keyboard'">
                     <field name="trigger_ids">
-                        <tree>
+                        <list>
                             <field name="workcenter_id"/>
                             <field name="key"/>
                             <field name="action"/>
-                        </tree>
+                        </list>
                     </field>
                 </page>
             </xpath>

@@ -92,7 +92,7 @@
             </div>
         </t>
     </template>
- 
+
     <template id="my_lab_test_result" name="Lab Result" >
         <t t-call="portal.portal_layout">
             <!-- Page Content -->

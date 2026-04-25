@@ -6,12 +6,12 @@ import { useService } from "@web/core/utils/hooks";
 import { ActionMenus } from "@web/search/action_menus/action_menus";
 import { ControlPanel } from "@web/search/control_panel/control_panel";
 import { ExportDataDialog } from "@web/views/view_dialogs/export_data_dialog";
-
+import { rpc } from "@web/core/network/rpc"; // ✅ Odoo 18 Native RPC import
 
 export class MrpMpsControlPanel extends ControlPanel {
     setup() {
         super.setup();
-        this.rpc = useService("rpc");
+        // ❌ REMOVED: this.rpc = useService("rpc");
         this.dialogService = useService("dialog");
     }
 
@@ -77,7 +77,8 @@ export class MrpMpsControlPanel extends ControlPanel {
     }
 
     async getExportedFields(model, import_compat, parentParams) {
-        return await this.rpc("/web/export/get_fields", {
+        // ✅ Use the directly imported rpc function
+        return await rpc("/web/export/get_fields", {
             ...parentParams,
             model,
             import_compat,

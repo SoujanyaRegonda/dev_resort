@@ -12,7 +12,7 @@
                 </group>
                 <group string="Provide Quantity">
                     <field name="quantity"/>
-                    <field name="starting_position"/>
+                    <field name="starting_position" readonly="True"/>
                 </group>
                 <footer>
                     <button name="print_report" string="Print" type="object"  class="oe_highlight"  />

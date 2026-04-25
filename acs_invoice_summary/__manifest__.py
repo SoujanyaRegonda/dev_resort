@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════╗
 #║                                                                  ║
 #║                ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                 ║
@@ -18,7 +17,7 @@
 {
     'name' : 'Invoice Summary Report By AlmightyCS',
     'summary': 'Invoice Summary Report By AlmightyCS',
-    'version': '1.0.1',
+    'version': "18.0.1.0.0",
     'category': 'Accounting',
     'depends' : ['account'],
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',

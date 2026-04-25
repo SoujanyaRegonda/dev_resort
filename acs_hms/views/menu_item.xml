@@ -14,7 +14,7 @@
 
 
     <menuitem id="menu_appointment" name="Appointment" sequence="5" parent="menu_hms" action="action_appointment"/>
- 
+
     <!-- Prescription Menu-->
     <menuitem id="hos_prescription" name="Prescription" parent="acs_hms.menu_hms" sequence="5" groups="acs_hms.group_hms_jr_doctor" action="act_open_hms_prescription_order_view"/>
 
@@ -42,7 +42,7 @@
     <menuitem id="hms_diseases" name="Diseases" action="acs_hms.act_open_diseases_view" parent="acs_hms.diseases_menu" sequence="0"/>
     <menuitem id="menu_disease_category" name="Disease Categories" sequence="10" parent="acs_hms.diseases_menu" action="acs_hms.act_open_acs_disease_category_view"/>
     <menuitem id="menu_hms_genetic_disease" name="Genetic Disease" sequence="20" parent="acs_hms.diseases_menu" action="acs_hms.action_hms_genetic_disease"/>
- 
+
     <!--Under Main Physician-->
     <menuitem id="menu_physician_referring_physicians" sequence="1" parent="acs_hms_base.main_menu_physician" action='action_referring_doctors'/>
 
@@ -59,7 +59,7 @@
 
     <menuitem id="menu_acs_product_procedure" name="Product Procedures" parent="main_menu_treatment" action="action_acs_product_procedure" sequence="50" groups="acs_hms_base.group_hms_manager"/>
 
-    
+
 
     <!-- Main Appointment Menu -->
     <menuitem id="action_main_menu_appointmnet_opd" action="action_appointment" sequence="25" groups="acs_hms.group_hms_receptionist,acs_hms.group_hms_jr_doctor,acs_hms.group_acs_hms_appointment_user" web_icon="acs_hms,static/src/img/appointment.png"/>
@@ -78,7 +78,7 @@
 
     <menuitem id="menu_pres_cofig" name="Configuration" parent="hos_pres_root" groups="acs_hms.group_hms_doctor" sequence="100"/>
 
-    <menuitem id="menuitem_action_presc_medicament_group" name="Medicament Group" 
+    <menuitem id="menuitem_action_presc_medicament_group" name="Medicament Group"
         parent="acs_hms.menu_pres_cofig" action="act_open_medicament_group_view" sequence="11"/>
 
     <!-- Main Medicine Menu -->

@@ -5,11 +5,12 @@
             <div class="page">
                 <div class="oe_structure"/>
 
-                <table class="table table-bordered mt64">
+                <!-- Odoo 18 Fix: mt64 -> mt-5, inline style -> text-center class -->
+                <table class="table table-bordered mt-5">
                     <tr>
-                        <td style="text-align:center">
+                        <td class="text-center">
                             <strong style="font-size: 20px;">
-                                <span>Commission Sheet: </span>
+                                <span>Commission Sheet:</span>
                                 <span t-field="doc.name"/>
                             </strong>
                         </td>
@@ -18,17 +19,23 @@
 
                 <div class="row">
                     <div class="col-6">
-                        <strong>Date: </strong> <span t-field="doc.date_from"/> - <span t-field="doc.date_to"/><br/>
+                        <strong>Date:</strong>
+                        <span t-field="doc.date_from"/>
+                        -
+                        <span t-field="doc.date_to"/>
+                        <br/>
                     </div>
                     <div class="col-6">
-                        <strong>Contact: </strong> <span t-field="doc.partner_id"/>
+                        <strong>Contact:</strong>
+                        <span t-field="doc.partner_id"/>
                     </div>
                 </div>
                 <br/>
 
-                <table class="table table-sm o_main_table mt16">
+                <!-- Odoo 18 Fix: mt16 -> mt-3 -->
+                <table class="table table-sm o_main_table mt-3">
                     <thead>
-                        <tr class="active">
+                        <tr class="table-active">
                             <th>
                                 <strong>#</strong>
                             </th>
@@ -41,11 +48,10 @@
                             <th>
                                 <strong>Date</strong>
                             </th>
-                            <th class="text-right">
+                            <th class="text-end">
                                 <strong>Commission On</strong>
                             </th>
-                            
-                            <th class="text-right">
+                            <th class="text-end">
                                 <strong>Commission Amount</strong>
                             </th>
                         </tr>
@@ -53,7 +59,8 @@
                     <tbody>
                         <tr t-foreach="doc.commission_line_ids" t-as="line">
                             <td>
-                                <span t-esc="line_index + 1"/>
+                                <!-- Odoo 18 Fix: t-esc -> t-out -->
+                                <span t-out="line_index + 1"/>
                             </td>
                             <td>
                                 <span t-field="line.name"/>
@@ -64,27 +71,30 @@
                             <td>
                                 <span t-field="line.create_date" widget="date"/>
                             </td>
-                            <td class="text-right">
+                            <td class="text-end">
                                 <span t-field="line.commission_on"
-                                    t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                      t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
                             </td>
-                            <td class="text-right">
+                            <td class="text-end">
                                 <span t-field="line.commission_amount"
-                                    t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                      t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
                             </td>
                         </tr>
                     </tbody>
                 </table>
 
                 <div class="clearfix">
-                    <div class="row" name="total"> 
+                    <div class="row" name="total">
                         <div t-attf-class="#{'col-4' if report_type != 'html' else 'col-sm-7 col-md-5'} ms-auto">
-                            <table class="table table-sm;page-break-inside: avoid;">                                
+                            <!-- Odoo 18 Fix: Proper class and style separation -->
+                            <table class="table table-sm" style="page-break-inside: avoid;">
                                 <tr class="border-black">
-                                    <td><strong>Total</strong></td>
-                                    <td class="text-right">
+                                    <td>
+                                        <strong>Total</strong>
+                                    </td>
+                                    <td class="text-end">
                                         <span t-field="doc.amount_total"
-                                            t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                              t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
                                     </td>
                                 </tr>
                             </table>
@@ -92,14 +102,18 @@
                     </div>
                 </div>
 
-                <p class="mt32">
+                <!-- Odoo 18 Fix: mt32 -> mt-4 -->
+                <p class="mt-4">
                     Keep this print as reference further communication and procedure.
-                    Should you have any questions please contact us at your convenience.<br/><br/>
-                    Best Regards<br/>
+                    Should you have any questions please contact us at your convenience.
+                    <br/>
+                    <br/>
+                    Best Regards
+                    <br/>
                 </p>
-                
+
                 <div class="oe_structure"/>
-                <p style="page-break-before:always;"> </p>
+                <p style="page-break-before:always;"></p>
             </div>
         </t>
     </template>
@@ -122,5 +136,4 @@
         <field name="binding_model_id" ref="model_acs_commission_sheet"/>
         <field name="binding_type">report</field>
     </record>
-
 </odoo>

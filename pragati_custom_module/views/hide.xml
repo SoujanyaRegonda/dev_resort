@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
         <record id="view_picking_form_inherit" model="ir.ui.view">
@@ -12,12 +13,9 @@
 
                 <!-- Hide the Validate button for Acharyulu -->
                 <xpath expr="//header/button[contains(@name, 'button_validate')]" position="attributes">
-                    <attribute name="attrs">{'invisible': [('hide_validate_button', '=', True)]}</attribute>
-                </xpath>
+                    <attribute name="invisible">hide_validate_button</attribute></xpath>
 
             </field>
         </record>
     </data>
 </odoo>
-
-

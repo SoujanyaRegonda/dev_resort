@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import io
 from odoo import models, api, _
 from odoo.tools.misc import xlsxwriter

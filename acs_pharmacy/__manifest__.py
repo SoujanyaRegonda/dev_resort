@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -22,7 +21,7 @@
     'description': """Pharmacy Management system. Manage pharmacy operations of sale, purchase, batch pricing and barcoding Pharmacy Menus. Barcode generation
         Batch Wise Pricing Product Expiry Product Manufacture Lock Lot acs hms medical healthcare health care
     """,
-    'version': '1.0.2',
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'website': 'https://www.almightycs.com',

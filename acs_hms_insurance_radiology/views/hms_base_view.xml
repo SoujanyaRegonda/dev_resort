@@ -16,7 +16,7 @@
     </record>
 
     <record id="patient_radiology_test_request_tree" model="ir.ui.view">
-        <field name="name">acs.radiology.request.tree</field>
+        <field name="name">acs.radiology.request.list</field>
         <field name="model">acs.radiology.request</field>
         <field name="inherit_id" ref="acs_radiology.patient_radiology_test_request_tree"/>
         <field name="arch" type="xml">
@@ -43,5 +43,5 @@
             </search>
         </field>
     </record>
-    
+
 </odoo>

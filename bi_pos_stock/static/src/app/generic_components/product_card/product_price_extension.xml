@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="bi_pos_stock.ProductCardPriceInherit" t-inherit="point_of_sale.ProductCard" t-inherit-mode="extension">
+        <xpath expr="//article" position="inside">
+            <div class="product-price-badge position-absolute bottom-0 start-50 translate-middle-x mb-2">
+                <span class="badge rounded-pill text-bg-warning fs-6 fw-bold shadow-sm" t-esc="this.productPrice"/>
+            </div>
+        </xpath>
+
+        <xpath expr="//div[hasclass('product-content')]" position="attributes">
+            <attribute name="class" add="pb-4" separator=" "/>
+        </xpath>
+    </t>
+</templates>

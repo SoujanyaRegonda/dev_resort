@@ -65,18 +65,17 @@ class CouponRedeem(models.Model):
     )
 
     # Redeem Details
+    # Updated to Odoo 18 syntax
     redeem_date = fields.Date(
         string="Redeem Date",
         default=fields.Date.context_today,
-        readonly=True,
-        states={'draft': [('readonly', False)]}
+
     )
+
     redeem_by = fields.Many2one(
         'res.users',
         string="Redeemed By",
         default=lambda self: self.env.user,
-        readonly=True,
-        states={'draft': [('readonly', False)]}
     )
 
     # New Remarks field
@@ -112,7 +111,7 @@ class CouponRedeem(models.Model):
                 ])
                 if existing_redeem:
                     raise ValidationError(
-                        f"Coupon '{record.coupon_issue_id.coupon_code}' has already been redeemed!"
+                        _("Coupon '%s' has already been redeemed!") % record.coupon_issue_id.coupon_code
                     )
 
     @api.constrains('expiry_date')
@@ -120,35 +119,36 @@ class CouponRedeem(models.Model):
         """Check that coupon is not expired"""
         for record in self:
             if record.expiry_date and record.expiry_date < fields.Date.today():
-                raise ValidationError("Cannot redeem an expired coupon!")
+                raise ValidationError(_("Cannot redeem an expired coupon!"))
 
-    @api.model
-    def create(self, vals):
-        if vals.get('name', 'New') == 'New':
-            vals['name'] = self.env['ir.sequence'].next_by_code(
-                'coupon.redeem.sequence'
-            ) or 'New'
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = self.env['ir.sequence'].next_by_code(
+                    'coupon.redeem.sequence'
+                ) or 'New'
 
-        # If coupon issue is specified, auto-fill other fields
-        if 'coupon_issue_id' in vals and vals['coupon_issue_id']:
-            coupon_issue = self.env['coupon.issue'].browse(vals['coupon_issue_id'])
+            # If coupon issue is specified, auto-fill other fields
+            if vals.get('coupon_issue_id'):
+                coupon_issue = self.env['coupon.issue'].browse(vals['coupon_issue_id'])
 
-            # Auto-fill all fields from coupon issue
-            auto_fields = [
-                'customer_id', 'mobile', 'address', 'coupon_code',
-                'coupon_value', 'issue_date', 'expiry_date', 'company_id',
-                'company_name', 'department_id'
-            ]
+                # Auto-fill all fields from coupon issue
+                auto_fields = [
+                    'customer_id', 'mobile', 'address', 'coupon_code',
+                    'coupon_value', 'issue_date', 'expiry_date', 'company_id',
+                    'company_name', 'department_id'
+                ]
 
-            for field in auto_fields:
-                if hasattr(coupon_issue, field):
-                    field_value = getattr(coupon_issue, field)
-                    if isinstance(field_value, models.Model):
-                        vals[field] = field_value.id if field_value else False
-                    else:
-                        vals[field] = field_value
+                for field in auto_fields:
+                    if hasattr(coupon_issue, field):
+                        field_value = getattr(coupon_issue, field)
+                        if isinstance(field_value, models.Model):
+                            vals[field] = field_value.id if field_value else False
+                        else:
+                            vals[field] = field_value
 
-        return super().create(vals)
+        return super().create(vals_list)
 
     # ----------------------------------
     # ONCHANGE LOGIC
@@ -167,11 +167,12 @@ class CouponRedeem(models.Model):
                 self.coupon_issue_id = coupon_issue
                 self._onchange_coupon_issue()
             else:
-                warning = {
-                    'title': 'Coupon Not Found',
-                    'message': f"No approved coupon found with code '{self.coupon_code_search}'."
+                return {
+                    'warning': {
+                        'title': _('Coupon Not Found'),
+                        'message': _("No approved coupon found with code '%s'.") % self.coupon_code_search
+                    }
                 }
-                return {'warning': warning}
 
         # Clear the search field after use
         self.coupon_code_search = False
@@ -191,7 +192,6 @@ class CouponRedeem(models.Model):
             self.company_id = self.coupon_issue_id.company_id
             self.company_name = self.coupon_issue_id.company_name
             self.department_id = self.coupon_issue_id.department_id
-            # self.designation = self.coupon_issue_id.designation
 
             # Check if coupon is already redeemed
             existing_redeem = self.search([
@@ -200,19 +200,21 @@ class CouponRedeem(models.Model):
             ], limit=1)
 
             if existing_redeem:
-                warning = {
-                    'title': 'Coupon Already Redeemed!',
-                    'message': f'This coupon has already been redeemed on {existing_redeem.redeem_date}.'
+                return {
+                    'warning': {
+                        'title': _('Coupon Already Redeemed!'),
+                        'message': _('This coupon has already been redeemed on %s.') % existing_redeem.redeem_date
+                    }
                 }
-                return {'warning': warning}
 
             # Check if coupon is expired
             if self.expiry_date and self.expiry_date < fields.Date.today():
-                warning = {
-                    'title': 'Coupon Expired!',
-                    'message': 'This coupon has expired and cannot be redeemed.'
+                return {
+                    'warning': {
+                        'title': _('Coupon Expired!'),
+                        'message': _('This coupon has expired and cannot be redeemed.')
+                    }
                 }
-                return {'warning': warning}
 
     # ----------------------------------
     # BUTTON ACTIONS
@@ -221,14 +223,14 @@ class CouponRedeem(models.Model):
         """Mark the coupon as redeemed"""
         for record in self:
             if record.state != 'draft':
-                raise UserError("Only draft records can be redeemed!")
+                raise UserError(_("Only draft records can be redeemed!"))
 
             if not record.coupon_issue_id:
-                raise UserError("Please select a coupon first!")
+                raise UserError(_("Please select a coupon first!"))
 
             # Check if coupon is expired
             if record.expiry_date and record.expiry_date < fields.Date.today():
-                raise UserError("Cannot redeem an expired coupon!")
+                raise UserError(_("Cannot redeem an expired coupon!"))
 
             # Check if coupon is already redeemed
             existing_redeem = self.search([
@@ -238,7 +240,7 @@ class CouponRedeem(models.Model):
             ], limit=1)
 
             if existing_redeem:
-                raise UserError(f"This coupon was already redeemed on {existing_redeem.redeem_date}!")
+                raise UserError(_("This coupon was already redeemed on %s!") % existing_redeem.redeem_date)
 
             # Mark as redeemed
             record.write({
@@ -249,8 +251,9 @@ class CouponRedeem(models.Model):
 
             # Create activity/log
             record.message_post(
-                body=f"Coupon redeemed by {self.env.user.name} on {fields.Date.today()}\nRemarks: {record.remarks or 'No remarks'}",
-                subject="Coupon Redeemed"
+                body=_("Coupon redeemed by %s on %s\nRemarks: %s") % (self.env.user.name, fields.Date.today(),
+                                                                      record.remarks or 'No remarks'),
+                subject=_("Coupon Redeemed")
             )
         return True
 
@@ -258,15 +261,15 @@ class CouponRedeem(models.Model):
         """Cancel the redeem record"""
         for record in self:
             if record.state not in ['draft', 'redeemed']:
-                raise UserError("Cannot cancel this record!")
+                raise UserError(_("Cannot cancel this record!"))
 
             record.write({
                 'state': 'cancelled',
             })
 
             record.message_post(
-                body=f"Redeem cancelled by {self.env.user.name}\nRemarks: {record.remarks or 'No remarks'}",
-                subject="Redeem Cancelled"
+                body=_("Redeem cancelled by %s\nRemarks: %s") % (self.env.user.name, record.remarks or 'No remarks'),
+                subject=_("Redeem Cancelled")
             )
         return True
 
@@ -274,7 +277,7 @@ class CouponRedeem(models.Model):
         """Reset cancelled record to draft"""
         for record in self:
             if record.state != 'cancelled':
-                raise UserError("Only cancelled records can be reset to draft!")
+                raise UserError(_("Only cancelled records can be reset to draft!"))
 
             record.write({
                 'state': 'draft',
@@ -298,10 +301,10 @@ class CouponRedeem(models.Model):
 
     def _compute_redeemed_coupon_ids(self):
         """Get IDs of all coupons that have been redeemed"""
-        redeemed_records = self.env['coupon.redeem'].search([
-            ('state', '=', 'redeemed')
-        ])
-        self.redeemed_coupon_ids = redeemed_records.mapped('coupon_issue_id.id')
+        # Optimized mapping
+        redeemed_records = self.search([('state', '=', 'redeemed')])
+        for record in self:
+            record.redeemed_coupon_ids = redeemed_records.mapped('coupon_issue_id')
 
     redeemed_coupon_ids = fields.Many2many(
         'coupon.issue',
@@ -319,4 +322,3 @@ class CouponRedeem(models.Model):
 
         # Return domain to exclude redeemed coupons
         return [('state', '=', 'approved'), ('id', 'not in', redeemed_coupon_ids)]
-

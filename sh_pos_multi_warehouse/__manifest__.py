@@ -7,7 +7,7 @@
     "category": "point of sale",
     "summary": "POS Multi Warehouse, POS warehouse location, Point Of Sale Multiple Warehouse, Point Of Sale Multiple warehouse, POS Multi Locations, POS Negative Selling, POS Sell Unreserved Product,POS Warehouse Management,point of sale Warehouse Management Odoo",
     "description": """By default in POS, only one warehouse can be selected. "POS Multi Warehouse" module helps to manage multiple warehouses within the POS (Point Of Sale) session.""",
-    "version": "16.0.1",
+    "version": "18.0.1.0.0",
     "license": "OPL-1",
     "depends": ["point_of_sale"],
     "application": True,
@@ -17,7 +17,7 @@
         "views/stock_warehouse_views.xml"
     ],
     'assets': {
-        'point_of_sale.assets': [
+        'point_of_sale._assets_pos': [
             'sh_pos_multi_warehouse/static/src/scss/pos.scss',
             'sh_pos_multi_warehouse/static/src/js/**/*.js',
             'sh_pos_multi_warehouse/static/src/xml/**/*.xml',

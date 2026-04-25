@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 # Author: Fasil
 # Email: fasilwdr@hotmail.com
@@ -9,4 +8,3 @@
 
 from . import models
 from . import controllers
-

@@ -21,7 +21,7 @@
         <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
             <li t-if="page_name == 'my_slot_view'" class="breadcrumb-item">Myslots</li>
             <li t-if="page_name == 'my_slot_details_view'" class="breadcrumb-item"><a href ='/slot/detail'>slot details</a></li>
-        </xpath>     
+        </xpath>
     </template>
 
 
@@ -55,8 +55,8 @@
                             </tr>
                         </t>
                     </tbody>
-            </t> 
-        </t>      
+            </t>
+        </t>
     </template>
 
 
@@ -95,19 +95,19 @@
                                                 </td>
                                                 <td class="quantity-cell">
                                                     <span class="editable-quantity" t-att-data-value="line.quantity"><t t-esc="line.quantity"/></span>
-                                                    <input type="number" class="edit-quantity" style="display:none;" t-att-value="line.quantity"/> 
+                                                    <input type="number" class="edit-quantity" style="display:none;" t-att-value="line.quantity"/>
                                                 </td>
                                                 <td><span class="uom"><t t-esc="line.uom_name"/></span></td>
                                                 <td><span class="price-unit"><t t-esc="line.price_unit"/></span></td>
                                                 <td><span class="price-subtotal"><t t-esc="line.price_subtotal"/></span></td>
                                                 <td>
-                                                    <button type="button" class="btn btn-primary edit-button">Edit</button> 
+                                                    <button type="button" class="btn btn-primary edit-button">Edit</button>
                                                     <button type="button" class="btn btn-primary save-button" style="display: none;">Save</button>
                                                 </td>
                                                 <td>
                                                     <i class="fa fa-trash delete-icon" style="color: Black; cursor: pointer;"></i>
-                                                </td> 
-                                                
+                                                </td>
+
                                             </tr>
                                         </t>
                                         <tr id="product_placeholder_row">
@@ -117,19 +117,19 @@
                                 </table>
                                 <!-- <button class = "btn btn-primary m-2 buys-btn" type="button" t-attf-data-unique-slot-id="{{unique_slot_id}}" >Slot Buy
                                 </button> -->
-                                <div class="text-right padded-container">
+                                <div class="text-end  padded-container">
                                      <p><strong> Slot Total Amount: <span class="total_amount" t-esc="slot.total_amount"/></strong></p>
                                      <p><strong> Slot Original Amount: <span class="original_amount" t-esc="slot.total_amount"/></strong></p>
                                      <p><strong>Extra Amount: <span id="extra-amount"></span></strong></p>
-                                </div>  
-                                 
+                                </div>
+
                                 <div id="extra-amount-display" class="text-center p-2"></div>
                                 <div id="add-products-message" class="text-center p-2"></div>
                                 <div id="message_area" class="text-center p-2"></div>
                                 <div class="text-center p-2">
                                     <button type="button" class="btn btn-primary btn-add-products">ADD MORE PRODUCTS</button>
                                 </div>
-                                
+
                                     <div class="products_karban_views_wrapper">
                                         <div class="kanban_view_container">
                                             <!-- Placeholder for Kanban view -->

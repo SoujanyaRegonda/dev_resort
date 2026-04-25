@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models,_
 from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT
@@ -94,7 +93,7 @@ class StockQuant(models.Model):
 
     expiry_state = fields.Selection(string="Expiry State",
                                     related="lot_id.expiry_state")
-    locked = fields.Boolean(string='Blocked', related="lot_id.locked", store=True)
+    locked = fields.Boolean(string='Blocked', related="lot_id.locked")
 
     #ACS: Checke and update/remove
     @api.model

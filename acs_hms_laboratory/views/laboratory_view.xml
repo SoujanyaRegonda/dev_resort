@@ -8,7 +8,12 @@
         <field name="inherit_id" ref="acs_laboratory.patient_laboratory_test_view"/>
         <field name="arch" type="xml">
             <field name="request_id" position="after">
-                <field name="appointment_id" domain="[('patient_id','=',patient_id)]"/>
+                <field name="appointment_id"
+                       domain="[('patient_id','=',patient_id)]"
+                       readonly="state in ['cancel', 'done']"/>
+                <field name="treatment_id"
+                       domain="[('patient_id','=',patient_id)]"
+                       readonly="state in ['cancel', 'done']"/>
             </field>
         </field>
     </record>

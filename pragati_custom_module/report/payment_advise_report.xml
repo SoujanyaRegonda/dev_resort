@@ -6,7 +6,7 @@
                     <div class="page">
                         <div style="border: 2px solid black; width:100%; height:80%;
                                      margin:0px; padding:0px">
-                            
+
                             <h1 style="margin: 0px; text-align:center"><t t-esc="doc.category_id.name"/></h1>
                             <div style="border: 2px solid transperent;height:50px">
                                 <div style="float:left;width:40%">
@@ -18,7 +18,7 @@
                                 </div>
                             </div>
                         </div>
-                
+
                         <table class="table table-ar" style="border: 2px solid black;">
                             <thead>
                                 <tr>
@@ -36,7 +36,7 @@
                                     <tr>
                                         <td><t t-esc="counter"/></td>
                                         <td><t t-if="record.vendor_id.name"/><t t-esc="record.vendor_id.name"/></td>
-                                        <td><t t-if="record.balance_amount"/><t t-esc="record.balance_amount"/></td>                                     
+                                        <td><t t-if="record.balance_amount"/><t t-esc="record.balance_amount"/></td>
                                         <td><t t-if="record.rec_amount"/><t t-esc="record.rec_amount"/></td>
                                         <td><t t-if="record.approve_amount"/><t t-esc="record.approve_amount"/></td>
                                         <td><t t-if="record.remarks"/><t t-esc="record.remarks"/></td>
@@ -87,5 +87,3 @@
         <field name="binding_model_id" ref="model_approval_request"/>
     </record>
 </odoo>
-
-

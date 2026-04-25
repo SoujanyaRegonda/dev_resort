@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo Module Developed by CandidRoot Solutions Pvt. Ltd.
 # See LICENSE file for full copyright and licensing details.
 from odoo import fields, models, api, _
@@ -81,21 +80,30 @@ class ReportWizard(models.TransientModel):
             domain_in = domain + [('location_dest_id.usage', '=', 'internal')]
             domain_out = domain + [('location_id.usage', '=', 'internal')]
 
-        incoming_moves = self.env['stock.move.line'].read_group(domain_in,
-                                                                ['product_id', 'location_dest_id', 'qty_done:sum'],
-                                                                ['product_id', 'location_dest_id'], lazy=False)
-        for move in incoming_moves:
-            key = (move['location_dest_id'][0], move['product_id'][0])
-            initial_stock_dict[key] = initial_stock_dict.get(key, 0) + move['qty_done']
+        # 1. Fix Incoming Moves
+        incoming_moves = self.env['stock.move.line']._read_group(
+            domain_in,
+            ['product_id', 'location_dest_id'],
+            ['quantity:sum']
+        )
 
-        outgoing_moves = self.env['stock.move.line'].read_group(domain_out,
-                                                                ['product_id', 'location_id', 'qty_done:sum'],
-                                                                ['product_id', 'location_id'], lazy=False)
-        for move in outgoing_moves:
-            key = (move['location_id'][0], move['product_id'][0])
-            initial_stock_dict[key] = initial_stock_dict.get(key, 0) - move['qty_done']
+        for product, location_dest, qty_sum in incoming_moves:
+            key = (location_dest.id, product.id)
+            initial_stock_dict[key] = initial_stock_dict.get(key, 0) + qty_sum
+
+        # 2. Fix Outgoing Moves
+        outgoing_moves = self.env['stock.move.line']._read_group(
+            domain_out,
+            ['product_id', 'location_id'],
+            ['quantity:sum']
+        )
+
+        for product, location, qty_sum in outgoing_moves:
+            key = (location.id, product.id)
+            initial_stock_dict[key] = initial_stock_dict.get(key, 0) - qty_sum
 
         return initial_stock_dict
+
 
     def _get_report_data(self, start_dt, end_dt):
         domain_prod = [('product_id', 'in', self.products.ids)] if self.products else []
@@ -112,21 +120,27 @@ class ReportWizard(models.TransientModel):
             domain_in.append(('location_dest_id.usage', '=', 'internal'))
             domain_out.append(('location_id.usage', '=', 'internal'))
 
-        incoming_moves = self.env['stock.move.line'].read_group(domain_in,
-                                                                ['product_id', 'location_dest_id', 'qty_done:sum'],
-                                                                ['product_id', 'location_dest_id'], lazy=False)
+        # --- Odoo 18 Fix: Incoming Dictionary ---
+        incoming_moves = self.env['stock.move.line']._read_group(
+            domain_in,
+            ['location_dest_id', 'product_id'],
+            ['quantity:sum']
+        )
         incoming_dict = {}
-        for move in incoming_moves:
-            key = (move['location_dest_id'][0], move['product_id'][0])
-            incoming_dict[key] = incoming_dict.get(key, 0) + move['qty_done']
+        for location_dest, product, qty_sum in incoming_moves:
+            key = (location_dest.id, product.id)
+            incoming_dict[key] = incoming_dict.get(key, 0) + qty_sum
 
-        outgoing_moves = self.env['stock.move.line'].read_group(domain_out,
-                                                                ['product_id', 'location_id', 'qty_done:sum'],
-                                                                ['product_id', 'location_id'], lazy=False)
+        # --- Odoo 18 Fix: Outgoing Dictionary ---
+        outgoing_moves = self.env['stock.move.line']._read_group(
+            domain_out,
+            ['location_id', 'product_id'],
+            ['quantity:sum']
+        )
         outgoing_dict = {}
-        for move in outgoing_moves:
-            key = (move['location_id'][0], move['product_id'][0])
-            outgoing_dict[key] = outgoing_dict.get(key, 0) + move['qty_done']
+        for location, product, qty_sum in outgoing_moves:
+            key = (location.id, product.id)
+            outgoing_dict[key] = outgoing_dict.get(key, 0) + qty_sum
 
         all_keys = set(initial_stock_dict.keys()) | set(incoming_dict.keys()) | set(outgoing_dict.keys())
 
@@ -148,10 +162,13 @@ class ReportWizard(models.TransientModel):
         if self.products:
             val_domain.append(('product_id', 'in', self.products.ids))
 
-        valuation_data = self.env['stock.valuation.layer'].read_group(
-            val_domain, ['product_id', 'value:sum'], ['product_id']
+        # --- Odoo 18 Fix: Valuation Layer Dictionary ---
+        valuation_data = self.env['stock.valuation.layer']._read_group(
+            val_domain,
+            ['product_id'],
+            ['value:sum']
         )
-        valuation_lookup = {v['product_id'][0]: v['value'] or 0.0 for v in valuation_data}
+        valuation_lookup = {product.id: value_sum or 0.0 for product, value_sum in valuation_data}
 
         # 2. Pre-calculate values to absolutely eliminate penny rounding errors.
         product_net_balances = {}
@@ -229,7 +246,7 @@ class ReportWizard(models.TransientModel):
                 'sale_price': sale_price,
                 'sale_value': round(sale_price * balance, 2),
                 'cost_price': round(cost_price, 2),
-                'cost_value': round(loc_cost_value, 2),  # Mathematically locked to Odoo Stock Valuation total
+                'cost_value': round(loc_cost_value, 2),
                 'rec_set': product,
             })
 
@@ -346,7 +363,7 @@ class ReportWizard(models.TransientModel):
         # --- DYNAMIC COLUMN CALCULATIONS ---
         # Individual Sheet Headers
         headers = ['Reference', 'Product Name', 'UoM', 'HSN', 'Initial stock', 'IN', 'OUT', 'Balance']
-        max_col_idx = 7  # 0 to 7 is 8 columns
+        max_col_idx = 7
         if self.include_sale_price:
             headers.extend(['Sale Price', 'Sale Value'])
             max_col_idx += 2
@@ -354,6 +371,7 @@ class ReportWizard(models.TransientModel):
             headers.extend(['Cost Price', 'Cost Value'])
             max_col_idx += 2
 
+        # Summary Sheet Headers
         # Summary Sheet Headers
         summary_headers = ['Location', 'Initial stock', 'IN', 'OUT', 'Balance']
         summary_max_col = 4

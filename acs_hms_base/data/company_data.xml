@@ -13,7 +13,6 @@
         <field eval="True" name="active"/>
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
-        <field name="numbercall">-1</field>
         <field ref="base.model_res_company" name="model_id"/>
         <field name="state">code</field>
         <field eval="'model.acs_update_access_data()'" name="code"/>

@@ -1,2 +1,15 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_pos_extension_pos_extension,pos_extension.pos_extension,model_pos_extension_pos_extension,base.group_user,1,1,1,1
+# Migration Notes (Odoo 16 → Odoo 18):
+# The original CSV had an entry for 'pos_extension.pos_extension' model which DOES NOT EXIST
+# in this module. Including that entry would cause an installation error in Odoo 18.
+# The entry has been removed.
+#
+# This module only EXTENDS existing models (pos.order, pos.config, account.move.line,
+# product.template, product.product). Those models have their own access rules
+# defined in their respective modules. No new custom models → no new ACL entries needed.
+#
+# If a new custom model is added in the future, add its access rule here and
+# re-enable this file in __manifest__.py under 'data'.
+#
+# Example (uncomment and adapt when adding a new model):
+# access_pos_extension_example,pos_extension.example,model_pos_extension_example,base.group_user,1,1,1,1

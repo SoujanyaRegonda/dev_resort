@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -16,12 +15,12 @@
 #║                                                                      ║
 #╚══════════════════════════════════════════════════════════════════════╝
 {
-    "name": "Patient Barcode in Hospital Management", 
+    "name": "Patient Barcode in Hospital Management",
     "description": """Barcode For Patient and Appointment creation
         This module add barcode on patient.
         hospital management system ACS HMS
-    """, 
-    'version': '1.0.2',
+    """,
+    'version': "18.0.1.0.0",
     'category': 'Industry',
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'website': 'https://www.almightycs.com',

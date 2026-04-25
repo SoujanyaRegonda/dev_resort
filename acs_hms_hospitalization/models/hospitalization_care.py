@@ -3,12 +3,12 @@
 from odoo import api, fields, models, _
 from datetime import datetime, date, timedelta
 import dateutil.relativedelta
-from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning, Warning
+from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning
 from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT
 
 
 class AdmissionCheckListTemplate(models.Model):
-    _name="inpatient.checklist.template"
+    _name = "inpatient.checklist.template"
     _description = "Inpatient Checklist Template"
 
     name = fields.Char(string="Name", required=True)
@@ -16,7 +16,7 @@ class AdmissionCheckListTemplate(models.Model):
 
 
 class AdmissionCheckList(models.Model):
-    _name="inpatient.checklist"
+    _name = "inpatient.checklist"
     _description = "Inpatient Checklist"
 
     name = fields.Char(string="Name", required=True)
@@ -26,7 +26,7 @@ class AdmissionCheckList(models.Model):
 
 
 class PreWardCheckListTemplate(models.Model):
-    _name="pre.ward.check.list.template"
+    _name = "pre.ward.check.list.template"
     _description = "Pre Ward Checklist Template"
 
     name = fields.Char(string="Name", required=True)
@@ -34,7 +34,7 @@ class PreWardCheckListTemplate(models.Model):
 
 
 class PreWardCheckList(models.Model):
-    _name="pre.ward.check.list"
+    _name = "pre.ward.check.list"
     _description = "Pre Ward Checklist"
 
     name = fields.Char(string="Name", required=True)
@@ -54,11 +54,11 @@ class PatientAccommodationHistory(models.Model):
             end_date = registration.end_date or fields.Datetime.now()
             if end_date and registration.start_date:
                 diff = end_date - registration.start_date
-                if registration.bed_id.invoice_policy=='full' and registration.extra_bed_id.invoice_policy=='full':
+                if registration.bed_id.invoice_policy == 'full' and registration.extra_bed_id.invoice_policy == 'full':
                     rest_time = diff.days if diff.days > 0 else 1
                 else:
                     total_seconds = int(diff.total_seconds())
-                    rest_time = (total_seconds/3600) if total_seconds else 0
+                    rest_time = (total_seconds / 3600) if total_seconds else 0
             registration.rest_time = rest_time
 
     @api.depends('account_move_line_ids')
@@ -70,14 +70,15 @@ class PatientAccommodationHistory(models.Model):
     patient_id = fields.Many2one('hms.patient', ondelete="restrict", string='Patient', required=True)
     ward_id = fields.Many2one('hospital.ward', ondelete="restrict", string='Ward/Room')
     bed_id = fields.Many2one('hospital.bed', ondelete="restrict", string='Bed No.')
-    extra_bed_id = fields.Many2one ('hospital.bed', ondelete="restrict", string='Extra Person Bed No.')
+    extra_bed_id = fields.Many2one('hospital.bed', ondelete="restrict", string='Extra Person Bed No.')
     start_date = fields.Datetime(string='Start Date')
     end_date = fields.Datetime(string='End Date')
     rest_time = fields.Float(compute=_rest_time, string='Rest Time')
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Hospital', related='hospitalization_id.company_id') 
+    company_id = fields.Many2one('res.company', ondelete='restrict',
+                                 string='Hospital', related='hospitalization_id.company_id')
     invoice_policy = fields.Selection(related="bed_id.invoice_policy", string='Invoice Policy', readonly=True)
-    account_move_line_ids = fields.Many2many('account.move.line', 'acs_accomodation_account_move_line_rel', 'move_id', 'accommodation_id', string='Invoice Lines')
+    account_move_line_ids = fields.Many2many('account.move.line', 'acs_accomodation_account_move_line_rel', 'move_id',
+                                             'accommodation_id', string='Invoice Lines')
     invoiced_rest_time = fields.Float(compute="acs_get_move_lines_data", string="Invoiced Rest Time")
     nutrition_id = fields.Many2one('acs.hospitalization', string='Nutrition')
     food_category = fields.Selection([
@@ -95,6 +96,13 @@ class PatientAccommodationHistory(models.Model):
         ('regular', 'Regular'),
         ('irregular', 'Irregular')],
         string='Regular / Irregular')
+    state = fields.Selection([
+        ('reserved', 'Reserved'),
+        ('occupied', 'Occupied'),
+        ('blocked', 'Blocked'),
+        ('vacant', 'Vacant'),
+    ], string='Status', default='reserved')
+
 
 class WardRounds(models.Model):
     _name = "ward.rounds"
@@ -102,7 +110,7 @@ class WardRounds(models.Model):
 
     instruction = fields.Char(string='Instruction')
     remarks = fields.Char(string='Remarks')
-    hospitalization_id = fields.Many2one('acs.hospitalization', ondelete="restrict",string='Inpatient')
+    hospitalization_id = fields.Many2one('acs.hospitalization', ondelete="restrict", string='Inpatient')
     date = fields.Datetime(string='Date', default=fields.Datetime.now)
     physician_id = fields.Many2one('hms.physician', string='Physician', ondelete="restrict")
     invoice_id = fields.Many2one('account.move', string='Invoice', copy=False)
@@ -112,15 +120,16 @@ class ACSDietPlan(models.Model):
     _name = "hms.diet.plan"
     _description = "Diet Plan"
 
-    name = fields.Many2one('product.template', string='Meal Name', domain=[('detailed_type', '=', 'consu'),('hospital_product_type','=','fdrinks')])
+    name = fields.Many2one('product.template', string='Meal Name',
+                           domain=[('detailed_type', '=', 'consu'), ('hospital_product_type', '=', 'fdrinks')])
     uom_id = fields.Many2one(
-        'uom.uom', 
-        string='Unit of Measure', 
+        'uom.uom',
+        string='Unit of Measure',
         related='name.uom_id',
         readonly=True,
     )
     quantity = fields.Float(string='Quantity')
-    calories_count = fields.Float(string='Calories',compute="_onchange_quantity_update_calories",readonly=False)
+    calories_count = fields.Float(string='Calories', compute="_onchange_quantity_update_calories", readonly=False)
     time = fields.Selection([
         ('01:00', '01:00'),
         ('02:00', '02:00'),
@@ -151,12 +160,12 @@ class ACSDietPlan(models.Model):
     care_plan_id = fields.Many2one('hms.care.plan.template', string='Care Plan')
     plan_care_id = fields.Many2one('acs.hospitalization')
 
-    @api.depends('quantity','name')
+    @api.depends('quantity', 'name')
     def _onchange_quantity_update_calories(self):
         for rec in self:
-            print("kkkkkkkkkkkkkkkkk",rec.name.id,rec.name.calories_count)
+            print("kkkkkkkkkkkkkkkkk", rec.name.id, rec.name.calories_count)
             rec.calories_count = rec.quantity * rec.name.calories_count
-            
+
 
 class ACSCarePlanTemplate(models.Model):
     _name = "hms.care.plan.template"
@@ -178,15 +187,15 @@ class ACSDietChart(models.Model):
     diet_plan_id = fields.Many2one('acs.hospitalization')
     body_chart_id = fields.Many2one('acs.hospitalization')
     timings = fields.Selection([
-        ('EARLY MORNING-6:30AM','EARLY MORNING-6:30AM'),
-        ('BREAKFAST 7:30- 8 AM','BREAKFAST 7:30- 8 AM'),
-        ('MID MORNING 10:30-11 AM','MID MORNING 10:30-11 AM'),
-        ('LUNCH 12:30-1:30 PM','LUNCH 12:30-1:30 PM'),
-        ('EVENING SNACKS 3:30- 4 PM','EVENING SNACKS 3:30- 4 PM'),
-        ('DINNER 7:30 – 8 PM','DINNER 7:30 – 8 PM'),
-        ('BED TIME 9 PM','BED TIME 9 PM'),
+        ('EARLY MORNING-6:30AM', 'EARLY MORNING-6:30AM'),
+        ('BREAKFAST 7:30- 8 AM', 'BREAKFAST 7:30- 8 AM'),
+        ('MID MORNING 10:30-11 AM', 'MID MORNING 10:30-11 AM'),
+        ('LUNCH 12:30-1:30 PM', 'LUNCH 12:30-1:30 PM'),
+        ('EVENING SNACKS 3:30- 4 PM', 'EVENING SNACKS 3:30- 4 PM'),
+        ('DINNER 7:30 – 8 PM', 'DINNER 7:30 – 8 PM'),
+        ('BED TIME 9 PM', 'BED TIME 9 PM'),
 
-        ])
+    ])
     sunday = fields.Text(string='Sunday')
     monday = fields.Text(string='Monday')
     tuesday = fields.Text(string='Tuesday')
@@ -200,7 +209,7 @@ class ACSDietChart(models.Model):
     constipation = fields.Char(string="Constipation")
     indigestion = fields.Char(string="Indigestion")
     complaints = fields.Char(string="Complaints")
-    fcr = fields.Char(string = "Food changes recommended")
+    fcr = fields.Char(string="Food changes recommended")
     pre_post = fields.Selection([
         ('pre', 'Pre'),
         ('post', 'Post')
@@ -219,10 +228,6 @@ class ACSDietChart(models.Model):
     hip = fields.Char(string="HIP")
     lt_thigh = fields.Char(string="LT_THIGH")
     rt_thigh = fields.Char(string="RT_THIGH")
-
-
-
-
 
 # class ACSDietChartPlanTemplate(models.Model):
 #     _name = "hms.diet.chart.plan.template"

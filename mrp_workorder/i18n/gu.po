@@ -1,35 +1,33 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
 # 	* mrp_workorder
-# 
+#
 # Translators:
 # Qaidjohar Barbhaya, 2023
-# 
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-02-06 13:24+0000\n"
+"POT-Creation-Date: 2023-05-16 16:01+0000\n"
 "PO-Revision-Date: 2022-09-22 05:47+0000\n"
 "Last-Translator: Qaidjohar Barbhaya, 2023\n"
 "Language-Team: Gujarati (https://app.transifex.com/odoo/teams/41243/gu/)\n"
+"Language: gu\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Language: gu\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/wizard/propose_change.py:0
-#, python-format
 msgid "%(user_name)s suggests to delete this instruction"
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/wizard/propose_change.py:0
-#, python-format
 msgid "%(user_name)s suggests to use this document as instruction"
 msgstr ""
 
@@ -67,33 +65,29 @@ msgstr "Activity Type Icon"
 #. odoo-python
 #: code:addons/mrp_workorder/models/mrp_workorder.py:0
 #: model_terms:ir.ui.view,arch_db:mrp_workorder.view_mrp_workorder_additional_product_wizard
-#, python-format
 msgid "Add By-Product"
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/menuPopup.xml:0
-#, python-format
 msgid "Add By-product"
 msgstr ""
 
 #. module: mrp_workorder
-#. odoo-javascript
 #. odoo-python
+#. odoo-javascript
 #: code:addons/mrp_workorder/models/mrp_workorder.py:0
 #: code:addons/mrp_workorder/static/src/components/menuPopup.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp_workorder.view_mrp_workorder_additional_product_wizard
-#, python-format
 msgid "Add Component"
 msgstr ""
 
 #. module: mrp_workorder
-#. odoo-javascript
 #. odoo-python
+#. odoo-javascript
 #: code:addons/mrp_workorder/models/mrp_workorder.py:0
 #: code:addons/mrp_workorder/static/src/components/menuPopup.xml:0
-#, python-format
 msgid "Add a Step"
 msgstr ""
 
@@ -140,7 +134,6 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/summary_step.xml:0
-#, python-format
 msgid "Best Time! Congratulations!"
 msgstr ""
 
@@ -153,7 +146,6 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/menuPopup.xml:0
-#, python-format
 msgid "Block"
 msgstr ""
 
@@ -161,9 +153,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp_workorder/models/quality.py:0
 #: code:addons/mrp_workorder/wizard/propose_change.py:0
-#: code:addons/mrp_workorder/wizard/propose_change.py:0
-#: code:addons/mrp_workorder/wizard/propose_change.py:0
-#, python-format
 msgid "BoM feedback %s (%s)"
 msgstr ""
 
@@ -184,13 +173,12 @@ msgstr ""
 
 #. module: mrp_workorder
 #: model_terms:ir.ui.view,arch_db:mrp_workorder.quality_check_view_form_tablet
-msgid "CONTINUE CONSUMPTION"
+msgid "CONTINUE PRODUCTION"
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/menuPopup.xml:0
-#, python-format
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -233,7 +221,6 @@ msgstr "Company"
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/summary_step.xml:0
-#, python-format
 msgid "Completion Time:"
 msgstr ""
 
@@ -261,12 +248,8 @@ msgstr ""
 
 #. module: mrp_workorder
 #: model:ir.model.fields,help:mrp_workorder.field_mrp_workorder_additional_product__product_uom_category_id
-msgid ""
-"Conversion between Units of Measure can only occur if they belong to the "
-"same category. The conversion will be made based on the ratios."
-msgstr ""
-"Conversion between Units of Measure can only occur if they belong to the "
-"same category. The conversion will be made based on the ratios."
+msgid "Conversion between Units of Measure can only occur if they belong to the same category. The conversion will be made based on the ratios."
+msgstr "Conversion between Units of Measure can only occur if they belong to the same category. The conversion will be made based on the ratios."
 
 #. module: mrp_workorder
 #: model:ir.model.fields,field_description:mrp_workorder.field_mrp_workorder_additional_product__create_uid
@@ -308,7 +291,6 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/menuPopup.xml:0
-#, python-format
 msgid "Delete this Step"
 msgstr ""
 
@@ -380,7 +362,6 @@ msgstr "Font awesome icon e.g. fa-tasks"
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/summary_step.xml:0
-#, python-format
 msgid "Good Job!"
 msgstr ""
 
@@ -419,9 +400,7 @@ msgstr ""
 #. module: mrp_workorder
 #: model:ir.model.fields,help:mrp_workorder.field_mrp_workorder__move_line_id
 #: model:ir.model.fields,help:mrp_workorder.field_quality_check__move_line_id
-msgid ""
-"In case of Quality Check by Quantity, Move Line on which the Quality Check "
-"applies"
+msgid "In case of Quality Check by Quantity, Move Line on which the Quality Check applies"
 msgstr ""
 
 #. module: mrp_workorder
@@ -432,7 +411,6 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/quality.py:0
-#, python-format
 msgid "Instruction:"
 msgstr ""
 
@@ -443,8 +421,7 @@ msgstr ""
 
 #. module: mrp_workorder
 #: model:ir.model.fields,help:mrp_workorder.field_mrp_workorder__move_line_ids
-msgid ""
-"Inventory moves for which you must scan a lot number at this work order"
+msgid "Inventory moves for which you must scan a lot number at this work order"
 msgstr ""
 
 #. module: mrp_workorder
@@ -476,12 +453,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:mrp_workorder.field_quality_check__is_user_working
 msgid "Is the Current User Working"
 msgstr ""
-
-#. module: mrp_workorder
-#: model:ir.model.fields,field_description:mrp_workorder.field_mrp_workorder_additional_product____last_update
-#: model:ir.model.fields,field_description:mrp_workorder.field_propose_change____last_update
-msgid "Last Modified on"
-msgstr "Last Modified on"
 
 #. module: mrp_workorder
 #: model:ir.model.fields,field_description:mrp_workorder.field_mrp_workorder_additional_product__write_uid
@@ -529,9 +500,8 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/mrp_workorder.py:0
-#, python-format
 msgid "Menu"
-msgstr ""
+msgstr "મેનૂ"
 
 #. module: mrp_workorder
 #: model:ir.model.fields,field_description:mrp_workorder.field_mrp_workorder__move_line_ids
@@ -551,28 +521,25 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/wizard/propose_change.py:0
-#, python-format
 msgid "New Instruction suggested by %(user_name)s"
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/quality.py:0
-#, python-format
 msgid "New Step suggested by %(user_name)s"
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/wizard/propose_change.py:0
-#, python-format
 msgid "New Title suggested:"
 msgstr ""
 
 #. module: mrp_workorder
 #: model_terms:ir.ui.view,arch_db:mrp_workorder.quality_check_view_form_tablet
 msgid "Next"
-msgstr ""
+msgstr "આગલું"
 
 #. module: mrp_workorder
 #: model:ir.model.fields,field_description:mrp_workorder.field_mrp_bom__activity_calendar_event_id
@@ -659,37 +626,30 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/quality.py:0
-#, python-format
 msgid "Please ensure the quantity to produce is greater than 0."
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/quality.py:0
-#, python-format
 msgid "Please enter a Lot/SN."
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/quality.py:0
-#, python-format
 msgid "Please enter a positive quantity."
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/mrp_workorder.py:0
-#, python-format
-msgid ""
-"Please set the quantity you are currently producing. It should be different "
-"from zero."
+msgid "Please set the quantity you are currently producing. It should be different from zero."
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/quality.py:0
-#, python-format
 msgid "Please upload a picture."
 msgstr ""
 
@@ -754,7 +714,6 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/summary_step.xml:0
-#, python-format
 msgid "Quality"
 msgstr ""
 
@@ -826,8 +785,6 @@ msgstr "Quantity"
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/wizard/propose_change.py:0
-#: code:addons/mrp_workorder/wizard/propose_change.py:0
-#, python-format
 msgid "Reason:"
 msgstr ""
 
@@ -880,7 +837,6 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/menuPopup.xml:0
-#, python-format
 msgid "Scrap"
 msgstr ""
 
@@ -898,7 +854,6 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/menuPopup.xml:0
-#, python-format
 msgid "Set a New picture"
 msgstr ""
 
@@ -987,7 +942,6 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/menuPopup.xml:0
-#, python-format
 msgid "Suggest a Worksheet improvement"
 msgstr ""
 
@@ -1010,10 +964,7 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/mrp_workorder.py:0
-#, python-format
-msgid ""
-"This workcenter isn't expected to have open workorders during this period. "
-"Work hours :"
+msgid "This workcenter isn't expected to have open workorders during this period. Work hours :"
 msgstr ""
 
 #. module: mrp_workorder
@@ -1025,7 +976,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:mrp_workorder.field_quality_check__title
 #: model_terms:ir.ui.view,arch_db:mrp_workorder.add_quality_check_from_tablet
 msgid "Title"
-msgstr ""
+msgstr "શીર્ષક"
 
 #. module: mrp_workorder
 #: model_terms:ir.ui.view,arch_db:mrp_workorder.mrp_production_tree_view_planning
@@ -1081,7 +1032,6 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/menuPopup.xml:0
-#, python-format
 msgid "Update Instructions"
 msgstr ""
 
@@ -1092,9 +1042,7 @@ msgstr ""
 
 #. module: mrp_workorder
 #: model_terms:ir.actions.act_window,help:mrp_workorder.action_mrp_workorder_show_steps
-msgid ""
-"Use steps to show instructions on a worksheet to operators, or trigger "
-"quality checks at specific steps of the work order."
+msgid "Use steps to show instructions on a worksheet to operators, or trigger quality checks at specific steps of the work order."
 msgstr ""
 
 #. module: mrp_workorder
@@ -1118,7 +1066,6 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/summary_step.xml:0
-#, python-format
 msgid "Well done, you're in the Top 10!"
 msgstr ""
 
@@ -1194,47 +1141,30 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/summary_step.xml:0
-#, python-format
 msgid "Wow, you made the Top 5!"
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/wizard/change_production_qty.py:0
-#, python-format
-msgid ""
-"You cannot update the quantity to do of an ongoing manufacturing order for "
-"which quality checks have been performed."
+msgid "You cannot update the quantity to do of an ongoing manufacturing order for which quality checks have been performed."
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/quality.py:0
-#, python-format
 msgid "You did not set a lot/serial number for the final product"
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/mrp_workorder.py:0
-#, python-format
-msgid ""
-"You need to complete Quality Checks using the Tablet View before marking "
-"Work Order as Done."
-msgstr ""
-
-#. module: mrp_workorder
-#. odoo-python
-#: code:addons/mrp_workorder/models/mrp_workorder.py:0
-#, python-format
 msgid "You should provide a lot/serial number for the final product"
 msgstr ""
 
 #. module: mrp_workorder
 #. odoo-python
 #: code:addons/mrp_workorder/models/mrp_workorder.py:0
-#: code:addons/mrp_workorder/models/mrp_workorder.py:0
-#, python-format
 msgid "You still need to do the quality checks!"
 msgstr ""
 
@@ -1256,7 +1186,6 @@ msgstr ""
 #. module: mrp_workorder
 #. odoo-javascript
 #: code:addons/mrp_workorder/static/src/components/summary_step.xml:0
-#, python-format
 msgid "minutes"
 msgstr ""
 

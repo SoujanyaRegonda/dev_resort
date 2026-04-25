@@ -1,7 +1,7 @@
 
 {
     'name': 'Product Lifecycle Management (PLM)',
-    'version': '1.0',
+    'version': "18.0.1.0.0",
     'category': 'Manufacturing/Product Lifecycle Management (PLM)',
     'sequence': 155,
     'summary': """Manage engineering change orders on products, bills of material""",

@@ -7,25 +7,25 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 
 	$(document).ready(function(){
 		// localStorage.clear()
-        
+
         var portalBlock = document.querySelector('.o_portal_block');
 	    var partnerIdText = document.getElementById('partner-id')
 	    if (partnerIdText) {
 	        var partnerId = partnerIdText.textContent.split(':')[1].trim();
 	        console.log('Partner ID:', partnerId);
-	    } 
+	    }
 
-	    
+
 
 		console.log('Partner ID:', partnerId);
         var uniqueSlotId = $(".o_portal_block").attr("id");
         console.log("unique ID:", uniqueSlotId);
         // renderSlotSaleOrder(uniqueSlotId);
-   
+
 
         var totalText = $('.total_amount').text().trim();
 	    var totalAmounts = parseFloat(totalText);
-        
+
         var templateSaved = JSON.parse(localStorage.getItem('templateSaved')) || {};
 
         function saveTemplateProducts(partnerId, slotId) {
@@ -50,7 +50,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 	                var quantity = $row.find('.editable-quantity').text();
 	                var uomName = $row.find('td:nth-child(3)').text();
 	                var unitPrice = $row.find('td:nth-child(4)').text().trim();
-	      
+
 	                // var partnerIdText = document.getElementById('partner-id')
 	                // var partnerId = partnerIdText.textContent.split(':')[1].trim();
 
@@ -86,10 +86,10 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		                        templateSaved[partnerId][slotId] = true;
 		                        console.log('Template products saved successfully:',templateSaved[partnerId][slotId]);
 		                        localStorage.setItem('templateSaved', JSON.stringify(templateSaved),{ sameSite: 'None', secure: true });
-		                            
+
 		                    } else {
 		                        console.error('Error saving template products:');
-		                          
+
 		                    }
 		                });
 	        }
@@ -111,19 +111,19 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 				        saveTemplateProducts(partnerId, slotId); // Save the template only if not already saved
 				        templateSaved[partnerId][slotId] = true; // Set the flag to indicate that the template is saved for the user and slot
 				        console.log(templateSaved[partnerId][slotId])
-				        localStorage.setItem('templateSaved', JSON.stringify(templateSaved),{ sameSite: 'None', secure: true });   
+				        localStorage.setItem('templateSaved', JSON.stringify(templateSaved),{ sameSite: 'None', secure: true });
 				    }
 
 				    // Disable edit, delete, and add product buttons
 				    $('.edit-button, .delete-icon, .btn-add-products').prop('disabled', true);
 
-				    
+
 				}
-				
+
 
             function showExtraPaymentMessage(slotId,partnerId) {
 				    var extraAmount = parseFloat($("#extra-amount").text());
-				    
+
 				    if (extraAmount > 0) {
 				        $('#extra-amount-display').text('You have exceeded the slot maximum amount. So you need to pay extra amount.');
 				        $('#extra-amount-display').append('<br>Extra amount: ' + extraAmount.toFixed(2) + ' rupees');
@@ -133,10 +133,10 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 				        $('#extra-amount').text('0.00');
 				        $('#extra-payment-button').remove(); // Remove the extra payment button if not needed
 				    }
-				}	
-    
+				}
 
-	       
+
+
 	    function hasSaleOrderForSlot(slotId) {
 				    //Implementation to check if the slot has a sale order
 				    //This could be an AJAX call to your backend to check if a sale order exists for the slot
@@ -158,10 +158,10 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 				            console.error('Error checking sale order:', error);
 				        }
 				    });
-			   }    
-	    
-		
-        
+			   }
+
+
+
 		function updateTotalAmount() {
 			console.log(totalAmounts)
 			    var totalAmount = 0;
@@ -209,19 +209,19 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 				//         saveTemplateProducts(partnerId, slotId); // Save the template only if not already saved
 				//         templateSaved[partnerId][slotId] = true; // Set the flag to indicate that the template is saved for the user and slot
 				//         console.log(templateSaved[partnerId][slotId])
-				//         localStorage.setItem('templateSaved', JSON.stringify(templateSaved),{ sameSite: 'None', secure: true });   
+				//         localStorage.setItem('templateSaved', JSON.stringify(templateSaved),{ sameSite: 'None', secure: true });
 				//     }
 
 				//     // Disable edit, delete, and add product buttons
 				//     $('.edit-button, .delete-icon, .btn-add-products').prop('disabled', true);
 
-				    
+
 				// }
-				
+
 
                 // function showExtraPaymentMessage(slotId,partnerId) {
 				// 	    var extraAmount = parseFloat($("#extra-amount").text());
-					    
+
 				// 	    if (extraAmount > 0) {
 				// 	        $('#extra-amount-display').text('You have exceeded the slot maximum amount. So you need to pay extra amount.');
 				// 	        $('#extra-amount-display').append('<br>Extra amount: ' + extraAmount.toFixed(2) + ' rupees');
@@ -231,7 +231,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 				// 	        $('#extra-amount').text('0.00');
 				// 	        $('#extra-payment-button').remove(); // Remove the extra payment button if not needed
 				// 	    }
-				// 	}	
+				// 	}
 
 			   //  function hasSaleOrderForSlot(slotId) {
 			// 	    //Implementation to check if the slot has a sale order
@@ -257,7 +257,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 			   // }
 
 
-			    return totalAmount; 
+			    return totalAmount;
 		}
 
 		function hideDeletedRows() {
@@ -284,16 +284,16 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		    $('.editable-quantity').each(function() {
 		        var productName = $(this).closest('tr').find('td:first').text().trim();
 		        var key = partnerId + '_' + uniqueSlotId + '_' + productName;
-		        
+
 		        // Retrieve the edited quantity for the current product from local storage
 		        var storedData = localStorage.getItem(key);
 		        console.log('After deletion - Local Storage Data:', storedData);
-		        
+
 		        if (storedData) {
 		            var editedQuantity = JSON.parse(storedData)[productName];
 		            var data = JSON.parse(storedData);
 		            var addedToSlot = data['data-added-to-slot'];
-		            
+
 		            if (addedToSlot === 'true') {
 		                // Update the UI to reflect that the product was added to the slot
 		                $(this).closest('tr').attr('data-added-to-slot', 'true');
@@ -303,7 +303,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		            }
 
 
-		            
+
 		            // Update the UI with the edited quantity
 		            $(this).text(editedQuantity).show();
 		            $(this).closest('tr').find('.edit-quantity').val(editedQuantity).hide();
@@ -314,8 +314,8 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 
 	    function loadAddedProductsFromLocalStorage(partnerId, uniqueSlotId) {
 	    	console.log('444',uniqueSlotId)
-	   
-		        var key = partnerId + '_' + uniqueSlotId 
+
+		        var key = partnerId + '_' + uniqueSlotId
 		        var addedProducts = JSON.parse(localStorage.getItem(key)) || [];
 
 		     // Iterate through the added products
@@ -351,16 +351,16 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 				        updateTotalAmount();
 			        }
 		        });
-			
+
 		}
-        
-		
+
+
         hideDeletedRows();
 
 		loadEditedQuantitiesFromLocalStorage(partnerId, uniqueSlotId)
-		
+
 		loadAddedProductsFromLocalStorage(partnerId, uniqueSlotId)
-    
+
 
 		function updateLocalStorageOnQuantityEdit(partnerId, uniqueSlotId, productName, newQuantity) {
 		    // Construct a unique key for the edited quantity based on partnerId, uniqueSlotId, and productName
@@ -369,7 +369,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		    // Retrieve existing data from local storage
 		    var storedData = localStorage.getItem(key);
 
-            
+
 		    // Parse the stored data as JSON or initialize an empty object if no data exists
 		    var dataToUpdate = storedData ? JSON.parse(storedData) : {};
 
@@ -411,13 +411,13 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 
 		}
 
-        
+
         function isWithin48Hours(slotDate) {
 	        var currentTime = new Date();
 	        var differenceInMilliseconds = new Date(slotDate) - currentTime;
 	        var differenceInHours = differenceInMilliseconds / (1000 * 60 * 60);
 	        return differenceInHours >= 48 && differenceInHours > 0; // Check if difference is less than 48 hours and greater than 0
-	    }   
+	    }
 
 		$(document).on('click', '.edit-button', function() {
 			var slotDate = $('p:contains("Slot Date:")').text().trim().split(':')[1].trim();
@@ -434,7 +434,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 
 		$(document).on('click', '.save-button', function() {
 			var portalBlock = document.querySelector('.o_portal_block');
-			
+
 			var partnerIdText = document.getElementById('partner-id').textContent;
 			var partnerId = partnerIdText.split(':')[1].trim();
 			console.log('Partner ID:', partnerId);
@@ -444,7 +444,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		    if (portalBlock) {
 			    // Get the value of the t-att-id attribute
 			    var uniqueSlotId = portalBlock.getAttribute('id');
-		
+
 			} else {
 			    console.error('Element with class o_portal_block not found.');
 			}
@@ -455,10 +455,10 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
     		console.log(typeof(newQuantity))
 			var oldQuantity = parseFloat($row.find('.editable-quantity').text());
 			var priceText = $row.find('td:nth-child(4)').text().trim(); // Retrieve the price text
-            
+
 
             var productName = $row.find('td:first').text().trim();
-            
+
             console.log('data:', productName, newQuantity, oldQuantity);
 
 		    // Check if priceText is empty or not a valid numerical value
@@ -466,10 +466,10 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		        console.error("Invalid price text:", priceText);
 		        return;
 		    }
-		    
+
 		    var price = parseFloat(priceText);
 			var subtotalCell = $row.find('td:nth-child(5)');
-			
+
 			// Calculate new subtotal for the product line
 			var newSubtotal = newQuantity * price;
 			var oldSubtotal = parseFloat(subtotalCell.text());
@@ -526,7 +526,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		        var key = partnerId + '_' + uniqueSlotId + '_' + productName;
                 localStorage.removeItem(key);
 		    }
-		
+
 		    updateTotalAmount();
 		    updateLocalStorageOnQuantityEdit(partnerId, uniqueSlotId, productName, newQuantity)
 		});
@@ -544,7 +544,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
         function addSlotProductsToCart() {
         	console.log('@@@@')
         	var products = [];
-        	var extraAmount = parseFloat($("#extra-amount").text()); 
+        	var extraAmount = parseFloat($("#extra-amount").text());
             console.log( '^^^^^^',extraAmount)
 
             var uniqueSlotId = $(".o_portal_block").attr("id");
@@ -578,9 +578,9 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		        console.log(quantity)
         		var increaseQuantity = quantity - oldQuantity;
         		console.log(increaseQuantity)
-        		var extraAmount = parseFloat($("#extra-amount").text()); 
+        		var extraAmount = parseFloat($("#extra-amount").text());
         		console.log( '^^^^^^',extraAmount)
- 
+
                 if ($productRow.attr('data-added-to-slot') === 'true' && oldQuantity === 0){
                 	console.log(' quantity')
                 	if (productId && productName && !isNaN(quantity) && !isNaN(price)) {
@@ -593,7 +593,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		            }
 
                 }
-                
+
 
                 if ($productRow.attr('data-added-to-slot') === 'true' && oldQuantity !== 0 && increaseQuantity > 0) {
                 	console.log('edit quantity')
@@ -605,7 +605,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		                    'extraAmount': extraAmount,
 		                });
 		            }
-				}            
+				}
 
 		    });
 
@@ -621,7 +621,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
                 var redirectUrl = "/shop/payment";
 		        window.location.href = redirectUrl;
 
-		        
+
 
             }).catch(function(error) {
                 // Handle error response
@@ -651,13 +651,13 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 	            var lineId = row.attr('data-line-id');
 			    var partnerId = $('#partner-id').text().trim().split(':')[1].trim();
 			    var uniqueSlotId = $('.o_portal_block').attr('id');
-	            
+
 	            // Store the product key or ID in local storage
 			    var deletedProducts = localStorage.getItem('deletedProducts');
 			    deletedProducts = deletedProducts ? JSON.parse(deletedProducts) : [];
 			    deletedProducts.push(lineId);
 			    localStorage.setItem('deletedProducts', JSON.stringify(deletedProducts));
-                
+
                 console.log(deletedProducts)
 			    // Remove the row from the table
 			    row.remove();
@@ -682,7 +682,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 			// } else {
 		    //         // Alert the user that they cannot add after 48 hours of slot_date
 		    //         alert("You can only add products before 48 hours before slot_date.");
-		    //     }	
+		    //     }
 		});
 
 		function renderKanbanView(data) {
@@ -696,7 +696,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 
 		    $('.products_karban_views_wrapper').show();
 		}
-      
+
 		function renderProducts(title, products, containerSelector) {
 		    var $container = $(containerSelector);
 		    $container.append('<h3>' + title + '</h3>');
@@ -721,14 +721,14 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		        $quantityContainer.append('<span class="quantity-value">' + product.quantity + '</span>');
 		        $quantityContainer.append('<i class="fa fa-plus increase-quantity"></i>');
 		        $quantityDiv.append($quantityContainer);
-        
+
         		$productDiv.append($quantityDiv);
 
 		        $productDiv.append('<p><strong>UOM :</strong> ' + product.uom + '</p>');
 		        var formattedPrice = parseFloat(product.list_price).toFixed(2);
 				var priceHTML = '<p><strong>Unit Price:</strong>' + formattedPrice + '</p>';
 				$productDiv.append(priceHTML);
-		        
+
                 // Add status information
 		        if (product.status === 'Out of Stock') {
 		            var $badge = $('<span class="badge badge-danger">Out of Stock</span>');
@@ -738,13 +738,13 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 		        	$productDiv.append($button);
 		        }
 
-		        
+
 
 		        $productGroup.append($productDiv); // Append product to the product group
 		    }
 
 		    $container.append($productGroup); // Append the product group to the main container
-		    
+
 		    // Increment and decrement functionality
 		    $(document).off('click', '.increase-quantity').on('click', '.increase-quantity', function(){
 	        var quantitySpan = $(this).siblings('.quantity-value');
@@ -768,13 +768,13 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 			    if (portalBlock) {
 				    // Get the value of the t-att-id attribute
 				    var uniqueSlotId = portalBlock.getAttribute('id');
-			
+
 				} else {
 				    console.error('Element with class o_portal_block not found.');
 				}
 
 				var portalBlock = document.querySelector('.o_portal_block');
-			
+
 				var partnerIdText = document.getElementById('partner-id').textContent;
 				var partnerId = partnerIdText.split(':')[1].trim();
 
@@ -799,10 +799,10 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 			    } else {
 			        console.error("Price element not found for product:", productName);
 			    }
-	            
+
 	            var subtotal = price * quantity;
 
-	            
+
 	            // Check if the product already exists in the table
 	            var productExists = false;
 
@@ -821,7 +821,7 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 			            var newQuantity = existingQuantity + quantity;
 			            $row.find('.editable-quantity').attr('data-value', newQuantity).text(newQuantity);
 			            $row.find('.edit-quantity').val(newQuantity)
-			            
+
 			            var subtotal = newQuantity * price;
 			            $row.find('td:nth-child(5)').text(subtotal.toFixed(2));
 			            // Set flag to true to indicate product exists
@@ -896,21 +896,12 @@ odoo.define('membership_module.slot_portal_template_edit', function(require) {
 				        storeAddedProductInLocalStorage(partnerId, uniqueSlotId, lineId, productId, productName, quantity, uom, price);
 				    }
                     // localStorage.clear()
-			        
-			       
+
+
 			    }
-			    
+
 
 		    });
         }
 	});
 });
-
-
-
-
-
-
-
-
-

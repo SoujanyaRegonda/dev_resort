@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    
+
     <!-- Appointment -->
     <menuitem id="menu_action_online_appointments" name="Online Appointments"
         parent="acs_hms.action_main_menu_appointmnet_opd" sequence="50" action="action_online_appointments"/>

@@ -42,4 +42,3 @@ class CouponReport(models.AbstractModel):
             'total_value': total_value,
             'current_date': fields.Date.today(),
         }
-

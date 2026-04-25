@@ -2,4 +2,3 @@
 
   * Ivan Sokolov
   * Maksim Shurupov
-

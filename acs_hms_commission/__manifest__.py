@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -23,7 +22,7 @@
         Hospital Management System with patient commission for referring doctor, for visiting doctor and commission for third party.
         Medical Flows ACS HMS
     """,
-    'version': '1.0.2',
+    'version': "18.0.1.0.0",
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'support': 'info@almightycs.com',
     'website': 'https://www.almightycs.com',

@@ -12,63 +12,71 @@ class ServiceOrder(models.Model):
     def _get_default_category_id(self):
         domain = [('name', '=', "Service Order")]
         category_type = self.env['approval.category'].search(domain, limit=1)
-        if category_type:
-            return category_type.id
-        return False
-
-    READONLYSTATES = {
-        'approve': [('readonly', True)]
-    }
+        return category_type.id if category_type else False
 
     name = fields.Char(string='Reference', required=True, copy=False,
-                       readonly=True, tracking=True,
-                       default=lambda self: _('New'), states=READONLYSTATES)
-    partner_id = fields.Many2one("res.partner", string="Vendor", required=True, tracking=True, states=READONLYSTATES)
-    vendor_refernce = fields.Char(string="Vendor Reference", tracking=True, states=READONLYSTATES)
-    order_date = fields.Date(string="Date", tracking=True, states=READONLYSTATES, default=fields.Datetime.now(),
-                             required=True)
-    transport = fields.Char(string="Transportation", tracking=True, states=READONLYSTATES)
-    bill_reference = fields.Char(string="Bill Reference", tracking=True, states=READONLYSTATES)
-    payment_terms_id = fields.Many2one("account.payment.term", string="Payment Terms", tracking=True,
-                                       states=READONLYSTATES)
-    service_narration = fields.Char(string="Service Narration", tracking=True, states=READONLYSTATES)
+                       readonly=True, tracking=True, default=lambda self: _('New'))
+
+    partner_id = fields.Many2one("res.partner", string="Vendor", required=True, tracking=True)
+    vendor_refernce = fields.Char(string="Vendor Reference", tracking=True)
+
+    # Odoo 18 Fix: Changed default to Date-specific context_today
+    order_date = fields.Date(string="Date", tracking=True, default=fields.Date.context_today, required=True)
+
+    transport = fields.Char(string="Transportation", tracking=True)
+    bill_reference = fields.Char(string="Bill Reference", tracking=True)
+    payment_terms_id = fields.Many2one("account.payment.term", string="Payment Terms", tracking=True)
+    service_narration = fields.Char(string="Service Narration", tracking=True)
+
     service_order_approval_id = fields.Many2one("approval.request", string="Service Order Approval Id", tracking=True,
                                                 readonly=True)
     service_approval_status = fields.Selection([('pending', 'Pending'), ('approve', 'Approved')],
                                                string='Approval Status', default='pending', tracking=True)
+
     request_owner_id = fields.Many2one('res.users', string="Request Owner",
                                        check_company=True, domain="[('company_ids', 'in', company_id)]",
                                        default=lambda self: self.env.user, tracking=True, readonly=True)
+
     category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id,
                                   tracking=True)
-    original_bills = fields.Binary(string="Original Bill", attachment=True, tracking=True)
-    expect_arrival = fields.Datetime(string="Expected Completion", tracking=True, states=READONLYSTATES,
-                                     default=fields.Datetime.now())
-    ask_confirm = fields.Boolean(string="Ask Confirmation", default=False, tracking=True, states=READONLYSTATES)
-    state = fields.Selection([("draft", "Draft"), ("waiting1", "Waiting Level1"), ("waiting2", "Waiting Level2"),
-                              ("waiting3", "Waiting Level3"), ("approve", "Approved"), ('reject', 'Approval Rejected'),
-                              ("cancel", "Cancel")], default="draft", tracking=True)
-    total_amount = fields.Monetary(string='Total Amount', compute="_compute_total_amount", store=True, tracking=True)
+    original_bills = fields.Binary(string="Original Bill", attachment=True)
+    original_bills_filename = fields.Char(string="Original Bill", tracking=True)
 
+    expect_arrival = fields.Datetime(string="Expected Completion", tracking=True, default=fields.Datetime.now)
+    ask_confirm = fields.Boolean(string="Ask Confirmation", default=False, tracking=True)
+
+    state = fields.Selection([
+        ("draft", "Draft"),
+        ("waiting1", "Waiting Level1"),
+        ("waiting2", "Waiting Level2"),
+        ("waiting3", "Waiting Level3"),
+        ("approve", "Approved"),
+        ('reject', 'Approval Rejected'),
+        ("cancel", "Cancel")
+    ], default="draft", tracking=True)
+
+    total_amount = fields.Monetary(string='Total Amount', compute="_compute_total_amount", store=True, tracking=True)
     advanced_amount = fields.Float(string='Advanced Amount', compute='_compute_advanced_amount', store=True,
                                    digits=(16, 3), tracking=True)
 
-    service_line_ids = fields.One2many("service.order.line", "service_id", string="Service", states=READONLYSTATES,
-                                       required=True)
+    service_line_ids = fields.One2many("service.order.line", "service_id", string="Service", required=True)
     amount_in_words = fields.Char(string='Amount in Words', compute='_compute_amount_in_words', store=True)
     currency_id = fields.Many2one('res.currency', 'Currency', required=True,
                                   default=lambda self: self.env.company.currency_id.id, tracking=True, readonly=True)
+
     approver_1 = fields.Char(string='Approver 1', store=True)
     approver_2 = fields.Char(string='Approver 2', store=True)
-    approver_3 = fields.Char(string='Approver 2', store=True)
-    reuse_button = fields.Boolean(default=False, tracking=True, states=READONLYSTATES)
+    approver_3 = fields.Char(string='Approver 3', store=True)  # Fixed duplicate label from snippet
+
+    reuse_button = fields.Boolean(default=False, tracking=True)
     company_id = fields.Many2one('res.company', string='Company', required=True,
                                  default=lambda self: self.env.company.id,
-                                 help='The default company for this user.', context={'user_preference': True},
-                                 readonly=True)
-    location_id = fields.Many2one('stock.location', "Cost Center", tracking=True, states=READONLYSTATES,
+                                 help='The default company for this user.', readonly=True)
+
+    location_id = fields.Many2one('stock.location', "Cost Center", tracking=True,
                                   domain=[('is_cost_center', '=', True)])
-    department_id = fields.Many2one('hr.department', 'Department', tracking=True, states=READONLYSTATES, required=True)
+    department_id = fields.Many2one('hr.department', 'Department', tracking=True, required=True)
+
     igst_tax = fields.Float(string='IGST', compute='_compute_igst_amount', store=True, tracking=True)
     cgst_tax = fields.Float(string='CGST', compute='_compute_cgst_amount', store=True, tracking=True)
     sgst_tax = fields.Float(string='SGST', compute='_compute_sgst_amount', store=True, tracking=True)
@@ -76,16 +84,18 @@ class ServiceOrder(models.Model):
                                   tracking=True)
     total_wo_tax = fields.Float(string='Untaxed Amount', compute='_compute_total_wo_tax', store=True, digits=(16, 3),
                                 tracking=True)
+
     shipping_address_id = fields.Many2one('res.partner', string='Shipping Address', tracking=True)
     terms = fields.Text(string='Terms & Conditions', tracking=True)
-    user_id = fields.Many2one('res.users', string='Responsible user',
-                              default=lambda self: self.env.user)
+    user_id = fields.Many2one('res.users', string='Responsible user', default=lambda self: self.env.user)
+
     approval_level_1 = fields.Many2one('res.users', string='Approver Level 1', domain="[('share', '=', False)]",
                                        readonly=True)
     approval_level_2 = fields.Many2one('res.users', string='Approver Level 2', readonly=True,
-                                       domain="[('share', '=', False)]", )
+                                       domain="[('share', '=', False)]")
     approval_level_3 = fields.Many2one('res.users', string='Approver Level 3', readonly=True,
                                        domain="[('share', '=', False)]")
+
     show_approve_button = fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button',
                                          tracking=True)
     show_reject_button = fields.Boolean(string='Show Reject Button', compute='_compute_show_approve_button',
@@ -450,7 +460,7 @@ class ServiceOrderLine(models.Model):
     company_id = fields.Many2one('res.company', string='Company', required=True,
                                  default=lambda self: self.env.company.id,
                                  help='The default company for this user.', context={'user_preference': True})
-    partner_id = fields.Many2one(related='service_id.partner_id', store=True, string='Partner')
+    partner_id = fields.Many2one(related='service_id.partner_id', string='Partner')
 
     @api.depends('product_id')
     def _compute_product_uom_id(self):

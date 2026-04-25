@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -17,7 +16,7 @@
 #╚══════════════════════════════════════════════════════════════════════╝
 {
     'name': 'Hospital Pharmacy Management - Point of Sale',
-    'version': '1.0.2',
+    'version': "18.0.1.0.0",
     'summary': 'Link module between Point of Sale and Hospital Pharmacy Management system',
     'description': """ Link module between Point of Sale and Hospital Pharmacy Management system. Posnt of prescription integration with Hospital management system.
 """,

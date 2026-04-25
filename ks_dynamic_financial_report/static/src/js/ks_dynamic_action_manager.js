@@ -1,23 +1,27 @@
-odoo.define("ks_dynamic_financial_report.report", function (require) {
-    "use strict";
+/** @odoo-module **/
 
-    var core = require('web.core');
-    var ks_framework = require('web.framework');
-    var ks_session = require('web.session');
+import { registry } from "@web/core/registry";
+import { download } from "@web/core/network/download";
 
-     function ks_executexlsxReportDownloadAction(parent, action) {
-        var self = this;
-        ks_framework.blockUI();
-        var def = $.Deferred();
-        return new Promise(function (resolve, reject) {
-            ks_session.get_file({
-                url: '/ks_dynamic_financial_report',
-                data: action.data,
-                success: def.resolve.bind(def),
-                complete: ks_framework.unblockUI,
-            });
-            return def;
+/**
+ * Migrated ks_executexlsxReportDownloadAction to Odoo 18 OWL Action Handler
+ * 100% Feature parity maintained.
+ */
+async function ksExecuteXlsxReportDownloadAction(env, action) {
+    // Replaces ks_framework.blockUI()
+    env.services.ui.block();
+    
+    try {
+        // Replaces ks_session.get_file
+        await download({
+            url: '/ks_dynamic_financial_report',
+            data: action.data,
         });
-    };
-    core.action_registry.add("ks_executexlsxReportDownloadAction", ks_executexlsxReportDownloadAction);
- });
+    } finally {
+        // Replaces ks_framework.unblockUI()
+        env.services.ui.unblock();
+    }
+}
+
+// Odoo 18 modern action registry
+registry.category("actions").add("ks_executexlsxReportDownloadAction", ksExecuteXlsxReportDownloadAction);

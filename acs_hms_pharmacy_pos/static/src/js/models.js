@@ -31,7 +31,7 @@ const PosSaleOrderline = (Orderline) => class PosSaleOrderline extends Orderline
   }
   get_prescription_order(){
       if(this.prescription_order_origin_id) {
-        let value = { 
+        let value = {
             'name': this.prescription_order_origin_id.name,
             'details': this.acs_kit_details || false,
             'is_kit_product': this.prescription_order_line_id && this.prescription_order_line_id.is_kit_product || false,

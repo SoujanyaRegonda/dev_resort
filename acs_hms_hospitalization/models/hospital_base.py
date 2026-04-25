@@ -1,5 +1,5 @@
 # -*- encoding: utf-8 -*-
-from odoo import api, fields, models,_
+from odoo import api, fields, models, _
 
 
 class Bed(models.Model):
@@ -9,17 +9,15 @@ class Bed(models.Model):
     def _get_patient(self):
         for rec in self:
             patient_id = False
-            ac_hists = rec.accommodation_history_ids.filtered(lambda r: r.start_date and not r.end_date )
+            ac_hists = rec.accommodation_history_ids.filtered(lambda r: r.start_date and not r.end_date)
             if ac_hists:
                 patient_id = ac_hists[0].patient_id.id
             rec.patient_id = patient_id
 
-    READONLY_STATES = {'reserved': [('readonly', True)], 'occupied': [('readonly', True)], 'blocked': [('readonly', True)]}
-    
-    name = fields.Char(string='Name', required=1, states=READONLY_STATES)
+    name = fields.Char(string='Name')
     product_id = fields.Many2one('product.product', ondelete='cascade',
-        string='Bed Product', required=1, domain=[('hospital_product_type', '=', 'bed')],
-        context={'default_hospital_product_type': 'bed'}, states=READONLY_STATES)
+                                 string='Bed Product', domain=[('hospital_product_type', '=', 'bed')],
+                                 context={'default_hospital_product_type': 'bed'})
     list_price = fields.Float(related='product_id.list_price', string="Price", readonly=True)
     bed_type = fields.Selection([
         ('gatch', 'Gatch Bed'),
@@ -28,24 +26,25 @@ class Bed(models.Model):
         ('low', 'Low Bed'),
         ('low_air_loss', 'Low Air Loss'),
         ('circo_electric', 'Circo Electric'),
-        ('clinitron', 'Clinitron')], string='Type', default='gatch', required=True, states=READONLY_STATES)
-    telephone = fields.Char(size=14, string='Telephone', states=READONLY_STATES)
+        ('clinitron', 'Clinitron')], string='Type', default='gatch', required=True)
+    telephone = fields.Char(size=14, string='Telephone')
     state = fields.Selection([
         ('free', 'Free'),
         ('reserved', 'Reserved'),
         ('occupied', 'Occupied'),
-        ('blocked', 'Out of Use'),], string='Status', default="free")
-    ward_id = fields.Many2one('hospital.ward', ondelete='restrict', string='Ward/Room', states=READONLY_STATES)
-    accommodation_history_ids = fields.One2many("patient.accommodation.history","bed_id",
-        string="Accommodation History", states=READONLY_STATES)
-    notes = fields.Text(string='Notes', states=READONLY_STATES)
-    patient_id = fields.Many2one('hms.patient', compute="_get_patient", ondelete="restrict", string="Patient", states=READONLY_STATES)
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Hospital', default=lambda self: self.env.company, states=READONLY_STATES)
+        ('blocked', 'Out of Use'), ], string='Status', default="free")
+    ward_id = fields.Many2one('hospital.ward', ondelete='restrict', string='Ward/Room')
+    accommodation_history_ids = fields.One2many("patient.accommodation.history", "bed_id",
+                                                string="Accommodation History")
+    notes = fields.Text(string='Notes')
+    patient_id = fields.Many2one('hms.patient', compute="_get_patient", ondelete="restrict", string="Patient")
+    company_id = fields.Many2one('res.company', ondelete='restrict',
+                                 string='Hospital', default=lambda self: self.env.company)
     invoice_policy = fields.Selection([
         ('full', 'Days (Full)'),
-        ('hourly', 'Hours')], string='Invoice Policy', default='full', required=True, states=READONLY_STATES)
-    department_id = fields.Many2one('hr.department', related="ward_id.department_id", string='Department', store=True, readonly=True)
+        ('hourly', 'Hours')], string='Invoice Policy', default='full', required=True)
+    department_id = fields.Many2one('hr.department', related="ward_id.department_id", string='Department', store=True,
+                                    readonly=True)
 
     @api.onchange('product_id')
     def onchnage_product_id(self):
@@ -73,12 +72,12 @@ class ACSHospitalWard(models.Model):
     def _rec_count(self):
         for rec in self:
             rec.bed_count = len(rec.bed_ids)
-            rec.bed_available_count = len(rec.bed_ids.filtered(lambda r: r.state=='free' ))
+            rec.bed_available_count = len(rec.bed_ids.filtered(lambda r: r.state == 'free'))
 
-    name = fields.Char(string='Name', required=True, 
-        help='Ward / Room Number')
-    building_id = fields.Many2one('hospital.building', ondelete='restrict', 
-        string='Building')
+    name = fields.Char(string='Name', required=True,
+                       help='Ward / Room Number')
+    building_id = fields.Many2one('hospital.building', ondelete='restrict',
+                                  string='Building')
     floor = fields.Char(string='Floor Number')
     gender = fields.Selection([
         ('men', 'Men Ward'),
@@ -96,21 +95,21 @@ class ACSHospitalWard(models.Model):
         ('sharing', 'Sharing'),
         ('icu', 'ICU'),
         ('dialysis', 'Dialysis'),
-        ('recovery_room', 'Recovery Room'), ('out_patient', 'op')], 
-        string='Wards/Room Type',required=True, default='general')
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Hospital', default=lambda self: self.env.company)
-    department_id = fields.Many2one('hr.department', ondelete='restrict', 
-        domain=[('patient_department', '=', True)], string='Department')
+        ('recovery_room', 'Recovery Room'), ('out_patient', 'op')],
+        string='Wards/Room Type', required=True, default='general')
+    company_id = fields.Many2one('res.company', ondelete='restrict',
+                                 string='Hospital', default=lambda self: self.env.company)
+    department_id = fields.Many2one('hr.department', ondelete='restrict',
+                                    domain=[('patient_department', '=', True)], string='Department')
 
-    #Facility
+    # Facility
     private = fields.Boolean(string='Private',
-        help='Check this option for private room')
+                             help='Check this option for private room')
     television = fields.Boolean(string='Television')
     refrigerator = fields.Boolean(string='Refrigerator')
     internet = fields.Boolean(string='Internet Access')
-    bio_hazard = fields.Boolean(string='Bio Hazard', 
-        help='Check this option if there is biological hazard')
+    bio_hazard = fields.Boolean(string='Bio Hazard',
+                                help='Check this option if there is biological hazard')
     private_bathroom = fields.Boolean(string='Private Bathroom')
     telephone = fields.Boolean(string='Telephone')
     microwave = fields.Boolean(string='Microwave')
@@ -141,30 +140,30 @@ class ACSHospitalBuilding(models.Model):
     _description = "Hospital Building"
 
     name = fields.Char(string='Name', required=True,
-        help='Name of the building within the institution')
+                       help='Name of the building within the institution')
     code = fields.Char(string='Code')
     extra_info = fields.Text(string='Extra Info')
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Hospital', default=lambda self: self.env.company)
+    company_id = fields.Many2one('res.company', ondelete='restrict',
+                                 string='Hospital', default=lambda self: self.env.company)
 
 
 class ACSHospitalOT(models.Model):
     _name = 'acs.hospital.ot'
     _description = "Operation Theater"
 
-    name = fields.Char(string='Name', index=True, required=True, 
-        help='Name of the Operating Room')
+    name = fields.Char(string='Name', index=True, required=True,
+                       help='Name of the Operating Room')
     physician_id = fields.Many2one('hms.physician', string='Physician', ondelete="restrict")
     building_id = fields.Many2one('hospital.building', string='Bulding', index=True, ondelete="restrict")
     telephone_number = fields.Integer(string='Telephone Number',
-        help='Telephone number / Extension')
+                                      help='Telephone number / Extension')
     state = fields.Selection([
         ('free', 'Free'),
         ('reserved', 'Reserved'),
         ('occupied', 'Occupied'),
         ('na', 'Not available')], string='Current Status', default="free")
     note = fields.Text(string='Extra Info')
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Hospital', default=lambda self: self.env.company) 
+    company_id = fields.Many2one('res.company', ondelete='restrict',
+                                 string='Hospital', default=lambda self: self.env.company)
 
 # vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4:

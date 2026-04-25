@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!-- Lab Test type -->
@@ -8,7 +8,7 @@
         <field name="arch" type="xml">
             <form string="Lab Tests">
                 <sheet>
-                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '=', True)]}"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active"/>
                     <group>
                         <group>
                             <field name="name" required="1"/>
@@ -26,32 +26,32 @@
                     <notebook>
                         <page name="diagnosis" string="Diagnosis">
                             <field name="critearea_ids" colspan="2" nolabel="1" widget="section_and_note_one2many" context="{'default_result_value_type': result_value_type}">
-                                <tree editable="bottom" string="Test Cases">
+                                <list editable="bottom">
                                     <control>
                                         <create string="Add a line"/>
                                         <create string="Add a section" context="{'default_display_type': 'line_section'}"/>
                                     </control>
-                                    <field name="sequence" widget="handle"/> 
+                                    <field name="sequence" widget="handle"/>
                                     <field name="display_type" invisible="1"/>
                                     <field name="name" required="1" widget="section_and_note"/>
-                                    <field name="normal_range_male" attrs="{ 'required': [('display_type', '=', False)]}"/>
-                                    <field name="normal_range_female" attrs="{ 'required': [('display_type', '=', False)]}"/>
+                                    <field name="normal_range_male" required="not display_type"/>
+                                    <field name="normal_range_female" required="not display_type"/>
                                     <field name="lab_uom_id"/>
                                     <field name="result_value_type"/>
                                     <field name="remark"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page name="consumable_lines" string="Consumed Material">
                             <field name="consumable_line_ids" nolabel="1" colspan="2">
-                                <tree string="Line" editable="top">
+                                <list editable="top">
                                     <field name="product_id" expand="1" required="1"/>
                                     <field name="product_uom_id" required="1" groups="uom.group_uom"/>
                                     <field name="product_uom_category_id" invisible="1"/>
                                     <field name="qty" required="1"/>
                                     <field name="tracking" invisible="1"/>
                                     <field name="move_id" invisible="1"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page name="other_info" string="Other Information">
@@ -77,12 +77,12 @@
         <field name="name">Lab Tests</field>
         <field name="model">acs.lab.test</field>
         <field name="arch" type="xml">
-            <tree string="Lab Test">
+            <list>
                 <field name="name"/>
                 <field name="code"/>
                 <field name="list_price"/>
                 <field name="active" invisible="1"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -90,7 +90,7 @@
         <field name="name">Lab Tests</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">acs.lab.test</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found

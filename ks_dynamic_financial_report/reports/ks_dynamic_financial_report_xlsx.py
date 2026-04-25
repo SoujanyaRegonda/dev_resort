@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import io
 import copy
 from odoo import models, api, _
@@ -41,7 +40,8 @@ class KsDynamicFinancialXlsxAR(models.Model):
                     processed_accounts.add(account_id)
                     account_rec = Account.browse(account_id)
 
-                    if account_rec.company_id.id != current_company_id:
+                    # --- ODOO 18 FIX ---
+                    if current_company_id not in account_rec.company_ids.ids:
                         continue
 
                     acc = dict(line)
@@ -271,7 +271,8 @@ class KsDynamicFinancialXlsxAR(models.Model):
 
                     account_rec = Account.browse(account_id)
 
-                    if account_rec.company_id.id != current_company_id:
+                    # --- ODOO 18 FIX ---
+                    if current_company_id not in account_rec.company_ids.ids:
                         continue
 
                     if account_rec.internal_group in ('income', 'expense'):

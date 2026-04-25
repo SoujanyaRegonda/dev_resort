@@ -1,4 +1,4 @@
-<odoo> 
+<odoo>
     <template id="report_invoice_with_payments_mrn_date" inherit_id="account.report_invoice_document">
         <xpath expr="//div[@id='informations']" position="inside">
 <!--            <t t-if="o.stock_name">-->
@@ -17,11 +17,11 @@
     </template>
     <template id="l10n_in_report_invoice_document_custom_inherit" inherit_id="l10n_in.l10n_in_report_invoice_document_inherit">
         <xpath expr="//table[@name='invoice_line_table']/thead/tr/th[1]" position="replace">
-            
+
             <t t-if="o.company_id.account_fiscal_country_id.code == 'IN'">
-                
+
                 <th>PRODUCT</th>
-                
+
                <!--  <t t-else="">
                     <th>HSN/SAC</th>
                 </t> -->

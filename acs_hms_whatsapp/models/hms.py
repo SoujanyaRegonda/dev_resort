@@ -2,8 +2,7 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
-class HmsAppointment(models.Model):
-    _name = 'hms.appointment'
+class AcsWhatsappAppointment(models.Model):
     _inherit = ['hms.appointment','acs.whatsapp.mixin']
 
     @api.model
@@ -17,7 +16,7 @@ class HmsAppointment(models.Model):
                 self.send_whatsapp(msg, appointment.patient_id.mobile, appointment.patient_id.partner_id, template=template, res_model='hms.appointment', res_id=appointment.id)
         return reminder_appointments
 
-    #can be updated for further changes easily 
+    #can be updated for further changes easily
     def get_acs_wa_appointment_reg_message(self):
         company_id = self.sudo().company_id or self.env.user.sudo().company_id
         return company_id.acs_appointment_confirmation_template_id
@@ -34,7 +33,7 @@ class HmsAppointment(models.Model):
 
     def whatsapp_chat_history(self):
         if not (self.patient_id and self.patient_id.mobile):
-            raise UserError(_("No Mobile no linked with Record."))     
+            raise UserError(_("No Mobile no linked with Record."))
         return self.acs_whatsapp_chat_history(self.patient_id.partner_id, self.patient_id.mobile)
 
     def acs_reschedule_appointments(self, reschedule_time):
@@ -53,7 +52,7 @@ class HmsPatient(models.Model):
     _name = 'hms.patient'
     _inherit = ['hms.patient','acs.whatsapp.mixin']
 
-    #can be updated for further changes easily 
+    #can be updated for further changes easily
     def get_acs_wa_patient_reg_message(self):
         company_id = self.sudo().company_id or self.env.user.sudo().company_id
         return company_id.acs_patient_reg_template_id
@@ -62,7 +61,7 @@ class HmsPatient(models.Model):
     def create(self, vals_list):
         res = super().create(vals_list)
         template = res.get_acs_wa_patient_reg_message()
-        for record in res:    
+        for record in res:
             if template and record.mobile:
                 rendered = self.env['mail.render.mixin']._render_template(template.body_message, record._name, [record.id])
                 msg = rendered[res.id]
@@ -71,7 +70,7 @@ class HmsPatient(models.Model):
 
     def whatsapp_chat_history(self):
         if not self.mobile:
-            raise UserError(_("No Mobile no linked with Record."))     
+            raise UserError(_("No Mobile no linked with Record."))
         return self.acs_whatsapp_chat_history(self.partner_id, self.mobile)
 
     def action_send_otp_whatsapp(self):

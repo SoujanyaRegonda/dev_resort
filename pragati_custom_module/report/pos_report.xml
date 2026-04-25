@@ -2,57 +2,71 @@
 <odoo>
     <data>
 
-        <!-- Inherit existing template -->
-        <template id="report_saledetails_custom" inherit_id="point_of_sale.report_saledetails">
+        <!-- Inherit existing Odoo 18 POS Session Sales Details template -->
+        <template id="report_saledetails_custom" inherit_id="point_of_sale.pos_session_sales_details">
 
-            <!-- Add 'Value' and 'Discount' columns to the table header -->
-            <xpath expr="//table[.//th[contains(text(), 'Price Unit')]]/thead/tr" position="inside">
-                <th>Discount</th>
-                <th>Value</th>
-                <!--                <th>Final Value</th>-->
-
+            <!-- 1. Add Headers to the Category Rows (Acts as a pseudo-header) -->
+            <xpath expr="//tr[@t-as='category']" position="inside">
+                <td class="text-end fw-bold">Discount Value</td>
+                <td class="text-end fw-bold">Net Total</td>
             </xpath>
 
-            <!-- Add the computed values for each line -->
-            <xpath expr="//table[.//th[contains(text(), 'Price Unit')]]/tbody/tr" position="inside">
-                <td>
-                    <!-- Discount = line_total * discount% -->
+            <!-- 2. Add Data Columns to the actual Product Lines -->
+            <xpath expr="//tr[@t-as='line']" position="inside">
+                <td class="text-end">
                     <t t-set="discount_value"
-                       t-value="(line['quantity'] * line['price_unit']) * (line['discount'] / 100.0)"/>
-                    <t t-esc="discount_value" t-options="{'widget': 'float', 'precision': currency_precision}"/>
+                       t-value="(line['quantity'] * line.get('price_unit', 0)) * (line['discount'] / 100.0)"/>
+                    <t t-esc="discount_value" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
                 </td>
-                <!--                <td>-->
-                <!--                    &lt;!&ndash; Value = Quantity × Price Unit &ndash;&gt;-->
-                <!--                    <t t-set="line_total" t-value="line['quantity'] * line['price_unit']"/>-->
-                <!--                    <t t-esc="line_total" t-options="{'widget': 'float', 'precision': currency_precision}"/>-->
-                <!--                </td>-->
-
-                <td>
-                    <!-- Value = (Quantity × Price Unit) × (1 - Discount%) -->
+                <td class="text-end">
                     <t t-set="net_total"
-                       t-value="line['quantity'] * line['price_unit'] * (1 - (line['discount'] / 100))"/>
-                    <t t-esc="net_total" t-options="{'widget': 'float', 'precision': currency_precision}"/>
+                       t-value="line['quantity'] * line.get('price_unit', 0) * (1 - (line['discount'] / 100.0))"/>
+                    <t t-esc="net_total" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
                 </td>
-
-
             </xpath>
 
-            <!-- 🔽 Add Discount Total below Taxes Table -->
-            <xpath expr="//h3[.='Taxes']/following-sibling::table[1]/following-sibling::br[1]" position="after">
-                <h3>Discounts</h3>
-                <strong>
-                    Total Discounts:
-                    <t t-set="total_discount"
-                       t-value="sum([line['quantity'] * line['price_unit'] * (line['discount'] / 100.0) for line in products])"/>
-                    <t t-esc="total_discount" t-options="{'widget': 'float', 'precision': currency_precision}"/>
-                </strong>
+            <!-- 3. Add padding to the "Total" row so the table structure doesn't break -->
+            <xpath expr="//div[@id='sales']//table//tbody/tr[last()]" position="inside">
+                <td/>
+                <td/>
+            </xpath>
+
+            <!-- 4. Append Total Discounts Summary using the secure 'id' anchor -->
+            <xpath expr="//div[@id='sales']" position="after">
+                <div class="mt-4 mb-4" id="custom_discounts_summary" style="page-break-inside: avoid;">
+                    <h6 class="bg-secondary p-1 fw-bold w-50 ms-auto">Discounts Summary</h6>
+                    <table class="table table-sm table-borderless w-50 ms-auto">
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <strong>Total Discounts</strong>
+                                </td>
+                                <td class="text-end">
+                                    <!-- Fixed Python logic: Iterate through categories (c), then lines (l) -->
+                                    <t t-set="total_discount"
+                                       t-value="sum([l['quantity'] * l.get('price_unit', 0) * (l['discount'] / 100.0) for c in products for l in c['products']])"/>
+                                    <strong>
+                                        <t t-if="currency['position']">
+                                            <span t-esc="total_discount"
+                                                  t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                            <span t-out="currency['symbol']"/>
+                                        </t>
+                                        <t t-else=''>
+                                            <span t-out="currency['symbol']"/>
+                                            <span t-esc="total_discount"
+                                                  t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                        </t>
+                                    </strong>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </xpath>
 
         </template>
-
     </data>
 </odoo>
-
 
         <!--<odoo>-->
         <!--    <template id="report_saledetails_extended" inherit_id="point_of_sale.report_saledetails">-->

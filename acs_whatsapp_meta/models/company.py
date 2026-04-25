@@ -26,7 +26,7 @@ class ResCompany(models.Model):
                     existing_template = messageTemplate.search([('name','=',template_name)])
                     language_id = resLang.search([('code','=',template_data['language'])])
                     if not existing_template:
-                        data = { 
+                        data = {
                             'name': template_name,
                             'whatsapp_data': template_data,
                             'language_id': language_id and language_id.id or False,

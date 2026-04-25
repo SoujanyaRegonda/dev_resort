@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from . import hms_base
 from . import radiology_base

@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!-- Invoice -->
@@ -8,24 +8,34 @@
         <field name="inherit_id" ref="acs_hms.view_move_form"/>
         <field name="arch" type="xml">
             <group name="general" position="inside">
-                <group name="hospitalization" string="Hospitalization Details" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user">
+                <group name="hospitalization" string="Hospitalization Details"
+                       groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user">
                     <field name="hospitalization_id"/>
                 </group>
             </group>
         </field>
     </record>
- 
+
     <!-- Prescription Views -->
     <record id="acs_outpatient_prescription_view_form" model="ir.ui.view">
         <field name="name">acs.outpatient.prescription.view.form</field>
         <field name="model">prescription.order</field>
-        <field name="inherit_id" ref="acs_hms.view_hms_prescription_order_form" />
+        <field name="inherit_id" ref="acs_hms.view_hms_prescription_order_form"/>
         <field name="arch" type="xml">
             <field name="appointment_id" position="after">
-                <field name="hospitalization_id" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"/>
-                <field name="ward_id" attrs="{'invisible': [('hospitalization_id', '=', False)]}" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"/>
-                <field name="bed_id" attrs="{'invisible': [('hospitalization_id', '=', False)]}" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"/>
-                <field name="print_in_discharge" attrs="{'invisible': [('hospitalization_id', '=', False)]}" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"/>
+                <field name="hospitalization_id"
+                       groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"
+                       readonly="state in ['cancel', 'prescription']"/>
+                <field name="ward_id"
+                       groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"
+                       invisible="not hospitalization_id"
+                       readonly="state in ['cancel', 'prescription']"/>
+                <field name="bed_id"
+                       groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"
+                       invisible="not hospitalization_id"
+                       readonly="state in ['cancel', 'prescription']"/>
+                <field name="print_in_discharge" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"
+                       invisible="not hospitalization_id"/>
             </field>
         </field>
     </record>
@@ -33,13 +43,14 @@
     <record id="view_hms_prescription_order_search" model="ir.ui.view">
         <field name="name">acs.inpatient.prescription.view.search</field>
         <field name="model">prescription.order</field>
-        <field name="inherit_id" ref="acs_hms.view_hms_prescription_order_search" />
+        <field name="inherit_id" ref="acs_hms.view_hms_prescription_order_search"/>
         <field name="arch" type="xml">
             <field name="prescription_date" position="before">
                 <field name="hospitalization_id"/>
             </field>
             <filter name="today" position="before">
-                <filter name="group_by_hospitalization" string="Hospitalization" domain="[]" context="{'group_by':'hospitalization_id'}" />
+                <filter name="group_by_hospitalization" string="Hospitalization" domain="[]"
+                        context="{'group_by':'hospitalization_id'}"/>
             </filter>
         </field>
     </record>
@@ -48,10 +59,13 @@
     <record id="view_hms_appointment_hospital" model="ir.ui.view">
         <field name="name">hms.appointment.form</field>
         <field name="model">hms.appointment</field>
-        <field name="inherit_id" ref='acs_hms.view_hms_appointment_form'/>
+        <field name="inherit_id" ref="acs_hms.view_hms_appointment_form"/>
         <field name="arch" type="xml">
             <button name="view_invoice" position="before">
-                <button name="action_hospitalization" string="Hospitalization" type="object" class="oe_stat_button" icon="fa-bed" title="Hospitalization" attrs="{'invisible': [('state','=','done'),('hospitalization_ids', '=', [])]}" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"/>
+                <button name="action_hospitalization" string="Hospitalization" type="object" class="oe_stat_button"
+                        icon="fa-bed" title="Hospitalization"
+                        groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"
+                        invisible="state == 'done' and not hospitalization_ids"/>
                 <field name="hospitalization_ids" invisible="1"/>
             </button>
         </field>
@@ -61,13 +75,14 @@
     <record model="ir.ui.view" id="hms_patient_view">
         <field name="name">Patient</field>
         <field name="model">hms.patient</field>
-        <field name="inherit_id" ref="acs_hms.view_patient_form" />
+        <field name="inherit_id" ref="acs_hms.view_patient_form"/>
         <field name="arch" type="xml">
             <field name="date_of_death" position="before">
                 <field name="death_register_id"/>
             </field>
             <div name="button_box" position="inside">
-                <button name="action_hospitalization" type="object" class="oe_stat_button" icon="fa-bed" title="Hospitalization" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user">
+                <button name="action_hospitalization" type="object" class="oe_stat_button" icon="fa-bed"
+                        title="Hospitalization" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user">
                     <field string="Hospitalization" name="hospitalization_count" widget="statinfo"/>
                 </button>
             </div>
@@ -78,13 +93,13 @@
     <record model="ir.ui.view" id="hms_surgery_view">
         <field name="name">Surgery</field>
         <field name="model">hms.surgery</field>
-        <field name="inherit_id" ref="acs_hms_surgery.hms_surgery_view" />
+        <field name="inherit_id" ref="acs_hms_surgery.hms_surgery_view"/>
         <field name="arch" type="xml">
             <xpath expr="//label[@for='start_date']" position="before">
                 <field name="hospitalization_id" groups="acs_hms_hospitalization.group_acs_hms_hospitalization_user"/>
             </xpath>
             <field name="scrub_nurse_id" position="after">
-                <field name="hospital_ot_id"/>
+                <field name="hospital_ot_id" readonly="state in ['cancel', 'done']"/>
             </field>
         </field>
     </record>
@@ -92,10 +107,10 @@
     <record id="view_acs_patient_evaluation_form" model="ir.ui.view">
         <field name="name">acs.patient.evaluation.view.form</field>
         <field name="model">acs.patient.evaluation</field>
-        <field name="inherit_id" ref="acs_hms.view_acs_patient_evaluation_form" />
+        <field name="inherit_id" ref="acs_hms.view_acs_patient_evaluation_form"/>
         <field name="arch" type="xml">
             <field name="appointment_id" position="after">
-                <field name="hospitalization_id"/>
+                <field name="hospitalization_id" readonly="state in ['cancel', 'done']"/>
             </field>
         </field>
     </record>
@@ -103,10 +118,10 @@
     <record id="view_acs_patient_evaluation_popup_form" model="ir.ui.view">
         <field name="name">acs.patient.evaluation.view.form</field>
         <field name="model">acs.patient.evaluation</field>
-        <field name="inherit_id" ref="acs_hms.view_acs_patient_evaluation_popup_form" />
+        <field name="inherit_id" ref="acs_hms.view_acs_patient_evaluation_popup_form"/>
         <field name="arch" type="xml">
             <field name="appointment_id" position="after">
-                <field name="hospitalization_id"/>
+                <field name="hospitalization_id" readonly="state in ['cancel', 'done']"/>
             </field>
         </field>
     </record>
@@ -117,7 +132,8 @@
         <field name="inherit_id" ref="acs_hms.view_physician_form"/>
         <field name="arch" type="xml">
             <div name="button_box" position="inside">
-                <button name="action_hospitalization" groups="acs_hms.group_hms_jr_doctor" type="object" class="oe_stat_button" icon="fa-bed">
+                <button name="action_hospitalization" groups="acs_hms.group_hms_jr_doctor" type="object"
+                        class="oe_stat_button" icon="fa-bed">
                     <field string="Hospitalization" name="hospitalization_count" widget="statinfo"/>
                 </button>
             </div>

@@ -1,7 +1,7 @@
-# -*- coding: utf-8 -*-
 from datetime import datetime
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning, Warning
+from odoo.exceptions import UserError
+
 
 class InsuranceClaim(models.Model):
     _name = 'hms.insurance.claim'
@@ -18,35 +18,37 @@ class InsuranceClaim(models.Model):
         vals = []
         checklists = self.env['hms.insurance.checklist.template'].search([('active', '=', True)])
         for checklist in checklists:
-            vals.append((0, 0, {
-                'name': checklist.name,
-            }))
+            vals.append((0, 0, {'name': checklist.name}))
         return vals
- 
+
     @api.depends('checklist_ids')
     def _compute_checklist_ids_marked(self):
         for rec in self:
             done_checklist = rec.checklist_ids.filtered(lambda x: x.is_done)
-            if len(rec.checklist_ids)>=1:
-                rec.checklist_marked = (len(done_checklist)* 100)/len(rec.checklist_ids)
+            if rec.checklist_ids:
+                # Odoo 18 formula: Checklist Marked = (Done / Total) * 100
+                rec.checklist_marked = (len(done_checklist) * 100) / len(rec.checklist_ids)
+            else:
+                rec.checklist_marked = 0.0
 
-    STATES={'cancel': [('readonly', True)], 'done': [('readonly', True)]}
-
-    name = fields.Char('Claim Number', required=True, default="/", states=STATES, tracking=True)
-    patient_id = fields.Many2one('hms.patient', 'Patient', required=True, states=STATES, tracking=True)
-    insurance_id = fields.Many2one('hms.patient.insurance', 'Insurance Policy', required=True, states=STATES, tracking=True)
-    appointment_id = fields.Many2one('hms.appointment', 'Appointment', states=STATES)
-    insurance_company_id = fields.Many2one('hms.insurance.company', related="insurance_id.insurance_company_id", string='Insurance Company', readonly=True, store=True)
-    amount_requested = fields.Float('Total Claim Amount', states=STATES)
-    amount_pass = fields.Float('Passed Amount', states=STATES)
-    amount_received = fields.Float('Received Amount', states=STATES)
-    amount_difference = fields.Float(compute='_get_diff', string='Difference Amount', states=STATES)
-    date = fields.Datetime(string='Claim Date', default=fields.Datetime.now, states=STATES)
-    date_received = fields.Date('Claim Received Date', states=STATES)
-    tpa_id = fields.Many2one('insurance.tpa', 'TPA', states=STATES)
-    req_document_ids = fields.Many2many('hms.insurance.req.doc', 'hms_insurance_req_doc_rel', 'claim_id', 'doc_id', 'Required Documents', states=STATES)
-    question = fields.Text('Question', states=STATES)
-    answer = fields.Text('Answer', states=STATES)
+    # Odoo 18 Fix: Removed STATE dictionary and state= parameters from all fields
+    name = fields.Char('Claim Number', required=True, default="/", tracking=True)
+    patient_id = fields.Many2one('hms.patient', 'Patient', required=True, tracking=True)
+    insurance_id = fields.Many2one('hms.patient.insurance', 'Insurance Policy', required=True, tracking=True)
+    appointment_id = fields.Many2one('hms.appointment', 'Appointment')
+    insurance_company_id = fields.Many2one('hms.insurance.company', related="insurance_id.insurance_company_id",
+                                           string='Insurance Company', readonly=True)
+    amount_requested = fields.Float('Total Claim Amount')
+    amount_pass = fields.Float('Passed Amount')
+    amount_received = fields.Float('Received Amount')
+    amount_difference = fields.Float(compute='_get_diff', string='Difference Amount', store=True)
+    date = fields.Datetime(string='Claim Date', default=fields.Datetime.now)
+    date_received = fields.Date('Claim Received Date')
+    tpa_id = fields.Many2one('insurance.tpa', 'TPA')
+    req_document_ids = fields.Many2many('hms.insurance.req.doc', 'hms_insurance_req_doc_rel', 'claim_id', 'doc_id',
+                                        'Required Documents')
+    question = fields.Text('Question')
+    answer = fields.Text('Answer')
     state = fields.Selection([
         ('draft', 'Draft'),
         ('confirm', 'Confirmed'),
@@ -55,20 +57,24 @@ class InsuranceClaim(models.Model):
         ('received', 'Received'),
         ('cancel', 'Canceled'),
         ('done', 'Done')], 'Status', default='draft', tracking=True)
-    doc_ids = fields.One2many(comodel_name='ir.attachment', inverse_name='claim_id', string='Document', states=STATES)
-    checklist_ids = fields.One2many('hms.insurance.checklist', 'claim_id', string='Checklist', default=lambda self: self._default_insu_checklist(), states=STATES)
-    checklist_marked = fields.Float('Checklist Progress', compute='_compute_checklist_ids_marked',store=True, states=STATES)
+
+    doc_ids = fields.One2many('ir.attachment', 'claim_id', string='Documents')
+    checklist_ids = fields.One2many('hms.insurance.checklist', 'claim_id', string='Checklist',
+                                    default=lambda self: self._default_insu_checklist())
+    checklist_marked = fields.Float('Checklist Progress', compute='_compute_checklist_ids_marked', store=True)
+
     claim_for = fields.Selection([
         ('appointment', 'Appointment'),
         ('pharmacy', 'Pharmacy'),
         ('other', 'Other')], string='Claim Type', default='appointment')
-    invoice_ids = fields.One2many('account.move', 'claim_id', string='Invoices', states=STATES)
-    payment_ids = fields.One2many('account.payment', 'claim_id', string='Payments', states=STATES)
+
+    invoice_ids = fields.One2many('account.move', 'claim_id', string='Invoices')
+    payment_ids = fields.One2many('account.payment', 'claim_id', string='Payments')
     company_id = fields.Many2one('res.company', 'Hospital', default=lambda self: self.env.company)
-    currency_id = fields.Many2one("res.currency", related='company_id.currency_id', string="Currency", readonly=True, required=True)
+    currency_id = fields.Many2one("res.currency", related='company_id.currency_id', string="Currency", readonly=True)
     total_invoice_amount = fields.Float(compute="_get_amounts", string="Total Invoices")
     total_payment_amount = fields.Float(compute="_get_amounts", string="Total Payments")
-    prescription_id = fields.Many2one('prescription.order', 'Prescription', states=STATES)
+    prescription_id = fields.Many2one('prescription.order', 'Prescription')
 
     def _get_amounts(self):
         for rec in self:

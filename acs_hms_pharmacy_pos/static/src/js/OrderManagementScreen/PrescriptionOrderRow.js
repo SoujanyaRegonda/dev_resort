@@ -33,7 +33,7 @@ odoo.define('pos_prescription.PrescriptionOrderRow', function (require) {
         }
         get total() {
             return this.env.pos.format_currency(this.order.amount_total);
-        } 
+        }
         get state() {
             let state_mapping = {
               'draft': this.env._t('Draft'),
@@ -51,7 +51,7 @@ odoo.define('pos_prescription.PrescriptionOrderRow', function (require) {
         get posordercount() {
             return this.order.pos_order_count;
         }
-        
+
     }
     PrescriptionOrderRow.template = 'PrescriptionOrderRow';
 

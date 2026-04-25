@@ -4,10 +4,10 @@
     <template id="report_invoice_document_inherit" inherit_id="account.report_invoice_document">
         <xpath expr="//table[@name='invoice_line_table']/thead/tr/th[2]" position="after">
             <t t-set="display_acs_lot" t-value="any(l.acs_lot_id for l in o.invoice_line_ids)"/>
-            <th t-if="display_acs_lot"> 
+            <th t-if="display_acs_lot">
                 Lot/Serial
             </th>
-            <th t-if="display_acs_lot"> 
+            <th t-if="display_acs_lot">
                 Expiry Date
             </th>
         </xpath>

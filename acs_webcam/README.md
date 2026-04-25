@@ -23,4 +23,4 @@ For updating image on any custom field you can set call it using following url
 -----
 web_base_url + '/acs/webcam/' + model_name + '/' + str(record_id) '/' + str(field_name)
 
-EG: https://www.almightycs.com/acs/webcam/hms.patient/5/new_field 
+EG: https://www.almightycs.com/acs/webcam/hms.patient/5/new_field

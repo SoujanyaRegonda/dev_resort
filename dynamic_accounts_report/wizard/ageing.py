@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -238,7 +237,7 @@ class AgeingView(models.TransientModel):
                         AND (l.move_id = am.id)
                         AND (am.state IN %s)
                         AND (account_account.account_type IN %s)
-                        AND ''' + reconciliation_clause + '''          
+                        AND ''' + reconciliation_clause + '''
                         AND (l.date <= %s)
                         AND l.company_id IN %s
                         AND ''' + partner_list + '''
@@ -260,7 +259,7 @@ class AgeingView(models.TransientModel):
         undue_amounts = {}
         query = '''SELECT l.id
                 FROM account_move_line AS l, account_account, account_move am
-                WHERE (l.account_id = account_account.id) 
+                WHERE (l.account_id = account_account.id)
                 AND (l.move_id = am.id)
                 AND (am.state IN %s)
                 AND (account_account.account_type IN %s)

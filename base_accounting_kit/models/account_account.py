@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -54,7 +53,8 @@ class AccountCommonReport(models.Model):
     _inherit = "account.report"
     _description = "Account Common Report"
 
-    company_id = fields.Many2one('res.company', string='Company', required=True, readonly=True, default=lambda self: self.env.company)
+    company_id = fields.Many2one('res.company', string='Company', required=True, readonly=True,
+                                 default=lambda self: self.env.company)
     journal_ids = fields.Many2many(
         comodel_name='account.journal',
         string='Journals',
@@ -105,9 +105,28 @@ class AccountCommonJournalReport(models.TransientModel):
     _description = 'Common Journal Report'
     _inherit = "account.report"
 
-    amount_currency = fields.Boolean('With Currency', help="Print Report with the currency column if the currency differs from the company currency.")
+    # ADD THIS FIELD OVERRIDE TO FIX THE ODOO 18 COLLISION
+    section_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_common_journal_report_section_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Sections"
+    )
+    # Fix 2: ADD THIS NOW to stop the new collision
+    section_main_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_common_journal_main_report_rel",  # Give it a unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Main Sections"
+    )
 
-    company_id = fields.Many2one('res.company', string='Company', required=True, readonly=True, default=lambda self: self.env.company)
+    amount_currency = fields.Boolean('With Currency',
+                                     help="Print Report with the currency column if the currency differs from the company currency.")
+
+    company_id = fields.Many2one('res.company', string='Company', required=True, readonly=True,
+                                 default=lambda self: self.env.company)
     date_from = fields.Date(string='Start Date')
     date_to = fields.Date(string='End Date')
     target_move = fields.Selection([('posted', 'All Posted Entries'),
@@ -137,7 +156,3 @@ class AccountCommonJournalReport(models.TransientModel):
         result['strict_range'] = True if result['date_from'] else False
         result['company_id'] = data['form']['company_id'][0] or False
         return result
-
-
-
-

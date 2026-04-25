@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -28,7 +27,6 @@ class AccountPrintJournal(models.TransientModel):
     _name = "account.print.journal"
     _description = "Account Print Journal"
 
-
     name = fields.Char(string="Journal Audit", default="Journal Audit", required=True, translate=True)
     sort_selection = fields.Selection(
         [('date', 'Date'), ('move_name', 'Journal Entry Number')],
@@ -38,6 +36,25 @@ class AccountPrintJournal(models.TransientModel):
                                    default=lambda self: self.env[
                                        'account.journal'].search(
                                        [('type', 'in', ['sale', 'purchase'])]))
+
+    # =========================================================================
+    # ODOO 18 FIX: Many2many Relation Overrides
+    # =========================================================================
+    section_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_print_journal_section_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Sections"
+    )
+
+    section_main_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_print_journal_main_rel",  # Unique table name
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Main Sections"
+    )
 
     def _print_report(self, data):
         data = self.pre_print_report(data)

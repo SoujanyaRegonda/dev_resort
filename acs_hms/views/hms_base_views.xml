@@ -1,7 +1,8 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!-- Product -->
+
     <record id="product_template_form_view_inherit" model="ir.ui.view">
         <field name="name">product.template.product.form.drug.details</field>
         <field name="model">product.template</field>
@@ -11,19 +12,25 @@
                 <field name="common_dosage_id"/>
                 <field name="acs_allow_substitution"/>
             </field>
+
             <field name="drug_company_id" position="before">
                 <field name="manual_prescription_qty"/>
             </field>
-            <field name="detailed_type" position="after">
+
+            <field name="type" position="after">
                 <field name="qr_code"/>
             </field>
+
             <field name="hospital_product_type" position="after">
-                <field name="procedure_time" attrs="{'invisible': [('detailed_type','!=','service')]}" widget="float_time"/>
-                <field name="appointment_invoice_policy" groups="acs_hms_base.group_hms_manager" attrs="{'invisible': [('hospital_product_type','!=','consultation')]}"/>
+                <field name="procedure_time"
+                       widget="float_time"
+                       invisible="type != 'service'"/>
+                <field name="appointment_invoice_policy"
+                       groups="acs_hms_base.group_hms_manager"
+                       invisible="hospital_product_type != 'consultation'"/>
             </field>
         </field>
     </record>
-
     <!-- User -->
     <record id="view_res_users_inherit_form" model="ir.ui.view">
         <field name="name">res.users.inherit</field>
@@ -32,45 +39,49 @@
         <field name="arch" type="xml">
             <xpath expr="//page[@name='access_rights']/group" position="after">
                 <group string="Multi Department">
-                    <field string="Allowed Departments" name="department_ids" widget="many2many_tags" options="{'no_create': True}" groups="acs_hms.group_allow_multi_department" domain="[('patient_department', '=', True)]"/>
+                    <field string="Allowed Departments" name="department_ids" widget="many2many_tags"
+                           options="{'no_create': True}" groups="acs_hms.group_allow_multi_department"
+                           domain="[('patient_department', '=', True)]"/>
                     <field name="physician_count" invisible="1"/>
                     <field name="patient_count" invisible="1"/>
                 </group>
             </xpath>
             <xpath expr="//header" position="inside">
-                <button string="Create Physician" type="object" name="action_create_physician" attrs="{'invisible': ['|', '|', ('id', '=', False), ('share', '=', True), ('physician_count', '>', 0)]}"/>
-                <button string="Create Patient" type="object" name="action_create_patient" attrs="{'invisible': ['|', ('id', '=', False), ('patient_count', '>', 0)]}"/>
+                <button string="Create Physician" type="object" name="action_create_physician"
+                        invisible="((not id or share) or physician_count &gt; 0)"/>
+                <button string="Create Patient" type="object" name="action_create_patient"
+                        invisible="(not id or patient_count &gt; 0)"/>
             </xpath>
         </field>
     </record>
 
-   <!-- Department -->
-   <record id="view_hr_department_tree" model="ir.ui.view">
-        <field name="name">hr.department.hms.tree</field>
+    <!-- Department -->
+    <record id="view_hr_department_tree" model="ir.ui.view">
+        <field name="name">hr.department.hms.list</field>
         <field name="model">hr.department</field>
         <field name="arch" type="xml">
-            <tree string="Department">
+            <list>
                 <field name="display_name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
-   <record id="view_department_form" model="ir.ui.view">
+    <record id="view_department_form" model="ir.ui.view">
         <field name="name">hr.department.form</field>
         <field name="model">hr.department</field>
         <field name="inherit_id" ref="hr.view_department_form"/>
         <field name="arch" type="xml">
             <field name="parent_id" position="after">
-                <field name='patient_department'/>
+                <field name="patient_department"/>
             </field>
             <xpath expr="//group" position="after">
                 <notebook>
-                    <page name="info" string="Hospital Information" attrs="{'invisible': [('patient_department','=',False)]}">
+                    <page name="info" string="Hospital Information" invisible="not patient_department">
                         <group>
                             <group name="left_data">
-                                <field name='department_type'/>
-                                <field name='followup_service_id'/>
-                                <field name='consultaion_service_id'/>
+                                <field name="department_type"/>
+                                <field name="followup_service_id"/>
+                                <field name="consultaion_service_id"/>
                             </group>
                             <group name="right_data">
                             </group>
@@ -88,7 +99,7 @@
         <field name="arch" type="xml">
             <form string="Patient Genetic Family Diseases">
                 <sheet>
-                    <group> 
+                    <group>
                         <group>
                             <field name="diseases_ids" widget="many2many_tags"/>
                             <field name="xory"/>
@@ -103,14 +114,14 @@
     </record>
 
     <record id="view_patient_family_disease_tree" model="ir.ui.view">
-        <field name="name">patient.family.disease.tree</field>
+        <field name="name">patient.family.disease.list</field>
         <field name="model">hms.patient.family.diseases</field>
         <field name="arch" type="xml">
-            <tree string="Genetic Family Diseases">
+            <list>
                 <field name="diseases_ids" widget="many2many_tags"/>
                 <field name="xory"/>
                 <field name="relative"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -123,7 +134,7 @@
                 <sheet>
                     <group>
                         <field name="disease_gene">
-                            <tree string="Disease Gene">
+                            <list>
                                 <field name="info"/>
                                 <field name="name"/>
                                 <field name="gene_id"/>
@@ -131,8 +142,8 @@
                                 <field name="location"/>
                                 <field name="dominance"/>
                                 <field name="chromosome"/>
-                            </tree>
-                            <form string="Disease Gene">   
+                            </list>
+                            <form string="Disease Gene">
                                 <group>
                                     <field name="name"/>
                                     <field name="gene_id"/>
@@ -152,17 +163,17 @@
     </record>
 
     <record id="view_hms_patient_genetic_risk_tree" model="ir.ui.view">
-        <field name="name">hms.patient.genetic.risk.tree</field>
+        <field name="name">hms.patient.genetic.risk.list</field>
         <field name="model">hms.patient.genetic.risk</field>
         <field name="arch" type="xml">
-            <tree string="Patient Genetic Risks" editable="bottom">
+            <list editable="bottom">
                 <field name="disease_gene"/>
-            </tree>
+            </list>
         </field>
     </record>
 
     <!-- Partner -->
-    <!-- NOTE: not added any simple view becuase for commsin payment and all we need many features --> 
+    <!-- NOTE: not added any simple view becuase for commsin payment and all we need many features -->
     <record id="view_hms_partner_form" model="ir.ui.view">
         <field name="name">Referring Doctors</field>
         <field name="model">res.partner</field>
@@ -176,7 +187,8 @@
                             <field name="acs_patient_id"/>
                         </group>
                         <group>
-                            <button name="create_patient" string="Create Patient" class="oe_highlight oe_inline" attrs="{'invisible': [('acs_patient_id', '!=', False)]}" type="object"/>
+                            <button name="create_patient" string="Create Patient" class="oe_highlight oe_inline"
+                                    type="object" invisible="acs_patient_id"/>
                         </group>
                     </group>
                     <separator string="Refering Doctor"/>
@@ -185,7 +197,7 @@
                             <field name="is_referring_doctor"/>
                         </group>
                         <group>
-                            <field name="hospital_name" attrs="{'invisible': [('is_referring_doctor','=',False)]}"/>
+                            <field name="hospital_name" invisible="not is_referring_doctor"/>
                         </group>
                     </group>
                 </page>
@@ -193,23 +205,22 @@
         </field>
     </record>
 
-    <record id="view_res_partner_filter" model="ir.ui.view">
-        <field name="name">res.partner.filter</field>
+    <record id="view_res_partner_filter_referring_doctor" model="ir.ui.view">
+        <field name="name">res.partner.search.referring.doctor</field>
         <field name="model">res.partner</field>
-        <field name="inherit_id" ref="acs_hms_base.view_res_partner_filter"/>
-        <field name="type">form</field>
+        <field name="inherit_id" ref="acs_hms_base.view_res_partner_filter_patient"/>
         <field name="arch" type="xml">
             <filter name="customer" position="before">
-                <filter string="Referring Doctors" name="is_referring_doctor" domain="[('is_referring_doctor','=',True)]"/>
+                <filter string="Referring Doctors" name="is_referring_doctor"
+                        domain="[('is_referring_doctor','=',True)]"/>
             </filter>
         </field>
     </record>
-
     <record id="action_referring_doctors" model="ir.actions.act_window">
         <field name="name">Referring Doctors</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">res.partner</field>
-        <field name="view_mode">kanban,tree,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="context">{'search_default_is_referring_doctor':1, 'default_is_referring_doctor':1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -223,14 +234,14 @@
 
     <!-- Ethnicity view -->
     <record id="view_acs_ethnicity_tree" model="ir.ui.view">
-        <field name="name">acs.ethnicity.tree</field>
+        <field name="name">acs.ethnicity.list</field>
         <field name="model">acs.ethnicity</field>
         <field name="arch" type="xml">
-            <tree string="ACS Ethnicity">
+            <list>
                 <field name="notes"/>
                 <field name="code"/>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -276,7 +287,7 @@
         <field name="name">Ethnicity</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">acs.ethnicity</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_acs_ethnicity_search"/>
         <field name="domain">[]</field>
         <field name="context">{}</field>
@@ -292,14 +303,14 @@
 
     <!-- Family Relation view -->
     <record id="view_acs_family_relation_tree" model="ir.ui.view">
-        <field name="name">acs.family.relation.tree</field>
+        <field name="name">acs.family.relation.list</field>
         <field name="model">acs.family.relation</field>
         <field name="arch" type="xml">
-            <tree string="Family Relation" editable="bottom">
+            <list editable="bottom">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="inverse_relation_id"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -307,7 +318,7 @@
         <field name="name">Family Relation</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">acs.family.relation</field>
-        <field name="view_mode">tree</field>
+        <field name="view_mode">list</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found

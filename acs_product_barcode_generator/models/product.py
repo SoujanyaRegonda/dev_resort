@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #Some Reference is taken from exisitng OCA Module
 
 from odoo import fields, models, api, _
@@ -14,7 +13,7 @@ class res_company(models.Model):
 
 class ir_sequence(models.Model):
     _inherit = 'ir.sequence'
-    
+
     barcode_sequence = fields.Boolean('Barcode Sequence', default=False)
 
 
@@ -123,5 +122,5 @@ class ProductProduct(models.Model):
             if not rec.barcode and self.env.user.company_id.auto_create_barcode:
                 rec.generate_barcode()
         return res
-            
+
 # vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4:

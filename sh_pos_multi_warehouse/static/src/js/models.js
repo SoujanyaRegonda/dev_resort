@@ -3,7 +3,7 @@ odoo.define("sh_pos_order_warehouse.models", function (require) {
 
     const { PosGlobalState, Order, Orderline } = require('point_of_sale.models');
     var DB = require("point_of_sale.DB");
-    const Registries = require("point_of_sale.Registries"); 
+    const Registries = require("point_of_sale.Registries");
     const { Gui } = require("point_of_sale.Gui");
 
     const shWarehousePosGlobalState = (PosGlobalState) => class shWarehousePosGlobalState extends PosGlobalState {
@@ -20,13 +20,13 @@ odoo.define("sh_pos_order_warehouse.models", function (require) {
             var  quants= loadedData['stock.quant'] || [];
             self.db.add_quant(quants);
         }
-        
+
     }
 
     Registries.Model.extend(PosGlobalState, shWarehousePosGlobalState);
 
     const shWarehousePosOrder = (Order) => class shWarehousePosOrder extends Order {
-        
+
         add_product(product, options) {
             var self = this;
             if(self && self.pos && self.pos.config && self.pos.config.sh_enable_multi_warehouse){
@@ -47,7 +47,7 @@ odoo.define("sh_pos_order_warehouse.models", function (require) {
                                     if (warehouse_list.indexOf(each_warehouse_id) == (-1)) {
                                         var warehouse = self.pos.db.warehouse_data_by_id[each_warehouse_id];
                                         if (self.pos.db.quant_by_product_id[product_id] && !self.pos.db.quant_by_product_id[product_id][warehouse.lot_stock_id]) {
-    
+
                                             self.pos.db.quant_by_product_id[product_id][warehouse.lot_stock_id] = {}
                                             if (self.pos.config.sh_stock_type == 'available_quantity') {
                                                 self.pos.db.quant_by_product_id[product_id][warehouse.lot_stock_id] = { 'on_hand': 0 }
@@ -91,11 +91,11 @@ odoo.define("sh_pos_order_warehouse.models", function (require) {
                         product["is_added"] = false;
                         super.add_product(product,options)
                     }
-                }    
+                }
             }else{
                 super.add_product(product,options)
             }
-            
+
         }
 
         set_orderline_options(orderline, options) {
@@ -103,7 +103,7 @@ odoo.define("sh_pos_order_warehouse.models", function (require) {
                 orderline.set_location(options.location_id);
             }
            super.set_orderline_options(orderline, options)
-            
+
         }
         get_warehouse_data(product_id) {
             var self = this;
@@ -174,7 +174,7 @@ odoo.define("sh_pos_order_warehouse.models", function (require) {
             }
             var quantity = super.set_quantity(quantity, keep_price)
             if(self.pos.config.sh_enable_multi_warehouse){
-                
+
                 if (self.pos.config.sh_warehouse_tags && self.pos.config.sh_warehouse_tags.length > 0 && self.product && this.product.detailed_type == "product" && self.pos.db.quant_by_product_id && self.pos.db.quant_by_product_id[self.product.id] && self.location_id && self.pos.db.quant_by_product_id[self.product.id][self.location_id]) {
                     if (self.pos.config.sh_stock_type == 'available_quantity') {
                         self.pos.db.quant_by_product_id[self.product.id][self.location_id]['on_hand'] = self.pos.db.quant_by_product_id[self.product.id][self.location_id]['on_hand'] - self.quantity

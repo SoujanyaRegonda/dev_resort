@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from dateutil.relativedelta import relativedelta
@@ -10,7 +9,7 @@ class ResPartner(models.Model):
 
     @api.depends('birthday', 'date_of_death')
     def _get_age(self):
-        today = datetime.now()        
+        today = datetime.now()
         for rec in self:
             age = ''
             today_is_birthday = False
@@ -32,8 +31,8 @@ class ResPartner(models.Model):
     code = fields.Char(string='Identification Code', default='/',
         help='Identifier provided by the Health Center.', copy=False, tracking=True)
     gender = fields.Selection([
-        ('male', 'Male'), 
-        ('female', 'Female'), 
+        ('male', 'Male'),
+        ('female', 'Female'),
         ('other', 'Other')], string='Gender', default='male', tracking=True)
     birthday = fields.Date(string='Date of Birth', tracking=True)
     date_of_death = fields.Date(string='Date of Death')

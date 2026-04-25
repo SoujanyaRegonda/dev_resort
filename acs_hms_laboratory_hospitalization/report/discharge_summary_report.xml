@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    
+
     <template id="report_hospital_discharge_document" inherit_id="acs_hms_hospitalization.report_hospital_discharge_document">
         <xpath expr="//div[@name='laboratory_investigations']" position="replace">
             <div t-if="doc.test_ids.filtered(lambda lt: lt.print_in_discharge)" class="mt16 mb16 text-center">
@@ -15,7 +15,7 @@
                         <div class="col-6">
                             Investigation No: <span t-field="lab_test.name"/>
                         </div>
-                        <div class="col-6 text-right">
+                        <div class="col-6 text-end">
                             Date: <span t-field="lab_test.date_analysis" t-options='{"format":"dd-MM-YYYY"}'/>
                         </div>
                     </div>

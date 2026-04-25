@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -6,11 +5,9 @@ from odoo.exceptions import UserError
 
 class AcsLaboratoryRequest(models.Model):
     _inherit = 'acs.laboratory.request'
-    
-    STATES = {'requested': [('readonly', True)], 'accepted': [('readonly', True)], 'in_progress': [('readonly', True)], 'cancel': [('readonly', True)], 'done': [('readonly', True)]}
 
-    appointment_id = fields.Many2one('hms.appointment', string='Appointment', ondelete='restrict', states=STATES)
-    treatment_id = fields.Many2one('hms.treatment', string='Treatment', ondelete='restrict', states=STATES)
+    appointment_id = fields.Many2one('hms.appointment', string='Appointment', ondelete='restrict')
+    treatment_id = fields.Many2one('hms.treatment', string='Treatment', ondelete='restrict')
 
     def prepare_test_result_data(self, line, patient):
         res = super(AcsLaboratoryRequest, self).prepare_test_result_data(line, patient)

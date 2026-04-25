@@ -85,7 +85,7 @@ class AccountInvoiceReport(models.Model):
                     cgst_tax_char = -cgst_tax_char
                     igst_tax_char = -igst_tax_char
                     remaining_tax = -remaining_tax
-        
+
             # Split the GST into CGST and SGST after the loop
             # if gst > 0:
             #     gst_split = gst / 2

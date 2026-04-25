@@ -1,8 +1,15 @@
 from odoo import models, fields
 
+
 class MrpWorkcenter(models.Model):
     _inherit = 'mrp.workcenter'
 
+    costs_hour_account_id = fields.Many2one(
+        'account.account',
+        string='Cost per Hour Account',
+        check_company=True,
+        domain="[('deprecated', '=', False)]"
+    )
     employee_costs_hour = fields.Float(string="Employee Cost per Hour")
     allow_employee = fields.Boolean(string="Allow Employee")
     cost_employee_id = fields.Many2one('hr.employee', string="Cost Responsible Employee")

@@ -9,7 +9,7 @@ class ResPartner(models.Model):
 	plan_ids = fields.Many2many("membership.planning", string="Plan Names")
 	partner_slot_line_ids = fields.One2many('partner.ownslots', 'partner_id', string="Slot Line Ids")
 	partner_payment_slot_line_ids = fields.One2many('partner.paymentslot', 'partner_id', string="Slot Payment Line Ids")
-	
+
 
 	@api.model
 	def _cron_remove_slots(self):
@@ -25,7 +25,7 @@ class ResPartner(models.Model):
 	        	payment_slots_to_remove = partner.partner_payment_slot_line_ids.filtered(lambda payment_slot: payment_slot.slot_id in slots_to_remove.mapped('id'))
 	        	if payment_slots_to_remove:
 	        		payment_slots_to_remove.unlink()
-	
+
 
 	@api.model
 	def _cron_payment_slots_save(self):
@@ -45,7 +45,7 @@ class ResPartner(models.Model):
 				slot_id = slot_line.id
 				slot_payments = self.env['partner.paymentslot'].search([('slot_id', '=', slot_id)])
 				print(slot_payments)
-			
+
 				if not slot_payments:
 					slot_description = self.env['slots.description'].browse(slot_line.slot_id.id)
 					sale_order = self.env['sale.order'].search([('partner_id', '=', partner.id), ('slot_id', '=', slot_line.slot_id.id)])
@@ -90,7 +90,7 @@ class ResPartner(models.Model):
 
 
 
-			
+
 
 
 
@@ -120,9 +120,9 @@ class ResPartner(models.Model):
 	# 						print('Earliest Slot:', product_data)
 	# 						partner.write({
     #                         'partner_edit_slot_line_ids': [(0, 0, product_data)]
-    #                     })				
-							
-		
+    #                     })
+
+
 
 class PartnerOwnslots(models.Model):
 	_name = 'partner.ownslots'
@@ -132,9 +132,9 @@ class PartnerOwnslots(models.Model):
 	partner_id = fields.Many2one("res.partner",string="Partner")
 	slot_date = fields.Date(string="Slot Date")
 	slot_name = fields.Char(string="Slot Name", compute="_compute_slot_name", store=True)
-	
 
-	
+
+
 	# @api.model
 	# def get_partner_slots_before_one_day(self):
 
@@ -149,13 +149,13 @@ class PartnerOwnslots(models.Model):
 	#                 slots_to_return.append(slot)
 	#                 print('.............')
 	#     return slots_to_return
-													
+
 
 class PartnerPaymentslot(models.Model):
 	_name = 'partner.paymentslot'
 
 
-	
+
 	partner_id = fields.Many2one("res.partner",string="Partner")
 	slot_id = fields.Integer(string="Slot id")
 	product_id = fields.Char(string="Product id")
@@ -163,4 +163,3 @@ class PartnerPaymentslot(models.Model):
 	quantity = fields.Float(string="Quantity",copy=True)
 	uomName = fields.Char(string='UOMs')
 	price_unit = fields.Float(string="Unit price",copy=True)
-

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from datetime import datetime, timedelta
 from odoo import api, fields, models, _
@@ -27,7 +26,7 @@ class AppointmentSchedulerWizard(models.TransientModel):
                 raise ValidationError(_("Scheduler 'Start Date' must be before 'End Date'."))
         return True
 
-    #ACS: Can be dpne by adding two fields in view with domain and optinal show. but it was applying same 
+    #ACS: Can be dpne by adding two fields in view with domain and optinal show. but it was applying same
     #domain on both fields so done with extra m2m field.
     @api.depends('acs_own_schedule')
     def get_schedule_ids(self):

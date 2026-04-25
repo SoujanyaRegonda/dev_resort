@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of BrowseInfo. See LICENSE file for full copyright and licensing details.
 
 import json
@@ -13,16 +12,18 @@ class IrConfigParameter(models.Model):
 
     def write(self, vals):
         res = super(IrConfigParameter, self).write(vals)
-        self._session_timeout_delay.clear_cache(
-            self.filtered(lambda rec_key: rec_key.key == 'session_timeout_time'),
-        )
+        # Odoo 18 Fix: Manual clear_cache on functions is deprecated.
+        # We use the standard model-level cache invalidation instead.
+        if 'session_timeout_time' in vals:
+            self.clear_caches()
         return res
 
 
     @api.model
     @tools.ormcache("self.env.cr.dbname")
     def _session_timeout_delay(self):
-        value=float(self.env["ir.config_parameter"].sudo().get_param('session_timeout_time',5000,))
-        value=value*60
-        return value
-    
+        # We sudo here to ensure we can always read the system parameter
+        # regardless of the current user's permissions.
+        value = float(self.env["ir.config_parameter"].sudo().get_param('session_timeout_time', 5000))
+        # Convert minutes to seconds for the session handler
+        return value * 60

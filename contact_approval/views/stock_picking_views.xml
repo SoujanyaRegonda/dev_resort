@@ -6,6 +6,7 @@
         <field name="inherit_id" ref="stock.view_picking_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="readonly">state in ['done', 'cancel']</attribute>
                 <attribute name="options">{'no_create_edit': True, 'no_create': True}</attribute>
             </xpath>
         </field>

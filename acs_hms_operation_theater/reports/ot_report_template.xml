@@ -11,7 +11,7 @@
 
                     <div class="row mt32 mb32">
                         <div class="col-3">
-                            <strong>Operation Theater: </strong><br/> 
+                            <strong>Operation Theater: </strong><br/>
                             <span t-esc="data['ot_id'][1]"/>
                         </div>
                         <div class="col-3">

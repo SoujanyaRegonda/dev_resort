@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="base_accounting_kit.AccountAssetWidget">
+        <button type="button"
+                t-att-title="buttonInfo.title"
+                t-att-disabled="buttonInfo.disabled"
+                t-on-click="_onClick"
+                t-attf-class="btn btn-sm btn-link fa fa-circle o_deprec_lines_toggler {{buttonInfo.className}}"/>
+    </t>
+</templates>

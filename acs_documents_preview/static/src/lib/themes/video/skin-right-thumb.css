@@ -13,7 +13,7 @@
 	border-bottom:1px solid #393939;
 	width:420px;
 	height:61px;
-	cursor:pointer; 
+	cursor:pointer;
     text-align:left;
 }
 
@@ -143,7 +143,7 @@
     padding-right: 5px;
     padding-top: 12px;
 }
-      
+
 .ug-under-480.ug-videoskin-right-thumb .ug-thumb-icon
 {
   width:40px;

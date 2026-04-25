@@ -6,7 +6,6 @@ from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT
 
 
 class ACSAppointment(models.Model):
-    _name = 'hms.appointment'
     _inherit = ['hms.appointment', 'rating.mixin']
 
     def appointment_done(self):

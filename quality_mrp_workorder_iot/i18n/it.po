@@ -3,16 +3,15 @@
 # 	* quality_mrp_workorder_iot
 # 
 # Translators:
-# Martin Trigaux, 2022
-# Sergio Zanchetta <primes2h@gmail.com>, 2023
+# Wil Odoo, 2024
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server saas~14.4+e\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2021-07-12 07:57+0000\n"
-"PO-Revision-Date: 2022-09-22 05:48+0000\n"
-"Last-Translator: Sergio Zanchetta <primes2h@gmail.com>, 2023\n"
+"POT-Creation-Date: 2024-09-25 09:28+0000\n"
+"PO-Revision-Date: 2024-09-25 09:44+0000\n"
+"Last-Translator: Wil Odoo, 2024\n"
 "Language-Team: Italian (https://app.transifex.com/odoo/teams/41243/it/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -28,7 +27,7 @@ msgstr "Azione"
 #. module: quality_mrp_workorder_iot
 #: model:ir.model.fields.selection,name:quality_mrp_workorder_iot.selection__iot_trigger__action__fail
 msgid "Fail"
-msgstr "Non superato"
+msgstr "Fallito"
 
 #. module: quality_mrp_workorder_iot
 #: model:ir.model,name:quality_mrp_workorder_iot.model_iot_trigger
@@ -38,9 +37,9 @@ msgstr "Attivazione IoT"
 #. module: quality_mrp_workorder_iot
 #: model:ir.model.fields.selection,name:quality_mrp_workorder_iot.selection__iot_trigger__action__pass
 msgid "Pass"
-msgstr "Superato"
+msgstr "Approvato"
 
 #. module: quality_mrp_workorder_iot
 #: model:ir.model.fields.selection,name:quality_mrp_workorder_iot.selection__iot_trigger__action__measure
 msgid "Take Measure"
-msgstr "Rileva misura"
+msgstr "Prendi la misura"

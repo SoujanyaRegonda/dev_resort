@@ -16,7 +16,7 @@
     </record>
 
     <record id="patient_laboratory_test_request_tree" model="ir.ui.view">
-        <field name="name">acs.laboratory.request.tree</field>
+        <field name="name">acs.laboratory.request.list</field>
         <field name="model">acs.laboratory.request</field>
         <field name="inherit_id" ref="acs_laboratory.patient_laboratory_test_request_tree"/>
         <field name="arch" type="xml">
@@ -43,5 +43,5 @@
             </search>
         </field>
     </record>
-    
+
 </odoo>

@@ -28,7 +28,7 @@ class PosSession(models.Model):
             each.move_id.button_draft()
             each.move_id.sudo().write({
                 'ref': self.name + " - " + self.config_id.name,
-            }) 
+            })
             each.move_id.button_cancel()
 
 

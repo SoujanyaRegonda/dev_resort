@@ -51,4 +51,3 @@ class ProductSelectionWizardInherit(models.TransientModel):
         po.write({'order_line': [(5, 0, 0)] + order_lines})
 
         return {'type': 'ir.actions.act_window_close'}
-

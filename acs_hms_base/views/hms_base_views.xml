@@ -12,37 +12,39 @@
         </field>
     </record>
 
-    <record id="view_res_partner_filter" model="ir.ui.view">
-        <field name="name">res.partner.search</field>
+    <record id="view_res_partner_filter_birthday" model="ir.ui.view">
+        <field name="name">res.partner.search.birthday</field>
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_res_partner_filter"/>
         <field name="arch" type="xml">
             <filter name="type_person" position="before">
-                <filter string="Today's Birthday" name="today_birthday" domain="[('birthday','like',(context_today()).strftime('%%m-%%d'))]"/>
+                <filter string="Today's Birthday" name="today_birthday"
+                        domain="[('birthday','like',(context_today()).strftime('%%m-%%d'))]"/>
             </filter>
         </field>
     </record>
 
-    <record id="view_res_partner_filter" model="ir.ui.view">
-        <field name="name">res.partner.filter</field>
+    <record id="view_res_partner_filter_patient" model="ir.ui.view">
+        <field name="name">res.partner.search.patient</field>
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_res_partner_filter"/>
         <field name="arch" type="xml">
             <filter name="customer" position="before">
-                <filter string="Is Patient" name="is_patient" domain="[('is_patient','=',True)]"/>
+                <filter string="Is Patient" name="is_patient"
+                        domain="[('is_patient','=',True)]"/>
             </filter>
         </field>
     </record>
 
     <!-- <Patient Tag> -->
     <record id="view_patient_tag_tree" model="ir.ui.view">
-        <field name="name">hms.patient.tag.tree</field>
+        <field name="name">hms.patient.tag.list</field>
         <field name="model">hms.patient.tag</field>
         <field name="arch" type="xml">
-            <tree string="Patient Tag" editable="bottom" sample="1">
+            <list editable="bottom" sample="1">
                 <field name="name"/>
-                <field name="color" widget="color_picker" />
-            </tree>
+                <field name="color" widget="color_picker"/>
+            </list>
         </field>
     </record>
 
@@ -95,13 +97,13 @@
 
     <!-- Therapeutic Effect -->
     <record id="view_therapeutic_effect_tree" model="ir.ui.view">
-        <field name="name">hms.therapeutic.effect.tree</field>
+        <field name="name">hms.therapeutic.effect.list</field>
         <field name="model">hms.therapeutic.effect</field>
         <field name="arch" type="xml">
-            <tree string="Therapeutic Effect">
+            <list>
                 <field name="name"/>
                 <field name="code"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -111,7 +113,7 @@
         <field name="arch" type="xml">
             <form string="Therapeutic Effect">
                 <sheet>
-                     <group>
+                    <group>
                         <group>
                             <field name="name"/>
                         </group>
@@ -156,7 +158,7 @@
         <field name="arch" type="xml">
             <form string="consumable Lines">
                 <sheet>
-                     <group>
+                    <group>
                         <group>
                             <field name="name"/>
                             <field name="product_id"/>
@@ -184,14 +186,14 @@
 
     <!-- Religion view -->
     <record id="view_acs_religion_tree" model="ir.ui.view">
-        <field name="name">acs.religion.tree</field>
+        <field name="name">acs.religion.list</field>
         <field name="model">acs.religion</field>
         <field name="arch" type="xml">
-            <tree string="Religion">
+            <list>
                 <field name="notes"/>
                 <field name="code"/>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -231,7 +233,7 @@
         <field name="name">Religion</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">acs.religion</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_acs_religion_search"/>
         <field name="domain">[]</field>
         <field name="context">{}</field>

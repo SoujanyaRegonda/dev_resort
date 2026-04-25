@@ -1,37 +1,24 @@
-odoo.define('acs_hms_online_appointment.payment_form', require => {
-    'use strict';
+/** @odoo-module **/
 
-    const checkoutForm = require('payment.checkout_form');
-    const manageForm = require('payment.manage_form');
+import { patch } from "@web/core/utils/patch";
+import paymentForm from "@payment/js/payment_form";
 
-    const AcsAppointmentPaymentMixin = {
+patch(paymentForm.prototype, {
+    /**
+     * Add `acs_appointment_id` to the transaction route params.
+     *
+     * Odoo 18 payment form stores runtime data in `paymentContext`.
+     *
+     * @override
+     * @returns {object}
+     */
+    _prepareTransactionRouteParams() {
+        const transactionRouteParams = super._prepareTransactionRouteParams(...arguments);
+        const acsAppointmentId = this.paymentContext?.acsAppointmentId;
 
-        //--------------------------------------------------------------------------
-        // Private
-        //--------------------------------------------------------------------------
-
-        /**
-         * Add `acs_appointment_id` to the transaction route params if it is provided.
-         *
-         * @override method from payment.payment_form_mixin
-         * @private
-         * @param {string} provider - The provider of the selected payment option's acquirer
-         * @param {number} paymentOptionId - The id of the selected payment option
-         * @param {string} flow - The online payment flow of the selected payment option
-         * @return {object} The extended transaction route params
-         */
-        _prepareTransactionRouteParams: function (provider, paymentOptionId, flow) {
-            const transactionRouteParams = this._super(...arguments);
-            return {
-                ...transactionRouteParams,
-                'acs_appointment_id': this.txContext.acsAppointmentId
-                    ? parseInt(this.txContext.acsAppointmentId) : undefined,
-            };
-        },
-
-    };
-
-    checkoutForm.include(AcsAppointmentPaymentMixin);
-    manageForm.include(AcsAppointmentPaymentMixin);
-
+        return {
+            ...transactionRouteParams,
+            acs_appointment_id: acsAppointmentId ? parseInt(acsAppointmentId, 10) : undefined,
+        };
+    },
 });

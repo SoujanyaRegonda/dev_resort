@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data noupdate="0">
+    <data>
 
         <record id="group_hms_online_appointment_manager" model="res.groups">
             <field name="name">Online Appointment Manager</field>
@@ -14,7 +14,7 @@
         </record>
 
     </data>
-    <data noupdate="0">
+    <data>
 
         <!-- See Own Appointment Schedule & Slot & Lines -->
         <record id="hms_own_appointment_schedule_rule" model="ir.rule">

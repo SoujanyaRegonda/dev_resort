@@ -3,10 +3,21 @@
 import { registry } from "@web/core/registry";
 import { formatFloatTime } from "@web/views/fields/formatters";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
-
-const { Component, useState, onWillUpdateProps, onWillStart, onWillDestroy } = owl;
+import { Component, useState, onWillUpdateProps, onWillStart, onWillDestroy } from "@odoo/owl";
 
 export class AcsTimer extends Component {
+    static template = "web_timer_widget.AcsTimeCounter";
+
+    // In Odoo 18, props should be explicitly defined
+    static props = {
+        ...standardFieldProps,
+        acs_timer_start_field: { type: String, optional: true },
+        acs_timer_stop_field: { type: String, optional: true },
+        duration_field: { type: String, optional: true },
+        ongoing: { type: Boolean, optional: true },
+        duration: { type: Number, optional: true },
+    };
+
     setup() {
         super.setup();
         this.state = useState({
@@ -17,15 +28,15 @@ export class AcsTimer extends Component {
         });
 
         const newLocal = this;
-        let timer_running;
-        timer_running = 0;
-        if (this.props.record.data[this.props.acs_timer_start_field]){
+        let timer_running = 0;
+
+        if (this.props.record.data[this.props.acs_timer_start_field]) {
             timer_running = 1;
         }
-        if (this.props.record.data[this.props.acs_timer_start_field] && this.props.record.data[this.props.acs_timer_stop_field]){
+        if (this.props.record.data[this.props.acs_timer_start_field] && this.props.record.data[this.props.acs_timer_stop_field]) {
             timer_running = 0;
         }
-        
+
         this.ongoing =
             this.props.ongoing !== undefined
                 ? newLocal.props.ongoing
@@ -40,7 +51,6 @@ export class AcsTimer extends Component {
     }
 
     get duration() {
-        // formatFloatTime except 1,5 =  1h30min but in this case 1,5 = 1min30
         return formatFloatTime(this.state.duration / 60, { displaySeconds: true });
     }
 
@@ -54,22 +64,17 @@ export class AcsTimer extends Component {
     }
 }
 
-AcsTimer.supportedTypes = ["float"];
-AcsTimer.template = "web_timer_widget.AcsTimeCounter";
-
-AcsTimer.props = {
-    ...standardFieldProps,
-    acs_timer_start_field: String,
-    acs_timer_stop_field: String,
-    duration_field: String,
+// Odoo 18 REQUIRES this object structure to register a field
+export const acsTimerField = {
+    component: AcsTimer,
+    supportedTypes: ["float"],
+    extractProps: ({ attrs }) => {
+        return {
+            acs_timer_start_field: attrs.options.widget_start_field,
+            acs_timer_stop_field: attrs.options.widget_stop_field,
+            duration_field: attrs.options.duration_field,
+        };
+    },
 };
 
-AcsTimer.extractProps = ({ attrs }) => {
-    return {
-        acs_timer_start_field: attrs.options.widget_start_field,
-        acs_timer_stop_field: attrs.options.widget_stop_field,
-        duration_field: attrs.options.duration_field,
-    };
-};
-
-registry.category("fields").add("AcsTimer", AcsTimer);
+registry.category("fields").add("AcsTimer", acsTimerField);

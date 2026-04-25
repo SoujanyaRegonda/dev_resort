@@ -28,10 +28,10 @@ class ProductTemplate(models.Model):
     # )
     unit_cost = fields.Float(string='Unit Cost')
     unit_name_value = fields.Char(string='Unit Value')
-    product_uom_name = fields.Char(related='uom_id.name', string="Product UOM", store=True)
+    product_uom_name = fields.Char(related='uom_id.name', string="Product UOM")
     # website_ribbon_id = fields.Many2one('product.ribbon', string='Ribbon', compute='_compute_website_ribbon_id')
 
-    website_ribbon_id = fields.Many2one('product.ribbon', string='Ribbon', related='ribbon_domain_id', store=True,
+    website_ribbon_id = fields.Many2one('product.ribbon', string='Ribbon', related='ribbon_domain_id',
                                         readonly=False)
 
     ribbon_domain_id = fields.Many2one('product.ribbon', compute='_compute_ribbon_domain_id', store=True)
@@ -40,7 +40,7 @@ class ProductTemplate(models.Model):
     def _compute_ribbon_domain_id(self):
         for rec in self:
             if rec.qty_available < 2:
-                rec.ribbon_domain_id = rec.env['product.ribbon'].search([('html', '=', 'Out of stock')], limit=1)
+                rec.ribbon_domain_id = rec.env['product.ribbon'].search([('name', '=', 'Out of stock')], limit=1)
                 rec.allow_out_of_stock_order = False
             else:
                 rec.ribbon_domain_id = False
@@ -126,10 +126,10 @@ class ProductTemplate(models.Model):
 class ProductProduct(models.Model):
     _inherit = 'product.product'
 
-    radio_field = fields.Selection(related='product_tmpl_id.radio_field', string="Radio Field", store=True)
-    product_uom_name = fields.Char(related='product_tmpl_id.product_uom_name', string="Product UOM", store=True)
-    unit_cost = fields.Float(string='Unit Cost', related='product_tmpl_id.unit_cost', store=True)
-    unit_name_value = fields.Char(string='Unit Value', related='product_tmpl_id.unit_name_value', store=True)
+    radio_field = fields.Selection(related='product_tmpl_id.radio_field', string="Radio Field")
+    product_uom_name = fields.Char(related='product_tmpl_id.product_uom_name', string="Product UOM")
+    unit_cost = fields.Float(string='Unit Cost', related='product_tmpl_id.unit_cost')
+    unit_name_value = fields.Char(string='Unit Value', related='product_tmpl_id.unit_name_value')
 
 
 class Website(models.Model):

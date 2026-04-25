@@ -1,5 +1,4 @@
-
-from odoo import fields, api, models,_
+from odoo import fields, api, models, _
 from odoo.exceptions import UserError, ValidationError
 import qrcode
 import base64
@@ -10,6 +9,8 @@ class ResUsers(models.Model):
     _inherit = 'res.users'
 
     phone_number = fields.Char()
+
+
 # class LoyaltyGenerateWizard(models.TransientModel):
 #     _inherit = 'loyalty.generate.wizard'
 
@@ -68,14 +69,15 @@ class LoyaltyCard(models.Model):
         if len(sale_order_line) > 1:
             vals['error'] = 'This code has already been used.'
         return vals
+
     def generate_qr_code(self):
         for rec in self:
             qr = qrcode.QRCode(
-                    version=1,
-                    error_correction=qrcode.constants.ERROR_CORRECT_L,
-                    box_size=3,
-                    border=4,
-                )
+                version=1,
+                error_correction=qrcode.constants.ERROR_CORRECT_L,
+                box_size=3,
+                border=4,
+            )
             qr.add_data("Coupon No :")
             qr.add_data(rec.code)
             vals = self.get_coupon_code_status(rec.code)
@@ -89,7 +91,8 @@ class LoyaltyCard(models.Model):
                 qr.add_data(str(rec.expiration_date))
             else:
                 qr.add_data("Always ")
-            discount_amount = self.env['loyalty.reward'].sudo().search([('program_id', '=', rec.program_id.id)], limit=1)
+            discount_amount = self.env['loyalty.reward'].sudo().search([('program_id', '=', rec.program_id.id)],
+                                                                       limit=1)
             if discount_amount:
                 if discount_amount.program_id.coupon_value:
                     qr.add_data(", Coupon Value :")
@@ -122,7 +125,6 @@ class LoyaltyCard(models.Model):
 
 class LoyaltyReward(models.Model):
     _inherit = "loyalty.reward"
-
 
     reward_type = fields.Selection([
         ('product', 'Complementary'),
@@ -163,7 +165,8 @@ class LoyaltyReward(models.Model):
                 elif reward.discount_applicability == 'cheapest':
                     reward_string += _('the cheapest product')
                 elif reward.discount_applicability == 'specific':
-                    product_available = self.env['product.product'].search(reward._get_discount_product_domain(), limit=2)
+                    product_available = self.env['product.product'].search(reward._get_discount_product_domain(),
+                                                                           limit=2)
                     if len(product_available) == 1:
                         reward_string += product_available.name
                     else:
@@ -172,7 +175,8 @@ class LoyaltyReward(models.Model):
                     format_string = '%(amount)g %(symbol)s'
                     if reward.currency_id.position == 'before':
                         format_string = '%(symbol)s %(amount)g'
-                    formatted_amount = format_string % {'amount': reward.discount_max_amount, 'symbol': reward.currency_id.symbol}
+                    formatted_amount = format_string % {'amount': reward.discount_max_amount,
+                                                        'symbol': reward.currency_id.symbol}
                     reward_string += _(' (Max %s)', formatted_amount)
             reward.description = reward_string
 
@@ -192,19 +196,29 @@ class LoyaltyGenerateRequest(models.Model):
     )
     customer_ids = fields.Many2many('res.partner', string='Customers', readonly=True)
     customer_tag_ids = fields.Many2many('res.partner.category', string='Customer Tags', readonly=True)
-    coupon_qty = fields.Integer('Quantity', readonly=True)
     points_granted = fields.Float('Grant', readonly=True)
     points_name = fields.Char(readonly=True)
     valid_until = fields.Date(readonly=True)
-    status = fields.Selection([('draft', 'Draft'), ('cancel', 'Cancel'), ('reject', 'Reject'), ('approve', 'Approve')], default='draft', readonly=True)
+    status = fields.Selection([('draft', 'Draft'), ('cancel', 'Cancel'), ('reject', 'Reject'), ('approve', 'Approve')],
+                              default='draft', readonly=True)
+
+    # Original commented field left untouched
     # is_admin_user = fields.Boolean('Is Admin User', compute='get_login_user')
+
+    # NEW CODE: Define the field here to stop the Odoo 18 Registry Crash
+    is_admin_user = fields.Boolean('Is Admin', compute='_compute_is_admin_user')
     is_ajay_user = fields.Boolean('Is Ajay User', compute='_compute_is_ajay_user')
+
+    # NEW CODE: Compute method for is_admin_user
+    def _compute_is_admin_user(self):
+        is_admin = self.env.user.has_group('base.group_system')
+        for rec in self:
+            rec.is_admin_user = is_admin
 
     def _compute_is_ajay_user(self):
         """Show approve button only for Ajay"""
         for rec in self:
             rec.is_ajay_user = (self.env.user.login == 'ajay@pragatigroup.com')
-
 
     #
     # def get_login_user(self):
@@ -305,12 +319,6 @@ class LoyaltyProgram(models.Model):
     _inherit = 'loyalty.program'
 
     coupon_value = fields.Float('Coupon Value')
-
-
-
-
-
-
 
 # from odoo import fields, api, models, _
 # from odoo.exceptions import UserError, ValidationError
@@ -549,7 +557,3 @@ class LoyaltyProgram(models.Model):
 #     _inherit = 'loyalty.program'
 #
 #     coupon_value = fields.Float('Coupon Value')
-
-
-
-

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import http
 from odoo.http import request
@@ -14,7 +13,7 @@ class AcsNextPatientScreen(http.Controller):
         domain = [('company_id','=',screen.company_id.id)]
         if screen and screen.physician_ids and screen.acs_physician_field_id:
             domain += [(screen.acs_physician_field_id.name,'in',screen.physician_ids.ids)]
-        
+
         if screen.acs_states_to_include and screen.acs_state_field_id:
             domain += [(screen.acs_state_field_id.name, 'in', eval(screen.acs_states_to_include))]
         limit = screen.acs_number_of_records or 5

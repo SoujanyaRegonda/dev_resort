@@ -15,7 +15,7 @@
 
 
     <record id="view_pos_order_tree_add_total_qty" model="ir.ui.view">
-        <field name="name">pos.order.tree.add.total.qty</field>
+        <field name="name">pos.order.list.add.total.qty</field>
         <field name="model">pos.order</field>
         <field name="inherit_id"
                ref="point_of_sale.view_pos_order_tree"/>

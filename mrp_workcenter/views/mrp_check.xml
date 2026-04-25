@@ -17,16 +17,16 @@
         </field>
     </record>
 
-    <!-- Tree View -->
+    <!-- List View -->
     <record id="view_tree_mrp_check" model="ir.ui.view">
-        <field name="name">mrp.check.tree</field>
+        <field name="name">mrp.check.list</field>
         <field name="model">mrp.check</field>
         <field name="arch" type="xml">
-            <tree editable="bottom">
+            <list editable="bottom">
                 <field name="name"/>
 <!--                <field name="test_type"/>-->
                 <field name="quality_state"/>
-            </tree>
+            </list>
         </field>
     </record>
 </odoo>

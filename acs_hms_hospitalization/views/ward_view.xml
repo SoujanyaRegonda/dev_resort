@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <record id="view_ward_tree" model="ir.ui.view">
-        <field name="name">ward.tree</field>
+        <field name="name">ward.list</field>
         <field name="model">hospital.ward</field>
         <field name="arch" type="xml">
-            <tree string="Ward Tree" decoration-success="state=='available'" decoration-danger="state=='full'">
+            <list decoration-success="state=='available'" decoration-danger="state=='full'">
                 <field name="name"/>
                 <field name="ward_room_type"/>
                 <field name="bed_count"/>
@@ -12,7 +12,7 @@
                 <field name="telephone"/>
                 <field name="department_id" groups="acs_hms.group_allow_multi_department"/>
                 <field name="state"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -23,7 +23,8 @@
             <form string="Ward Form">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button class="oe_stat_button" name="action_bed" context="{'search_default_ward': active_id,'default_ward': active_id}" icon="fa-bed" type="object" >
+                        <button class="oe_stat_button" name="action_bed"
+                                context="{'search_default_ward': id,'default_ward': id}" icon="fa-bed" type="object">
                             <div class="o_field_widget o_stat_info">
                                 <span class="o_stat_value" widget="statinfo">
                                     <field name="bed_available_count" widget="statinfo" nolabel="1" class="mr4"/>/
@@ -86,7 +87,8 @@
                 <filter name="full" string="Full Rooms" domain="[('state','=','full')]"/>
                 <newline/>
                 <group expand="0" string="Group By...">
-                    <filter name="group_by_building" string="Building" domain="[]" context="{'group_by':'building_id'}"/>
+                    <filter name="group_by_building" string="Building" domain="[]"
+                            context="{'group_by':'building_id'}"/>
                     <filter name="group_by_type" string="Group By Ward Room" context="{'group_by':'ward_room_type'}"/>
                 </group>
             </search>
@@ -97,7 +99,7 @@
         <field name="name">Hospital Ward/Room</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">hospital.ward</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="ward_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

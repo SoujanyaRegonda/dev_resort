@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <odoo>
 
-    
+
     <record id="user_dashboard_kanban_view" model="ir.ui.view">
         <field name="name">Dashboard</field>
         <field name="model">res.users</field>
@@ -48,7 +48,7 @@
                 <field name="is_physician"/>
                 <field name="is_manager"/>
                 <field name="appointment_data"/>
-                
+
                 <templates>
                     <t t-name="acs_dashboard_block">
                         <div t-attf-class="card acs-card card-acs" t-attf-style="border-color:#{acs_record_color}">
@@ -57,7 +57,7 @@
                                     <div class="col-3 stat-icon stat-icon">
                                         <i t-attf-class="fa #{acs_record_icon}" aria-label="Info" title="Info"></i>
                                     </div>
-                                    <div class="col-9 text-right">
+                                    <div class="col-9 text-end">
                                         <div class="value">
                                             <span t-esc="acs_field_name"/>
                                         </div>
@@ -84,11 +84,11 @@
                                     <div class="col-3 stat-icon">
                                         <i t-attf-class="fa #{acs_record_icon}" aria-label="Info" title="Info"></i>
                                     </div>
-                                    <div class="col-9 text-right">
+                                    <div class="col-9 text-end">
                                         <div class="row">
                                             <div class="col-6 text-center my-auto">
                                                 <a type="object" name="acs_open_dashboard_action" t-attf-context="{'acs_action': '#{acs_record_action}' }">
-                                                
+
                                                     <div class="value big-acs-number">
                                                         <span t-esc="acs_field_name"/>
                                                     </div>
@@ -100,7 +100,7 @@
 
                                             <div class="col-6 text-center my-auto">
                                                 <a type="object" name="acs_open_dashboard_action" t-attf-context="{'acs_action': '#{acs_record2_action}' }">
-                                                
+
                                                     <div class="value big-acs-number">
                                                         <span t-esc="acs_field2_name"/>
                                                     </div>
@@ -108,7 +108,7 @@
                                                         <t t-esc="acs_record2_lable"/>
                                                     </div>
                                                 </a>
-                                            </div>                                            
+                                            </div>
                                         </div>
                                         <hr class="acs-hr"/>
                                         <div class="text-center title"><t t-esc="acs_lable"/></div>
@@ -118,7 +118,7 @@
                         </div>
                     </t>
 
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div id="acs_hms_dashboard" class="">
                             <div class="row">
                                 <span t-esc="dashboard_data_filter"/>
@@ -167,7 +167,7 @@
                                     </t>
                                 </div>
 
-                                <!-- Appointments --> 
+                                <!-- Appointments -->
                                 <div groups="acs_hms.group_hms_receptionist" t-if="!record.is_physician.raw_value or record.is_manager.raw_value" class="col-3 acs_block">
                                     <t t-call="acs_dashboard_block">
                                         <t t-set="acs_record_color" t-value="record.total_appointments_color.raw_value"/>
@@ -215,7 +215,7 @@
                                     </t>
                                 </div>
 
-                                <!-- Treatments --> 
+                                <!-- Treatments -->
                                 <div class="col-3 acs_block" groups="acs_hms.group_hms_receptionist" t-if="!record.is_physician.raw_value or record.is_manager.raw_value">
                                     <t t-call="acs_dashboard_block_second">
                                         <t t-set="acs_record_color" t-value="record.total_treatments_color.raw_value"/>
@@ -230,7 +230,7 @@
                                     </t>
                                 </div>
 
-                                <!-- My Treatments --> 
+                                <!-- My Treatments -->
                                 <div class="col-3 acs_block" groups="acs_hms.group_hms_jr_doctor" t-if="record.is_physician.raw_value">
                                     <t t-call="acs_dashboard_block_second">
                                         <t t-set="acs_record_color" t-value="record.my_total_treatments_color.raw_value"/>
@@ -275,7 +275,7 @@
                                     </t>
                                 </div>
 
-                                <!-- Todays Birthdays --> 
+                                <!-- Todays Birthdays -->
                                 <div class="col-3 acs_block" groups="acs_hms.group_hms_receptionist">
                                     <t t-call="acs_dashboard_block_second">
                                         <t t-set="acs_record_color" t-value="record.birthday_color.raw_value"/>

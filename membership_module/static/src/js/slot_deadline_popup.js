@@ -16,6 +16,6 @@ odoo.define('membership_module.slot_deadline_popup', function (require) {
                     // You can also use a modal popup or any other method to display the message
                 }
         });
-        
+
     });
 })

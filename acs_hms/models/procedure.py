@@ -30,12 +30,12 @@ class ProcedureGroup(models.Model):
 
 
 class AcsPatientProcedure(models.Model):
-    _name="acs.patient.procedure"
+    _name = "acs.patient.procedure"
     _inherit = ['mail.thread', 'mail.activity.mixin', 'acs.hms.mixin', 'acs.documnt.mixin']
     _description = "Patient Procedure"
     _order = "id desc"
 
-    STATES = {'cancel': [('readonly', True)], 'done': [('readonly', True)]}
+    # Odoo 18 Fix: Removed the STATE dictionary and all state= parameters
 
     @api.depends('date', 'date_stop')
     def acs_get_duration(self):
@@ -43,7 +43,7 @@ class AcsPatientProcedure(models.Model):
             duration = 0.0
             if rec.date and rec.date_stop:
                 diff = rec.date_stop - rec.date
-                duration = (diff.days * 24) + (diff.seconds/3600)
+                duration = (diff.days * 24) + (diff.seconds / 3600)
             rec.duration = duration
 
     def _acs_get_attachemnts(self):
@@ -54,43 +54,48 @@ class AcsPatientProcedure(models.Model):
     start_time = fields.Datetime(string='Start Time')
     end_time = fields.Datetime(string='End Time')
     stop_button_clicked = fields.Boolean(default=False)
-    name = fields.Char(string="Name", states=STATES, tracking=True)
-    patient_id = fields.Many2one('hms.patient', string='Patient', required=True, states=STATES, tracking=True)
-    product_id = fields.Many2one('product.product', string='Procedure', 
-        change_default=True, ondelete='restrict', states=STATES, required=True)
-    price_unit = fields.Float("Price", states=STATES, compute='_compute_price_unit')
-    invoice_id = fields.Many2one('account.move', string='Invoice', states=STATES, copy=False)
-    physician_id = fields.Many2one('hms.physician', ondelete='restrict', string='Physician', 
-        index=True, states=STATES)
+
+    name = fields.Char(string="Name", tracking=True)
+    patient_id = fields.Many2one('hms.patient', string='Patient', required=True, tracking=True)
+    product_id = fields.Many2one('product.product', string='Procedure', change_default=True, ondelete='restrict',
+                                 required=True)
+    price_unit = fields.Float("Price", compute='_compute_price_unit', store=True)
+    invoice_id = fields.Many2one('account.move', string='Invoice', copy=False)
+    physician_id = fields.Many2one('hms.physician', ondelete='restrict', string='Physician', index=True)
+
     state = fields.Selection([
         ('scheduled', 'Scheduled'),
         ('running', 'Running'),
         ('done', 'Done'),
         ('cancel', 'Canceled'),
     ], string='Status', default='scheduled', tracking=True)
-    company_id = fields.Many2one('res.company', ondelete='restrict', states=STATES,
-        string='Hospital', default=lambda self: self.env.company)
-    date = fields.Datetime("Date", states=STATES)
-    date_stop = fields.Datetime("End Date", states=STATES)
+
+    company_id = fields.Many2one('res.company', ondelete='restrict', string='Hospital',
+                                 default=lambda self: self.env.company)
+    date = fields.Datetime("Date")
+    date_stop = fields.Datetime("End Date")
     duration = fields.Float('Duration', compute="acs_get_duration", store=True)
-    therapy_room_id = fields.Many2one('therapy.rooms')
-    therapist_id = fields.Many2one('hms.therapist')
+
+    # Fixed: Removed duplicate therapy_room_id definition
     therapy_room_id = fields.Many2one('therapy.rooms', string="Therapy Room")
+    therapist_id = fields.Many2one('hms.therapist', string="Therapist")
     sessions = fields.Integer(string="Sessions")
-    diseas_id = fields.Many2one('hms.diseases', 'Disease', states=STATES)
-    description = fields.Text(string="Description", states=STATES)
-    treatment_id = fields.Many2one('hms.treatment', 'Treatment', states=STATES)
-    appointment_ids = fields.Many2many('hms.appointment', 'acs_appointment_procedure_rel', 'appointment_id', 'procedure_id', 'Appointments', states=STATES)
-    department_id = fields.Many2one('hr.department', ondelete='restrict', 
-        domain=[('patient_department', '=', True)], string='Department', tracking=True, states=STATES)
-    department_type = fields.Selection(related='department_id.department_type', string="Appointment Department", store=True)
 
-    consumable_line_ids = fields.One2many('hms.consumable.line', 'procedure_id',
-        string='Consumable Line', states=STATES, copy=False)
-    acs_kit_id = fields.Many2one('acs.product.kit', string='Kit', states=STATES)
-    acs_kit_qty = fields.Integer("Kit Qty", states=STATES, default=1)
+    diseas_id = fields.Many2one('hms.diseases', 'Disease')
+    description = fields.Text(string="Description")
+    treatment_id = fields.Many2one('hms.treatment', 'Treatment')
+    appointment_ids = fields.Many2many('hms.appointment', 'acs_appointment_procedure_rel', 'procedure_id',
+                                       'appointment_id', 'Appointments')
 
-    
+    department_id = fields.Many2one('hr.department', ondelete='restrict', domain=[('patient_department', '=', True)],
+                                    string='Department', tracking=True)
+    department_type = fields.Selection(related='department_id.department_type', string="Appointment Department")
+
+    consumable_line_ids = fields.One2many('hms.consumable.line', 'procedure_id', string='Consumable Line', copy=False)
+    acs_kit_id = fields.Many2one('acs.product.kit', string='Kit')
+    acs_kit_qty = fields.Integer("Kit Qty", default=1)
+
+
 
     @api.onchange('date','date_stop')
     def _onchange_appointment_date_time(self):
@@ -99,33 +104,33 @@ class AcsPatientProcedure(models.Model):
             utc = pytz.utc
             ist = pytz.timezone('Asia/Kolkata')
 
-            utc_start_datetime = self.date  
+            utc_start_datetime = self.date
             requested_start_time = utc_start_datetime.astimezone(ist)
-            utc_end_datetime = self.date_stop  
+            utc_end_datetime = self.date_stop
             requested_end_time = utc_end_datetime.astimezone(ist)
-            
-            
+
+
             overlapping_appointments = self.env['acs.patient.procedure'].search([
                 ('therapist_id', '!=', False),
-              
+
             ])
-           
-            booked_therapists = [] 
+
+            booked_therapists = []
             booked_therapy_names = []
             for appointment in overlapping_appointments :
                 for a in appointment:
                     if a.state != 'done':
-                        utc_start_datetime = a.date  
+                        utc_start_datetime = a.date
                         start_date_ist = utc_start_datetime.astimezone(ist)
                         if a.date_stop :
-                            utc_end_datetime = a.date_stop 
+                            utc_end_datetime = a.date_stop
                             end_date_ist = utc_end_datetime.astimezone(ist)
-                            if (start_date_ist <= requested_start_time <= end_date_ist) or (start_date_ist <= requested_end_time <= end_date_ist) or (requested_start_time <= start_date_ist <= requested_end_time) or (requested_start_time <=  end_date_ist <= requested_end_time):                         
+                            if (start_date_ist <= requested_start_time <= end_date_ist) or (start_date_ist <= requested_end_time <= end_date_ist) or (requested_start_time <= start_date_ist <= requested_end_time) or (requested_start_time <=  end_date_ist <= requested_end_time):
                                 if a.therapist_id.id not in booked_therapists:
                                     booked_therapists.append(a.therapist_id.id)
                                 if a.therapy_room_id:
                                     booked_therapy_names.append(a.therapy_room_id.id)
-                
+
             if booked_therapists or booked_therapy_names:
                 domain_filter = {
                     'therapist_id': [('id', 'not in', booked_therapists)],
@@ -139,10 +144,10 @@ class AcsPatientProcedure(models.Model):
 
 
 # **************************************************available therapist  above**********************
-    
-    
-                
-           
+
+
+
+
     def start_timer(self):
         self.timer_started = True
         self.start_time = fields.Datetime.now()
@@ -157,7 +162,7 @@ class AcsPatientProcedure(models.Model):
             self.timer_started = False
             self.end_time = fields.Datetime.now()
             self.stop_button_clicked = True
-            
+
     def get_time(self):
         if self.timer_started:
             return fields.Datetime.now() - self.start_time
@@ -184,7 +189,7 @@ class AcsPatientProcedure(models.Model):
     # def _compute_price_unit_from_kit(self):
     #     for line in self:
     #         line.price_unit = sum(line.consumable_line_ids.mapped('subtotal'))
-    
+
     @api.depends('product_id')
     def _compute_price_unit(self):
         for line in self:
@@ -253,7 +258,7 @@ class AcsPatientProcedure(models.Model):
         acs_context = {'commission_partner_ids':self.physician_id.partner_id.id}
         invoice = self.with_context(acs_context).acs_create_invoice(partner=self.patient_id.partner_id, patient=self.patient_id, product_data=product_data, inv_data=inv_data)
         self.invoice_id = invoice.id
-        self.invoice_id.procedure_id = self.id        
+        self.invoice_id.procedure_id = self.id
 
     def acs_get_consume_locations(self):
         if not self.company_id.procedure_usage_location_id:
@@ -279,7 +284,7 @@ class AcsPatientProcedure(models.Model):
                             {'product': kit_line.product_id, 'qty': kit_line.product_qty * line.qty})
                         move.procedure_id = rec.id
                         move_ids.append(move.id)
-                    #Set move_id on line also to avoid 
+                    #Set move_id on line also to avoid
                     line.move_id = move.id
                     line.move_ids = [(6,0,move_ids)]
                 else:

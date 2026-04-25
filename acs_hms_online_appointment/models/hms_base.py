@@ -1,8 +1,8 @@
 # -*- encoding: utf-8 -*-
-from odoo import api, fields, models,_
-from datetime import datetime
-from datetime import timedelta
-from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT,DEFAULT_SERVER_DATE_FORMAT
+import math
+from datetime import datetime, timedelta, time
+from odoo import api, fields, models, _
+from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT, DEFAULT_SERVER_DATE_FORMAT, float_round
 
 
 def float_to_time(hours):
@@ -20,33 +20,35 @@ def float_to_time(hours):
 class Appointment(models.Model):
     _inherit = 'hms.appointment'
 
-    READONLY_CONFIRMED_STATES = {'confirm': [('readonly', True)], 'in_consultation': [('readonly', True)], 'pause': [('readonly', True)], 'to_invoice': [('readonly', True)], 'waiting': [('readonly', True)], 'cancel': [('readonly', True)], 'done': [('readonly', True)]}
-
-    schedule_date = fields.Date(string='Schedule Date', states=READONLY_CONFIRMED_STATES)
-    schedule_slot_id = fields.Many2one('appointment.schedule.slot.lines', string = 'Schedule Slot', states=READONLY_CONFIRMED_STATES)
-    booked_online = fields.Boolean('Booked Online', states=READONLY_CONFIRMED_STATES)
+    # The locking logic is moved to the XML form view.
+    schedule_date = fields.Date(string='Schedule Date')
+    schedule_slot_id = fields.Many2one('appointment.schedule.slot.lines', string='Schedule Slot')
+    booked_online = fields.Boolean('Booked Online')
 
     @api.model
     def clear_appointment_cron(self):
         if self.env.user.company_id.allowed_booking_payment:
-            appointments = self.search([('booked_online','=', True),('state','=','draft')])
+            appointments = self.search([('booked_online', '=', True), ('state', '=', 'draft')])
             for appointment in appointments:
-                #cancel appointment after 20 minute if not paid
+                # cancel appointment after 20 minute if not paid
                 create_time = appointment.create_date + timedelta(minutes=20)
                 if create_time <= datetime.now():
                     if appointment.invoice_id:
-                        if appointment.invoice_id.state=='paid':
+                        if appointment.invoice_id.state == 'paid':
                             continue
                         appointment.invoice_id.action_invoice_cancel()
                     appointment.appointment_cancel()
 
-    #To Avoid code duplication in mobile api.
+    # To Avoid code duplication in mobile api.
     def acs_get_slot_lines(self, physician_id, department_id, date, schedule_type):
         if date:
-            domain = [('slot_id.slot_date','=', date),('from_slot','>=',fields.Datetime.now()),('rem_limit','>=',1)]
+            domain = [('slot_id.slot_date', '=', date), ('from_slot', '>=', fields.Datetime.now()),
+                      ('rem_limit', '>=', 1)]
         else:
-            last_date = fields.Date.today() + timedelta(days=self.env.user.sudo().company_id.allowed_booking_online_days)
-            domain = [('rem_limit','>=',1),('from_slot','>=',fields.Datetime.now()),('slot_id.slot_date','<=',last_date)]
+            last_date = fields.Date.today() + timedelta(
+                days=self.env.user.sudo().company_id.allowed_booking_online_days)
+            domain = [('rem_limit', '>=', 1), ('from_slot', '>=', fields.Datetime.now()),
+                      ('slot_id.slot_date', '<=', last_date)]
 
         if physician_id:
             domain += [('physician_id', '=', int(physician_id))]
@@ -97,7 +99,7 @@ class Appointment(models.Model):
 
     @api.onchange('schedule_date')
     def onchange_schedule_date(self):
-        if self.schedule_date and self.schedule_slot_id and self.schedule_date!=self.schedule_slot_id.slot_id.slot_date:
+        if self.schedule_date and self.schedule_slot_id and self.schedule_date != self.schedule_slot_id.slot_id.slot_date:
             self.schedule_slot_id = False
 
     def _get_default_payment_link_values(self):
@@ -123,10 +125,10 @@ class Appointment(models.Model):
                         pricelist_id = self.env['product.pricelist'].browse(acs_pricelist_id)
                     else:
                         pricelist_id = partner.property_product_pricelist
-                    price = pricelist_id._get_product_price(product, data.get('quantity',1.0))
+                    price = pricelist_id._get_product_price(product, data.get('quantity', 1.0))
                 else:
                     price = data.get('price_unit', product.list_price)
-                total_amount += price * data.get('quantity',1.0)
+                total_amount += price * data.get('quantity', 1.0)
         return total_amount
 
 
@@ -154,21 +156,21 @@ class PaymentTransaction(models.Model):
 
     acs_appointment_id = fields.Many2one("hms.appointment", string="Appointment")
 
-    #Update Payments directs after successful payment.
+    # Update Payments directs after successful payment.
     def _reconcile_after_done(self):
         for tx in self.filtered(lambda t: t.operation != 'validation' and t.acs_appointment_id):
             tx._acs_update_apppointment()
         return super(PaymentTransaction, self)._reconcile_after_done()
 
-    #Update appointment data.
+    # Update appointment data.
     def _acs_update_apppointment(self):
         self.ensure_one()
-        self.acs_appointment_id.sudo().with_context(acs_online_transaction=True,default_create_stock_moves=False).create_invoice()
-        if self.acs_appointment_id.sudo().state!='confirm':
+        self.acs_appointment_id.sudo().with_context(acs_online_transaction=True,
+                                                    default_create_stock_moves=False).create_invoice()
+        if self.acs_appointment_id.sudo().state != 'confirm':
             self.acs_appointment_id.sudo().with_context(acs_online_transaction=True).appointment_confirm()
 
         # Setup access token in advance to avoid serialization failure between
         # edi postprocessing of invoice and displaying the sale order on the portal
         self.acs_appointment_id.invoice_id._portal_ensure_token()
         self.invoice_ids = [(6, 0, [self.acs_appointment_id.invoice_id.id])]
-

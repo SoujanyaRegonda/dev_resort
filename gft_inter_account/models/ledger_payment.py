@@ -1,14 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 
-READONLY_STATES = {
-    'submit': [('readonly', True)],
-    'approve': [('readonly', True)],
-    'post': [('readonly', True)],
-    'recocile': [('readonly', True)],
-    'cancel': [('readonly', True)],
-}
-
 
 class LedgerPayment(models.Model):
     _name = 'ledger.payment'
@@ -16,19 +8,18 @@ class LedgerPayment(models.Model):
     _description = 'Ledger Payment'
     _order = 'date desc, id desc'
 
-    date = fields.Date(string="Date", default=fields.datetime.now(), states=READONLY_STATES)
+    # Odoo 18 Fix: Removed READONLY_STATE dictionary and state= parameters
+    date = fields.Date(string="Date", default=fields.Date.context_today)
     boole = fields.Selection([('send', 'Send'), ('receive', 'Receive')], string="Payment Type", default='send')
-    source_acc = fields.Many2one('account.account', string="Customer Account", required=True, states=READONLY_STATES)
-    dest_acc = fields.Many2one('account.account', string="To Account", required=True, states=READONLY_STATES)
-    amount = fields.Float(string="Amount", states=READONLY_STATES)
+    source_acc = fields.Many2one('account.account', string="Customer Account", required=True)
+    dest_acc = fields.Many2one('account.account', string="To Account", required=True)
+    amount = fields.Float(string="Amount")
     amount_paid = fields.Float(string="Amount paid")
     journal_id = fields.Many2one(
         'account.journal',
         string="Journal",
-        readonly=0,
         default=lambda self: self._default_journal_id(),
-        required=True,
-        states=READONLY_STATES
+        required=True
     )
     is_complete_trans = fields.Boolean(string='Complete Transaction', default=False)
     transaction_id = fields.Many2one('account.bank.statement.line', string='Trans ID')
@@ -37,18 +28,24 @@ class LedgerPayment(models.Model):
     journal_entries = fields.Integer(string='Journal Entries', compute='_compute_journal_count')
     # Link to the journal entry
     journal_entry_id = fields.Many2one('account.move', string='Journal Entry', readonly=True, copy=False)
-    bank_manual_line_ids = fields.One2many('bank.account.manual.line', 'ledger_pay_id', string='Bank Manual Line Ids',
-                                           store=True, readonly=False)
+    bank_manual_line_ids = fields.One2many('bank.account.manual.line', 'ledger_pay_id', string='Bank Manual Line Ids')
     account_move_ids = fields.One2many('account.move', 'ledger_pay_id', string='Account Move Ids',
-                                       compute='_compute_account_move_ids', store=True, readonly=False)
+                                       compute='_compute_account_move_ids', store=True)
     reconciled_amount = fields.Float(string='Reconciled Amount', compute='_compute_amount', store=True)
-    state = fields.Selection([('draft', 'Draft'), ('submit', 'Submit'), ('approve', 'Approved'), ('post', 'Posted'),
-                              ('recocile', 'Reconciled'), ('cancel', 'Cancelled')], default='draft')
+
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('submit', 'Submit'),
+        ('approve', 'Approved'),
+        ('post', 'Posted'),
+        ('recocile', 'Reconciled'),
+        ('cancel', 'Cancelled')
+    ], default='draft', tracking=True)
+
     ledger_or_bill = fields.Selection([('ledger', 'Ledger'), ('bill', 'Bill')], default='ledger')
-    company_id = fields.Many2one('res.company', 'Company', default=lambda self: self.env.company,
-                                 states=READONLY_STATES)
-    narration = fields.Char(string='Narration', states=READONLY_STATES)
-    cheque_number = fields.Char(string='Cheque Number', states=READONLY_STATES)
+    company_id = fields.Many2one('res.company', 'Company', default=lambda self: self.env.company)
+    narration = fields.Char(string='Narration')
+    cheque_number = fields.Char(string='Cheque Number')
 
     def _compute_journal_count(self):
         for rec in self:
@@ -97,7 +94,7 @@ class LedgerPayment(models.Model):
     #             'ref': record.name,
     #             'journal_id': record.journal_id.id,
     #             'ledger_payment_id': record.id,
-    #             'state': 'draft',  
+    #             'state': 'draft',
     #         })
 
     #         account_values = []
@@ -288,7 +285,7 @@ class LedgerPayment(models.Model):
             'type': 'ir.actions.act_window',
             'res_model': 'account.move',
             'domain': [('ledger_payment_id', '=', self.id)],
-            'view_mode': 'tree,form',
+            'view_mode': 'list,form',
             'target': 'current',
         }
 

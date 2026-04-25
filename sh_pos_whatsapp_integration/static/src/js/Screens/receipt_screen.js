@@ -74,7 +74,7 @@ odoo.define("sh_pos_whatsapp_integration.ReceiptScreen", function (require) {
                 if (partner.mobile) {
                     var mobile = partner.mobile;
                     var receipt = this.currentOrder.export_for_printing();
-                
+
                     message +=
                         "Dear " +
                         partner.name +

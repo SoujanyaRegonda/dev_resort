@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 ##############################################################################
 #                                                                            #
 # Part of appsfolio. (Website: www.appsfolio.in).                            #
@@ -15,4 +14,3 @@ class ResCompany(models.Model):
     min_cart_value = fields.Float(
         string='Minimum Cart Value'
     )
-    

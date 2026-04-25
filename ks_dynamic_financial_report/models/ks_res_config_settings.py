@@ -12,4 +12,3 @@ class ResConfigSettings(models.TransientModel):
                                         config_parameter='ks_disable_bs_sign')
     ks_enable_net_tax = fields.Boolean('Enable Net Tax',
                                              config_parameter='ks_enable_net_tax')
-

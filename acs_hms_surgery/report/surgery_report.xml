@@ -116,7 +116,7 @@
                         <strong>Surgey Summary</strong>
                     </h2>
                 </div>
-                
+
                 <table class="table table-condensed">
                     <tbody>
                         <tr>
@@ -181,7 +181,7 @@
                             </td>
                             <td colspan="3">
                                 <span t-esc="', '.join(map(lambda x: x if x!=False else '', [doc.patient_id.street, doc.patient_id.street2, doc.patient_id.city, doc.patient_id.state_id.name, doc.patient_id.zip, doc.patient_id.country_id.name]))"/>
-                            </td>                            
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -239,4 +239,3 @@
     </record>
 
 </odoo>
-

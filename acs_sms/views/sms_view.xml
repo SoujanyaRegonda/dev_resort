@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <record id="acs_sms_search_view" model="ir.ui.view">
@@ -13,16 +13,16 @@
     </record>
 
     <record id="acs_sms_tree" model="ir.ui.view">
-        <field name="name">acs.sms.tree</field>
+        <field name="name">acs.sms.list</field>
         <field name="model">acs.sms</field>
         <field name="arch" type="xml">
-            <tree string="SMS">
+            <list>
                 <field name="partner_id"/>
                 <field name="mobile"/>
                 <field name="msg"/>
                 <field name="state"/>
                 <field name="create_date"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -32,28 +32,39 @@
         <field name="arch" type="xml">
             <form string="SMS">
                 <header>
-                    <button name="send_sms" states="draft" type="object" string="Send" class="oe_highlight"/>
-                    <button name="action_draft" states="error" type="object" string="Set to Draft" class="oe_highlight"/>
+                    <button name="send_sms" invisible="state != 'draft'" type="object" string="Send"
+                            class="oe_highlight"/>
+                    <button name="action_draft" invisible="state != 'error'" type="object" string="Set to Draft"
+                            class="oe_highlight"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_open_record" string="Open Linked Record" type="object" class="oe_stat_button" icon="fa-pencil-square-o" attrs="{'invisible': ['|',('res_id','=',False), ('res_model','=',False)]}"/>
+                        <button name="action_open_record" string="Open Linked Record" type="object"
+                                class="oe_stat_button" icon="fa-pencil-square-o"
+                                invisible="not res_id or not res_model"/>
                     </div>
                     <div class="oe_title">
                         <label for="msg" class="oe_edit_only"/>
-                        <h1><field name="msg" required="1"/></h1>
+                        <h1>
+                            <field name="msg" required="1" readonly="state in ['sent', 'error']"/>
+                        </h1>
                     </div>
                     <group>
                         <group>
-                            <field name="partner_id"/>
-                            <field name="mobile"/>
-                            <field name="template_id"/>
-                            <field name="error_msg" attrs="{'invisible': [('state','!=','error')]}"/>
+                            <field name="partner_id" readonly="state in ['sent', 'error']"/>
+                            <field name="mobile" readonly="state in ['sent', 'error']"/>
+                            <field name="template_id" readonly="state in ['sent', 'error']"/>
+                            <field name="error_msg"
+                                   readonly="state in ['sent', 'error']"
+                                   invisible="state != 'error'"/>
                             <field name="res_model" invisible="1"/>
                         </group>
                         <group>
-                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="company_id"
+                                   readonly="state in ['sent', 'error']"
+                                   groups="base.group_multi_company"
+                                   options="{'no_create': True}"/>
                             <field name="create_date" readonly="1"/>
                             <field name="create_uid" readonly="1"/>
                             <field name="res_id" invisible="1"/>
@@ -84,10 +95,10 @@
         </field>
     </record>
 
-    <record id="action_acs_sms" model="ir.actions.act_window" >
+    <record id="action_acs_sms" model="ir.actions.act_window">
         <field name="name">SMS</field>
         <field name="res_model">acs.sms</field>
-        <field name="view_mode">tree,form,graph,pivot</field>
+        <field name="view_mode">list,form,graph,pivot</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Click to add new record.

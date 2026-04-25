@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import io
 from odoo import models, api, _,fields
 from odoo.tools.misc import xlsxwriter
@@ -260,4 +259,3 @@ class KsDynamicFinancialXlsxPL(models.Model):
         output.close()
 
         return generated_file
-

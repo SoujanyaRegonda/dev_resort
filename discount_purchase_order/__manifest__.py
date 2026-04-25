@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #################################################################################
 # Author      : Webkul Software Pvt. Ltd. (<https://webkul.com/>)
 # Copyright(c): 2015-Present Webkul Software Pvt. Ltd.
@@ -17,7 +16,7 @@
   "name"                 :  "Discount On Purchase Order",
   "summary"              :  """The module allows you to set discount in fixed/percent basis for purchase orders and order lines separately. The total discount in an order is sum of global discount and order line discount.""",
   "category"             :  "Purchases",
-  "version"              :  "2.2.1",
+  "version": "18.0.1.0.0",
   "sequence"             :  1,
   "author"               :  "Webkul Software Pvt. Ltd.",
   "license"              :  "Other proprietary",

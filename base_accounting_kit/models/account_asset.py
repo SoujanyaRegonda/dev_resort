@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -45,7 +44,7 @@ class AccountAssetCategory(models.Model):
                                   default=lambda self: self.env[
                                       'res.currency'].search(
                                       [('name', '=', 'USD')]).id,
-                                  readonly=True, invisible=True)
+                                  readonly=True)
     account_analytic_id = fields.Many2one('account.analytic.account',
                                           string='Analytic Account',
                                           domain="[('company_id', '=', company_id)]")
@@ -54,15 +53,22 @@ class AccountAssetCategory(models.Model):
                                        domain="[('account_type', '!=', 'asset_receivable'),('account_type', '!=', 'liability_payable'),('account_type', '!=', 'asset_cash'),('account_type', '!=', 'liability_credit_card'),('deprecated', '=', False)]",
                                        help="Account used to record the purchase of the asset at its original price.")
     account_depreciation_id = fields.Many2one(
-        'account.account', string='Depreciation Account',
+        'account.account',
+        string='Depreciation Account',
         required=True,
-        domain="[('account_type', '!=', 'asset_receivable'),('account_type', '!=', 'liability_payable'),('account_type', '!=', 'asset_cash'),('account_type', '!=', 'liability_credit_card'),('deprecated', '=', False),('company_id', '=', company_id)]",
-        help="Account used in the depreciation entries, to decrease the asset value.")
+        check_company=True,
+        domain="[('account_type', 'not in', ['asset_receivable', 'liability_payable', 'asset_cash', 'liability_credit_card']), ('deprecated', '=', False)]",
+        help="Account used in the depreciation entries, to decrease the asset value."
+    )
+
     account_depreciation_expense_id = fields.Many2one(
-        'account.account', string='Expense Account',
+        'account.account',
+        string='Expense Account',
         required=True,
-        domain="[('account_type', '!=', 'asset_receivable'),('account_type', '!=','liability_payable'),('account_type', '!=', 'asset_cash'),('account_type', '!=','liability_credit_card'),('deprecated', '=', False),('company_id', '=', company_id)]",
-        help="Account used in the periodical entries, to record a part of the asset as expense.")
+        check_company=True,
+        domain="[('account_type', 'not in', ['asset_receivable', 'liability_payable', 'asset_cash', 'liability_credit_card']), ('deprecated', '=', False)]",
+        help="Account used in the periodical entries, to record a part of the asset as expense."
+    )
     journal_id = fields.Many2one('account.journal', string='Journal',
                                  required=True)
     method = fields.Selection(
@@ -120,102 +126,89 @@ class AccountAssetAsset(models.Model):
     _description = 'Asset/Revenue Recognition'
     _inherit = ['mail.thread']
 
-    entry_count = fields.Integer(compute='_entry_count',
-                                 string='# Asset Entries')
-    name = fields.Char(string='Asset Name', required=True, readonly=True,
-                       states={'draft': [('readonly', False)]})
-    code = fields.Char(string='Reference', size=32, readonly=True,
-                       states={'draft': [('readonly', False)]})
-    value = fields.Float(string='Gross Value', required=True, readonly=True,
-                         digits=0, states={'draft': [('readonly', False)]})
+    entry_count = fields.Integer(compute='_entry_count', string='# Asset Entries')
+
+    name = fields.Char(string='Asset Name', required=True)
+    code = fields.Char(string='Reference', size=32)
+    value = fields.Float(string='Gross Value', required=True, digits=0)
+
     currency_id = fields.Many2one('res.currency', string='Currency',
-                                  required=True, readonly=True,
-                                  states={'draft': [('readonly', False)]},
+                                  required=True,
                                   default=lambda self: self.env.company.currency_id.id)
     company_id = fields.Many2one('res.company', string='Company',
-                                 required=True, readonly=True,
-                                 states={'draft': [('readonly', False)]},
+                                 required=True,
                                  default=lambda self: self.env.company)
     note = fields.Text()
     category_id = fields.Many2one('account.asset.category', string='Category',
                                   required=True, change_default=True,
-                                  readonly=True,
-                                  states={'draft': [('readonly', False)]})
-    date = fields.Date(string='Date', required=True, readonly=True,
-                       states={'draft': [('readonly', False)]},
+                                  )
+    date = fields.Date(string='Date', required=True,
                        default=fields.Date.context_today)
+
     state = fields.Selection(
         [('draft', 'Draft'), ('open', 'Running'), ('close', 'Close')],
         'Status', required=True, copy=False, default='draft',
         help="When an asset is created, the status is 'Draft'.\n"
-             "If the asset is confirmed, the status goes in 'Running' and the depreciation lines can be posted in the accounting.\n"
-             "You can manually close an asset when the depreciation is over. If the last line of depreciation is posted, the asset automatically goes in that status.")
+             "If the asset is confirmed, the status goes in 'Running'...")
+
     active = fields.Boolean(default=True)
-    partner_id = fields.Many2one('res.partner', string='Partner',
-                                 readonly=True,
-                                 states={'draft': [('readonly', False)]}, )
+    partner_id = fields.Many2one('res.partner', string='Partner')
+
     method = fields.Selection(
         [('linear', 'Linear'), ('degressive', 'Degressive')],
-        string='Computation Method', required=True, readonly=True,
-        states={'draft': [('readonly', False)]}, default='linear',
-        help="Choose the method to use to compute the amount of depreciation lines.\n  * Linear: Calculated on basis of: Gross Value / Number of Depreciations\n"
-             "  * Degressive: Calculated on basis of: Residual Value * Degressive Factor")
+        string='Computation Method', required=True, default='linear',
+
+        help="Linear: Gross Value / Number of Depreciations\nDegressive: Residual Value * Degressive Factor")
+
     method_number = fields.Integer(string='Number of Depreciations',
-                                   readonly=True,
-                                   states={'draft': [('readonly', False)]},
+
                                    default=5,
                                    help="The number of depreciations needed to depreciate your asset")
+
     method_period = fields.Integer(string='Number of Months in a Period',
-                                   required=True, readonly=True, default=12,
-                                   states={'draft': [('readonly', False)]},
+                                   required=True, default=12,
+
                                    help="The amount of time between two depreciations, in months")
-    method_end = fields.Date(string='Ending Date', readonly=True,
-                             states={'draft': [('readonly', False)]})
+
+    method_end = fields.Date(string='Ending Date')
+
     method_progress_factor = fields.Float(string='Degressive Factor',
-                                          readonly=True, default=0.3, states={'draft': [('readonly', False)]})
-    value_residual = fields.Float(compute='_amount_residual',
-                                  digits=0, string='Residual Value')
+                                          default=0.3)
+
+    value_residual = fields.Float(compute='_amount_residual', digits=0, string='Residual Value')
+
     method_time = fields.Selection(
         [('number', 'Number of Entries'), ('end', 'Ending Date')],
-        string='Time Method', required=True, readonly=True, default='number',
-        states={'draft': [('readonly', False)]},
-        help="Choose the method to use to compute the dates and number of entries.\n"
-             "  * Number of Entries: Fix the number of entries and the time between 2 depreciations.\n"
-             "  * Ending Date: Choose the time between 2 depreciations and the date the depreciations won't go beyond.")
-    prorata = fields.Boolean(string='Prorata Temporis', readonly=True,
-                             states={'draft': [('readonly', False)]},
-                             help='Indicates that the first depreciation entry for this asset have to be done from the purchase date instead of the first January / Start date of fiscal year')
-    depreciation_line_ids = fields.One2many('account.asset.depreciation.line',
-                                            'asset_id',
+        string='Time Method', required=True, default='number',
+
+        help="Number of Entries: Fix the number of entries.\nEnding Date: Choose a fixed date limit.")
+
+    prorata = fields.Boolean(string='Prorata Temporis',
+                             help='Indicates that the first depreciation entry starts from the purchase date.')
+
+    depreciation_line_ids = fields.One2many('account.asset.depreciation.line', 'asset_id',
                                             string='Depreciation Lines',
-                                            readonly=True, states={'draft': [('readonly', False)], 'open': [('readonly', False)]})
+                                            )
+
     salvage_value = fields.Float(string='Salvage Value', digits=0,
-                                 readonly=True,
-                                 states={'draft': [('readonly', False)]},
-                                 help="It is the amount you plan to have that you cannot depreciate.")
+
+                                 help="The amount you plan to have that you cannot depreciate.")
+
     invoice_id = fields.Many2one('account.move', string='Invoice',
-                                 states={'draft': [('readonly', False)]},
                                  copy=False)
-    type = fields.Selection(related="category_id.type", string='Type',
-                            required=True)
+
+    type = fields.Selection(related="category_id.type", string='Type', required=True)
 
     def unlink(self):
         for asset in self:
             if asset.state in ['open', 'close']:
-                raise UserError(
-                    _('You cannot delete a document is in %s state.') % (
-                        asset.state,))
+                raise UserError(_('You cannot delete a document is in %s state.') % (asset.state,))
             for depreciation_line in asset.depreciation_line_ids:
                 if depreciation_line.move_id:
-                    raise UserError(_(
-                        'You cannot delete a document that contains posted entries.'))
+                    raise UserError(_('You cannot delete a document that contains posted entries.'))
         return super(AccountAssetAsset, self).unlink()
 
     def _get_last_depreciation_date(self):
-        """
-        @param id: ids of a account.asset.asset objects
-        @return: Returns a dictionary of the effective dates of the last depreciation entry made for given asset ids. If there isn't any, return the purchase date of this asset
-        """
         self.env.cr.execute("""
             SELECT a.id as id, COALESCE(MAX(m.date),a.date) AS date
             FROM account_asset_asset a
@@ -223,97 +216,68 @@ class AccountAssetAsset(models.Model):
             LEFT JOIN account_move m ON (rel.move_id = m.id)
             WHERE a.id IN %s
             GROUP BY a.id, m.date """, (tuple(self.ids),))
-        result = dict(self.env.cr.fetchall())
-        return result
+        return dict(self.env.cr.fetchall())
 
-    # @api.model
-    # def _cron_generate_entries(self):
-    #     self.compute_generated_entries(datetime.today())
     @api.onchange('category_id')
     def gross_value(self):
-        self.value = self.category_id.price
+        if self.category_id:
+            self.value = self.category_id.price
 
     @api.model
     def compute_generated_entries(self, date, asset_type=None):
-        # Entries generated : one by grouped category and one by asset from ungrouped category
         created_move_ids = []
-        type_domain = []
-        if asset_type:
-            type_domain = [('type', '=', asset_type)]
+        type_domain = [('type', '=', asset_type)] if asset_type else []
 
-        ungrouped_assets = self.env['account.asset.asset'].search(
-            type_domain + [('state', '=', 'open'),
-                           ('category_id.group_entries', '=', False)])
-        created_move_ids += ungrouped_assets._compute_entries(date,
-                                                              group_entries=False)
+        ungrouped_assets = self.search(
+            type_domain + [('state', '=', 'open'), ('category_id.group_entries', '=', False)])
+        created_move_ids += ungrouped_assets._compute_entries(date, group_entries=False)
 
-        for grouped_category in self.env['account.asset.category'].search(
-                type_domain + [('group_entries', '=', True)]):
-            assets = self.env['account.asset.asset'].search(
-                [('state', '=', 'open'),
-                 ('category_id', '=', grouped_category.id)])
-            created_move_ids += assets._compute_entries(date,
-                                                        group_entries=True)
+        for grouped_category in self.env['account.asset.category'].search(type_domain + [('group_entries', '=', True)]):
+            assets = self.search([('state', '=', 'open'), ('category_id', '=', grouped_category.id)])
+            created_move_ids += assets._compute_entries(date, group_entries=True)
         return created_move_ids
 
-    def _compute_board_amount(self, sequence, residual_amount, amount_to_depr,
-                              undone_dotation_number,
-                              posted_depreciation_line_ids, total_days,
-                              depreciation_date):
+    def _compute_board_amount(self, sequence, residual_amount, amount_to_depr, undone_dotation_number,
+                              posted_depreciation_line_ids, total_days, depreciation_date):
         amount = 0
         if sequence == undone_dotation_number:
             amount = residual_amount
         else:
             if self.method == 'linear':
-                amount = amount_to_depr / (undone_dotation_number - len(
-                    posted_depreciation_line_ids))
+                amount = amount_to_depr / (undone_dotation_number - len(posted_depreciation_line_ids))
                 if self.prorata:
                     amount = amount_to_depr / self.method_number
                     if sequence == 1:
                         if self.method_period % 12 != 0:
-                            date = datetime.strptime(str(self.date),
-                                                     '%Y-%m-%d')
-                            month_days = \
-                                calendar.monthrange(date.year, date.month)[1]
-                            days = month_days - date.day + 1
-                            amount = (
-                                             amount_to_depr / self.method_number) / month_days * days
+                            date_obj = self.date
+                            month_days = calendar.monthrange(date_obj.year, date_obj.month)[1]
+                            days = month_days - date_obj.day + 1
+                            amount = (amount_to_depr / self.method_number) / month_days * days
                         else:
-                            days = (self.company_id.compute_fiscalyear_dates(
-                                depreciation_date)[
+                            days = (self.company_id.compute_fiscalyear_dates(depreciation_date)[
                                         'date_to'] - depreciation_date).days + 1
-                            amount = (
-                                             amount_to_depr / self.method_number) / total_days * days
+                            amount = (amount_to_depr / self.method_number) / total_days * days
             elif self.method == 'degressive':
                 amount = residual_amount * self.method_progress_factor
-                if self.prorata:
-                    if sequence == 1:
-                        if self.method_period % 12 != 0:
-                            date = datetime.strptime(str(self.date),
-                                                     '%Y-%m-%d')
-                            month_days = \
-                                calendar.monthrange(date.year, date.month)[1]
-                            days = month_days - date.day + 1
-                            amount = (
-                                             residual_amount * self.method_progress_factor) / month_days * days
-                        else:
-                            days = (self.company_id.compute_fiscalyear_dates(
-                                depreciation_date)[
-                                        'date_to'] - depreciation_date).days + 1
-                            amount = (
-                                             residual_amount * self.method_progress_factor) / total_days * days
+                if self.prorata and sequence == 1:
+                    if self.method_period % 12 != 0:
+                        date_obj = self.date
+                        month_days = calendar.monthrange(date_obj.year, date_obj.month)[1]
+                        days = month_days - date_obj.day + 1
+                        amount = (residual_amount * self.method_progress_factor) / month_days * days
+                    else:
+                        days = (self.company_id.compute_fiscalyear_dates(depreciation_date)[
+                                    'date_to'] - depreciation_date).days + 1
+                        amount = (residual_amount * self.method_progress_factor) / total_days * days
         return amount
 
     def _compute_board_undone_dotation_nb(self, depreciation_date, total_days):
         undone_dotation_number = self.method_number
         if self.method_time == 'end':
-            end_date = datetime.strptime(str(self.method_end), DF).date()
+            end_date = self.method_end
             undone_dotation_number = 0
             while depreciation_date <= end_date:
-                depreciation_date = date(depreciation_date.year,
-                                         depreciation_date.month,
-                                         depreciation_date.day) + relativedelta(
-                    months=+self.method_period)
+                depreciation_date = depreciation_date + relativedelta(months=+self.method_period)
                 undone_dotation_number += 1
         if self.prorata:
             undone_dotation_number += 1
@@ -321,81 +285,49 @@ class AccountAssetAsset(models.Model):
 
     def compute_depreciation_board(self):
         self.ensure_one()
-        posted_depreciation_line_ids = self.depreciation_line_ids.filtered(
-            lambda x: x.move_check).sorted(key=lambda l: l.depreciation_date)
-        unposted_depreciation_line_ids = self.depreciation_line_ids.filtered(
-            lambda x: not x.move_check)
+        posted_depreciation_line_ids = self.depreciation_line_ids.filtered(lambda x: x.move_check).sorted(
+            key=lambda l: l.depreciation_date)
+        unposted_depreciation_line_ids = self.depreciation_line_ids.filtered(lambda x: not x.move_check)
 
-        # Remove old unposted depreciation lines. We cannot use unlink() with One2many field
-        commands = [(2, line_id.id, False) for line_id in
-                    unposted_depreciation_line_ids]
+        commands = [(2, line_id.id, False) for line_id in unposted_depreciation_line_ids]
 
         if self.value_residual != 0.0:
             amount_to_depr = residual_amount = self.value_residual
             if self.prorata:
-                # if we already have some previous validated entries, starting date is last entry + method perio
-                if posted_depreciation_line_ids and \
-                        posted_depreciation_line_ids[-1].depreciation_date:
-                    last_depreciation_date = datetime.strptime(
-                        posted_depreciation_line_ids[-1].depreciation_date,
-                        DF).date()
-                    depreciation_date = last_depreciation_date + relativedelta(
+                if posted_depreciation_line_ids and posted_depreciation_line_ids[-1].depreciation_date:
+                    depreciation_date = posted_depreciation_line_ids[-1].depreciation_date + relativedelta(
                         months=+self.method_period)
                 else:
-                    depreciation_date = datetime.strptime(
-                        str(self._get_last_depreciation_date()[self.id]),
-                        DF).date()
+                    depreciation_date = fields.Date.to_date(self._get_last_depreciation_date()[self.id])
             else:
-                # depreciation_date = 1st of January of purchase year if annual valuation, 1st of
-                # purchase month in other cases
                 if self.method_period >= 12:
                     if self.company_id.fiscalyear_last_month:
-                        asset_date = date(year=int(self.date.year),
-                                          month=int(
-                                              self.company_id.fiscalyear_last_month),
-                                          day=int(
-                                              self.company_id.fiscalyear_last_day)) + relativedelta(
-                            days=1) + \
-                                     relativedelta(year=int(
-                                         self.date.year))  # e.g. 2018-12-31 +1 -> 2019
+                        asset_date = date(year=self.date.year, month=int(self.company_id.fiscalyear_last_month),
+                                          day=int(self.company_id.fiscalyear_last_day)) + relativedelta(days=1,
+                                                                                                        year=self.date.year)
                     else:
-                        asset_date = datetime.strptime(
-                            str(self.date)[:4] + '-01-01', DF).date()
+                        asset_date = date(self.date.year, 1, 1)
                 else:
-                    asset_date = datetime.strptime(str(self.date)[:7] + '-01',
-                                                   DF).date()
-                # if we already have some previous validated entries, starting date isn't 1st January but last entry + method period
-                if posted_depreciation_line_ids and \
-                        posted_depreciation_line_ids[-1].depreciation_date:
-                    last_depreciation_date = datetime.strptime(str(
-                        posted_depreciation_line_ids[-1].depreciation_date),
-                        DF).date()
-                    depreciation_date = last_depreciation_date + relativedelta(
+                    asset_date = date(self.date.year, self.date.month, 1)
+
+                if posted_depreciation_line_ids and posted_depreciation_line_ids[-1].depreciation_date:
+                    depreciation_date = posted_depreciation_line_ids[-1].depreciation_date + relativedelta(
                         months=+self.method_period)
                 else:
                     depreciation_date = asset_date
-            day = depreciation_date.day
-            month = depreciation_date.month
-            year = depreciation_date.year
-            total_days = (year % 4) and 365 or 366
 
-            undone_dotation_number = self._compute_board_undone_dotation_nb(
-                depreciation_date, total_days)
+            total_days = 366 if calendar.isleap(depreciation_date.year) else 365
+            undone_dotation_number = self._compute_board_undone_dotation_nb(depreciation_date, total_days)
 
-            for x in range(len(posted_depreciation_line_ids),
-                           undone_dotation_number):
+            for x in range(len(posted_depreciation_line_ids), undone_dotation_number):
                 sequence = x + 1
-                amount = self._compute_board_amount(sequence, residual_amount,
-                                                    amount_to_depr,
-                                                    undone_dotation_number,
-                                                    posted_depreciation_line_ids,
-                                                    total_days,
-                                                    depreciation_date)
-
+                amount = self._compute_board_amount(sequence, residual_amount, amount_to_depr, undone_dotation_number,
+                                                    posted_depreciation_line_ids, total_days, depreciation_date)
                 amount = self.currency_id.round(amount)
-                if float_is_zero(amount,
-                                 precision_rounding=self.currency_id.rounding):
+
+                if float_is_zero(amount, precision_rounding=self.currency_id.rounding):
                     continue
+
                 residual_amount -= amount
                 vals = {
                     'amount': amount,
@@ -403,68 +335,41 @@ class AccountAssetAsset(models.Model):
                     'sequence': sequence,
                     'name': (self.code or '') + '/' + str(sequence),
                     'remaining_value': residual_amount if residual_amount >= 0 else 0.0,
-                    'depreciated_value': self.value - (
-                            self.salvage_value + residual_amount),
-                    'depreciation_date': depreciation_date.strftime(DF),
+                    'depreciated_value': self.value - (self.salvage_value + residual_amount),
+                    'depreciation_date': depreciation_date,
                 }
                 commands.append((0, False, vals))
-                # Considering Depr. Period as months
-                depreciation_date = date(year, month, day) + relativedelta(
-                    months=+self.method_period)
-                day = depreciation_date.day
-                month = depreciation_date.month
-                year = depreciation_date.year
+                depreciation_date = depreciation_date + relativedelta(months=+self.method_period)
 
         self.write({'depreciation_line_ids': commands})
-
         return True
 
     def validate(self):
         self.write({'state': 'open'})
-        fields = [
-            'method',
-            'method_number',
-            'method_period',
-            'method_end',
-            'method_progress_factor',
-            'method_time',
-            'salvage_value',
-            'invoice_id',
-        ]
-        ref_tracked_fields = self.env['account.asset.asset'].fields_get(fields)
+        fields_to_track = ['method', 'method_number', 'method_period', 'method_end', 'method_progress_factor',
+                           'method_time', 'salvage_value', 'invoice_id']
+        ref_tracked_fields = self.fields_get(fields_to_track)
         for asset in self:
             tracked_fields = ref_tracked_fields.copy()
             if asset.method == 'linear':
-                del (tracked_fields['method_progress_factor'])
+                tracked_fields.pop('method_progress_factor', None)
             if asset.method_time != 'end':
-                del (tracked_fields['method_end'])
+                tracked_fields.pop('method_end', None)
             else:
-                del (tracked_fields['method_number'])
-            dummy, tracking_value_ids = asset._mail_track(tracked_fields,
-                                                          dict.fromkeys(
-                                                              fields))
-            asset.message_post(subject=_('Asset created'),
-                               tracking_value_ids=tracking_value_ids)
+                tracked_fields.pop('method_number', None)
+            dummy, tracking_value_ids = asset._mail_track(tracked_fields, dict.fromkeys(fields_to_track))
+            asset.message_post(subject=_('Asset created'), tracking_value_ids=tracking_value_ids)
 
     def _get_disposal_moves(self):
         move_ids = []
         for asset in self:
-            unposted_depreciation_line_ids = asset.depreciation_line_ids.filtered(
-                lambda x: not x.move_check)
+            unposted_depreciation_line_ids = asset.depreciation_line_ids.filtered(lambda x: not x.move_check)
             if unposted_depreciation_line_ids:
-                old_values = {
-                    'method_end': asset.method_end,
-                    'method_number': asset.method_number,
-                }
+                old_values = {'method_end': asset.method_end, 'method_number': asset.method_number}
+                commands = [(2, line_id.id, False) for line_id in unposted_depreciation_line_ids]
+                sequence = len(asset.depreciation_line_ids) - len(unposted_depreciation_line_ids) + 1
+                today = fields.Date.today()
 
-                # Remove all unposted depr. lines
-                commands = [(2, line_id.id, False) for line_id in
-                            unposted_depreciation_line_ids]
-
-                # Create a new depr. line with the residual amount and post it
-                sequence = len(asset.depreciation_line_ids) - len(
-                    unposted_depreciation_line_ids) + 1
-                today = datetime.today().strftime(DF)
                 vals = {
                     'amount': asset.value_residual,
                     'asset_id': asset.id,
@@ -472,56 +377,39 @@ class AccountAssetAsset(models.Model):
                     'name': (asset.code or '') + '/' + str(sequence),
                     'remaining_value': 0,
                     'depreciated_value': asset.value - asset.salvage_value,
-                    # the asset is completely depreciated
                     'depreciation_date': today,
                 }
                 commands.append((0, False, vals))
-                asset.write(
-                    {'depreciation_line_ids': commands, 'method_end': today,
-                     'method_number': sequence})
-                tracked_fields = self.env['account.asset.asset'].fields_get(
-                    ['method_number', 'method_end'])
-                changes, tracking_value_ids = asset._mail_track(
-                    tracked_fields, old_values)
-                if changes:
-                    asset.message_post(subject=_(
-                        'Asset sold or disposed. Accounting entry awaiting for validation.'),
-                        tracking_value_ids=tracking_value_ids)
-                move_ids += asset.depreciation_line_ids[-1].create_move(
-                    post_move=False)
+                asset.write({'depreciation_line_ids': commands, 'method_end': today, 'method_number': sequence})
 
+                tracked_fields = self.fields_get(['method_number', 'method_end'])
+                changes, tracking_value_ids = asset._mail_track(tracked_fields, old_values)
+                if changes:
+                    asset.message_post(subject=_('Asset sold or disposed. Accounting entry awaiting validation.'),
+                                       tracking_value_ids=tracking_value_ids)
+                move_ids += asset.depreciation_line_ids[-1].create_move(post_move=False)
         return move_ids
 
     def set_to_close(self):
         move_ids = self._get_disposal_moves()
         if move_ids:
-            name = _('Disposal Move')
-            view_mode = 'form'
-            if len(move_ids) > 1:
-                name = _('Disposal Moves')
-                view_mode = 'tree,form'
             return {
-                'name': name,
-                'view_mode': view_mode,
+                'name': _('Disposal Move'),
+                'view_mode': 'form' if len(move_ids) == 1 else 'list,form',
                 'res_model': 'account.move',
                 'type': 'ir.actions.act_window',
-                'target': 'current',
-                'res_id': move_ids[0],
+                'res_id': move_ids[0] if len(move_ids) == 1 else False,
+                'domain': [('id', 'in', move_ids)] if len(move_ids) > 1 else [],
             }
-        # Fallback, as if we just clicked on the smartbutton
         return self.open_entries()
 
     def set_to_draft(self):
         self.write({'state': 'draft'})
 
-    @api.depends('value', 'salvage_value', 'depreciation_line_ids.move_check',
-                 'depreciation_line_ids.amount')
+    @api.depends('value', 'salvage_value', 'depreciation_line_ids.move_check', 'depreciation_line_ids.amount')
     def _amount_residual(self):
         for record in self:
-            total_amount = 0.0
-            for line in record.depreciation_line_ids:
-                if line.move_check:
-                    total_amount += line.amount
+            total_amount = sum(record.depreciation_line_ids.filtered(lambda l: l.move_check).mapped('amount'))
             record.value_residual = record.value - total_amount - record.salvage_value
 
     @api.onchange('company_id')
@@ -531,38 +419,25 @@ class AccountAssetAsset(models.Model):
     @api.depends('depreciation_line_ids.move_id')
     def _entry_count(self):
         for asset in self:
-            res = self.env['account.asset.depreciation.line'].search_count(
+            asset.entry_count = self.env['account.asset.depreciation.line'].search_count(
                 [('asset_id', '=', asset.id), ('move_id', '!=', False)])
-            asset.entry_count = res or 0
 
     @api.constrains('prorata', 'method_time')
     def _check_prorata(self):
         if self.prorata and self.method_time != 'number':
-            raise ValidationError(_(
-                'Prorata temporis can be applied only for time method "number of depreciations".'))
+            raise ValidationError(_('Prorata temporis can be applied only for time method "number of depreciations".'))
 
     @api.onchange('category_id')
     def onchange_category_id(self):
-        vals = self.onchange_category_id_values(self.category_id.id)
-        # We cannot use 'write' on an object that doesn't exist yet
-        if vals:
-            for k, v in vals['value'].items():
-                setattr(self, k, v)
-
-    def onchange_category_id_values(self, category_id):
-        if category_id:
-            category = self.env['account.asset.category'].browse(category_id)
-            return {
-                'value': {
-                    'method': category.method,
-                    'method_number': category.method_number,
-                    'method_time': category.method_time,
-                    'method_period': category.method_period,
-                    'method_progress_factor': category.method_progress_factor,
-                    'method_end': category.method_end,
-                    'prorata': category.prorata,
-                }
-            }
+        if self.category_id:
+            category = self.category_id
+            self.method = category.method
+            self.method_number = category.method_number
+            self.method_time = category.method_time
+            self.method_period = category.method_period
+            self.method_progress_factor = category.method_progress_factor
+            self.method_end = category.method_end
+            self.prorata = category.prorata
 
     @api.onchange('method_time')
     def onchange_method_time(self):
@@ -584,11 +459,11 @@ class AccountAssetAsset(models.Model):
         return depreciation_ids.create_move()
 
     @api.model_create_multi
-    def create(self, vals):
-        asset = super(AccountAssetAsset,
-                      self.with_context(mail_create_nolog=True)).create(vals)
-        asset.sudo().compute_depreciation_board()
-        return asset
+    def create(self, vals_list):
+        assets = super(AccountAssetAsset, self.with_context(mail_create_nolog=True)).create(vals_list)
+        for asset in assets:
+            asset.sudo().compute_depreciation_board()
+        return assets
 
     def write(self, vals):
         res = super(AccountAssetAsset, self).write(vals)
@@ -598,16 +473,11 @@ class AccountAssetAsset(models.Model):
         return res
 
     def open_entries(self):
-        move_ids = []
-        for asset in self:
-            for depreciation_line in asset.depreciation_line_ids:
-                if depreciation_line.move_id:
-                    move_ids.append(depreciation_line.move_id.id)
+        move_ids = self.depreciation_line_ids.mapped('move_id').ids
         return {
             'name': _('Journal Entries'),
-            'view_mode': 'tree,form',
+            'view_mode': 'list,form',
             'res_model': 'account.move',
-            'view_id': False,
             'type': 'ir.actions.act_window',
             'domain': [('id', 'in', move_ids)],
         }

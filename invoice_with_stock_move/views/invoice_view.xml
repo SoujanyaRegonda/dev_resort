@@ -9,28 +9,45 @@
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_post'][2]" position="replace">
-                <button name="action_post" string="Confirm" class="oe_highlight" type="object" groups="account.group_account_invoice"  attrs="{'invisible': ['|', '|', '|', ('state', '!=', 'draft'), ('auto_post', '=', True), ('move_type', '=', 'entry'), ('create_stock_moves','=',True)]}"/>
-                <button name="action_post" string="Confirm" class="oe_highlight" type="object" groups="account.group_account_invoice" attrs="{'invisible': ['|', '|', '|',('state', '!=', 'draft'), ('auto_post', '=', True), ('move_type', '=', 'entry'), ('create_stock_moves','=',False)]}" confirm="Are you sure that you want to create stock moves with this Invoice."/>
+                <button name="action_post" string="Confirm" class="oe_highlight" type="object"
+                        groups="account.group_account_invoice"
+                        invisible="state != 'draft' or auto_post != 'no' or move_type == 'entry' or create_stock_moves"/>
+
+                <button name="action_post" string="Confirm" class="oe_highlight" type="object"
+                        groups="account.group_account_invoice"
+                        confirm="Are you sure that you want to create stock moves with this Invoice."
+                        invisible="state != 'draft' or auto_post != 'no' or move_type == 'entry' or not create_stock_moves"/>
             </xpath>
 
-            <xpath expr="//field[@name='invoice_line_ids']/tree/field[@name='quantity']" position="after">
+            <!-- Line Grid View -->
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='quantity']" position="after">
                 <field name="tracking" invisible="1"/>
-                <field name="acs_lot_id" context="{'acs_product_id': product_id, 'default_product_id': product_id, 'default_company_id': company_id}" attrs="{'readonly': [('tracking','=','none')], 'required': [('tracking','in',['serial','lot'])], 'column_invisible': [('parent.create_stock_moves', '!=', True)]}"/>
-                <field name="exp_date" readonly="1" force_save="1" attrs="{'column_invisible': [('parent.create_stock_moves', '!=', True)]}"/>
+                <field name="acs_lot_id"
+                       context="{'acs_product_id': product_id, 'default_product_id': product_id, 'default_company_id': company_id}"
+                       readonly="tracking == 'none' or parent.state == 'posted'"
+                       required="tracking in ['serial', 'lot']"
+                       column_invisible="not parent.create_stock_moves"/>
+                <field name="exp_date" readonly="1" force_save="1" column_invisible="not parent.create_stock_moves"/>
             </xpath>
 
+            <!-- Line Form View -->
             <xpath expr="//field[@name='invoice_line_ids']/form//field[@name='quantity']" position="after">
                 <field name="tracking" invisible="1"/>
-                <field name="acs_lot_id" context="{'acs_product_id': product_id, 'default_product_id': product_id, 'default_company_id': company_id}" attrs="{'readonly': [('tracking','=','none')], 'required': [('tracking','in',['serial','lot'])]}"/>
+                <field name="acs_lot_id"
+                       context="{'acs_product_id': product_id, 'default_product_id': product_id, 'default_company_id': company_id}"
+                       readonly="tracking == 'none' or parent.state == 'posted'"
+                       required="tracking in ['serial', 'lot']"/>
                 <field name="exp_date" readonly="1" force_save="1"/>
             </xpath>
 
+            <!-- Picking Group -->
             <xpath expr="//group[@name='accounting_info_group']" position="after">
-                <group string="Picking" name="almightycs_picking_info" attrs="{'invisible': [('move_type', 'not in', ('out_invoice', 'out_refund', 'in_invoice', 'in_refund'))]}">
-                    <field name='create_stock_moves'/>
-                    <field name='picking_id' readonly='1' attrs="{'invisible': [('create_stock_moves','=', False)]}"/>
-                    <field name="warehouse_id" attrs="{'invisible': [('create_stock_moves','=', False)]}"/>
-                    <field name="picking_type_id"/>
+                <group string="Picking" name="almightycs_picking_info"
+                       invisible="move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')">
+                    <field name="create_stock_moves" readonly="state == 'posted'"/>
+                    <field name="picking_id" readonly="1" invisible="not create_stock_moves"/>
+                    <field name="warehouse_id" invisible="not create_stock_moves" readonly="state == 'posted'"/>
+                    <field name="picking_type_id" readonly="state == 'posted'"/>
                     <field name="acs_location_id" readonly="1" force_save="1"/>
                     <field name="acs_location_dest_id" readonly="1" force_save="1"/>
                 </group>

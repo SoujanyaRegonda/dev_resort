@@ -1,5 +1,6 @@
-from odoo import models, fields, api
+from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
+from odoo.osv import expression  # Required for modern search logic
 
 
 class CouponIssue(models.Model):
@@ -77,36 +78,31 @@ class CouponIssue(models.Model):
         ('coupon_code_unique', 'UNIQUE(coupon_code)', 'Coupon code must be unique!'),
     ]
 
-    # @api.constrains('coupon_value')
-    # def _check_coupon_value(self):
-    #     for record in self:
-    #         if record.coupon_value <= 0:
-    #             raise ValidationError("Coupon value must be greater than zero!")
-
     @api.constrains('expiry_date')
     def _check_expiry_date(self):
         for record in self:
             if record.expiry_date and record.expiry_date < record.issue_date:
                 raise ValidationError("Expiry date cannot be before issue date!")
 
-    @api.model
-    def create(self, vals):
-        if vals.get('name', 'New') == 'New':
-            vals['name'] = self.env['ir.sequence'].next_by_code(
-                'coupon.issue.sequence'
-            ) or 'New'
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = self.env['ir.sequence'].next_by_code(
+                    'coupon.issue.sequence'
+                ) or 'New'
 
-        # Auto-set approvers from department
-        if 'department_id' in vals and vals['department_id']:
-            department = self.env['hr.department'].browse(vals['department_id'])
-            if department.approver1 and 'approval_1_id' not in vals:
-                vals['approval_1_id'] = department.approver1.id
-            if department.approver2 and 'approval_2_id' not in vals:
-                vals['approval_2_id'] = department.approver2.id
-            if department.approver3 and 'approval_3_id' not in vals:
-                vals['approval_3_id'] = department.approver3.id
+            # Auto-set approvers from department
+            if vals.get('department_id'):
+                department = self.env['hr.department'].browse(vals['department_id'])
+                if department.approver1 and 'approval_1_id' not in vals:
+                    vals['approval_1_id'] = department.approver1.id
+                if department.approver2 and 'approval_2_id' not in vals:
+                    vals['approval_2_id'] = department.approver2.id
+                if department.approver3 and 'approval_3_id' not in vals:
+                    vals['approval_3_id'] = department.approver3.id
 
-        return super().create(vals)
+        return super().create(vals_list)
 
     def write(self, vals):
         # Auto-update approvers when department changes
@@ -135,7 +131,7 @@ class CouponIssue(models.Model):
             self.approval_3_id = self.department_id.approver3
 
     # ----------------------------------
-    # BUTTON ACTIONS - SIMPLIFIED
+    # BUTTON ACTIONS
     # ----------------------------------
     def action_submit(self):
         self.ensure_one()
@@ -144,14 +140,8 @@ class CouponIssue(models.Model):
 
         # Check if approver is set
         if not self.approval_1_id:
-            raise UserError("Level 1 Approver is not set. Please save the record first or select a valid department!")
-
-        # Move to Level 1 approval
-        self.write({
-            'state': 'level1',
-        })
-
-        # Send notification
+            raise UserError("Level 1 Approver is not set. Please select a valid department!")
+        self.write({'state': 'level1'})
         if self.approval_1_id:
             self.activity_schedule(
                 activity_type_id=self.env.ref('mail.mail_activity_data_todo').id,
@@ -166,17 +156,12 @@ class CouponIssue(models.Model):
         self.ensure_one()
         if self.state != 'level1':
             raise UserError("This record is not waiting for Level 1 approval!")
-
         if self.env.user != self.approval_1_id:
             raise UserError("You are not authorized to approve this level!")
 
         # Check if there's a level 2 approver
         if self.approval_2_id:
-            self.write({
-                'state': 'level2',
-                'approval_1_date': fields.Datetime.now(),
-            })
-            # Notify level 2 approver
+            self.write({'state': 'level2', 'approval_1_date': fields.Datetime.now()})
             self.activity_schedule(
                 activity_type_id=self.env.ref('mail.mail_activity_data_todo').id,
                 summary='Coupon Issue Approval Required - Level 2',
@@ -191,9 +176,7 @@ class CouponIssue(models.Model):
             })
 
         self._done_my_activities()
-
         return True
-
 
     def action_approve_level2(self):
         self.ensure_one()
@@ -205,11 +188,7 @@ class CouponIssue(models.Model):
 
         # Check if there's a level 3 approver
         if self.approval_3_id:
-            self.write({
-                'state': 'level3',
-                'approval_2_date': fields.Datetime.now(),
-            })
-            # Notify level 3 approver
+            self.write({'state': 'level3', 'approval_2_date': fields.Datetime.now()})
             self.activity_schedule(
                 activity_type_id=self.env.ref('mail.mail_activity_data_todo').id,
                 summary='Coupon Issue Approval Required - Level 3',
@@ -217,11 +196,7 @@ class CouponIssue(models.Model):
                 user_id=self.approval_3_id.id,
             )
         else:
-            # No level 3 approver, approve directly
-            self.write({
-                'state': 'approved',
-                'approval_2_date': fields.Datetime.now(),
-            })
+            self.write({'state': 'approved', 'approval_2_date': fields.Datetime.now()})
         self._done_my_activities()
 
         return True
@@ -230,14 +205,9 @@ class CouponIssue(models.Model):
         self.ensure_one()
         if self.state != 'level3':
             raise UserError("This record is not waiting for Level 3 approval!")
-
         if self.env.user != self.approval_3_id:
             raise UserError("You are not authorized to approve this level!")
-
-        self.write({
-            'state': 'approved',
-            'approval_3_date': fields.Datetime.now(),
-        })
+        self.write({'state': 'approved', 'approval_3_date': fields.Datetime.now()})
         self._done_my_activities()
         return True
 
@@ -257,11 +227,7 @@ class CouponIssue(models.Model):
 
         if self.env.user != current_approver:
             raise UserError("You are not authorized to reject this request!")
-
-        self.write({
-            'state': 'rejected',
-            'rejection_date': fields.Datetime.now(),
-        })
+        self.write({'state': 'rejected', 'rejection_date': fields.Datetime.now()})
         self._done_my_activities()
         return True
 
@@ -284,24 +250,16 @@ class CouponIssue(models.Model):
         return True
 
     # ----------------------------------
-    # COMPUTE METHODS FOR BUTTON VISIBILITY
+    # COMPUTE METHODS
     # ----------------------------------
+    @api.depends('state', 'approval_1_id', 'approval_2_id', 'approval_3_id')
     def _compute_show_buttons(self):
         """Compute which buttons should be visible to current user"""
         for record in self:
             record.show_submit_button = record.state == 'draft'
-            record.show_approve_level1_button = (
-                    record.state == 'level1' and
-                    self.env.user == record.approval_1_id
-            )
-            record.show_approve_level2_button = (
-                    record.state == 'level2' and
-                    self.env.user == record.approval_2_id
-            )
-            record.show_approve_level3_button = (
-                    record.state == 'level3' and
-                    self.env.user == record.approval_3_id
-            )
+            record.show_approve_level1_button = (record.state == 'level1' and self.env.user == record.approval_1_id)
+            record.show_approve_level2_button = (record.state == 'level2' and self.env.user == record.approval_2_id)
+            record.show_approve_level3_button = (record.state == 'level3' and self.env.user == record.approval_3_id)
             record.show_reject_button = (
                     record.state in ['level1', 'level2', 'level3'] and
                     (
@@ -322,29 +280,6 @@ class CouponIssue(models.Model):
     show_approve_level3_button = fields.Boolean(compute='_compute_show_buttons')
     show_reject_button = fields.Boolean(compute='_compute_show_buttons')
     show_reset_button = fields.Boolean(compute='_compute_show_buttons')
-
-    def name_get(self):
-        """Display both sequence and coupon code in the dropdown"""
-        result = []
-        for record in self:
-            name = f"{record.name} - {record.coupon_code}"
-            result.append((record.id, name))
-        return result
-
-    @api.model
-    def _name_search(self, name='', args=None, operator='ilike', limit=100, name_get_uid=None):
-        """Search by both sequence (name) and coupon code"""
-        if args is None:
-            args = []
-
-        # Search by sequence (name) OR coupon code
-        domain = args + ['|', ('name', operator, name), ('coupon_code', operator, name)]
-
-        # Only show approved coupons for redeem
-        if self._context.get('default_state') == 'approved' or 'approved' in str(args):
-            domain = args + ['|', ('name', operator, name), ('coupon_code', operator, name), ('state', '=', 'approved')]
-
-        return self._search(domain, limit=limit, access_rights_uid=name_get_uid)
 
     has_attachment = fields.Boolean(compute='_compute_has_attachment')
 
@@ -387,6 +322,31 @@ class CouponIssue(models.Model):
         ])
         activities.action_done()
 
+    # ---------------------------------------------------------
+    # DISPLAY & SEARCH LOGIC (Feature Restored for Odoo 18)
+    # ---------------------------------------------------------
+
+    @api.depends('name', 'coupon_code')
+    def _compute_display_name(self):
+        """Replacement for name_get: Displays sequence and code"""
+        for record in self:
+            record.display_name = f"{record.name} - {record.coupon_code}"
+
+    @api.model
+    def _search_display_name(self, operator, value, limit=100, domain=None):
+        """Replacement for _name_search: Searches Reference OR Coupon Code"""
+        domain = domain or []
+        if value:
+            # Search logic for sequence (name) OR coupon code
+            search_domain = ['|', ('name', operator, value), ('coupon_code', operator, value)]
+            domain = expression.AND([domain, search_domain])
+
+        # Feature: Only show 'approved' coupons when requested by context (e.g. for redemption)
+        if self._context.get('default_state') == 'approved':
+            domain = expression.AND([domain, [('state', '=', 'approved')]])
+
+        return self._search(domain, limit=limit)
+
 
 class CouponIssueAttachment(models.Model):
     _name = 'coupon.issue.attachment'
@@ -411,9 +371,3 @@ class CouponIssueAttachment(models.Model):
                    '&download=false' % self.id,
             'target': 'new',
         }
-
-
-
-
-
-

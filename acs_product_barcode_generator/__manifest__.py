@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -22,10 +21,10 @@
     This module will add a functionality to allow barcode generation of EAN13 for products
     You can do configuration at product or category or company level.
     The 13rd is the key of the EAN13, this will be automatically computed.
-    Barcode product barcode generator generate product barcode 
+    Barcode product barcode generator generate product barcode
     """,
     "category" : "Warehouse",
-    "version": '1.0.1',
+    "version": "18.0.1.0.0",
     'author': 'Almighty Consulting Solutions Pvt. Ltd.',
     'website': 'https://www.almightycs.com',
     'license': 'OPL-1',
@@ -42,4 +41,4 @@
     'price': 12,
     'currency': 'USD',
 }
-# vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4: 
+# vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4:

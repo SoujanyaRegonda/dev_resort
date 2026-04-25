@@ -10,7 +10,7 @@ class WebsiteSaleExtended(WebsiteSale):
 
         # Compute the delivery_day when the customer enters the cart page
         sale_order = request.website.sale_get_order()
-        
+
         if sale_order:
             # Get the current date and time
             current_datetime = datetime.now()

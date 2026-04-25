@@ -3,18 +3,15 @@
 # 	* mrp_workorder_plm
 # 
 # Translators:
-# Martin Trigaux, 2022
-# Raymond Yu <cl_yu@hotmail.com>, 2022
-# Jeffery CHEN <jeffery9@gmail.com>, 2022
-# Emily Jia <eji@odoo.com>, 2023
+# Wil Odoo, 2024
 # 
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 16.0+e\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-02-02 10:52+0000\n"
-"PO-Revision-Date: 2022-09-22 05:47+0000\n"
-"Last-Translator: Emily Jia <eji@odoo.com>, 2023\n"
+"POT-Creation-Date: 2024-09-25 09:27+0000\n"
+"PO-Revision-Date: 2024-09-25 09:44+0000\n"
+"Last-Translator: Wil Odoo, 2024\n"
 "Language-Team: Chinese (China) (https://app.transifex.com/odoo/teams/41243/zh_CN/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -23,25 +20,11 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. module: mrp_workorder_plm
-#: model:mrp.eco.type,name:mrp_workorder_plm.ecotype_workorder
-msgid "BOM Updates"
-msgstr "BOM更新"
-
-#. module: mrp_workorder_plm
-#: model:mrp.eco.stage,legend_blocked:mrp_workorder_plm.ecostage_effective
-#: model:mrp.eco.stage,legend_blocked:mrp_workorder_plm.ecostage_new
-#: model:mrp.eco.stage,legend_blocked:mrp_workorder_plm.ecostage_progress
-#: model:mrp.eco.stage,legend_blocked:mrp_workorder_plm.ecostage_validated
-msgid "Blocked"
-msgstr "阻塞"
-
-#. module: mrp_workorder_plm
 #. odoo-python
 #: code:addons/mrp_workorder_plm/wizard/propose_change.py:0
-#: code:addons/mrp_workorder_plm/wizard/propose_change.py:0
-#, python-format
-msgid "BoM feedback for not found step: %s (%s)"
-msgstr "未找到步骤的物料清单（BoM）反馈：%s（%s）"
+msgid ""
+"BoM feedback for not found step: %(step)s (%(production)s - %(operation)s)"
+msgstr "物料清单传回找不到步骤：%(step)s（%(production)s - %(operation)s）"
 
 #. module: mrp_workorder_plm
 #: model:ir.model.fields,help:mrp_workorder_plm.field_mrp_eco_routing_change__test_type
@@ -49,45 +32,62 @@ msgid "Defines the type of the quality control point."
 msgstr "定义质量控制点类型"
 
 #. module: mrp_workorder_plm
-#: model:ir.model,name:mrp_workorder_plm.model_mrp_eco_routing_change
-msgid "Eco Routing changes"
-msgstr "ECO 工艺变更"
+#: model:ir.model.fields,field_description:mrp_workorder_plm.field_mrp_eco__routing_change_ids_on_operation
+msgid "ECO Routing Changes - Operation"
+msgstr "工程变更指令（ECO）路径变更 - 操作"
 
 #. module: mrp_workorder_plm
-#: model:mrp.eco.stage,name:mrp_workorder_plm.ecostage_effective
-msgid "Effective"
-msgstr "有效"
+#: model:ir.model.fields,field_description:mrp_workorder_plm.field_mrp_eco__routing_change_ids_on_quality_point
+msgid "ECO Routing Changes - Quality Point"
+msgstr "工程变更指令（ECO）路径变更 - 品质检查点"
+
+#. module: mrp_workorder_plm
+#: model:ir.model,name:mrp_workorder_plm.model_mrp_eco_routing_change
+msgid "Eco Routing changes"
+msgstr "工程变更指令（ECO）工艺路线变更"
 
 #. module: mrp_workorder_plm
 #: model:ir.model,name:mrp_workorder_plm.model_mrp_eco
 msgid "Engineering Change Order (ECO)"
-msgstr "工程变更单 (ECO)"
+msgstr "工程变更指令（ECO）"
 
 #. module: mrp_workorder_plm
-#: model:mrp.eco.stage,legend_normal:mrp_workorder_plm.ecostage_effective
-#: model:mrp.eco.stage,legend_normal:mrp_workorder_plm.ecostage_new
-#: model:mrp.eco.stage,legend_normal:mrp_workorder_plm.ecostage_progress
-#: model:mrp.eco.stage,legend_normal:mrp_workorder_plm.ecostage_validated
-#: model:mrp.eco.stage,name:mrp_workorder_plm.ecostage_progress
-msgid "In Progress"
-msgstr "进行中"
-
-#. module: mrp_workorder_plm
-#: model:mrp.eco.stage,name:mrp_workorder_plm.ecostage_new
-msgid "New"
-msgstr "新建"
+#: model_terms:ir.ui.view,arch_db:mrp_workorder_plm.mrp_workorder_eco_view_form
+msgid "Instruction Changes"
+msgstr "指示变更"
 
 #. module: mrp_workorder_plm
 #. odoo-python
 #: code:addons/mrp_workorder_plm/models/mrp_workorder.py:0
-#, python-format
+#: code:addons/mrp_workorder_plm/wizard/propose_change.py:0
+msgid "Instruction Suggestions (%(wo_name)s)"
+msgstr "指令建议（%(wo_name)s）"
+
+#. module: mrp_workorder_plm
+#: model:ir.model,name:mrp_workorder_plm.model_mrp_production
+msgid "Manufacturing Order"
+msgstr "制造订单"
+
+#. module: mrp_workorder_plm
+#. odoo-python
+#: code:addons/mrp_workorder_plm/models/mrp_workorder.py:0
 msgid "New Step Suggestion: %s"
 msgstr "新步骤建议：%s"
 
 #. module: mrp_workorder_plm
+#: model_terms:ir.ui.view,arch_db:mrp_workorder_plm.mrp_workorder_eco_view_form
+msgid "Open Quality Point"
+msgstr "开启品质检查点"
+
+#. module: mrp_workorder_plm
 #: model:ir.model,name:mrp_workorder_plm.model_propose_change
 msgid "Propose a change in the production"
-msgstr "生产的改变提议"
+msgstr "提出的生产变更"
+
+#. module: mrp_workorder_plm
+#: model_terms:ir.ui.view,arch_db:mrp_workorder_plm.mrp_workorder_eco_view_form
+msgid "Quality Changes made on the quality point."
+msgstr "在品质检查点进行的品质变更。"
 
 #. module: mrp_workorder_plm
 #: model:ir.model,name:mrp_workorder_plm.model_quality_check
@@ -95,22 +95,19 @@ msgid "Quality Check"
 msgstr "质量检查"
 
 #. module: mrp_workorder_plm
+#: model:ir.model,name:mrp_workorder_plm.model_quality_point
+msgid "Quality Control Point"
+msgstr "质量控制点"
+
+#. module: mrp_workorder_plm
 #: model:ir.model.fields,field_description:mrp_workorder_plm.field_mrp_eco_routing_change__quality_point_id
 msgid "Quality Point"
 msgstr "质量点"
 
 #. module: mrp_workorder_plm
-#: model:mrp.eco.stage,legend_done:mrp_workorder_plm.ecostage_effective
-#: model:mrp.eco.stage,legend_done:mrp_workorder_plm.ecostage_new
-#: model:mrp.eco.stage,legend_done:mrp_workorder_plm.ecostage_progress
-#: model:mrp.eco.stage,legend_done:mrp_workorder_plm.ecostage_validated
-msgid "Ready"
-msgstr "就绪"
-
-#. module: mrp_workorder_plm
 #: model:ir.model.fields,field_description:mrp_workorder_plm.field_mrp_eco_routing_change__step
 msgid "Step"
-msgstr "步"
+msgstr "步骤"
 
 #. module: mrp_workorder_plm
 #: model:ir.model.fields,field_description:mrp_workorder_plm.field_mrp_eco_routing_change__test_type
@@ -118,6 +115,6 @@ msgid "Step Type"
 msgstr "步骤类型"
 
 #. module: mrp_workorder_plm
-#: model:mrp.eco.stage,name:mrp_workorder_plm.ecostage_validated
-msgid "Validated"
-msgstr "已验证"
+#: model:ir.model.fields,field_description:mrp_workorder_plm.field_mrp_eco_routing_change__title
+msgid "Title"
+msgstr "标题"

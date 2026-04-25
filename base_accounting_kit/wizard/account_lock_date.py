@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -29,14 +28,27 @@ class AccountUpdateLockDate(models.TransientModel):
 
     company_id = fields.Many2one(comodel_name='res.company', string="Company",
                                  required=True)
-    period_lock_date = fields.Date(string="Lock Date for Non-Advisers",
-                                   help="Only users with the 'Adviser' role can edit accounts prior to "
-                                        "and inclusive of this date. Use it for period locking inside an "
-                                        "open fiscal year, for example.")
-    fiscalyear_lock_date = fields.Date(string="Lock Date",
-                                       help="No users, including Advisers, can edit accounts prior to and "
-                                            "inclusive of this date. Use it for fiscal year locking for "
-                                            "example.")
+
+    # Odoo 18 Fix: period_lock_date was split into sale, purchase, and tax lock dates
+    sale_lock_date = fields.Date(
+        string="Sales Lock Date",
+        help="Only users with the 'Accountant' role can edit sales-related items prior to and inclusive of this date."
+    )
+    purchase_lock_date = fields.Date(
+        string="Purchase Lock Date",
+        help="Only users with the 'Accountant' role can edit purchase-related items prior to and inclusive of this date."
+    )
+    tax_lock_date = fields.Date(
+        string="Tax Lock Date",
+        help="Only users with the 'Accountant' role can edit tax-related items prior to and inclusive of this date."
+    )
+
+    # Odoo 18 Fix: fiscalyear_lock_date was renamed to hard_lock_date
+    hard_lock_date = fields.Date(
+        string="Hard Lock Date",
+        help="No users, including Accountants, can edit accounts prior to and inclusive of this date. "
+             "Use it for fiscal year locking for example."
+    )
 
     @api.model
     def default_get(self, field_list):
@@ -44,22 +56,27 @@ class AccountUpdateLockDate(models.TransientModel):
         company = self.env.company
         res.update({
             'company_id': company.id,
-            'period_lock_date': company.period_lock_date,
-            'fiscalyear_lock_date': company.fiscalyear_lock_date,
+            'sale_lock_date': company.sale_lock_date,
+            'purchase_lock_date': company.purchase_lock_date,
+            'tax_lock_date': company.tax_lock_date,
+            'hard_lock_date': company.hard_lock_date,
         })
         return res
 
     def _check_execute_allowed(self):
         self.ensure_one()
-        has_adviser_group = self.env.user.has_group(
-            'account.group_account_manager')
+        # Standard Odoo 18 group for Accountants/Advisers
+        has_adviser_group = self.env.user.has_group('account.group_account_manager')
         if not (has_adviser_group or self.env.uid == SUPERUSER_ID):
             raise UserError(_("You are not allowed to execute this action."))
 
     def execute(self):
         self.ensure_one()
         self._check_execute_allowed()
+        # Odoo 18: Updating the new field names on res.company
         self.company_id.sudo().write({
-            'period_lock_date': self.period_lock_date,
-            'fiscalyear_lock_date': self.fiscalyear_lock_date,
+            'sale_lock_date': self.sale_lock_date,
+            'purchase_lock_date': self.purchase_lock_date,
+            'tax_lock_date': self.tax_lock_date,
+            'hard_lock_date': self.hard_lock_date,
         })

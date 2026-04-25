@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -28,6 +27,27 @@ class AccountCommonAccountReport(models.TransientModel):
     _name = 'account.common.account.report'
     _description = 'Account Common Account Report'
     _inherit = "account.report"
+
+    # =========================================================================
+    # ODOO 18 FIX: Many2many Relation Overrides
+    # Prevents sharing the 'account_report_section_rel' table with parent model
+    # =========================================================================
+    section_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_common_acc_report_section_rel",
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Sections"
+    )
+
+    section_main_report_ids = fields.Many2many(
+        comodel_name='account.report',
+        relation="account_common_acc_main_report_rel",
+        column1="main_report_id",
+        column2="sub_report_id",
+        string="Main Sections"
+    )
+    # =========================================================================
 
     display_account = fields.Selection(
         [('all', 'All'), ('movement', 'With movements'),

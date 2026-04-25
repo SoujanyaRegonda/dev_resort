@@ -5,6 +5,11 @@
         <!-- NEW Complete CASH Receipt Template with exact UI -->
         <record id="new_cash_receipt_complete_view" model="ir.ui.view" context="{'studio': True}">
             <field name="active" eval="True"/>
+            <field name="key">pragati_custom_module.new_cash_receipt_complete_template</field>
+            <field name="mode">primary</field>
+            <field name="name">New Complete CASH Receipt Template</field>
+            <field name="priority">16</field>
+            <field name="type">qweb</field>
             <field name="arch" type="xml">
                 <t t-name="pragati_custom_module.new_cash_receipt_complete_template">
                     <t t-call="web.html_container">
@@ -106,20 +111,16 @@
                     </t>
                 </t>
             </field>
-            <field name="field_parent" eval="False"/>
-            <field name="groups_id" eval="[(6, 0, [])]"/>
-            <field name="inherit_id" eval="False"/>
-            <field name="key">pragati_custom_module.new_cash_receipt_complete_template</field>
-            <field name="mode">primary</field>
-            <field name="model" eval="False"/>
-            <field name="name">New Complete CASH Receipt Template</field>
-            <field name="priority">16</field>
-            <field name="type">qweb</field>
         </record>
 
         <!-- NEW Complete CASH Payment Template with exact UI -->
         <record id="new_cash_payment_complete_view" model="ir.ui.view" context="{'studio': True}">
             <field name="active" eval="True"/>
+            <field name="key">pragati_custom_module.new_cash_payment_complete_template</field>
+            <field name="mode">primary</field>
+            <field name="name">New Complete CASH Payment Template</field>
+            <field name="priority">16</field>
+            <field name="type">qweb</field>
             <field name="arch" type="xml">
                 <t t-name="pragati_custom_module.new_cash_payment_complete_template">
                     <t t-call="web.html_container">
@@ -233,20 +234,16 @@
                     </t>
                 </t>
             </field>
-            <field name="field_parent" eval="False"/>
-            <field name="groups_id" eval="[(6, 0, [])]"/>
-            <field name="inherit_id" eval="False"/>
-            <field name="key">pragati_custom_module.new_cash_payment_complete_template</field>
-            <field name="mode">primary</field>
-            <field name="model" eval="False"/>
-            <field name="name">New Complete CASH Payment Template</field>
-            <field name="priority">16</field>
-            <field name="type">qweb</field>
         </record>
 
         <!-- Container template for CASH Receipt -->
         <record id="new_cash_receipt_container_view" model="ir.ui.view" context="{'studio': True}">
             <field name="active" eval="True"/>
+            <field name="key">pragati_custom_module.new_cash_receipt_container</field>
+            <field name="mode">primary</field>
+            <field name="name">New CASH Receipt Container</field>
+            <field name="priority">16</field>
+            <field name="type">qweb</field>
             <field name="arch" type="xml">
                 <t t-name="pragati_custom_module.new_cash_receipt_container">
                     <t t-call="web.html_container">
@@ -256,20 +253,16 @@
                     </t>
                 </t>
             </field>
-            <field name="field_parent" eval="False"/>
-            <field name="groups_id" eval="[(6, 0, [])]"/>
-            <field name="inherit_id" eval="False"/>
-            <field name="key">pragati_custom_module.new_cash_receipt_container</field>
-            <field name="mode">primary</field>
-            <field name="model" eval="False"/>
-            <field name="name">New CASH Receipt Container</field>
-            <field name="priority">16</field>
-            <field name="type">qweb</field>
         </record>
 
         <!-- Container template for CASH Payment -->
         <record id="new_cash_payment_container_view" model="ir.ui.view" context="{'studio': True}">
             <field name="active" eval="True"/>
+            <field name="key">pragati_custom_module.new_cash_payment_container</field>
+            <field name="mode">primary</field>
+            <field name="name">New CASH Payment Container</field>
+            <field name="priority">16</field>
+            <field name="type">qweb</field>
             <field name="arch" type="xml">
                 <t t-name="pragati_custom_module.new_cash_payment_container">
                     <t t-call="web.html_container">
@@ -279,15 +272,6 @@
                     </t>
                 </t>
             </field>
-            <field name="field_parent" eval="False"/>
-            <field name="groups_id" eval="[(6, 0, [])]"/>
-            <field name="inherit_id" eval="False"/>
-            <field name="key">pragati_custom_module.new_cash_payment_container</field>
-            <field name="mode">primary</field>
-            <field name="model" eval="False"/>
-            <field name="name">New CASH Payment Container</field>
-            <field name="priority">16</field>
-            <field name="type">qweb</field>
         </record>
     </data>
 
@@ -310,16 +294,11 @@
 
     <!-- NEW Report for CASH Payment -->
     <record id="new_complete_cash_payment_report" model="ir.actions.report">
-        <field name="attachment" eval="False"/>
-        <field name="attachment_use" eval="False"/>
         <field name="binding_model_id" ref="account.model_account_payment"/>
         <field name="binding_type">report</field>
         <field name="binding_view_types">list,form</field>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
         <field name="model">account.payment</field>
-        <field name="multi" eval="False"/>
         <field name="name">CASH Payment</field>
-        <field name="paperformat_id" eval="False"/>
         <field name="report_name">pragati_custom_module.new_cash_payment_container</field>
         <field name="report_type">qweb-pdf</field>
         <field name="print_report_name">'CASH Payment - ' + object.name</field>

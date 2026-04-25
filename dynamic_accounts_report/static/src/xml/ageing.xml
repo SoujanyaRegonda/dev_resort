@@ -63,14 +63,14 @@
                                             <t t-else="">
                                                 <t t-esc="currency[0]"/>
                                                 <t t-esc="account['direction']"/>
-<!--                                                <t t-raw="typeof account['direction']"/>-->
-<!--                                                <t t-raw="typeof currency[3]"/>-->
+<!--                                                <t t-out="typeof account['direction']"/>-->
+<!--                                                <t t-out="typeof currency[3]"/>-->
 
 <!--                                                <t t-esc="currency[3]"/>-->
 <!--                                                <t t-out="Math.round(account['debit'] * Math.pow(10, currency[3])) / Math.pow(10, currency[3])"/>-->
 <!--                                                <t t-set="direction_account" t-value="parseFloat(account['direction'])"/>-->
 <!--                                                <t t-esc="direction_account"/>-->
-<!--                                                <t t-raw="Math.round(parseFloat(account['direction']) * Math.pow(10, currency[3])) / Math.pow(10, currency[3])"/>-->
+<!--                                                <t t-out="Math.round(parseFloat(account['direction']) * Math.pow(10, currency[3])) / Math.pow(10, currency[3])"/>-->
                                             </t>
 
                                         </td>

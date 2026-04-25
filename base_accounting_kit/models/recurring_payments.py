@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #############################################################################
 #
 #    Cybrosys Technologies Pvt. Ltd.
@@ -30,141 +29,171 @@ from odoo.exceptions import UserError
 class FilterRecurringEntries(models.Model):
     _inherit = 'account.move'
 
-    recurring_ref = fields.Char()
+    recurring_ref = fields.Char(string="Recurring Reference", copy=False)
 
 
 class RecurringPayments(models.Model):
     _name = 'account.recurring.payments'
     _description = 'Accounting Recurring Payment'
+    _check_company_auto = True
 
-    def _get_next_schedule(self):
-        if self.date:
-            recurr_dates = []
-            today = datetime.today()
-            start_date = datetime.strptime(str(self.date), '%Y-%m-%d')
-            while start_date <= today:
-                recurr_dates.append(str(start_date.date()))
-                if self.recurring_period == 'days':
-                    start_date += relativedelta(days=self.recurring_interval)
-                elif self.recurring_period == 'weeks':
-                    start_date += relativedelta(weeks=self.recurring_interval)
-                elif self.recurring_period == 'months':
-                    start_date += relativedelta(months=self.recurring_interval)
-                else:
-                    start_date += relativedelta(years=self.recurring_interval)
-            self.next_date = start_date.date()
+    name = fields.Char('Name', required=True)
 
-    name = fields.Char('Name')
-    debit_account = fields.Many2one('account.account', 'Debit Account',
-                                    required=True,
-                                    domain="['|', ('company_id', '=', False), "
-                                           "('company_id', '=', company_id)]")
-    credit_account = fields.Many2one('account.account', 'Credit Account',
-                                     required=True,
-                                     domain="['|', ('company_id', '=', False), "
-                                            "('company_id', '=', company_id)]")
-    journal_id = fields.Many2one('account.journal', 'Journal', required=True)
-    analytic_account_id = fields.Many2one('account.analytic.account',
-                                          'Analytic Account')
-    date = fields.Date('Starting Date', required=True, default=date.today())
-    next_date = fields.Date('Next Schedule', compute=_get_next_schedule,
-                            readonly=True, copy=False)
-    recurring_period = fields.Selection(selection=[('days', 'Days'),
-                                                   ('weeks', 'Weeks'),
-                                                   ('months', 'Months'),
-                                                   ('years', 'Years')],
-                                        store=True, required=True)
-    amount = fields.Float('Amount')
-    description = fields.Text('Description')
-    state = fields.Selection(selection=[('draft', 'Draft'),
-                                        ('running', 'Running')],
-                             default='draft', string='Status')
-    journal_state = fields.Selection(selection=[('draft', 'Unposted'),
-                                                ('posted', 'Posted')],
-                                     required=True, default='draft',
-                                     string='Generate Journal As')
+    # Odoo 18: Use explicit company_id for filtering and validation
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        required=True,
+        default=lambda self: self.env.company
+    )
+
+    debit_account = fields.Many2one(
+        'account.account',
+        string='Debit Account',
+        required=True,
+        check_company=True,
+        domain="[('deprecated', '=', False)]"
+    )
+
+    credit_account = fields.Many2one(
+        'account.account',
+        string='Credit Account',
+        required=True,
+        check_company=True,
+        domain="[('deprecated', '=', False)]"
+    )
+
+    journal_id = fields.Many2one(
+        'account.journal',
+        string='Journal',
+        required=True,
+        check_company=True
+    )
+
+    analytic_account_id = fields.Many2one(
+        'account.analytic.account',
+        string='Analytic Account',
+        check_company=True
+    )
+
+    date = fields.Date('Starting Date', required=True, default=fields.Date.context_today)
+    next_date = fields.Date('Next Schedule', compute='_compute_next_date', store=True, copy=False)
+
+    recurring_period = fields.Selection([
+        ('days', 'Days'),
+        ('weeks', 'Weeks'),
+        ('months', 'Months'),
+        ('years', 'Years')
+    ], string='Recurring Period', required=True, default='months')
+
     recurring_interval = fields.Integer('Recurring Interval', default=1)
+    amount = fields.Float('Amount', required=True)
+    description = fields.Text('Description')
+
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('running', 'Running')
+    ], default='draft', string='Status')
+
+    journal_state = fields.Selection([
+        ('draft', 'Unposted'),
+        ('posted', 'Posted')
+    ], required=True, default='draft', string='Generate Journal As')
+
     partner_id = fields.Many2one('res.partner', 'Partner')
-    pay_time = fields.Selection(selection=[('pay_now', 'Pay Directly'),
-                                           ('pay_later', 'Pay Later')],
-                                store=True, required=True)
-    company_id = fields.Many2one('res.company',
-                                 default=lambda l: l.env.company.id)
+    pay_time = fields.Selection([
+        ('pay_now', 'Pay Directly'),
+        ('pay_later', 'Pay Later')
+    ], string='Payment Time', required=True, default='pay_now')
+
     recurring_lines = fields.One2many('account.recurring.entries.line', 'tmpl_id')
+
+    @api.depends('date', 'recurring_period', 'recurring_interval')
+    def _compute_next_date(self):
+        for record in self:
+            if record.date:
+                today = fields.Date.context_today(record)
+                next_date = record.date
+                while next_date <= today:
+                    if record.recurring_period == 'days':
+                        next_date += relativedelta(days=record.recurring_interval)
+                    elif record.recurring_period == 'weeks':
+                        next_date += relativedelta(weeks=record.recurring_interval)
+                    elif record.recurring_period == 'months':
+                        next_date += relativedelta(months=record.recurring_interval)
+                    else:
+                        next_date += relativedelta(years=record.recurring_interval)
+                record.next_date = next_date
+            else:
+                record.next_date = False
 
     @api.onchange('partner_id')
     def onchange_partner_id(self):
-        if self.partner_id.property_account_receivable_id:
-            self.credit_account = self.partner_id.property_account_payable_id
+        if self.partner_id:
+            if self.pay_time == 'pay_now':
+                self.debit_account = self.partner_id.property_account_receivable_id
+            else:
+                self.credit_account = self.partner_id.property_account_payable_id
 
     @api.model
     def _cron_generate_entries(self):
-        data = self.env['account.recurring.payments'].search(
-            [('state', '=', 'running')])
-        entries = self.env['account.move'].search(
-            [('recurring_ref', '!=', False)])
-        journal_dates = []
-        journal_codes = []
-        remaining_dates = []
-        for entry in entries:
-            journal_dates.append(str(entry.date))
-            if entry.recurring_ref:
-                journal_codes.append(str(entry.recurring_ref))
-        today = datetime.today()
-        for line in data:
-            if line.date:
-                recurr_dates = []
-                start_date = datetime.strptime(str(line.date), '%Y-%m-%d')
-                while start_date <= today:
-                    recurr_dates.append(str(start_date.date()))
-                    if line.recurring_period == 'days':
-                        start_date += relativedelta(
-                            days=line.recurring_interval)
-                    elif line.recurring_period == 'weeks':
-                        start_date += relativedelta(
-                            weeks=line.recurring_interval)
-                    elif line.recurring_period == 'months':
-                        start_date += relativedelta(
-                            months=line.recurring_interval)
-                    else:
-                        start_date += relativedelta(
-                            years=line.recurring_interval)
-                for rec in recurr_dates:
-                    recurr_code = str(line.id) + '/' + str(rec)
-                    if recurr_code not in journal_codes:
-                        remaining_dates.append({
-                            'date': rec,
-                            'template_name': line.name,
-                            'amount': line.amount,
-                            'tmpl_id': line.id,
+        running_templates = self.search([('state', '=', 'running')])
+        # Get existing recurring references to avoid duplicates
+        existing_moves = self.env['account.move'].search_read(
+            [('recurring_ref', '!=', False)],
+            ['recurring_ref']
+        )
+        journal_codes = [m['recurring_ref'] for m in existing_moves]
+
+        today = fields.Date.context_today(self)
+
+        for template in running_templates:
+            current_date = template.date
+            while current_date <= today:
+                recurr_code = f"{template.id}/{current_date}"
+
+                if recurr_code not in journal_codes:
+                    line_ids = [
+                        (0, 0, {
+                            'name': template.name,
+                            'account_id': template.credit_account.id,
+                            'partner_id': template.partner_id.id,
+                            'credit': template.amount,
+                        }),
+                        (0, 0, {
+                            'name': template.name,
+                            'account_id': template.debit_account.id,
+                            'partner_id': template.partner_id.id,
+                            'debit': template.amount,
+                            'analytic_distribution': {
+                                str(template.analytic_account_id.id): 100} if template.analytic_account_id else False,
                         })
-        child_ids = self.recurring_lines.create(remaining_dates)
-        for line in child_ids:
-            tmpl_id = line.tmpl_id
-            recurr_code = str(tmpl_id.id) + '/' + str(line.date)
-            line_ids = [(0, 0, {
-                'account_id': tmpl_id.credit_account.id,
-                'partner_id': tmpl_id.partner_id.id,
-                'credit': line.amount,
-                # 'analytic_account_id': tmpl_id.analytic_account_id.id,
-            }), (0, 0, {
-                'account_id': tmpl_id.debit_account.id,
-                'partner_id': tmpl_id.partner_id.id,
-                'debit': line.amount,
-                # 'analytic_account_id': tmpl_id.analytic_account_id.id,
-            })]
-            vals = {
-                'date': line.date,
-                'recurring_ref': recurr_code,
-                'company_id': self.env.company.id,
-                'journal_id': tmpl_id.journal_id.id,
-                'ref': line.template_name,
-                'narration': 'Recurring entry',
-                'line_ids': line_ids
-            }
-            move_id = self.env['account.move'].create(vals)
-            if tmpl_id.journal_state == 'posted':
-                move_id.post()
+                    ]
+
+                    move_vals = {
+                        'date': current_date,
+                        'recurring_ref': recurr_code,
+                        'company_id': template.company_id.id,
+                        'journal_id': template.journal_id.id,
+                        'ref': template.name,
+                        'move_type': 'entry',
+                        'line_ids': line_ids,
+                    }
+
+                    move = self.env['account.move'].create(move_vals)
+                    if template.journal_state == 'posted':
+                        # Odoo 18: action_post() instead of post()
+                        move.action_post()
+
+                # Advance date for next iteration
+                if template.recurring_period == 'days':
+                    current_date += relativedelta(days=template.recurring_interval)
+                elif template.recurring_period == 'weeks':
+                    current_date += relativedelta(weeks=template.recurring_interval)
+                elif template.recurring_period == 'months':
+                    current_date += relativedelta(months=template.recurring_interval)
+                else:
+                    current_date += relativedelta(years=template.recurring_interval)
 
 
 class GetAllRecurringEntries(models.TransientModel):
@@ -174,6 +203,4 @@ class GetAllRecurringEntries(models.TransientModel):
     date = fields.Date('Date')
     template_name = fields.Char('Name')
     amount = fields.Float('Amount')
-    tmpl_id = fields.Many2one('account.recurring.payments', string='id')
-
-
+    tmpl_id = fields.Many2one('account.recurring.payments', string='Template')

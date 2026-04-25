@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from collections import defaultdict
@@ -85,17 +84,17 @@ class MrpEcoApproval(models.Model):
     approval_template_id = fields.Many2one(
         'mrp.eco.approval.template', 'Template',
         ondelete='cascade', required=True)
-    name = fields.Char('Role', related='approval_template_id.name', store=True, readonly=False)
+    name = fields.Char('Role', related='approval_template_id.name', readonly=False)
     user_id = fields.Many2one(
         'res.users', 'Approved by')
     required_user_ids = fields.Many2many(
         'res.users', string='Requested Users', related='approval_template_id.user_ids', readonly=False)
     template_stage_id = fields.Many2one(
         'mrp.eco.stage', 'Approval Stage',
-        related='approval_template_id.stage_id', store=True, readonly=False)
+        related='approval_template_id.stage_id', readonly=False)
     eco_stage_id = fields.Many2one(
         'mrp.eco.stage', 'ECO Stage',
-        related='eco_id.stage_id', store=True, readonly=False)
+        related='eco_id.stage_id', readonly=False)
     status = fields.Selection([
         ('none', 'Not Yet'),
         ('comment', 'Commented'),
@@ -258,7 +257,7 @@ class MrpEco(models.Model):
     new_bom_id = fields.Many2one(
         'mrp.bom', 'New Bill of Materials',
         copy=False)
-    new_bom_revision = fields.Integer('BoM Revision', related='new_bom_id.version', store=True, readonly=False)
+    new_bom_revision = fields.Integer('BoM Revision', related='new_bom_id.version', readonly=False)
     bom_change_ids = fields.One2many(
         'mrp.eco.bom.change', 'eco_id', string="ECO BoM Changes",
         compute='_compute_bom_change_ids', help='Difference between old BoM and new BoM revision', store=True)
@@ -711,8 +710,8 @@ class MrpEco(models.Model):
             return {
                 'name': _('Eco'),
                 'type': 'ir.actions.act_window',
-                'view_mode': 'tree, form',
-                'views': [[False, 'tree'], [False, 'form']],
+                'view_mode': 'list, form',
+                'views': [[False, 'list'], [False, 'form']],
                 'res_model': 'mrp.eco',
                 'target': 'current',
                 'domain': [('id', 'in', eco_need_action.ids)],
@@ -739,7 +738,7 @@ class MrpEco(models.Model):
             'type': 'ir.actions.act_window',
             'view_id': attachment_view.id,
             'views': [(attachment_view.id, 'kanban'), (False, 'form')],
-            'view_mode': 'kanban,tree,form',
+            'view_mode': 'kanban,list,form',
             'help': _('''<p class="o_view_nocontent_smiling_face">
                         Upload files to your ECO, that will be applied to the product later
                     </p><p>

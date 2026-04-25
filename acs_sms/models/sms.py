@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 import json
@@ -31,26 +30,24 @@ class AcsSms(models.Model):
             params = urllib.parse.urlencode(prms)
             rec.name = rec.company_id.sms_url + "?" + params + (rec.company_id.sms_extra_param or '')
 
-    READONLY_STATES = {'sent': [('readonly', True)], 'error': [('readonly', True)]}
-
-    partner_id = fields.Many2one('res.partner', 'Partner', states=READONLY_STATES, ondelete="cascade")
-    name = fields.Text(string='SMS Request URl', compute="_get_url", states=READONLY_STATES)
-    msg =  fields.Text(string='SMS Text',required=True, states=READONLY_STATES)
-    mobile =  fields.Char(string='Destination Number', required=True, states=READONLY_STATES)
+    partner_id = fields.Many2one('res.partner', 'Partner', ondelete="cascade")
+    name = fields.Text(string='SMS Request URl', compute="_get_url")
+    msg =  fields.Text(string='SMS Text',required=True)
+    mobile =  fields.Char(string='Destination Number', required=True)
     state =  fields.Selection([
         ('draft', 'Queued'),
         ('sent', 'Sent'),
         ('error', 'Error'),
     ], string='Status', default='draft')
     company_id = fields.Many2one('res.company', string='Company', required=True,
-        default=lambda self: self.env.company, states=READONLY_STATES)
-    error_msg = fields.Char("Error Message/MSG ID", states=READONLY_STATES)
-    template_id = fields.Many2one("acs.sms.template", "Template", states=READONLY_STATES)
+        default=lambda self: self.env.company)
+    error_msg = fields.Char("Error Message/MSG ID")
+    template_id = fields.Many2one("acs.sms.template", "Template")
     templateid = fields.Char("Template ID", help="DLT Approved Template ID")
     res_model = fields.Char('Resource Model', readonly=True, help="The database object this sms will be attached to.")
     res_id = fields.Many2oneReference('Resource ID', model_field='res_model',
                                       readonly=True, help="The record id this is attached to.")
-        
+
     @api.onchange('template_id')
     def onchange_template(self):
         if self.template_id:
@@ -91,7 +88,7 @@ class AcsSms(models.Model):
             'views': [(False, 'form')],
             'view_id': False,
         }
- 
+
 
 class ACSSmsMixin(models.AbstractModel):
     _name = "acs.sms.mixin"

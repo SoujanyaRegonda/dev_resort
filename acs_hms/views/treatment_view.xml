@@ -1,73 +1,89 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <record id="view_hospital_hms_treatment_form" model="ir.ui.view">
         <field name="name">Treatment.form</field>
         <field name="model">hms.treatment</field>
         <field name="arch" type="xml">
-            <form>
+            <form string="Treatment">
                 <header>
-                    <button name="treatment_running" states="draft" type="object" groups="acs_hms.group_hms_receptionist" string="Confirm" class="oe_highlight"/>
-                    <button name="treatment_done" states="running" type="object" string="Done" class="oe_highlight"/>
-                    <button name="action_payment" type="object" class="oe_stat_button" icon="fa-money" string="Register Payments">
-                            <!-- <field string="Registger Payments" name="payment_count" widget="statinfo"/> -->
-                        </button>
-                    <button name="create_invoice" string="Create Invoice" attrs="{'invisible': ['|',('invoice_id', '!=', False),('state','=','cancel')]}" type="object" groups="acs_hms.group_treatment_invoicing" class="oe_stat_button" icon="fa-pencil-square-o"/>
-                    <button name="treatment_cancel" string="Cancel" states="draft,running,done" type="object" class="oe_highlight"/>
-                    <button name="treatment_draft" string="Draft" states="cancel" type="object" class="oe_highlight"/>
+                    <button name="treatment_running" invisible="state != 'draft'" type="object"
+                            groups="acs_hms.group_hms_receptionist" string="Confirm" class="oe_highlight"/>
+                    <button name="treatment_done" invisible="state != 'running'" type="object" string="Done"
+                            class="oe_highlight"/>
+                    <button name="action_payment" type="object" class="oe_stat_button" icon="fa-money"
+                            string="Register Payments"/>
+
+                    <button name="create_invoice" string="Create Invoice" type="object"
+                            groups="acs_hms.group_treatment_invoicing" icon="fa-pencil-square-o"
+                            invisible="invoice_id or state == 'cancel'"/>
+                    <button name="treatment_cancel" string="Cancel" invisible="state == 'cancel'" type="object"
+                            class="oe_highlight"/>
+                    <button name="treatment_draft" string="Draft" invisible="state != 'cancel'" type="object"
+                            class="oe_highlight"/>
+
                     <field name="state" widget="statusbar" statusbar_visible="draft,running,done"/>
                 </header>
-                <div class="alert alert-error text-center" role="alert" style="margin-bottom:0px; background-color:#f8b9b9;"  attrs="{'invisible': [('alert_count','=',0)]}">
-                    <field name="medical_alert_ids" nolabel="1" widget="many2many_tags"/>
+
+                <div class="alert alert-error text-center" role="alert"
+                     style="margin-bottom:0px; background-color:#f8b9b9;" invisible="alert_count == 0">
+                    <field name="medical_alert_ids" nolabel="1" widget="many2many_tags"
+                           readonly="state in ['cancel', 'done']"/>
                 </div>
+
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="view_invoice" string="View Invoice" type="object" groups="account.group_account_invoice" class="oe_stat_button" icon="fa-pencil-square-o"/>
-                        <button name="action_appointment" type="object" class="oe_stat_button" groups="acs_hms.group_hms_receptionist" icon="fa-stethoscope">
+                        <button name="view_invoice" string="View Invoice" type="object"
+                                groups="account.group_account_invoice" class="oe_stat_button" icon="fa-pencil-square-o"
+                                invisible="not invoice_id"/>
+                        <button name="action_appointment" type="object" class="oe_stat_button"
+                                groups="acs_hms.group_hms_receptionist" icon="fa-stethoscope">
                             <field string="Appointments" name="appointment_count" widget="statinfo"/>
                         </button>
-                        <button name="action_view_patient_procedures" class="oe_stat_button" icon="fa-medkit" type="object" groups="acs_hms.group_hms_receptionist">
-                            <field string="Patient Procedures" name="patient_procedure_count" widget="statinfo" groups="acs_hms.group_hms_receptionist"/>
+                        <button name="action_view_patient_procedures" class="oe_stat_button" icon="fa-medkit"
+                                type="object" groups="acs_hms.group_hms_receptionist">
+                            <field string="Patient Procedures" name="patient_procedure_count" widget="statinfo"/>
                         </button>
                     </div>
+
                     <field name="image_128" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
                     <div class="oe_title">
                         <h1>
-                            <field name="name" default_focus="1" placeholder="Name"/>
-                            <!-- <field name="subject" class="ml4" placeholder="Treatement Detail"/> -->
+                            <field name="name" readonly="state in ['cancel', 'done']"/>
                         </h1>
                     </div>
+
                     <group>
                         <group>
-                            <field name="title"/>
-                            <field name="patient_id"/>
-                            <field name="physician_id" string="Doctor"/>
+                            <field name="title" readonly="state in ['cancel', 'done']"/>
+                            <field name="patient_id" readonly="state in ['cancel', 'done']"/>
+                            <field name="physician_id" string="Doctor" readonly="state in ['cancel', 'done']"/>
+                            <field name="age" force_save="1" readonly="state in ['cancel', 'done']"/>
 
-                            <!-- <field name="therapist_id" string="Therapist"/> -->
-                            <!-- <field name="diagnosis_id"/> -->
-                            <field name="age" force_save="1"/>
-                            <field name="registration_product_id" groups="acs_hms.group_treatment_invoicing" invisible="1"/>
+                            <field name="registration_product_id" groups="acs_hms.group_treatment_invoicing"
+                                   invisible="1"/>
                             <field name="invoice_id" invisible="1"/>
                             <field name="alert_count" invisible="1"/>
-                            <field name="department_id" invisible="1"/>
-                            
                         </group>
                         <group>
-                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" invisible="1"/>
-                            <field name="department_id" groups="acs_hms.group_allow_multi_department"/>
+                            <field name="department_id" groups="acs_hms.group_allow_multi_department"
+                                   readonly="state in ['cancel', 'done']"/>
                             <field name="department_type" invisible="1"/>
-                            <field name="date"/>
-                            <field name="end_date"/>
-                            <!-- <field name="therapy_room_id"/> -->
+                            <field name="date" readonly="state in ['cancel', 'done']"/>
+                            <field name="end_date" readonly="state in ['cancel', 'done']"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"
+                                   invisible="1"/>
                             <field name="attending_physician_ids" widget="many2many_tags" invisible="1"/>
                         </group>
                     </group>
+
                     <notebook>
                         <page string="General Details" name="general_info" groups="acs_hms.group_hms_nurse">
-                            <field name="finding" placeholder="Findings from treatment.."/>
+                            <field name="finding" placeholder="Findings from treatment.."
+                                   readonly="state in ['cancel', 'done']"/>
                             <separator string="Prescribed Medicine"/>
-                            <field name="prescription_line_ids" string="Medicine" readonly='1'>
-                                <tree string="Medicine" create='false'>
+                            <field name="prescription_line_ids" string="Medicine" readonly="1">
+                                <list create="false">
                                     <field name="product_id" string="Medicine Name"/>
                                     <field name="active_component_ids" widget="many2many_tags" optional="show"/>
                                     <field name="allow_substitution" optional="show"/>
@@ -75,79 +91,75 @@
                                     <field name="common_dosage_id"/>
                                     <field name="short_comment"/>
                                     <field name="prescription_id"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
+
                         <page name="patient_procedures" string="Patient Procedures">
                             <group>
                                 <group>
-                                    <field name="procedure_group_id"/>
+                                    <field name="procedure_group_id" readonly="state in ['cancel', 'done']"/>
                                 </group>
-                                <!-- <group>
-                                    <button name="action_create_procedure_invoice" class="oe_highlight pull-right" string="Create Combined Invoice" type="object"/>
-                                </group> -->
                             </group>
-                            <field name="patient_procedure_ids" context="{'default_treatment_id': active_id, 'default_patient_id': patient_id, 'default_physician_id': physician_id, 'default_department_id': department_id}">
-                                <tree string="Patient Procedure" decoration-info="state=='scheduled'" decoration-muted="state=='cancel'" decoration-danger="state=='done' and (invoice_id==False)" editable="bottom">
+                            <field name="patient_procedure_ids" readonly="state in ['cancel', 'done']"
+                                   context="{'default_treatment_id': id, 'default_patient_id': patient_id, 'default_physician_id': physician_id, 'default_department_id': department_id}">
+                                <list decoration-info="state=='scheduled'" decoration-muted="state=='cancel'"
+                                      decoration-danger="state=='done' and (invoice_id==False)" editable="bottom">
                                     <field name="name" readonly="1"/>
                                     <field name="patient_id"/>
-                                    <field name="product_id" 
-                                       context="{'default_detailed_type': 'service', 'default_hospital_product_type': 'procedure'}" 
-                                       domain="[('hospital_product_type', 'in', ['procedure', 'fdrinks'])]"  
-                                       attrs="{'readonly': [('id', '!=', False)]}"/>                                  
+                                    <field name="product_id"
+                                           context="{'default_detailed_type': 'service', 'default_hospital_product_type': 'procedure'}"
+                                           domain="[('hospital_product_type', 'in', ['procedure', 'fdrinks'])]"
+                                           readonly="id"/>
                                     <field name="price_unit" sum="Total"/>
-                                    <field name="physician_id" />
-                                    <field name="date"  attrs="{'readonly': [('id', '!=', False)]}"/>
-                                    <field name="date_stop"  attrs="{'readonly': [('id', '!=', False)]}"/>
-                                    <field name="duration" widget="float_time" sum="Total"  attrs="{'readonly': [('id', '!=', False)]}"/>
+                                    <field name="physician_id"/>
+                                    <field name="date" readonly="id"/>
+                                    <field name="date_stop" readonly="id"/>
+                                    <field name="duration" widget="float_time" sum="Total" readonly="id"/>
                                     <field name="state"/>
-                                    <field name="therapy_room_id"  attrs="{'readonly': [('id', '!=', False)]}"/>
+                                    <field name="therapy_room_id" readonly="id"/>
                                     <field name="sessions"/>
-                                   <!--  <field name="therapist_id" string="Therapist" domain="[
-                                            ('id', 'not in', patient_procedure_ids.filtered(lambda proc: proc.date == date).mapped('therapist_id').ids)
-                                        ]"/> -->
-                                    <field name="therapist_id" force_save="1"  attrs="{'readonly': [('id', '!=', False)]}" />
-
-                                    <field name="treatment_id" invisible="1"/> 
+                                    <field name="therapist_id" force_save="1" readonly="id"/>
+                                    <field name="treatment_id" invisible="1"/>
                                     <field name="invoice_id" optional="hide"/>
-                                    <!-- **************************8harika*8888888888*** -->
-                                    <button name="%(action_therapist_room_wizard_form)d" title="update therapist" type="action" string="Update therapist"  attrs="{'invisible': [('id', '=', False)]}"/>
-                                    <!-- **************************************** -->
-                                    <button name="action_running" title="Mark as Running" type="object" icon="fa-arrow-right" width="0.1" attrs="{'invisible': [('state','!=','scheduled')]}"/>
-                                    <button name="action_done" title="Mark as Done" type="object" icon="fa-thumbs-up" width="0.1" attrs="{'invisible': [('state','!=','running')]}"/>
-                                    <button name="action_create_invoice" title="Create Invoice" type="object" icon="fa-dollar" width="0.1" attrs="{'invisible': [('invoice_id','!=',False)]}"/>
-                                    <button name="action_show_details" title="Show Full details" type="object" icon="fa-list" width="0.1"/>
-                                    <field name='department_id' optional="hide"/>
-                                </tree>
+
+                                    <button name="%(action_therapist_room_wizard_form)d" title="update therapist"
+                                            type="action" string="Update therapist" invisible="not id"/>
+                                    <button name="action_running" title="Mark as Running" type="object"
+                                            icon="fa-arrow-right" invisible="state != 'scheduled'"/>
+                                    <button name="action_done" title="Mark as Done" type="object" icon="fa-thumbs-up"
+                                            invisible="state != 'running'"/>
+                                    <button name="action_create_invoice" title="Create Invoice" type="object"
+                                            icon="fa-dollar" invisible="invoice_id"/>
+                                    <button name="action_show_details" title="Show Full details" type="object"
+                                            icon="fa-list"/>
+                                    <field name="department_id" optional="hide"/>
+                                </list>
                             </field>
-                            <!-- <group>
-                                <field name="document" filename="document_name"/>
-                            </group> -->
                         </page>
+
                         <page string="Other Information" name="other_info" groups="acs_hms.group_hms_nurse">
                             <group>
                                 <group>
-                                    <field name="disease_status"/>
-                                    <field name="disease_severity"/>
-                                    <field name="healed_date" string="Healing Date"/>
-                                    <field name="is_infectious"/>
+                                    <field name="disease_status" readonly="state in ['cancel', 'done']"/>
+                                    <field name="disease_severity" readonly="state in ['cancel', 'done']"/>
+                                    <field name="healed_date" string="Healing Date"
+                                           readonly="state in ['cancel', 'done']"/>
+                                    <field name="is_infectious" readonly="state in ['cancel', 'done']"/>
                                 </group>
                                 <group>
-                                    <field name="is_allergy"/>
-                                    <field name="allergy_type" attrs="{'invisible': [('is_allergy', '=', False)]}"/>
-                                    <field name="lactation"/>
-                                    <field name="pregnancy_warning"/>
+                                    <field name="is_allergy" readonly="state in ['cancel', 'done']"/>
+                                    <field name="allergy_type" invisible="not is_allergy"
+                                           readonly="state in ['cancel', 'done']"/>
+                                    <field name="lactation" readonly="state in ['cancel', 'done']"/>
+                                    <field name="pregnancy_warning" readonly="state in ['cancel', 'done']"/>
                                 </group>
-                                <field name="description"/>
+                                <field name="description" readonly="state in ['cancel', 'done']"/>
                             </group>
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -164,16 +176,17 @@
         <field name="name">treatment.list</field>
         <field name="model">hms.treatment</field>
         <field name="arch" type="xml">
-            <tree string="Treatment Sheet">
+            <list>
                 <field name="name"/>
                 <!-- <field name="subject"/> -->
                 <field name="patient_id"/>
                 <field name="date"/>
                 <field name="activity_ids" widget="list_activity" optional="show"/>
-                <field name="state" decoration-info="state=='draft'" decoration-danger="state=='cancel'" decoration-success="state=='done'" decoration-warning="state=='running'" widget="badge"/>
+                <field name="state" decoration-info="state=='draft'" decoration-danger="state=='cancel'"
+                       decoration-success="state=='done'" decoration-warning="state=='running'" widget="badge"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="therapist_id" string="Therapist"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -198,11 +211,13 @@
                 <group expand="0" string="Group By...">
                     <filter string="Patient" name="patient_groupby" domain="[]" context="{'group_by':'patient_id'}"/>
                     <filter string="Doctor" name="physician_groupby" domain="[]" context="{'group_by':'physician_id'}"/>
-                    <filter string="Date" name="date_groupby" domain="[]" context="{'group_by':'date'}" />
-                    <filter string="Department" name="department_groupby" domain="[]" context="{'group_by':'department_id'}"/>
-                    <filter string="Hospital" name="hospital_groupby" domain="[]" context="{'group_by':'company_id'}" />
+                    <filter string="Date" name="date_groupby" domain="[]" context="{'group_by':'date'}"/>
+                    <filter string="Department" name="department_groupby" domain="[]"
+                            context="{'group_by':'department_id'}"/>
+                    <filter string="Hospital" name="hospital_groupby" domain="[]" context="{'group_by':'company_id'}"/>
                     <filter string="State" name="state_groupby" domain="[]" context="{'group_by':'state'}"/>
-                    <filter string="Diagnosis" name="diagnosis_groupby" domain="[]" context="{'group_by':'diagnosis_id'}"/>
+                    <filter string="Diagnosis" name="diagnosis_groupby" domain="[]"
+                            context="{'group_by':'diagnosis_id'}"/>
                 </group>
             </search>
         </field>
@@ -213,7 +228,7 @@
         <field name="model">hms.treatment</field>
         <field name="type">calendar</field>
         <field name="arch" type="xml">
-            <calendar string="Treatments" color="therapist_id" date_start="date" quick_add="False">
+            <calendar string="Treatments" color="therapist_id" date_start="date">
                 <field name="physician_id"/>
                 <field name="patient_id"/>
                 <field name="state"/>
@@ -240,7 +255,7 @@
         <field name="name">Treatment</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">hms.treatment</field>
-        <field name="view_mode">calendar,tree,form,pivot</field>
+        <field name="view_mode">calendar,list,form,pivot</field>
         <field name="view_id" ref="view_acs_treatment_calendar"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -256,16 +271,18 @@
         <field name="name">treatment.list</field>
         <field name="model">hms.treatment</field>
         <field name="arch" type="xml">
-            <tree string="Treatments">
+            <list>
                 <field name="name"/>
                 <field name="subject"/>
                 <field name="patient_id"/>
                 <field name="date"/>
                 <field name="activity_ids" widget="list_activity" optional="show"/>
-                <field name="state" decoration-info="state=='draft'" decoration-danger="state=='cancel'" decoration-success="state=='done'" decoration-warning="state=='running'" widget="badge"/>
+                <field name="state" decoration-info="state=='draft'" decoration-danger="state=='cancel'"
+                       decoration-success="state=='done'" decoration-warning="state=='running'" widget="badge"/>
                 <field name="company_id" groups="base.group_multi_company"/>
-                <button name="acs_select_treatement_for_appointment" type="object" string="Select Treatment"  icon="fa-plus" class="oe_highlight"/>
-            </tree>
+                <button name="acs_select_treatement_for_appointment" type="object" string="Select Treatment"
+                        icon="fa-plus" class="oe_highlight"/>
+            </list>
         </field>
     </record>
 
@@ -286,10 +303,10 @@
         <field name="name">Therapy Rooms Tree</field>
         <field name="model">therapy.rooms</field>
         <field name="arch" type="xml">
-            <tree string="Therapy Rooms">
+            <list>
                 <field name="name"/>
                 <field name="product_id"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -297,8 +314,8 @@
         <field name="name">Therapy Rooms</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">therapy.rooms</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="view_id" ref="therapy_room_tree"/>
-    </record>    
+    </record>
 
 </odoo>

@@ -68,7 +68,7 @@
                             <td>
                                 <span t-field="doc.discharge_type"/>
                             </td>
-                            
+
                         </tr>
                         <tr style="border: 1px solid black;">
                             <td>
@@ -76,7 +76,7 @@
                             </td>
                             <td colspan="3">
                                 <span t-esc="', '.join(map(lambda x: x if x!=False else '', [doc.patient_id.street, doc.patient_id.street2, doc.patient_id.city, doc.patient_id.state_id.name, doc.patient_id.zip, doc.patient_id.country_id.name]))"/>
-                            </td>                            
+                            </td>
                         </tr>
                         <tr style="border: 1px solid black;" t-if="doc.diseases_ids">
                             <td>
@@ -117,7 +117,7 @@
                              <th style="border: 1px solid black; text-align: center;">
                                 <strong>BP</strong>
                             </th>
-                             
+
                         </tr>
                     </thead>
 
@@ -148,15 +148,15 @@
                             <td style="border: 1px solid black; text-align: center;">
                                 <span t-field="doc.blood_pressure"/>
                             </td>
-                            
+
                         </tr>
                     </tbody>
                 </table>
             </div>
         </t>
     </template>
-                
-      
+
+
 
 
 

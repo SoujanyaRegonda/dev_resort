@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import models, fields, api
 
 
@@ -14,4 +13,3 @@ class AccountPayment(models.Model):
     )
     payment_narration = fields.Char(string='Narration')
     cheque_number = fields.Char(string='Cheque Number')
-

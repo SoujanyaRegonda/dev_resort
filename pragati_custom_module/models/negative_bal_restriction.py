@@ -30,7 +30,7 @@ class InternalTransactionInherit(models.Model):
     #         ]
     #
     #         # Calculate balance: SUM(debit) - SUM(credit)
-    #         lines = AccountMoveLine.read_group(domain, ['debit', 'credit'], [])
+    #         lines = AccountMoveLine._read_group(domain, ['debit', 'credit'], [])
     #         debit = Decimal(lines[0]['debit']) if lines and lines[0]['debit'] else Decimal(0)
     #         credit = Decimal(lines[0]['credit']) if lines and lines[0]['credit'] else Decimal(0)
     #         balance = debit - credit

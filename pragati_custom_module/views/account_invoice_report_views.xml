@@ -4,11 +4,11 @@
         <field name="model">account.invoice.report</field>
         <field name="inherit_id" ref="account.account_invoice_report_view_tree"/>
         <field name="arch" type="xml">
-            <xpath expr="//tree/field[@name='product_id']" position="after">
+            <xpath expr="//list/field[@name='product_id']" position="after">
                 <field name="l10n_in_hsn_code"/>
                 <field name="sale_price_product"/>
             </xpath>
-            <xpath expr="//tree/field[@name='price_subtotal']" position="after">
+            <xpath expr="//list/field[@name='price_subtotal']" position="after">
                 <field name="sgst_tax_char" sum="Total"/>
 
                 <field name="sgst_tax" sum="Total"/>
@@ -19,7 +19,7 @@
                 <field name="rem_tax_char" sum="Total"/>
                 <field name="remaining_tax" sum="Total"/>
             </xpath>
-            <xpath expr="//tree/field[@name='partner_id']" position="after">
+            <xpath expr="//list/field[@name='partner_id']" position="after">
                 <field name="gstin_number"/>
                 <field name="l10n_in_gst_treatment"/>
             </xpath>

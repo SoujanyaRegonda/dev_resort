@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
-    <t t-name="OrderLine" t-inherit="point_of_sale.Orderline" t-inherit-mode="extension" owl="1">
-        <xpath expr="//span[@class='price']" position="after">
-            <span class="price">MRP:
-                <t t-esc="env.pos.format_currency(props.line.get_price_with_tax_before_discount())"/>
-            </span>
+    <t t-name="pos_extension.OrderLine"
+       t-inherit="point_of_sale.Orderline"
+       t-inherit-mode="extension">
+
+        <xpath expr="//ul[hasclass('info-list')]" position="inside">
+            <li class="mrp-info text-muted fw-bold pt-1" style="font-size: 0.85rem;">
+                MRP: <t t-esc="line.mrp_price_display"/>
+            </li>
         </xpath>
+
     </t>
-</template>
-
-
+</templates>

@@ -14,7 +14,7 @@ import logging
 # _logger = logging.getLogger(__name__)
 
 
- 
+
 class MySlotsPortal(portal.CustomerPortal):
 
     def _prepare_home_portal_values(self, counters):
@@ -34,7 +34,7 @@ class MySlotsPortal(portal.CustomerPortal):
     def my_slots_list_view(self, **kw):
         partner = request.env.user.partner_id
         slot_counter = count(start=1)
-        
+
         values = {
                     'slots': [],
                     'page_name': 'my_slot_view'
@@ -52,8 +52,8 @@ class MySlotsPortal(portal.CustomerPortal):
             # print('####',values)
         return request.render("membership_module.portal_slots_template", values)
 
-   
-   
+
+
     @http.route('/slot/detail/<int:slot_id>/<int:unique_slot_id>', type='http', auth="public", website=True)
     def slot_detail_view(self, slot_id,unique_slot_id, **kw):
         partner = request.env.user.partner_id
@@ -69,7 +69,7 @@ class MySlotsPortal(portal.CustomerPortal):
                 'page_name': 'my_slot_details_view'
                 }
         # previous_slot = request.env['partner.ownslots'].search([('slot_date', '<', slot_details.slot_date), ('partner_id', '=', int(partner))], limit=1, order='slot_date desc')
-  
+
         # if not previous_slot:
         #     values = {
         #         'unique_slot_id': unique_slot_id,
@@ -111,7 +111,7 @@ class MySlotsPortal(portal.CustomerPortal):
     # @http.route('/get_inventory_products', type='json', auth='public', website=True,csrf=False)
     # def get_inventory_products(self):
     #     ProductTemplate = http.request.env['product.template'].sudo()
-       
+
 
     #     print('######################@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2')
 
@@ -122,8 +122,8 @@ class MySlotsPortal(portal.CustomerPortal):
     #     leaf_product_data = []
     #     print(leaf_products_template,'######################@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2')
     #     print(leaf_products_template,'######################@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@2')
-        
-        
+
+
 
     #     for template in normal_products_template:
     #         product_product = template.product_variant_id
@@ -139,7 +139,7 @@ class MySlotsPortal(portal.CustomerPortal):
     #                     'list_price': product_product.lst_price,
     #                     'quantity': 1,  # Set default quantity
     #                     'uom': product_product.uom_id.name,
-    #                     'image':image_url 
+    #                     'image':image_url
     #                 })
 
     #     for template in leaf_products_template:
@@ -162,7 +162,7 @@ class MySlotsPortal(portal.CustomerPortal):
     #         'leaf_products': leaf_product_data,
     #         'normal_products': normal_product_data
     #     }
-    
+
 
     @http.route('/get_inventory_products', type='json', auth='public', website=True, csrf=False)
     def get_inventory_products(self):
@@ -203,7 +203,7 @@ class MySlotsPortal(portal.CustomerPortal):
                         'quantity': 1,
                         'uom': product_product.uom_id.name,
                         'image_url':image_url,  # Include image URL in the data
-                        'status': 'Out of Stock' if on_hand_quantity <= 20 else 'In Stock'             
+                        'status': 'Out of Stock' if on_hand_quantity <= 20 else 'In Stock'
                     })
 
         return {
@@ -211,7 +211,7 @@ class MySlotsPortal(portal.CustomerPortal):
             'normal_products': normal_product_data
         }
 
-        
+
     # def _get_product_image_url(self, product_product):
     #     ProductProduct = http.request.env['product.product'].sudo()
     #     product_product_sudo = ProductProduct.browse(product_product.id).sudo()
@@ -221,7 +221,7 @@ class MySlotsPortal(portal.CustomerPortal):
     #         print('imageeeeeeeeeeee',image_url)
     #         return image_url
 
-    
+
 
 
 
@@ -229,11 +229,11 @@ class MySlotsPortal(portal.CustomerPortal):
     @http.route('/add_to_cart_with_extra_payment', type='json', auth='public', website=True)
     def add_to_cart_with_extra_payment(self, products,uniqueSlotId):
         print('@@@@@@@@@',products)
-        
+
         order = request.website.sale_get_order(force_create=True)
 
         product_name_with_quantity=[]
-        
+
         product_unit_price=0
 
         for product in products:
@@ -251,9 +251,9 @@ class MySlotsPortal(portal.CustomerPortal):
         for rec in product:
             rec.lst_price=product_unit_price
             # print('eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',rec.lst_price)
-        
+
         if product:
-            
+
             order_line = order.order_line.filtered(lambda line: line.product_id.id == product.id)
 
             if order_line:
@@ -267,7 +267,7 @@ class MySlotsPortal(portal.CustomerPortal):
                     'price_unit': product_unit_price,
                 })
                 order.write({'slot_id': uniqueSlotId})
-            
+
 
         return {"success": True}
 
@@ -309,7 +309,7 @@ class MySlotsPortal(portal.CustomerPortal):
 
             # Parse the product data from JSON
             template_products = json.loads(template_products)
-            
+
             print('$$$$$$$$$$$$$Received product_data:', template_products)
 
             partner_id = request.env.user.partner_id.id
@@ -327,7 +327,7 @@ class MySlotsPortal(portal.CustomerPortal):
             # partner_payment_slot.write({'partner_payment_slot_line_ids': [(5, 0, 0)]})
 
             # existing_product = partner_payment_slot.partner_payment_slot_line_ids.filtered(lambda x: x.slot_id == slot_id).mapped('product_id.id')
-            
+
             # Create new template products
             template_product_vals = []
             for product_data in template_products:
@@ -355,24 +355,14 @@ class MySlotsPortal(portal.CustomerPortal):
             #         # 'uom_name': product_data.get('uom_name'),
             #         'price_unit': product_data.get('price'),
             #     }))
-            #     # existing_products |= product_id    
+            #     # existing_products |= product_id
             # # partner_payment_slot.write({'partner_payment_slot_line_ids': [(0, 0, template_product_vals)]})
             # if template_product_vals:
             #     print(template_product_vals)
             #     partner_payment_slot.partner_payment_slot_line_ids.create(template_product_vals)
             #     #partner_payment_slot.write({'partner_payment_slot_line_ids': template_product_vals})
             #     # partner_payment_slot.partner_payment_slot_line_ids = template_product_vals
-                
+
         except Exception as e:
             print('Error:', str(e))
-            return {'success': False, 'error': str(e)} 
-
-
-
-
-           
-                
-           
-           
-
-            
+            return {'success': False, 'error': str(e)}

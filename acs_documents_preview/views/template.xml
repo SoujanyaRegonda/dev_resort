@@ -3,8 +3,8 @@
     <template id="acs_image_preview" name="ACS Image Preview">
         <head>
             <script src="/web/static/lib/jquery/jquery.js" type="text/javascript"></script>
-    
-            <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-common-libraries.js'></script>   
+
+            <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-common-libraries.js'></script>
             <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-functions.js'></script>
             <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-thumbsgeneral.js'></script>
             <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-thumbsstrip.js'></script>
@@ -19,13 +19,13 @@
             <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-slider.js'></script>
             <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-sliderassets.js'></script>
             <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-touchslider.js'></script>
-            <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-zoomslider.js'></script> 
+            <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-zoomslider.js'></script>
             <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-video.js'></script>
             <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-gallery.js'></script>
             <script type='text/javascript' src='/acs_documents_preview/static/src/lib/js/ug-api.js'></script>
 
             <link rel='stylesheet' href='/acs_documents_preview/static/src/lib/css/unite-gallery.css' type='text/css' />
-            
+
             <script type='text/javascript' src='/acs_documents_preview/static/src/lib/themes/default/ug-theme-default.js'></script>
             <!-- <script type="text/javascript" src="/acs_documents_preview/static/src/js/custom.js"/>  -->
 

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import fields, models
@@ -17,8 +16,8 @@ class MrpBom(models.Model):
                     ('product_id', 'in', self.product_id.ids),
                     ('product_id.product_tmpl_id', 'in', self.product_tmpl_id.ids),
         ]
-        grouped_data = self.env['mrp.production.schedule'].read_group(
-            domain, ['product_id'], ['product_id'])
+        grouped_data = self.env['mrp.production.schedule']._read_group(
+            domain, ['product_id:sum'], ['__count'])
         product_schedule_counts = {}
         for data in grouped_data:
             product_schedule_counts[data['product_id'][0]] = data['product_id_count']

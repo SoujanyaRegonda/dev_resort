@@ -1,5 +1,4 @@
 <odoo>
-
     <record id="purchase_order_view_form" model="ir.ui.view">
         <field name="name">purchase.order.view.form.inherit.approval</field>
         <field name="model">purchase.order</field>
@@ -7,8 +6,8 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="attributes">
                 <attribute name="options">{'no_create_edit': True, 'no_create': True}</attribute>
+                <attribute name="readonly">state in ['purchase', 'done', 'cancel']</attribute>
             </xpath>
         </field>
     </record>
-
 </odoo>

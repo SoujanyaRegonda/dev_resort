@@ -39,9 +39,6 @@
 
                     <div class="oe_structure"/>
 
-                    <t t-set="in_fmt"
-                       t-value="lambda n: (('-' if float(n or 0) &lt; 0 else '') + (lambda s: (','.join([s[::-1][i:i+2] for i in range(3, len(s), 2)])[::-1] + (',' if len(s) &gt; 3 else '') + s[-3:]) if len(s) &gt; 3 else s)(str(int(abs(float(n or 0))))) + '.' + ('%0.2f' % abs(float(n or 0))).split('.')[1]) if float(n or 0) != 0 else '0.00'"/>
-
                     <t t-set="ks_start" t-value="js_data['ks_df_informations']['date'].get('ks_start_date')"/>
                     <t t-set="ks_end" t-value="js_data['ks_df_informations']['date'].get('ks_end_date')"/>
                     <t t-set="period_str"
@@ -110,7 +107,8 @@
                                             <td class="ks_amt">
                                                 <t t-if="a.get('initial_balance') != '' and a.get('initial_balance') != None">
                                                     <t t-set="init_bal" t-value="float(a.get('initial_balance', 0.0))"/>
-                                                    <span t-esc="in_fmt(abs(init_bal))"/>
+                                                    <span t-esc="abs(init_bal)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                     <t t-if="init_bal &gt; 0">Dr</t>
                                                     <t t-elif="init_bal &lt; 0">Cr</t>
                                                 </t>
@@ -120,12 +118,14 @@
                                         <t t-if="has_dr_cr">
                                             <td class="ks_amt">
                                                 <t t-if="a.get('debit') != '' and a.get('debit') != None">
-                                                    <span t-esc="in_fmt(a.get('debit'))"/>
+                                                    <span t-esc="float(a.get('debit', 0.0) or 0.0)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                 </t>
                                             </td>
                                             <td class="ks_amt">
                                                 <t t-if="a.get('credit') != '' and a.get('credit') != None">
-                                                    <span t-esc="in_fmt(a.get('credit'))"/>
+                                                    <span t-esc="float(a.get('credit', 0.0) or 0.0)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                 </t>
                                             </td>
                                         </t>
@@ -135,10 +135,12 @@
                                                 <t t-set="bal" t-value="float(a.get('balance', 0.0))"/>
                                                 <span t-esc="company.currency_id.symbol"/>
                                                 <t t-if="a.get('is_net_section')">
-                                                    <span t-esc="in_fmt(abs(bal))"/>
+                                                    <span t-esc="abs(bal)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                 </t>
                                                 <t t-else="">
-                                                    <span t-esc="in_fmt(abs(bal))"/>
+                                                    <span t-esc="abs(bal)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                     <t t-if="bal &gt; 0">Dr</t>
                                                     <t t-elif="bal &lt; 0">Cr</t>
                                                 </t>
@@ -226,12 +228,12 @@
 
                         <t t-if="js_data['ks_df_informations']['ks_diff_filter']['ks_debit_credit_visibility']">
                             <table class="pims_report_line_table table border mb-0 ks_table_executive_pdf">
-                                <thead class="thead-light">
+                                <thead class="table-light">
                                     <tr style="page-break-inside: avoid;" class="ks_report_lines_row">
                                         <th/>
-                                        <th class="text-right">Debit</th>
-                                        <th class="text-right">Credit</th>
-                                        <th class="text-right">Balance</th>
+                                        <th class="text-end">Debit</th>
+                                        <th class="text-end">Credit</th>
+                                        <th class="text-end">Balance</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -242,7 +244,7 @@
                                             <span style="color: white;" t-esc="'...' * a.get('ks_level', 0)"/>
                                             <span t-att-style="style" t-esc="a.get('ks_name')"/>
                                         </td>
-                                        <td class="text-right" style="white-space: text-nowrap;">
+                                        <td class="text-end" style="white-space: text-nowrap;">
                                             <t t-if="a.get('company_currency_id') == False">
                                                 <t t-if="a.get('debit')">
                                                     <t t-foreach="a.get('debit')" t-as="d">
@@ -266,7 +268,7 @@
                                                 </t>
                                             </t>
                                         </td>
-                                        <td class="text-right" style="white-space: text-nowrap;">
+                                        <td class="text-end" style="white-space: text-nowrap;">
                                             <t t-if="a.get('company_currency_id') == False">
                                                 <t t-if="a.get('credit')">
                                                     <t t-foreach="a.get('credit')" t-as="d">
@@ -290,7 +292,7 @@
                                                 </t>
                                             </t>
                                         </td>
-                                        <td class="text-right" style="white-space: text-nowrap;">
+                                        <td class="text-end" style="white-space: text-nowrap;">
 
                                             <t t-if="a.get('company_currency_id') == False">
                                                 <t t-if="a.get('balance')">
@@ -324,11 +326,11 @@
                         <t t-if="not js_data['ks_df_informations']['ks_diff_filter']['ks_debit_credit_visibility']">
                             <table class="pims_report_line_table table border mb-0 ks_table_executive_pdf">
 
-                                <thead class="thead-light">
+                                <thead class="table-light">
                                     <tr style="page-break-inside: avoid;">
                                         <th/>
                                         <t t-if="js_data['ks_df_informations']['ks_diff_filter']['ks_diff_filter_enablity']">
-                                            <th class="text-right">
+                                            <th class="text-end">
                                                 <span>
                                                     <t t-esc="js_data['ks_df_informations']['date']['ks_string']"/>
                                                 </span>
@@ -336,7 +338,7 @@
 
                                             <t t-foreach="js_data['ks_df_informations']['ks_differ']['ks_intervals']"
                                                t-as="current_interval">
-                                                <th class="text-right">
+                                                <th class="text-end">
                                                     <span>
                                                         <t t-esc="current_interval['ks_string']"/>
                                                     </span>
@@ -355,8 +357,8 @@
                                         <t t-if="a.get('company_currency_id') == False">
                                             <t t-if="a.get('balance')">
                                                 <t t-foreach="a.get('balance')" t-as="current_interval">
-                                                    <td t-att-style="style_td" class="amt text-right">
-                                                        <span t-raw="a.get('balance')[current_interval]"
+                                                    <td t-att-style="style_td" class="amt text-end">
+                                                        <span t-out="a.get('balance')[current_interval]"
                                                         />
                                                     </td>
                                                 </t>
@@ -372,8 +374,8 @@
                                         <t t-else="">
                                             <t t-if="a.get('balance')">
                                                 <t t-foreach="a.get('balance')" t-as="current_interval">
-                                                    <td t-att-style="style_td" class="amt text-right">
-                                                        <span t-raw="a.get('balance')[current_interval]"
+                                                    <td t-att-style="style_td" class="amt text-end">
+                                                        <span t-out="a.get('balance')[current_interval]"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
                                                     </td>
                                                 </t>
@@ -403,9 +405,6 @@
                    t-value="request.env['res.company'].sudo().browse(js_data['ks_df_informations'].get('company_id'))"/>
 
                 <div class="page">
-                    <t t-set="in_fmt"
-                       t-value="lambda n: ('-' if n &lt; 0 else '') + ((str(int(abs(n)))[:-3] and ','.join([str(int(abs(n)))[:-3][max(0, i-2):i] for i in range(len(str(int(abs(n)))[:-3]), 0, -2)][::-1]) + ',' + str(int(abs(n)))[-3:] or str(int(abs(n)))) + '.' + ('%0.2f' % abs(n)).split('.')[1])"/>
-
                     <style>
                         /* Professional PDF Report Styling */
                         .ks_pdf_tb_table {
@@ -526,7 +525,7 @@
 
                                 <tr class="ks_sub_header_row">
                                     <th style="width:7%;">Code</th>
-                                    <th style="width:17%;" class="ks_section_divider text-left">Account Name</th>
+                                    <th style="width:17%;" class="ks_section_divider text-start">Account Name</th>
                                     <th style="width:8%;">Debit</th>
                                     <th style="width:8%;" class="ks_section_divider">Credit</th>
                                     <th style="width:8%;">Debit</th>
@@ -550,24 +549,30 @@
                                         </td>
 
                                         <td class="ks_amt">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('initial_debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('initial_debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('initial_credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('initial_credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
 
                                         <td class="ks_amt">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
 
                                         <td class="ks_amt" style="color:#000000;">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('ending_debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('ending_debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider" style="color:#000000;">
-                                            <span t-esc="in_fmt(js_data['ks_report_lines'][line].get('ending_credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_report_lines'][line].get('ending_credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
 
                                         <td class="text-center">
@@ -596,27 +601,33 @@
 
                                 <t t-foreach="js_data['ks_subtotal']" t-as="line">
                                     <tr class="ks_subtotal_row" style="page-break-inside:avoid;">
-                                        <td colspan="2" class="ks_section_divider text-right text-uppercase"
+                                        <td colspan="2" class="ks_section_divider text-end text-uppercase"
                                             style="padding-right:15px;">
                                             <span t-esc="js_data['ks_subtotal'][line]['name']"/>
                                         </td>
                                         <td class="ks_amt">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('initial_debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('initial_debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('initial_credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('initial_credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('ending_debit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('ending_debit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td class="ks_amt ks_section_divider">
-                                            <span t-esc="in_fmt(js_data['ks_subtotal'][line].get('ending_credit', 0.0))"/>
+                                            <span t-esc="float(js_data['ks_subtotal'][line].get('ending_credit', 0.0) or 0.0)"
+                                                  t-options="{'widget': 'float', 'precision': 2}"/>
                                         </td>
                                         <td colspan="3"></td>
                                     </tr>
@@ -682,9 +693,6 @@
 
                 <div class="page">
                     <div class="oe_structure"/>
-
-                    <t t-set="in_fmt"
-                       t-value="lambda n: (('-' if float(n or 0) &lt; 0 else '') + (lambda s: (','.join([s[::-1][i:i+2] for i in range(3, len(s), 2)])[::-1] + (',' if len(s) &gt; 3 else '') + s[-3:]) if len(s) &gt; 3 else s)(str(int(abs(float(n or 0))))) + '.' + ('%0.2f' % abs(float(n or 0))).split('.')[1]) if float(n or 0) != 0 else '0.00'"/>
 
                     <div class="container-fluid" style="padding: 0px;">
                         <t t-if="request.env['ir.config_parameter'].sudo().get_param('ks_enable_ledger_in_bal')">
@@ -787,7 +795,9 @@
                                                 </td>
                                                 <td colspan="2" style="border: 1px solid #7a7a7a;"></td>
                                                 <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; white-space: nowrap;">
-                                                    <span t-esc="'₹ ' + in_fmt(abs(forced_init_bal))"/>
+                                                    <span t-esc="'₹ '"/>
+                                                    <span t-esc="abs(forced_init_bal)"
+                                                          t-options="{'widget': 'float', 'precision': 2}"/>
                                                     <span t-if="forced_init_bal &lt; 0">Cr</span>
                                                     <span t-else="">Dr</span>
                                                 </td>
@@ -808,7 +818,9 @@
                                                     <td colspan="2" style="border: 1px solid #7a7a7a;"></td>
                                                     <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; white-space: nowrap;">
                                                         <t t-set="i_bal" t-value="sub_line.get('balance', 0.0)"/>
-                                                        <span t-esc="'₹ ' + in_fmt(abs(i_bal))"/>
+                                                        <span t-esc="'₹ '"/>
+                                                        <span t-esc="abs(i_bal)"
+                                                              t-options="{'widget': 'float', 'precision': 2}"/>
                                                         <span t-if="i_bal &lt; 0">Cr</span>
                                                         <span t-else="">Dr</span>
                                                     </td>
@@ -838,14 +850,18 @@
                                                         </t>
                                                     </td>
                                                     <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; vertical-align: top; white-space: nowrap;">
-                                                        <span t-esc="in_fmt(sub_line.get('debit', 0.0))"/>
+                                                        <span t-esc="float(sub_line.get('debit', 0.0) or 0.0)"
+                                                              t-options="{'widget': 'float', 'precision': 2}"/>
                                                     </td>
                                                     <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; vertical-align: top; white-space: nowrap;">
-                                                        <span t-esc="in_fmt(sub_line.get('credit', 0.0))"/>
+                                                        <span t-esc="float(sub_line.get('credit', 0.0) or 0.0)"
+                                                              t-options="{'widget': 'float', 'precision': 2}"/>
                                                     </td>
                                                     <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; vertical-align: top; white-space: nowrap;">
                                                         <t t-set="row_bal" t-value="sub_line.get('balance', 0.0)"/>
-                                                        <span t-esc="'₹ ' + in_fmt(abs(row_bal))"/>
+                                                        <span t-esc="'₹ '"/>
+                                                        <span t-esc="abs(row_bal)"
+                                                              t-options="{'widget': 'float', 'precision': 2}"/>
                                                         <span t-if="row_bal &lt; 0">Cr</span>
                                                         <span t-else="">Dr</span>
                                                     </td>
@@ -886,14 +902,20 @@
                                                 Total:
                                             </td>
                                             <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; white-space: nowrap;">
-                                                <span t-esc="'₹ ' + in_fmt(account_info.get('debit', 0.0))"/>
+                                                <span t-esc="'₹ '"/>
+                                                <span t-esc="float(account_info.get('debit', 0.0) or 0.0)"
+                                                      t-options="{'widget': 'float', 'precision': 2}"/>
                                             </td>
                                             <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; white-space: nowrap;">
-                                                <span t-esc="'₹ ' + in_fmt(account_info.get('credit', 0.0))"/>
+                                                <span t-esc="'₹ '"/>
+                                                <span t-esc="float(account_info.get('credit', 0.0) or 0.0)"
+                                                      t-options="{'widget': 'float', 'precision': 2}"/>
                                             </td>
                                             <td style="border: 1px solid #7a7a7a; padding: 5px; text-align: right; white-space: nowrap;">
                                                 <t t-set="final_bal" t-value="account_info.get('balance', 0.0)"/>
-                                                <span t-esc="'₹ ' + in_fmt(abs(final_bal))"/>
+                                                <span t-esc="'₹ '"/>
+                                                <span t-esc="abs(final_bal)"
+                                                      t-options="{'widget': 'float', 'precision': 2}"/>
                                                 <span t-if="final_bal &lt; 0">Cr</span>
                                                 <span t-else="">Dr</span>
                                             </td>
@@ -990,27 +1012,27 @@
 
                         <t t-if="request.env['ir.config_parameter'].sudo().get_param('ks_enable_ledger_in_bal')">
                             <table class="pims_report_line_table table border mb-0 pims_report_content">
-                                <thead class="thead-light">
+                                <thead class="table-light">
                                     <t t-if="not js_data['ks_df_informations']['ks_report_with_lines']">
                                         <tr style="page-break-inside: avoid;" class="text-center">
                                             <th colspan="5" class="text-center">Partner</th>
                                             <th style="text-align:right;padding-bottom:10px;">Initial Balance</th>
                                             <th style="text-align:right;padding-bottom:10px;">Debit</th>
-                                            <th style="text-align:right">Credit</th>
-                                            <th style="text-align:right">Balance</th>
+                                            <th class="text-end">Credit</th>
+                                            <th class="text-end">Balance</th>
                                         </tr>
                                     </t>
                                     <t t-if="js_data['ks_df_informations']['ks_report_with_lines']">
                                         <tr style="page-break-inside: avoid;" class="text-center">
-                                            <th style="text-align:left;">Date</th>
-                                            <th style="text-align:left;">JRNL</th>
-                                            <th style="text-align:left;">Account</th>
-                                            <th style="text-align:left;">Move</th>
-                                            <th style="text-align:left;">Entry Label</th>
+                                            <th class="text-start">Date</th>
+                                            <th class="text-start">JRNL</th>
+                                            <th class="text-start">Account</th>
+                                            <th class="text-start">Move</th>
+                                            <th class="text-start">Entry Label</th>
                                             <th style="text-align:right;padding-bottom:10px;">Initial Balance</th>
                                             <th style="text-align:right;padding-bottom:10px;">Debit</th>
-                                            <th style="text-align:right">Credit</th>
-                                            <th style="text-align:right">Balance</th>
+                                            <th class="text-end">Credit</th>
+                                            <th class="text-end">Balance</th>
                                         </tr>
                                     </t>
                                 </thead>
@@ -1020,7 +1042,7 @@
                                             <span style="color: white;" t-esc="'..'"/>
                                             <span t-esc="js_data['ks_report_lines'][line]['name']"/>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="js_data['ks_report_lines'][line]['initial_balance']">
                                                 <span t-esc="js_data['ks_report_lines'][line]['initial_balance']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1030,7 +1052,7 @@
                                             </t>
                                         </td>
 
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="js_data['ks_report_lines'][line]['debit']">
                                                 <span t-esc="js_data['ks_report_lines'][line]['debit']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1039,7 +1061,7 @@
                                                 <span t-att-style="style">-</span>
                                             </t>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="js_data['ks_report_lines'][line]['credit']">
                                                 <span t-esc="js_data['ks_report_lines'][line]['credit']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1048,7 +1070,7 @@
                                                 <span t-att-style="style">-</span>
                                             </t>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="js_data['ks_report_lines'][line]['balance']">
                                                 <span t-esc="js_data['ks_report_lines'][line]['balance']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1062,19 +1084,13 @@
                                     <t t-foreach="js_data['ks_report_lines'][line]['lines']" t-as="sub_line">
                                         <t t-if="sub_line['initial_bal']">
                                             <tr style="page-break-inside: avoid;" class="pims_report_line_initial_tr">
-                                                <td colspan="5" class="text-right">
+                                                <td colspan="5" class="text-end">
                                                     <span>Initial Balance</span>
                                                 </td>
-                                                <td class="text-right">
-                                                    <!--                                                <t t-if="js_data['ks_report_lines'][line]['initial_balance']">-->
-                                                    <!--                                                    <span t-esc="sub_line['initial_balance']"-->
-                                                    <!--                                                          t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>-->
-                                                    <!--                                                </t>-->
-                                                    <!--                                                <t t-else="">-->
+                                                <td class="text-end">
                                                     <span t-att-style="style">-</span>
-                                                    <!--                                                </t>-->
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="js_data['ks_report_lines'][line]['balance']">
                                                         <span t-esc="sub_line['debit']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1083,7 +1099,7 @@
                                                         <span t-att-style="style">-</span>
                                                     </t>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="js_data['ks_report_lines'][line]['credit']">
                                                         <span t-esc="sub_line['credit']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1092,7 +1108,7 @@
                                                         <span t-att-style="style">-</span>
                                                     </t>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="js_data['ks_report_lines'][line]['balance']">
                                                         <span t-esc="sub_line['balance']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1122,7 +1138,7 @@
                                                     <td style="width:30%;">
                                                         <t t-esc="sub_line.get('lname')"/>
                                                     </td>
-                                                    <td class="text-right">
+                                                    <td class="text-end">
                                                         <t t-if="sub_line.get('initial_balance')">
                                                             <span t-esc="sub_line.get('initial_balance')"
                                                                   t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1131,7 +1147,7 @@
                                                             <span t-att-style="style">-</span>
                                                         </t>
                                                     </td>
-                                                    <td class="text-right">
+                                                    <td class="text-end">
                                                         <t t-if="sub_line.get('debit')">
                                                             <span t-esc="sub_line.get('debit')"
                                                                   t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1140,7 +1156,7 @@
                                                             <span t-att-style="style">-</span>
                                                         </t>
                                                     </td>
-                                                    <td class="text-right">
+                                                    <td class="text-end">
                                                         <t t-if="sub_line.get('credit')">
                                                             <t t-esc="sub_line.get('credit')"
                                                                t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1149,7 +1165,7 @@
                                                             <span t-att-style="style">-</span>
                                                         </t>
                                                     </td>
-                                                    <td class="text-right">
+                                                    <td class="text-end">
                                                         <t t-if="sub_line.get('balance')">
                                                             <t t-esc="sub_line.get('balance')"
                                                                t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1163,19 +1179,13 @@
                                         </t>
                                         <t t-if="sub_line['ending_bal']">
                                             <tr style="page-break-inside: avoid;" class="pims_report_line_initial_tr">
-                                                <td colspan="5" class="text-right">
+                                                <td colspan="5" class="text-end">
                                                     <span>Ending Balance</span>
                                                 </td>
-                                                <td class="text-right">
-                                                    <!--                                                <t t-if="sub_line.get('debit')">-->
-                                                    <!--                                                    <span t-esc="sub_line['debit']"-->
-                                                    <!--                                                          t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>-->
-                                                    <!--                                                </t>-->
-                                                    <!--                                                <t t-else="">-->
+                                                <td class="text-end">
                                                     <span t-att-style="style">-</span>
-                                                    <!--                                                </t>-->
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="sub_line.get('debit')">
                                                         <span t-esc="sub_line['debit']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1184,7 +1194,7 @@
                                                         <span t-att-style="style">-</span>
                                                     </t>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="sub_line.get('credit')">
                                                         <span t-esc="sub_line['credit']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1193,9 +1203,7 @@
                                                         <span t-att-style="style">-</span>
                                                     </t>
                                                 </td>
-
-
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="sub_line.get('balance')">
                                                         <span t-esc="sub_line['balance']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1212,25 +1220,25 @@
                         </t>
                         <t t-else="">
                             <table class="pims_report_line_table table border mb-0 pims_report_content">
-                                <thead class="thead-light">
+                                <thead class="table-light">
                                     <t t-if="not js_data['ks_df_informations']['ks_report_with_lines']">
                                         <tr style="page-break-inside: avoid;" class="text-center">
                                             <th colspan="5" class="text-center">Partner</th>
                                             <th style="text-align:right;padding-bottom:10px;">Debit</th>
-                                            <th style="text-align:right">Credit</th>
-                                            <th style="text-align:right">Balance</th>
+                                            <th class="text-end">Credit</th>
+                                            <th class="text-end">Balance</th>
                                         </tr>
                                     </t>
                                     <t t-if="js_data['ks_df_informations']['ks_report_with_lines']">
                                         <tr style="page-break-inside: avoid;" class="text-center">
-                                            <th style="text-align:left;">Date</th>
-                                            <th style="text-align:left;">JRNL</th>
-                                            <th style="text-align:left;">Account</th>
-                                            <th style="text-align:left;">Move</th>
-                                            <th style="text-align:left;">Entry Label</th>
+                                            <th class="text-start">Date</th>
+                                            <th class="text-start">JRNL</th>
+                                            <th class="text-start">Account</th>
+                                            <th class="text-start">Move</th>
+                                            <th class="text-start">Entry Label</th>
                                             <th style="text-align:right;padding-bottom:10px;">Debit</th>
-                                            <th style="text-align:right">Credit</th>
-                                            <th style="text-align:right">Balance</th>
+                                            <th class="text-end">Credit</th>
+                                            <th class="text-end">Balance</th>
                                         </tr>
                                     </t>
                                 </thead>
@@ -1240,7 +1248,7 @@
                                             <span style="color: white;" t-esc="'..'"/>
                                             <span t-esc="js_data['ks_report_lines'][line]['name']"/>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="js_data['ks_report_lines'][line]['debit']">
                                                 <span t-esc="js_data['ks_report_lines'][line]['debit']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1249,7 +1257,7 @@
                                                 <span t-att-style="style">-</span>
                                             </t>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="js_data['ks_report_lines'][line]['credit']">
                                                 <span t-esc="js_data['ks_report_lines'][line]['credit']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1258,7 +1266,7 @@
                                                 <span t-att-style="style">-</span>
                                             </t>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="js_data['ks_report_lines'][line]['balance']">
                                                 <span t-esc="js_data['ks_report_lines'][line]['balance']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1272,10 +1280,10 @@
                                     <t t-foreach="js_data['ks_report_lines'][line]['lines']" t-as="sub_line">
                                         <t t-if="sub_line['initial_bal']">
                                             <tr style="page-break-inside: avoid;" class="pims_report_line_initial_tr">
-                                                <td colspan="5" class="text-right">
+                                                <td colspan="5" class="text-end">
                                                     <span>Initial Balance</span>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="js_data['ks_report_lines'][line]['balance']">
                                                         <span t-esc="sub_line['debit']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1284,7 +1292,7 @@
                                                         <span t-att-style="style">-</span>
                                                     </t>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="js_data['ks_report_lines'][line]['credit']">
                                                         <span t-esc="sub_line['credit']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1293,7 +1301,7 @@
                                                         <span t-att-style="style">-</span>
                                                     </t>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="js_data['ks_report_lines'][line]['balance']">
                                                         <span t-esc="sub_line['balance']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1323,7 +1331,7 @@
                                                     <td style="width:30%;">
                                                         <t t-esc="sub_line.get('lname')"/>
                                                     </td>
-                                                    <td class="text-right">
+                                                    <td class="text-end">
                                                         <t t-if="sub_line.get('debit')">
                                                             <span t-esc="sub_line.get('debit')"
                                                                   t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1332,7 +1340,7 @@
                                                             <span t-att-style="style">-</span>
                                                         </t>
                                                     </td>
-                                                    <td class="text-right">
+                                                    <td class="text-end">
                                                         <t t-if="sub_line.get('credit')">
                                                             <t t-esc="sub_line.get('credit')"
                                                                t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1341,7 +1349,7 @@
                                                             <span t-att-style="style">-</span>
                                                         </t>
                                                     </td>
-                                                    <td class="text-right">
+                                                    <td class="text-end">
                                                         <t t-if="sub_line.get('balance')">
                                                             <t t-esc="sub_line.get('balance')"
                                                                t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1355,10 +1363,10 @@
                                         </t>
                                         <t t-if="sub_line['ending_bal']">
                                             <tr style="page-break-inside: avoid;" class="pims_report_line_initial_tr">
-                                                <td colspan="5" class="text-right">
+                                                <td colspan="5" class="text-end">
                                                     <span>Ending Balance</span>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="sub_line.get('debit')">
                                                         <span t-esc="sub_line['debit']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1367,7 +1375,7 @@
                                                         <span t-att-style="style">-</span>
                                                     </t>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="sub_line.get('credit')">
                                                         <span t-esc="sub_line['credit']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1376,7 +1384,7 @@
                                                         <span t-att-style="style">-</span>
                                                     </t>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-if="sub_line.get('balance')">
                                                         <span t-esc="sub_line['balance']"
                                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1426,7 +1434,7 @@
                         </div>
 
                         <table class="pims_report_line_table table ks-data-table-age  mb-o ks-data-table-age_pdf border pims_report_content">
-                            <thead class="thead-light">
+                            <thead class="table-light">
                                 <tr style="page-break-inside: avoid;" class="text-center">
                                     <t t-if="not js_data['ks_df_informations']['ks_report_with_lines']">
                                         <th>Partner</th>
@@ -1434,15 +1442,15 @@
                                     <t t-if="js_data['ks_df_informations']['ks_report_with_lines']">
                                         <th>Entry Label</th>
                                     </t>
-                                    <th style="text-align:left;">Due Date</th>
-                                    <th style="text-align:left;">Journal</th>
-                                    <th style="text-align:left;">Account</th>
+                                    <th class="text-start">Due Date</th>
+                                    <th class="text-start">Journal</th>
+                                    <th class="text-start">Account</th>
                                     <t t-foreach="js_data['ks_period_list']" t-as="period">
                                         <th style="text-align:right;margin-bottom:10px;">
                                             <t t-esc="period"/>
                                         </th>
                                     </t>
-                                    <th style="text-align:right">Total</th>
+                                    <th class="text-end">Total</th>
                                 </tr>
                             </thead>
                             <t t-foreach="js_data['ks_partner_dict']" t-as="line">
@@ -1466,13 +1474,13 @@
                                     <td/>
                                     <td/>
                                     <t t-foreach="js_data['ks_period_list']" t-as="period">
-                                        <td class="text-right">
-                                            <span t-esc="js_data['ks_partner_dict'][line][period]"
+                                        <td class="text-end">
+                                            <span t-out="js_data['ks_partner_dict'][line][period]"
                                                   t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
                                         </td>
                                     </t>
-                                    <td class="text-right">
-                                        <span t-esc="js_data['ks_partner_dict'][line]['total']"
+                                    <td class="text-end">
+                                        <span t-out="js_data['ks_partner_dict'][line]['total']"
                                               t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
                                     </td>
                                 </tr>
@@ -1493,44 +1501,44 @@
                                                 <t t-esc="sublines.get('account_name')">
                                                 </t>
                                             </td>
-                                            <td class="text-right">
-                                                <span t-esc="sublines.get('range_0')"
+                                            <td class="text-end">
+                                                <span t-out="sublines.get('range_0')"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}">
                                                 </span>
                                                 <span t-att-style="style"></span>
                                             </td>
-                                            <td class="text-right">
-                                                <span t-esc="sublines.get('range_1')"
+                                            <td class="text-end">
+                                                <span t-out="sublines.get('range_1')"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}">
                                                 </span>
                                                 <span t-att-style="style"></span>
                                             </td>
-                                            <td class="text-right">
-                                                <span t-esc="sublines.get('range_2')"
+                                            <td class="text-end">
+                                                <span t-out="sublines.get('range_2')"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}">
                                                 </span>
                                                 <span t-att-style="style"></span>
                                             </td>
-                                            <td class="text-right">
-                                                <span t-esc="sublines.get('range_3')"
+                                            <td class="text-end">
+                                                <span t-out="sublines.get('range_3')"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}">
                                                 </span>
                                                 <span t-att-style="style"></span>
                                             </td>
-                                            <td class="text-right">
-                                                <span t-esc="sublines.get('range_4')"
+                                            <td class="text-end">
+                                                <span t-out="sublines.get('range_4')"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}">
                                                 </span>
                                                 <span t-att-style="style"></span>
                                             </td>
-                                            <td class="text-right">
-                                                <span t-esc="sublines.get('range_5')"
+                                            <td class="text-end">
+                                                <span t-out="sublines.get('range_5')"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}">
                                                 </span>
                                                 <span t-att-style="style"></span>
                                             </td>
-                                            <td class="text-right">
-                                                <span t-esc="sublines.get('range_6')"
+                                            <td class="text-end">
+                                                <span t-out="sublines.get('range_6')"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}">
                                                 </span>
                                                 <span t-att-style="style"></span>
@@ -1595,21 +1603,21 @@
                             </div>
                         </div>
                         <table class="pims_report_line_table pims_report_content border mb-0  table ks_table_cj0_pdf">
-                            <thead class="thead-light">
+                            <thead class="table-light">
                                 <t t-if="not js_data['ks_df_informations']['ks_report_with_lines']">
                                     <tr style="page-break-inside: avoid;" class="text-center">
                                         <th colspan="5" class="">Journal</th>
                                         <th style="text-align:right;padding-bottom:10px;">Debit</th>
-                                        <th style="text-align:right">Credit</th>
-                                        <th style="text-align:right">Balance</th>
+                                        <th class="text-end">Credit</th>
+                                        <th class="text-end">Balance</th>
                                     </tr>
                                 </t>
                                 <t t-if="js_data['ks_df_informations']['ks_report_with_lines']">
                                     <tr style="page-break-inside: avoid;" class="text-center">
-                                        <th style="text-align:left;">Account Name</th>
+                                        <th class="text-start">Account Name</th>
                                         <th style="text-align:right;padding-bottom:10px;">Debit</th>
-                                        <th style="text-align:right">Credit</th>
-                                        <th style="text-align:right">Balance</th>
+                                        <th class="text-end">Credit</th>
+                                        <th class="text-end">Balance</th>
                                     </tr>
                                 </t>
                             </thead>
@@ -1620,7 +1628,7 @@
                                             <span style="color: white;" t-esc="'..'"/>
                                             <span t-esc="line['name']"/>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="line['debit']">
                                                 <span t-esc="line['debit']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1629,7 +1637,7 @@
                                                 <span t-att-style="style">-</span>
                                             </t>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="line['credit']">
                                                 <span t-esc="line['credit']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1638,7 +1646,7 @@
                                                 <span t-att-style="style">-</span>
                                             </t>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="line['balance']">
                                                 <span t-esc="line['balance']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1653,23 +1661,23 @@
                                     <t t-if="line['id']!='total'">
                                         <tr style="page-break-inside: avoid;" class="pims_report_line_main_tr">
                                             <td colspan="6" class="text-center">
-                                                <span t-esc="line['name']" align="center"/>
+                                                <span t-esc="line['name']" class="text-center"/>
                                             </td>
                                         </tr>
                                         <t t-foreach="line.get('lines')" t-as="line_details">
                                             <tr style="page-break-inside: avoid;" class="pims_report_line_data_tr">
-                                                <td class="text-left">
+                                                <td class="text-start">
                                                     <span t-esc="line_details.get('account_name')"/>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-esc="line_details.get('debit')"
                                                        t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-esc="line_details.get('credit')"
                                                        t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
                                                 </td>
-                                                <td class="text-right">
+                                                <td class="text-end">
                                                     <t t-esc="line_details.get('balance')"
                                                        t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
                                                 </td>
@@ -1679,7 +1687,7 @@
                                     <t t-else="">
                                         <tr style="page-break-inside: avoid;" class="pims_report_line_main_tr">
                                             <td colspan="6" class="text-center">
-                                                <span t-esc="line['name']" align="center"/>
+                                                <span t-esc="line['name']" class="text-center"/>
                                             </td>
                                         </tr>
                                         <tr style="page-break-inside: avoid;" class="pims_report_line_main_tr">
@@ -1687,7 +1695,7 @@
                                                 <span style="color: white;" t-esc="'..'"/>
                                                 <span t-esc="line['name']"/>
                                             </td>
-                                            <td class="text-left">
+                                            <td class="text-start">
                                                 <t t-if="line['debit']">
                                                     <span t-esc="line['debit']"
                                                           t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1696,7 +1704,7 @@
                                                     <span t-att-style="style">-</span>
                                                 </t>
                                             </td>
-                                            <td class="text-left">
+                                            <td class="text-start">
                                                 <t t-if="line['credit']">
                                                     <span t-esc="line['credit']"
                                                           t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1705,7 +1713,7 @@
                                                     <span t-att-style="style">-</span>
                                                 </t>
                                             </td>
-                                            <td class="text-left">
+                                            <td class="text-start">
                                                 <t t-if="line['balance']">
                                                     <span t-esc="line['balance']"
                                                           t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1727,7 +1735,7 @@
                                             <span style="color: white;" t-esc="'..'"/>
                                             <span t-esc="month['name']"/>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="month['debit']">
                                                 <span t-esc="month['debit']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1736,7 +1744,7 @@
                                                 <span t-att-style="style">-</span>
                                             </t>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="month['credit']">
                                                 <span t-esc="month['credit']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1745,7 +1753,7 @@
                                                 <span t-att-style="style">-</span>
                                             </t>
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-if="month['balance']">
                                                 <span t-esc="month['balance']"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1760,24 +1768,20 @@
                             <t t-else="">
                                 <t t-foreach="js_data['ks_month_lines']" t-as="month">
                                     <tr style="page-break-inside: avoid;" class="pims_report_line_data_tr">
-                                        <td class="text-left">
+                                        <td class="text-start">
                                             <span t-esc="month['name']"/>
-                                            <!--                                            <span t-att-style="style">-</span>-->
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-esc="month['debit']"
                                                t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
-                                            <!--                                            <span t-att-style="style">-</span>-->
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-esc="month['credit']"
                                                t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
-                                            <!--                                            <span t-att-style="style">-</span>-->
                                         </td>
-                                        <td class="text-right">
+                                        <td class="text-end">
                                             <t t-esc="month['balance']"
                                                t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
-                                            <!--                                            <span t-att-style="style">-</span>-->
                                         </td>
                                     </tr>
                                 </t>
@@ -1858,11 +1862,11 @@
                     <t t-if="js_data['ks_df_informations']['ks_diff_filter']['ks_debit_credit_visibility']">
                         <div class="border">
                             <table class="pims_report_line_table border mb-0 table ks_table_tax_report_pdf">
-                                <thead class="thead-light">
+                                <thead class="table-light">
                                     <tr style="page-break-inside: avoid;">
                                         <th/>
-                                        <th class="text-right">Amount</th>
-                                        <th class="text-right">Tax</th>
+                                        <th class="text-end">Amount</th>
+                                        <th class="text-end">Tax</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1873,7 +1877,7 @@
                                             <span style="color: white;" t-esc="'...' * a.get('ks_level', 0)"/>
                                             <span t-att-style="style" t-esc="a.get('ks_name')"/>
                                         </td>
-                                        <td class="text-right" style="white-space: text-nowrap;">
+                                        <td class="text-end" style="white-space: text-nowrap;">
                                             <t t-if="a.get('ks_net_amount')">
                                                 <span t-att-style="style" t-esc="a.get('ks_net_amount')"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1884,7 +1888,7 @@
 
                                         </td>
 
-                                        <td class="text-right" style="white-space: text-nowrap;">
+                                        <td class="text-end" style="white-space: text-nowrap;">
                                             <t t-if="a.get('tax')">
                                                 <span t-att-style="style" t-esc="a.get('tax')"
                                                       t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
@@ -1903,7 +1907,7 @@
                         <div class="border">
                             <table class="pims_report_line_table mb-0 table border ks_table_tax_report_pdf">
 
-                                <thead class="thead-light">
+                                <thead class="table-light">
                                     <tr style="page-break-inside: avoid;">
                                         <th></th>
                                         <th class="amt-head" colspan="1">
@@ -1951,16 +1955,13 @@
                                             <t t-foreach="a['balance_cmp']" t-as="current_interval">
 
                                                 <td t-att-style="style_td" class="amt">
-                                                    <span t-raw="current_interval[0]['ks_com_net']"
+                                                    <span t-out="current_interval[0]['ks_com_net']"
                                                           t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
-
-                                                    <!--                                        <t t-esc="cn['ks_com_net']"/>-->
                                                 </td>
 
                                                 <td t-att-style="style_td" class="amt">
-                                                    <span t-raw="current_interval[1]['ks_com_tax']"
+                                                    <span t-out="current_interval[1]['ks_com_tax']"
                                                           t-options="{'widget': 'monetary', 'display_currency': company.currency_id}"/>
-                                                    <!--                                        <t t-esc="cn['ks_com_tax']"/>-->
                                                 </td>
                                             </t>
 

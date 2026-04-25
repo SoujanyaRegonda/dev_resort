@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -40,23 +39,24 @@ class LabTest(models.Model):
     code = fields.Char(string='Code', help="Short name - code for the test")
     description = fields.Text(string='Description')
     active = fields.Boolean(string="Active", default=True)
-    product_id = fields.Many2one('product.product',string='Service', required=True)
+    product_id = fields.Many2one('product.product', string='Service', required=True)
     list_price = fields.Float(related='product_id.list_price', string="Price", readonly=True)
-    critearea_ids = fields.One2many('lab.test.critearea','test_id', string='Test Cases')
+    critearea_ids = fields.One2many('lab.test.critearea', 'test_id', string='Test Cases')
     remark = fields.Char(string='Remark')
-    report = fields.Text (string='Test Report')
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Company' , default=lambda self: self.env.company)
+    report = fields.Text(string='Test Report')
+    company_id = fields.Many2one('res.company', ondelete='restrict',
+                                 string='Company', default=lambda self: self.env.company)
     consumable_line_ids = fields.One2many('hms.consumable.line', 'lab_test_id',
-        string='Consumable Line')
+                                          string='Consumable Line')
     acs_tat = fields.Char(string='Turnaround Time')
     result_value_type = fields.Selection([
-        ('quantitative','Quantitative'),
-        ('qualitative','Qualitative'),
+        ('quantitative', 'Quantitative'),
+        ('qualitative', 'Qualitative'),
     ], string='Result Type', default='quantitative')
     sample_type_id = fields.Many2one('acs.laboratory.sample.type', string='Sample Type')
     acs_use_other_test_sample = fields.Boolean(string="Share Sample with Other Tests", default=True)
-    subsequent_test_ids = fields.Many2many("acs.lab.test", "acs_lab_test_rel", "test_id", "sub_test_id", "Subsequent Tests")
+    subsequent_test_ids = fields.Many2many("acs.lab.test", "acs_lab_test_rel", "test_id", "sub_test_id",
+                                           "Subsequent Tests")
 
     _sql_constraints = [
         ('code_company_uniq', 'unique (code,company_id)', 'The code of the account must be unique per company !')
@@ -80,21 +80,21 @@ class LabTest(models.Model):
 class LabTestCritearea(models.Model):
     _name = "lab.test.critearea"
     _description = "Lab Test Criteria"
-    _order="sequence, id asc"
+    _order = "sequence, id asc"
 
     name = fields.Char('Parameter')
-    sequence = fields.Integer('Sequence',default=100)
+    sequence = fields.Integer('Sequence', default=100)
     result = fields.Char('Result')
     lab_uom_id = fields.Many2one('acs.lab.test.uom', string='UOM')
     remark = fields.Char('Remark')
     normal_range = fields.Char('Normal Range')
     normal_range_male = fields.Char('Normal Range (Male)')
     normal_range_female = fields.Char('Normal Range (Female)')
-    test_id = fields.Many2one('acs.lab.test','Test type', ondelete='cascade')
-    patient_lab_id = fields.Many2one('patient.laboratory.test','Lab Test', ondelete='cascade')
+    test_id = fields.Many2one('acs.lab.test', 'Test type', ondelete='cascade')
+    patient_lab_id = fields.Many2one('patient.laboratory.test', 'Lab Test', ondelete='cascade')
     request_id = fields.Many2one('acs.laboratory.request', 'Lab Request', ondelete='cascade')
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Company', default=lambda self: self.env.company)
+    company_id = fields.Many2one('res.company', ondelete='restrict',
+                                 string='Company', default=lambda self: self.env.company)
     display_type = fields.Selection([
         ('line_section', "Section")], help="Technical field for UX purpose.")
     result_type = fields.Selection([
@@ -104,8 +104,8 @@ class LabTestCritearea(models.Model):
         ('positive', "Positive"),
         ('negative', "Negative")], default='normal', string="Result Type", help="Technical field for UI purpose.")
     result_value_type = fields.Selection([
-        ('quantitative','Quantitative'),
-        ('qualitative','Qualitative'),
+        ('quantitative', 'Quantitative'),
+        ('qualitative', 'Qualitative'),
     ], string='Result Value Type', default='quantitative')
 
     @api.onchange('normal_range_male')
@@ -115,15 +115,15 @@ class LabTestCritearea(models.Model):
 
     @api.onchange('result')
     def onchange_result(self):
-        if self.result and self.result_value_type=='quantitative' and self.normal_range:
+        if self.result and self.result_value_type == 'quantitative' and self.normal_range:
             try:
                 split_value = self.normal_range.split('-')
                 low_range = high_range = 0
                 result = float(self.result)
-                if len(split_value)==2:
+                if len(split_value) == 2:
                     low_range = float(split_value[0])
                     high_range = float(split_value[1])
-                elif len(split_value)==2:
+                elif len(split_value) == 2:
                     low_range = float(split_value[0])
                     high_range = float(split_value[0])
 
@@ -134,7 +134,7 @@ class LabTestCritearea(models.Model):
                         self.result_type = 'high'
                     elif result > low_range and result < high_range:
                         self.result_type = 'normal'
-                    elif result==low_range or result==high_range:
+                    elif result == low_range or result == high_range:
                         self.result_type = 'warning'
             except:
                 pass
@@ -145,29 +145,34 @@ class PatientLabSample(models.Model):
     _description = "Patient Laboratory Sample"
     _order = 'date desc, id desc'
 
-    STATES = {'cancel': [('readonly', True)], 'examine': [('readonly', True)], 'collect': [('readonly', True)]}
+    # Odoo 18 Fix: Removed STATE dictionary completely.
 
     name = fields.Char(string='Name', help="Sample Name", readonly=True, copy=False, index=True)
-    patient_id = fields.Many2one('hms.patient', string='Patient', required=True, states=STATES)
-    user_id = fields.Many2one('res.users',string='User', default=lambda self: self.env.user, states=STATES)
-    date = fields.Datetime(string='Date', default=fields.Datetime.now, states=STATES)
-    request_id = fields.Many2one('acs.laboratory.request', string='Lab Request', ondelete='restrict', required=True, states=STATES)
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Company', default=lambda self: self.env.company, states=STATES)
+    patient_id = fields.Many2one('hms.patient', string='Patient', required=True)
+    user_id = fields.Many2one('res.users', string='User', default=lambda self: self.env.user)
+    date = fields.Datetime(string='Date', default=fields.Datetime.now)
+    request_id = fields.Many2one('acs.laboratory.request', string='Lab Request', ondelete='restrict', required=True)
+    company_id = fields.Many2one('res.company', ondelete='restrict', string='Company',
+                                 default=lambda self: self.env.company)
+
     state = fields.Selection([
-        ('draft','Draft'),
+        ('draft', 'Draft'),
         ('collect', 'Collected'),
         ('examine', 'Examined'),
-        ('cancel','Cancel'),
-    ], string='Status',readonly=True, default='draft')
-    sample_type_id = fields.Many2one('acs.laboratory.sample.type', string='Sample Type', required=True, states=STATES)
-    container_name = fields.Char(string='Sample Container Code', help="If using preprinted sample tube/slide/box no can be updated here.", copy=False, index=True, states=STATES)
-    patient_test_ids = fields.Many2many('patient.laboratory.test', 'test_lab_sample_rel', 'sample_id', 'test_id', string="Patient Lab Tests", states=STATES)
-    test_ids = fields.Many2many('acs.lab.test', 'acs_test_lab_sample_rel', 'sample_id', 'test_id', string="Lab Tests", states=STATES)
+        ('cancel', 'Cancel'),
+    ], string='Status', readonly=True, default='draft')
 
-    notes = fields.Text(string='Notes', states=STATES)
+    sample_type_id = fields.Many2one('acs.laboratory.sample.type', string='Sample Type', required=True)
+    container_name = fields.Char(string='Sample Container Code',
+                                 help="If using preprinted sample tube/slide/box no can be updated here.", copy=False,
+                                 index=True)
+    patient_test_ids = fields.Many2many('patient.laboratory.test', 'test_lab_sample_rel', 'sample_id', 'test_id',
+                                        string="Patient Lab Tests")
+    test_ids = fields.Many2many('acs.lab.test', 'acs_test_lab_sample_rel', 'sample_id', 'test_id', string="Lab Tests")
 
-    #Just to make object selectable in selction field this is required: Waiting Screen
+    notes = fields.Text(string='Notes')
+
+    # Just to make object selectable in selection field this is required: Waiting Screen
     acs_show_in_wc = fields.Boolean(default=True)
 
     _sql_constraints = [
@@ -206,7 +211,7 @@ class LaboratoryGroupLine(models.Model):
     _description = "Laboratory Group Line"
 
     group_id = fields.Many2one('laboratory.group', ondelete='restrict', string='Laboratory Group')
-    test_id = fields.Many2one('acs.lab.test',string='Test', ondelete='cascade', required=True)
+    test_id = fields.Many2one('acs.lab.test', string='Test', ondelete='cascade', required=True)
     acs_tat = fields.Char(related='test_id.acs_tat', string='Turnaround Time', readonly=True)
     instruction = fields.Char(string='Special Instructions')
     sale_price = fields.Float(string='Sale Price')

@@ -1,7 +1,6 @@
-# -*- coding: utf-8 -*-
 {
     'name': 'Indian Accounting: Year-End Closing',
-    'version': '16.0.1.0.0',
+    'version': "18.0.1.0.0",
     'category': 'Accounting/Accounting',
     'summary': 'Automated Transfer of P&L to Reserves & Surplus',
     'description': """
@@ -19,7 +18,7 @@
     'depends': ['account', 'mail'],
     'data': [
         'security/ir.model.access.csv',
-        'data/sequence_data.xml',  # NEW: Sequence file
+        'data/sequence_data.xml',
         'views/account_year_closing_view.xml',
     ],
     'installable': True,

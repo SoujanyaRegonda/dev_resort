@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, http, _
 from odoo.http import route, request
@@ -43,7 +42,7 @@ class HMSWebsite(Website):
         physician = department = ''
         allow_home_appointment = False
         company_id = request.website.company_id.sudo()
-        
+
         if physician_id:
             physician = request.env['hms.physician'].sudo().search([('id','=',int(physician_id))])
             allow_home_appointment = physician.allow_home_appointment
@@ -203,7 +202,7 @@ class HMSWebsite(Website):
         error_message = []
         mandatory_fields = ['schedule_slot_id']
 
-        #If no patient 
+        #If no patient
         if not patient:
             error_message.append(_('No patient is linked with user. Please Contact Administration for further support.'))
 

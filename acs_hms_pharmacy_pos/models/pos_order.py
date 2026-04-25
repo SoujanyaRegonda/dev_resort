@@ -1,11 +1,10 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.tools import float_compare, float_is_zero
 
 
 class PosOrder(models.Model):
-    _inherit = 'pos.order' 
+    _inherit = 'pos.order'
 
     pos_order_line_ids = fields.One2many('pos.order.line', 'prescription_order_origin_id', string="Order lines Transfered to Point of Sale", readonly=True, groups="point_of_sale.group_pos_user")
     currency_rate = fields.Float(compute='_compute_currency_rate', store=True, digits=0, readonly=True)
@@ -67,7 +66,7 @@ class PosOrder(models.Model):
             'type': 'ir.actions.act_window',
             'name': _('Linked Prescription Orders'),
             'res_model': 'prescription.order',
-            'view_mode': 'tree,form',
+            'view_mode': 'list,form',
             'domain': [('id', 'in', linked_orders.ids)],
         }
 

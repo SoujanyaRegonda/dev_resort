@@ -27,6 +27,3 @@ class StockLocation(models.Model):
 #                 raise ValidationError(_(f"{bed_names} are already used for another crop "))
 #             else:
 #                 rec.state = 'confirm'
-
-
-

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data noupdate="0">
+    <data>
 
         <record id="acs_laboratory_category" model="ir.module.category">
             <field name="name">Pathology (Laboratory)</field>
@@ -43,7 +43,7 @@
         </record>
 
     </data>
-    <data noupdate="0">
+    <data>
 
         <!-- LAB USER -->
         <!-- See Lab Reqes -->

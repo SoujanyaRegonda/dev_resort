@@ -10,8 +10,8 @@ class ProductTemplate(models.Model):
     planning_line_ids = fields.One2many('planning.period', 'product_id')
     set_interval = fields.Integer(string='Set Interval', default=30)
     total_expect_quantity = fields.Float(string='Total Expected Quantity', compute='_compute_total_expect_quantity', store=True)
-    uom_name = fields.Char(string='Unit of Measures', related='uom_id.name', store=True)
-    category_name = fields.Char(string='Category Name', related='categ_id.name', store=True)
+    uom_name = fields.Char(string='Unit of Measures', related='uom_id.name')
+    category_name = fields.Char(string='Category Name', related='categ_id.name')
     attrs_field = fields.Boolean(string='attrs field', default=False)
     radio_field = fields.Selection([('none','None'),('leafy','Leafy'),('normal','Normal')],string="Radio Field",default='none')
 

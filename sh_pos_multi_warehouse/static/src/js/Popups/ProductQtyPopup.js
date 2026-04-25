@@ -27,7 +27,7 @@ odoo.define("sh_pos_multi_warehouse.ProductQtyPopup", function (require) {
             if($('.qty_input_tag') && $('.qty_input_tag')[0] ){
                 $($('.qty_input_tag')[0]).focus()
             }
-            jQuery('.qty_input_tag').keyup(function () {     
+            jQuery('.qty_input_tag').keyup(function () {
                 this.value = this.value.replace(/[^0-9\.]/g,'');
             });
         }

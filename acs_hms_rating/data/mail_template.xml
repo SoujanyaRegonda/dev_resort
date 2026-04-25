@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data noupdate="0">                    
+    <data>
 
         <record id="appointment_patient_rating_request_email_template" model="mail.template">
             <field name="name">Appointment: Rating Request</field>
@@ -29,7 +29,7 @@
                 <p>Please take a moment to rate our services related to the Appointment <strong> <span t-out="object.name"/></strong> with <strong> <span t-out="object._rating_get_rated_partner_id().name"/></strong>.</p>
                 <p>We appreciate your feedback. It helps us to improve continuously.</p>
             </td></tr>
-            
+
             <tr><td style="text-align: center;">
                 <table border="0" cellpadding="0" cellspacing="0" width="590" summary="o_mail_notification" style="width:100%; margin: 32px 0px 32px 0px;">
                     <tr><td style="font-size: 13px;">

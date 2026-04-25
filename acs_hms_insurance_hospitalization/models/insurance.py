@@ -1,19 +1,17 @@
-# -*- coding: utf-8 -*-
 from datetime import datetime
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning, Warning
+from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning
 
 
 class InsuranceClaim(models.Model):
     _inherit = 'hms.insurance.claim'
 
-    STATES={'cancel': [('readonly', True)], 'done': [('readonly', True)]}
 
-    hospitalization_id = fields.Many2one('acs.hospitalization', 'Hospitalization', states=STATES)
+    hospitalization_id = fields.Many2one('acs.hospitalization', 'Hospitalization')
     claim_for = fields.Selection(selection_add=[('hospitalization', 'Hospitalization')])
-    package_id = fields.Many2one('acs.hms.package', string='Package', states=STATES)
-    
-    
+    package_id = fields.Many2one('acs.hms.package', string='Package')
+
+
     @api.onchange('package_id')
     def onchange_package_id(self):
         if self.package_id:

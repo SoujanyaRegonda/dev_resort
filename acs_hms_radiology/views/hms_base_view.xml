@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
     <!-- Appointment -->
@@ -8,13 +8,21 @@
         <field name="inherit_id" ref="acs_hms.view_hms_appointment_form"/>
         <field name="arch" type="xml">
             <button name="create_invoice" position="after">
-                <button name="action_radiology_request" string="Radiology Request" type="object" states="in_consultation" icon="fa-flash" class="oe_highlight" groups="acs_hms.group_hms_jr_doctor"/>
+                <button name="action_radiology_request"
+                        string="Radiology Request"
+                        type="object"
+                        icon="fa-flash"
+                        class="oe_highlight"
+                        groups="acs_hms.group_hms_jr_doctor"
+                        invisible="state != 'in_consultation'"/>
             </button>
             <div name="button_box" position="inside">
-                <button name="action_view_radiology_requests" class="oe_stat_button" icon="fa-flask" type="object" attrs="{'invisible': [('radiology_request_count','&lt;=',0)]}">
+                <button name="action_view_radiology_requests" class="oe_stat_button" icon="fa-flask" type="object"
+                        invisible="radiology_request_count &lt;= 0">
                     <field string="Radiology Requests" name="radiology_request_count" widget="statinfo"/>
                 </button>
-                <button name="action_view_radiology_results" class="oe_stat_button" icon="fa-flask" type="object" attrs="{'invisible': [('radiology_test_count','&lt;=',0)]}">
+                <button name="action_view_radiology_results" class="oe_stat_button" icon="fa-flask" type="object"
+                        invisible="radiology_test_count &lt;= 0">
                     <field string="Radiology Results" name="radiology_test_count" widget="statinfo"/>
                 </button>
             </div>
@@ -28,7 +36,13 @@
         <field name="inherit_id" ref="acs_hms.view_hospital_hms_treatment_form"/>
         <field name="arch" type="xml">
             <button name="create_invoice" position="after">
-                <button name="action_radiology_request" string="Radiology Request" type="object" states="running" icon="fa-flask" class="oe_highlight" groups="acs_hms.group_hms_jr_doctor"/>
+                <button name="action_radiology_request"
+                        string="Radiology Request"
+                        type="object"
+                        icon="fa-flask"
+                        class="oe_highlight"
+                        groups="acs_hms.group_hms_jr_doctor"
+                        invisible="state != 'running'"/>
             </button>
             <div name="button_box" position="inside">
                 <button name="action_radiology_requests" class="oe_stat_button" icon="fa-th-list" type="object">

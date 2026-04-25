@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #╔══════════════════════════════════════════════════════════════════════╗
 #║                                                                      ║
 #║                  ╔═══╦╗       ╔╗  ╔╗     ╔═══╦═══╗                   ║
@@ -18,7 +17,7 @@
 {
     'name': "Web Timer Widget",
     'category': "web",
-    'version': "1.0.2",
+    'version': "18.0.1.0.0",
     'summary': """Add timer widget on web view.""",
     'description': """This module widget which allows you to set timer on any field by passing your start and end date as parameter. start stop timer working time""",
     "website": 'https://www.almightycs.com',

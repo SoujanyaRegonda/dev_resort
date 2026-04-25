@@ -1,6 +1,6 @@
 <odoo>
     <record id="inherit_purchase_report_tree_view" model="ir.ui.view">
-        <field name="name">purchase.report.tree.inherit.uom</field>
+        <field name="name">purchase.report.list.inherit.uom</field>
         <field name="model">purchase.report</field>
         <field name="inherit_id" ref="purchase.purchase_report_view_tree"/>
         <field name="arch" type="xml">

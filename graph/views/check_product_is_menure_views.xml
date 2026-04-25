@@ -7,7 +7,7 @@
             <xpath expr="//page[@name='general_information']" position="inside">
                 <group>
                     <field name="check_product_is_menure_pest" widget="radio"/>
-                   
+
 
 
                 </group>
@@ -15,7 +15,7 @@
         </field>
     </record>
 
-    
+
 
 
 </odoo>

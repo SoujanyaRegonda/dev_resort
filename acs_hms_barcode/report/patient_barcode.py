@@ -1,5 +1,4 @@
-# # -*- coding: utf-8 -*-
-
+#
 from odoo import api, models
 
 class acs_hms_barcode(models.AbstractModel):

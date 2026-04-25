@@ -10,10 +10,8 @@ class PosSessionInherit(models.Model):
         result = super(PosSessionInherit,self)._loader_params_res_users()
         result['search_params']['fields'].append('sign')
         return result
-    
+
     def _loader_params_res_partner(self):
         result = super(PosSessionInherit,self)._loader_params_res_partner()
         result['search_params']['fields'].extend(["lang", "mobile"])
         return result
-        
-        

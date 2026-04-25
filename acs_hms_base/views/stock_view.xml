@@ -7,8 +7,17 @@
         <field name="inherit_id" ref="stock.view_move_form"/>
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
-                <button class="oe_highlight" type="object" name="acs_action_assign" string="Assigne" states="waiting,confirmed,partially_available"/>
-                <button class="oe_highlight" type="object" name="acs_action_done" string="Done" states="assigned"/>
+                <button class="oe_highlight"
+                        type="object"
+                        name="acs_action_assign"
+                        string="Assigne"
+                        invisible="state not in ['waiting', 'confirmed', 'partially_available']"/>
+
+                <button class="oe_highlight"
+                        type="object"
+                        name="acs_action_done"
+                        string="Done"
+                        invisible="state != 'assigned'"/>
             </xpath>
         </field>
     </record>

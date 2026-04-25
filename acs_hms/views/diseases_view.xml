@@ -3,16 +3,16 @@
 
     <!-- Diseases Views -->
     <record id="view_diseases_tree" model="ir.ui.view">
-        <field name="name">hms.diseases.tree</field>
+        <field name="name">hms.diseases.list</field>
         <field name="model">hms.diseases</field>
         <field name="arch" type="xml">
-            <tree string="ACS Diseases">
+            <list>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="code"/>
                 <field name="classification"/>
                 <field name="category_id"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -69,7 +69,7 @@
         <field name="name">Diseases</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">hms.diseases</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_diseases_search"/>
         <field name="domain">[]</field>
         <field name="context">{}</field>
@@ -85,13 +85,13 @@
 
     <!-- Diseases Category Views -->
     <record id="view_diseases_category_tree" model="ir.ui.view">
-        <field name="name">diseases.category.tree</field>
+        <field name="name">diseases.category.list</field>
         <field name="model">diseases.category</field>
         <field name="arch" type="xml">
-            <tree string="Diseases Category">
+            <list>
                 <field name="name"/>
                 <field name="parent_id"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -135,7 +135,7 @@
         <field name="name">Disease Categories</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">diseases.category</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_diseases_category_search"/>
         <field name="domain">[]</field>
         <field name="context">{}</field>
@@ -177,22 +177,22 @@
     </record>
 
     <record id="view_hms_patient_disease_tree" model="ir.ui.view">
-            <field name="name">patient.disease.tree</field>
+            <field name="name">patient.disease.list</field>
             <field name="model">hms.patient.disease</field>
             <field name="arch" type="xml">
-            <tree string="Patient Disease">
+            <list>
                 <field name="disease_id"/>
                 <field name="diagnosed_date"/>
                 <field name="physician_id"/>
                 <field name="treatment_id"/>
-            </tree>
+            </list>
         </field>
     </record>
 
     <record id="action_hms_patient_disease" model="ir.actions.act_window">
         <field name="name">Systematic Examination</field>
         <field name="res_model">hms.patient.disease</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found
@@ -229,14 +229,14 @@
     </record>
 
     <record id="view_hms_genetic_disease_tree" model="ir.ui.view">
-            <field name="name">disease.gene.tree</field>
+            <field name="name">disease.gene.list</field>
             <field name="model">disease.gene</field>
             <field name="arch" type="xml">
-            <tree string="Genetic Disease">
+            <list>
                 <field name="name"/>
                 <field name="gene_id"/>
                 <field name="dominance"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -261,7 +261,7 @@
     <record id="action_hms_genetic_disease" model="ir.actions.act_window">
         <field name="name">Genetic Disease</field>
         <field name="res_model">disease.gene</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No Record Found

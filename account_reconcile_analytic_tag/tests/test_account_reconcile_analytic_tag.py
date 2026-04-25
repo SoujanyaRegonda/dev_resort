@@ -10,8 +10,8 @@ from odoo.addons.account.tests.common import TestAccountReconciliationCommon
 @tagged("post_install", "-at_install")
 class TestAccountReconcileAnalyticTag(TestAccountReconciliationCommon):
     @classmethod
-    def setUpClass(cls, chart_template_ref=None):
-        super().setUpClass(chart_template_ref=chart_template_ref)
+    def setUpClass(cls):
+        super().setUpClass()
         cls.env.user.groups_id += cls.env.ref("analytic.group_analytic_accounting")
         cls.env.user.groups_id += cls.env.ref(
             "account_analytic_tag.group_analytic_tags"

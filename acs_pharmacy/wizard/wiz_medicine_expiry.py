@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models
 
@@ -39,7 +38,7 @@ class AcsMedicineExpiry(models.TransientModel):
 
     def action_view_medicine_expiry(self):
         action = self.env["ir.actions.actions"]._for_xml_id("stock.dashboard_open_quants")
-        action['views'] = [(self.env.ref('stock.view_stock_quant_tree_editable').id, 'tree')]
+        action['views'] = [(self.env.ref('stock.view_stock_quant_tree_editable').id, 'list')]
         domain = [('location_id.usage','=', 'internal'),('lot_id','!=',False)]
         if self.date_from:
             domain += [('removal_date','>=', self.date_from)]

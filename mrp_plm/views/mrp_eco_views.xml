@@ -4,7 +4,7 @@
     <record id="mrp_eco_action" model="ir.actions.act_window">
         <field name="name">Engineering Change Orders</field>
         <field name="res_model">mrp.eco</field>
-        <field name="view_mode">kanban,tree,calendar,pivot,graph,form</field>
+        <field name="view_mode">kanban,list,calendar,pivot,graph,form</field>
         <field name="domain">[('type_id', '=',active_id)]</field>
         <field name="context">{'search_default_type_id': [active_id], 'default_type_ids': active_ids, 'default_type_id': active_id}</field>
         <field name="help" type="html">
@@ -21,7 +21,7 @@
     <record id="mrp_eco_action_approval_my" model="ir.actions.act_window">
         <field name="name">Engineering Change Orders</field>
         <field name="res_model">mrp.eco</field>
-        <field name="view_mode">kanban,tree,calendar,pivot,graph,form</field>
+        <field name="view_mode">kanban,list,calendar,pivot,graph,form</field>
         <field name="context">{'search_default_type_id': [active_id], 'default_type_ids': active_ids, 'default_type_id': active_id, 'search_default_toapprove_my': True}</field>
         <field name="domain">[('type_id', '=',active_id)]</field>
         <field name="help" type="html">
@@ -38,7 +38,7 @@
     <record id="mrp_eco_action_approval" model="ir.actions.act_window">
         <field name="name">Engineering Change Orders</field>
         <field name="res_model">mrp.eco</field>
-        <field name="view_mode">kanban,tree,calendar,pivot,graph,form</field>
+        <field name="view_mode">kanban,list,calendar,pivot,graph,form</field>
         <field name="context">{'search_default_type_id': [active_id], 'default_type_ids': active_ids, 'default_type_id': active_id, 'search_default_toapprove': True}</field>
         <field name="domain">[('type_id', '=',active_id)]</field>
         <field name="help" type="html">
@@ -55,7 +55,7 @@
     <record id="mrp_eco_action_late" model="ir.actions.act_window">
         <field name="name">Engineering Change Orders</field>
         <field name="res_model">mrp.eco</field>
-        <field name="view_mode">kanban,tree,calendar,pivot,graph,form</field>
+        <field name="view_mode">kanban,list,calendar,pivot,graph,form</field>
         <field name="context">{'search_default_type_id': [active_id], 'default_type_ids': active_ids, 'default_type_id': active_id, 'search_default_changetoapply': True}</field>
         <field name="domain">[('type_id', '=',active_id)]</field>
         <field name="help" type="html">
@@ -71,13 +71,13 @@
 
     <!-- MRP.ECO.TYPE -->
     <record id="mrp_eco_type_view_tree" model="ir.ui.view">
-        <field name="name">mrp.eco.type.view.tree</field>
+        <field name="name">mrp.eco.type.view.list</field>
         <field name="model">mrp.eco.type</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -94,8 +94,7 @@
                         <group name="group_alias">
                             <label for="alias_name" string="Email Alias"/>
                             <div name="alias_def">
-                                <field name="alias_id" class="oe_read_only oe_inline"
-                                        string="Email Alias" required="0"/>
+                                <field name="alias_id" class="oe_read_only oe_inline" string="Email Alias" required="0"/>
                                 <div class="oe_edit_only oe_inline" name="edit_alias" style="display: inline;" dir="ltr">
                                     <field name="alias_name" class="oe_inline"/>@<field name="alias_domain" class="oe_inline" readonly="1"/>
                                 </div>
@@ -113,7 +112,7 @@
         <field name="arch" type="xml">
             <kanban>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div t-attf-class="oe_kanban_global_click">
                             <div>
                                 <strong><field name="name"/></strong>
@@ -140,14 +139,14 @@
                 <field name="nb_ecos"/>
                 <field name="color"/>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div t-attf-class="#{!selection_mode ? kanban_color(record.color.raw_value) : ''}">
                             <span class="oe_kanban_color_help" t-attf-title="In #{kanban_getcolorname(record.color.raw_value)}" role="img" t-attf-aria-label="In #{kanban_getcolorname(record.color.raw_value)}"/>
                             <div t-attf-class="o_kanban_card_header">
                                 <div class="o_kanban_card_header_title">
                                     <div class="o_primary"><field name="name"/></div>
                                     <div t-if="record.alias_name.value and record.alias_domain.value">
-                                        <small><i class="fa fa-envelope-o" role="img" aria-label="Domain alias" title="Domain alias"></i>&amp;nbsp; <field name="alias_id"/></small>
+                                        <small><i class="fa fa-envelope-o" role="img" aria-label="Domain alias" title="Domain alias"/>&amp;nbsp; <field name="alias_id"/></small>
                                     </div>
                                 </div>
                             </div>
@@ -159,7 +158,7 @@
                                         </button>
                                     </div>
                                     <div class="col-6 o_kanban_primary_right">
-                                        <div t-if="record.nb_approvals_my.raw_value > 0" class="row">
+                                        <div t-if="record.nb_approvals_my.raw_value &gt; 0" class="row">
                                             <div class="col-9">
                                                 <a class="oe_kanban_stock_picking_type_list" name="%(mrp_eco_action_approval_my)d" type="action">
                                                     My Validations
@@ -170,7 +169,7 @@
                                             </div>
                                         </div>
 
-                                        <div t-if="record.nb_approvals.raw_value > 0" class="row">
+                                        <div t-if="record.nb_approvals.raw_value &gt; 0" class="row">
                                             <div class="col-9">
                                                 <a class="oe_kanban_stock_picking_type_list" name="%(mrp_eco_action_approval)d" type="action">
                                                     All Validations
@@ -180,7 +179,7 @@
                                                 <field name="nb_approvals"/>
                                             </div>
                                         </div>
-                                        <div t-if="record.nb_validation.raw_value > 0" class="row">
+                                        <div t-if="record.nb_validation.raw_value &gt; 0" class="row">
                                             <div class="col-9">
                                                 <a class="oe_kanban_stock_picking_type_list" name="%(mrp_eco_action_late)d" type="action">
                                                     To Apply
@@ -214,7 +213,7 @@
         <field name="name">PLM Overview</field>
         <field name="res_model">mrp.eco.type</field>
         <field name="view_mode">kanban,form</field>
-        <field name="view_id" ref="mrp_eco_type_dashboard_view_kanban" />
+        <field name="view_id" ref="mrp_eco_type_dashboard_view_kanban"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
               Create a new ECO type
@@ -225,10 +224,8 @@
     <record id="mrp_eco_type_action_form" model="ir.actions.act_window">
         <field name="name">ECO Types</field>
         <field name="res_model">mrp.eco.type</field>
-        <field name="view_mode">tree,kanban,form</field>
-        <field name="view_ids" eval="[(5, 0, 0),
-            (0, 0, {'view_mode': 'tree', 'view_id': ref('mrp_eco_type_view_tree')}),
-            (0, 0, {'view_mode': 'kanban', 'view_id': ref('mrp_eco_type_view_kanban')})]"/>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),             (0, 0, {'view_mode': 'list', 'view_id': ref('mrp_eco_type_view_tree')}),             (0, 0, {'view_mode': 'kanban', 'view_id': ref('mrp_eco_type_view_kanban')})]"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
               Create a new ECO type
@@ -239,17 +236,17 @@
 
     <!-- MRP.ECO -->
     <record id="mrp_eco_view_tree" model="ir.ui.view">
-        <field name="name">mrp.eco.view.tree</field>
+        <field name="name">mrp.eco.view.list</field>
         <field name="model">mrp.eco</field>
         <field name="arch" type="xml">
-            <tree sample="1">
+            <list sample="1">
                 <header>
                     <button name="action_apply" type="object" string="Apply Changes"/>
                 </header>
                 <field name="name"/>
                 <field name="product_tmpl_id" optional="hide"/>
                 <field name="bom_id"/>
-                <field name="user_id" widget='many2one_avatar_user'/>
+                <field name="user_id" widget="many2one_avatar_user"/>
                 <field name="type" optional="hide"/>
                 <field name="tag_ids" optional="hide" widget="many2many_tags"/>
                 <field name="stage_id"/>
@@ -257,7 +254,7 @@
                 <field name="effectivity_date"/>
                 <field name="company_id" groups="base.group_multi_company"/>
                 <field name="activity_exception_decoration" widget="activity_exception"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -289,19 +286,15 @@
                     <separator/>
                     <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
                     <separator/>
-                    <filter invisible="1" string="Late Activities" name="activities_overdue"
-                        domain="[('my_activity_date_deadline', '&lt;', context_today().strftime('%Y-%m-%d'))]"
-                        help="Show all records which has next action date is before today"/>
-                    <filter invisible="1" string="Today Activities" name="activities_today"
-                        domain="[('my_activity_date_deadline', '=', context_today().strftime('%Y-%m-%d'))]"/>
-                    <filter invisible="1" string="Future Activities" name="activities_upcoming_all"
-                        domain="[('my_activity_date_deadline', '&gt;', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter invisible="1" string="Late Activities" name="activities_overdue" domain="[('my_activity_date_deadline', '&lt;', context_today().strftime('%Y-%m-%d'))]" help="Show all records which has next action date is before today"/>
+                    <filter invisible="1" string="Today Activities" name="activities_today" domain="[('my_activity_date_deadline', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                    <filter invisible="1" string="Future Activities" name="activities_upcoming_all" domain="[('my_activity_date_deadline', '&gt;', context_today().strftime('%Y-%m-%d'))]"/>
                 </group>
-                <group expand='0' string='Group by...'>
-                    <filter string='Product' name="productgroup" context="{'group_by': 'product_tmpl_id'}"/>
+                <group expand="0" string="Group by...">
+                    <filter string="Product" name="productgroup" context="{'group_by': 'product_tmpl_id'}"/>
                     <filter string="State" name="stategroup" context="{'group_by': 'state'}"/>
                     <filter string="Stage" name="stagegroup" context="{'group_by': 'stage_id'}"/>
-                    <filter string='Company' name="company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                    <filter string="Company" name="company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
                 </group>
             </search>
         </field>
@@ -324,15 +317,15 @@
                 <field name="tag_ids"/>
                 <field name="priority"/>
                 <field name="type"/>
-                <field name="activity_ids" />
-                <field name="activity_state" />
+                <field name="activity_ids"/>
+                <field name="activity_state"/>
                 <field name="allow_change_kanban_state"/>
                 <field name="legend_blocked"/>
                 <field name="legend_normal"/>
                 <field name="legend_done"/>
-                <progressbar field="kanban_state" colors='{"done": "success", "blocked": "danger"}'/>
+                <progressbar field="kanban_state" colors="{&quot;done&quot;: &quot;success&quot;, &quot;blocked&quot;: &quot;danger&quot;}"/>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                          <div t-attf-class="{{!selection_mode ? 'oe_kanban_color_' + kanban_getcolor(record.color.raw_value) : ''}} oe_kanban_card oe_kanban_global_click">
                             <span class="oe_kanban_color_help" t-attf-title="In #{kanban_getcolorname(record.color.raw_value)}" role="img" t-attf-aria-label="In #{kanban_getcolorname(record.color.raw_value)}"/>
                             <div class="o_dropdown_kanban dropdown" groups="base.group_user">
@@ -372,7 +365,7 @@
                                 <div class="oe_kanban_bottom_right">
                                     <div class="float-start mr4" groups="base.group_user">
                                         <field name="activity_ids" widget="kanban_activity"/>
-                                        <field name="kanban_state" widget="state_selection" attrs="{'readonly': [('allow_change_kanban_state', '=', False)]}"/>
+                                        <field name="kanban_state" widget="state_selection" readonly="not allow_change_kanban_state"/>
                                     </div>
                                     <field name="user_id" widget="many2one_avatar_user"/>
                                 </div>
@@ -396,27 +389,23 @@
                 <field name="user_can_reject" invisible="1"/>
                 <field name="allow_apply_change" invisible="1"/>
                 <header>
-                    <field name="stage_id" widget="statusbar" options="{'clickable': '1'}" attrs="{'invisible': ['|', ('active', '=', False), ('state', '=', 'confirmed')]}"/>
-                    <button string="Start Revision" name="action_new_revision" type="object"
-                            class="oe_highlight" attrs="{'invisible': [('state', '!=', 'confirmed')]}"/>
-                    <button string="Apply Rebase" name="apply_rebase" help="Rebase new revision of BoM with previous eco bom and old bom changes." type="object" class="oe_highlight" attrs="{'invisible': [('state', '!=', 'rebase')]}"/>
-                    <button string="Conflict Resolved" name="conflict_resolve" type="object" class="oe_highlight" attrs="{'invisible': [('state', '!=', 'conflict')]}" confirm="System will automatically resolved the conflict(s) and apply changes. Do you agree?"/>
-                    <button string="Approve" name="approve" type="object"
-                            class="oe_highlight" attrs="{'invisible': [('user_can_approve', '=', False)]}"/>
-                    <button string="Reject" name="reject" type="object"
-                            class="oe_highlight" attrs="{'invisible': [('user_can_reject', '=', False)]}"/>
-                    <button string="Apply Changes" name="action_apply" type="object"
-                            class="oe_highlight" attrs="{'invisible': ['|', ('allow_apply_change', '=', False), ('state', '=', 'done')]}"/>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': '1'}" invisible="(not active or state == 'confirmed')"/>
+                    <button string="Start Revision" name="action_new_revision" type="object" class="oe_highlight" invisible="state != 'confirmed'"/>
+                    <button string="Apply Rebase" name="apply_rebase" help="Rebase new revision of BoM with previous eco bom and old bom changes." type="object" class="oe_highlight" invisible="state != 'rebase'"/>
+                    <button string="Conflict Resolved" name="conflict_resolve" type="object" class="oe_highlight" confirm="System will automatically resolved the conflict(s) and apply changes. Do you agree?" invisible="state != 'conflict'"/>
+                    <button string="Approve" name="approve" type="object" class="oe_highlight" invisible="not user_can_approve"/>
+                    <button string="Reject" name="reject" type="object" class="oe_highlight" invisible="not user_can_reject"/>
+                    <button string="Apply Changes" name="action_apply" type="object" class="oe_highlight" invisible="(not allow_apply_change or state == 'done')"/>
                 </header>
                 <sheet>
                     <field name="legend_blocked" invisible="1"/>
                     <field name="legend_normal" invisible="1"/>
                     <field name="legend_done" invisible="1"/>
                     <div class="oe_button_box" name="button_box">
-                        <button class="oe_stat_button" name="action_see_attachments" type="object" icon="fa-file-text-o" attrs="{'invisible': ['|', ('state', '=', 'confirmed'), ('type', '=', 'routing')]}">
+                        <button class="oe_stat_button" name="action_see_attachments" type="object" icon="fa-file-text-o" invisible="(state == 'confirmed' or type == 'routing')">
                             <field string="Documents" name="mrp_document_count" widget="statinfo"/>
                         </button>
-                        <button name="open_new_bom" icon="fa-flask" type="object" attrs="{'invisible': [('new_bom_id', '=', False)]}" class="oe_stat_button">
+                        <button name="open_new_bom" icon="fa-flask" type="object" class="oe_stat_button" invisible="not new_bom_id">
                         <div class="o_field_widget o_stat_info mr4">
                             <div>
                                 <span>Revision</span><br/>
@@ -425,93 +414,84 @@
                         </div>
                         </button>
                     </div>
-                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '=', True)]}"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active"/>
                     <field name="allow_change_kanban_state" invisible="1"/>
-                    <field name="kanban_state" widget="state_selection" attrs="{'readonly': [('allow_change_kanban_state', '=', False)]}"/>
+                    <field name="kanban_state" widget="state_selection" readonly="not allow_change_kanban_state"/>
                     <div class="oe_title">
                         <label for="name" string="Description"/>
-                        <h2><field name="name" placeholder="e.g. Awesome Product 2.0" attrs="{'readonly': [('state', '=', 'done')]}"/></h2>
+                        <h2><field name="name" placeholder="e.g. Awesome Product 2.0" readonly="state == 'done'"/></h2>
                     </div>
                     <group>
                         <group>
                             <field name="active" invisible="1"/>
-                            <field name="type_id" options="{'no_open': True, 'no_create': True}" attrs="{'readonly': [('state', '!=', 'confirmed')]}"/>
-                            <field name="type" widget="radio" attrs="{'readonly': [('state', '!=', 'confirmed')]}"/>
-                            <field name="product_tmpl_id" domain="[('type', 'in', ['consu', 'product'])]" attrs="{'readonly': [('state', '!=', 'confirmed')], 'invisible': [('type', '=', 'routing')], 'required': [('type', 'in', ('bom', 'both', 'product'))]}"/>
-                            <field name="bom_id" context="{'default_product_tmpl_id': product_tmpl_id}" attrs="{'readonly': [('state', '!=', 'confirmed')], 'invisible': [('type', 'in', ('routing', 'product'))], 'required': [('type', 'in', ('bom', 'both'))]}"/>
+                            <field name="type_id" options="{'no_open': True, 'no_create': True}" readonly="state != 'confirmed'"/>
+                            <field name="type" widget="radio" readonly="state != 'confirmed'"/>
+                            <field name="product_tmpl_id" domain="[('type', 'in', ['consu', 'product'])]" readonly="state != 'confirmed'" invisible="type == 'routing'" required="type in ('bom', 'both', 'product')"/>
+                            <field name="bom_id" context="{'default_product_tmpl_id': product_tmpl_id}" readonly="state != 'confirmed'" invisible="type in ('routing', 'product')" required="type in ('bom', 'both')"/>
                             <field name="new_bom_id" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group>
-                            <field name="user_id" attrs="{'readonly': [('state', '=', 'done')]}" domain="[('share', '=', False)]"/>
-                            <field name="effectivity" widget="radio" attrs="{'readonly': [('state', '=', 'done')]}" required="1"/>
-                            <field name="effectivity_date" attrs="{'invisible': [('effectivity', '=', 'asap')], 'readonly': [('state', '=', 'done')]}"/>
+                            <field name="user_id" domain="[('share', '=', False)]" readonly="state == 'done'"/>
+                            <field name="effectivity" widget="radio" required="1" readonly="state == 'done'"/>
+                            <field name="effectivity_date" invisible="effectivity == 'asap'" readonly="state == 'done'"/>
                             <field name="state" invisible="1"/>
-                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" attrs="{'readonly': [('state', '=', 'done')]}"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" readonly="state == 'done'"/>
                             <field name="current_bom_id" invisible="1"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Note" name="note">
-                            <field name="note" attrs="{'readonly': [('state', '=', 'done')]}" placeholder="Description of the change and its reason."/>
+                            <field name="note" placeholder="Description of the change and its reason." readonly="state == 'done'"/>
                         </page>
-                        <page string="BoM Changes" name="bom_changes"
-                            attrs="{'invisible': ['|', '|', ('state', '=', 'confirmed'), ('type', 'in', ('product','routing')), ('bom_change_ids','=',[])]}"
-                            help="Changes made on the new revision bill of materials">
+                        <page string="BoM Changes" name="bom_changes" help="Changes made on the new revision bill of materials" invisible="((state == 'confirmed' or type in ('product', 'routing')) or not bom_change_ids)">
                             <field name="bom_change_ids">
-                                <tree decoration-danger="change_type=='remove'" decoration-info="change_type=='add'">
+                                <list decoration-danger="change_type=='remove'" decoration-info="change_type=='add'">
                                     <field name="change_type"/>
                                     <field name="product_id"/>
                                     <field name="upd_product_qty" widget="plm_upd_qty"/>
                                     <field name="uom_change" groups="uom.group_uom"/>
                                     <field name="operation_change" groups="mrp.group_mrp_routings"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
-                        <page string="BoM Rebase" name="bom_rebase" attrs="{'invisible': [('bom_rebase_ids', '=', [])]}">
+                        <page string="BoM Rebase" name="bom_rebase" invisible="not bom_rebase_ids">
                             <field name="bom_rebase_ids" readonly="1" help="Changes made on old bill of materials">
-                                <tree decoration-danger="conflict">
+                                <list decoration-danger="conflict">
                                     <field name="change_type"/>
                                     <field name="product_id"/>
                                     <field name="upd_product_qty" widget="plm_upd_qty"/>
                                     <field name="uom_change" groups="uom.group_uom"/>
                                     <field name="operation_change" groups="mrp.group_mrp_routings"/>
                                     <field name="conflict" invisible="1"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
-                        <page string="Previous Eco Bom Changes" name="previous_eco_bom_changes"
-                            help="Changes made in previous eco"
-                            attrs="{'invisible': [('previous_change_ids', '=', [])]}">
+                        <page string="Previous Eco Bom Changes" name="previous_eco_bom_changes" help="Changes made in previous eco" invisible="not previous_change_ids">
                             <field name="previous_change_ids" readonly="1">
-                                <tree decoration-danger="conflict">
+                                <list decoration-danger="conflict">
                                     <field name="change_type"/>
                                     <field name="product_id"/>
                                     <field name="upd_product_qty" widget="plm_upd_qty"/>
                                     <field name="uom_change" groups="uom.group_uom"/>
                                     <field name="operation_change" groups="mrp.group_mrp_routings"/>
                                     <field name="conflict" invisible="1"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
-                        <page string="Operation Changes" name="operation_changes"
-                            attrs="{'invisible': [('routing_change_ids', '=', [])]}"
-                            help="Changes made on the operation.">
+                        <page string="Operation Changes" name="operation_changes" help="Changes made on the operation." invisible="not routing_change_ids">
                             <field name="routing_change_ids">
-                                <tree decoration-danger="change_type=='remove'" decoration-info="change_type=='add'">
+                                <list decoration-danger="change_type=='remove'" decoration-info="change_type=='add'">
                                     <field name="operation_name"/>
                                     <field name="change_type"/>
                                     <field name="workcenter_id"/>
                                     <field name="upd_time_cycle_manual" widget="plm_upd_qty"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                         <page string="Approvals" name="approvals">
                             <field name="approval_ids" nolabel="1" readonly="1" help="Define the approval roles on the ECO stages.">
-                                <tree decoration-danger="template_stage_id == eco_stage_id and status == 'rejected' and not is_closed"
-                                  decoration-info="template_stage_id == eco_stage_id and status == 'none' and not is_closed"
-                                  decoration-success="template_stage_id == eco_stage_id and status in ('approved', 'commented') and not is_closed"
-                                  decoration-muted="template_stage_id != eco_stage_id">
+                                <list decoration-danger="template_stage_id == eco_stage_id and status == 'rejected' and not is_closed" decoration-info="template_stage_id == eco_stage_id and status == 'none' and not is_closed" decoration-success="template_stage_id == eco_stage_id and status in ('approved', 'commented') and not is_closed" decoration-muted="template_stage_id != eco_stage_id">
                                     <field name="name"/>
                                     <field name="user_id"/>
                                     <field name="status"/>
@@ -520,7 +500,7 @@
                                     <field name="required_user_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
                                     <field name="eco_stage_id" invisible="1"/>
                                     <field name="is_closed" invisible="1"/>
-                                </tree>
+                                </list>
                                 <form>
                                     <group>
                                         <group>
@@ -544,11 +524,7 @@
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids"/>
-                    <field name="activity_ids"/>
-                    <field name="message_ids"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -593,7 +569,7 @@
     <record id="mrp_eco_action_main" model="ir.actions.act_window">
         <field name="name">Engineering Change Orders</field>
         <field name="res_model">mrp.eco</field>
-        <field name="view_mode">kanban,tree,calendar,pivot,graph,form</field>
+        <field name="view_mode">kanban,list,calendar,pivot,graph,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
               No engineering change order found
@@ -633,8 +609,8 @@
                         <label for="upd_product_qty"/>
                         <div class="o_row">
                             <field name="upd_product_qty"/>
-                            <field name="old_uom_id" attrs="{'invisible': [('change_type', '!=', 'remove')]}" options="{'no_open':True,'no_create':True}" groups="uom.group_uom"/>
-                            <field name="new_uom_id" attrs="{'invisible': [('change_type', '=', 'remove')]}" options="{'no_open':True,'no_create':True}" groups="uom.group_uom"/>
+                            <field name="old_uom_id" options="{'no_open':True,'no_create':True}" groups="uom.group_uom" invisible="change_type != 'remove'"/>
+                            <field name="new_uom_id" options="{'no_open':True,'no_create':True}" groups="uom.group_uom" invisible="change_type == 'remove'"/>
                         </div>
                     </group>
                     <group string="ECO details">
@@ -672,16 +648,16 @@
 
     <!-- MRP.ECO.STAGE -->
     <record id="mrp_eco_stage_view_tree" model="ir.ui.view">
-        <field name="name">mrp.eco.stage.view.tree</field>
+        <field name="name">mrp.eco.stage.view.list</field>
         <field name="model">mrp.eco.stage</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="approval_roles"/>
                 <field name="folded"/>
                 <field name="type_ids" widget="many2many_tags"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -692,7 +668,7 @@
             <kanban>
                 <field name="name"/>
                 <templates>
-                    <t t-name="kanban-box">
+                    <t t-name="card">
                         <div t-attf-class="oe_kanban_global_click">
                             <div>
                                 <strong><field name="name"/></strong>
@@ -723,12 +699,12 @@
                     </group>
                     <group name="approvals" string="Approvals">
                         <field name="approval_template_ids" nolabel="1" colspan="2">
-                            <tree editable="bottom">
+                            <list editable="bottom">
                                 <field name="sequence" widget="handle"/>
                                 <field name="name" placeholder="e.g. Engineering Department"/>
                                 <field name="user_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
                                 <field name="approval_type"/>
-                            </tree>
+                            </list>
                         </field>
                     </group>
                     <group name="stage_state_config" string="Stage Description and Tooltips">
@@ -736,17 +712,11 @@
                             You can define here labels that will be displayed for the state instead
                             of the default labels.
                         </p>
-                        <label for="legend_normal" string=" " class="o_status oe_project_kanban_legend"
-                            title="Task in progress. Click to block or set as done."
-                            aria-label="Task in progress. Click to block or set as done." role="img"/>
+                        <label for="legend_normal" string=" " class="o_status oe_project_kanban_legend" title="Task in progress. Click to block or set as done." aria-label="Task in progress. Click to block or set as done." role="img"/>
                         <field name="legend_normal" nolabel="1"/>
-                        <label for="legend_blocked" string=" " class="o_status o_status_red oe_project_kanban_legend"
-                            title="Task is blocked. Click to unblock or set as done."
-                            aria-label="Task is blocked. Click to unblock or set as done." role="img"/>
+                        <label for="legend_blocked" string=" " class="o_status o_status_red oe_project_kanban_legend" title="Task is blocked. Click to unblock or set as done." aria-label="Task is blocked. Click to unblock or set as done." role="img"/>
                         <field name="legend_blocked" nolabel="1"/>
-                        <label for="legend_done" string=" " class="o_status o_status_green oe_project_kanban_legend"
-                            title="This step is done. Click to block or set in progress."
-                            aria-label="This step is done. Click to block or set in progress." role="img"/>
+                        <label for="legend_done" string=" " class="o_status o_status_green oe_project_kanban_legend" title="This step is done. Click to block or set in progress." aria-label="This step is done. Click to block or set in progress." role="img"/>
                         <field name="legend_done" nolabel="1"/>
 
                         <p class="text-muted" colspan="2">
@@ -762,7 +732,7 @@
     <record id="mrp_eco_stage_action" model="ir.actions.act_window">
         <field name="name">ECO Stages</field>
         <field name="res_model">mrp.eco.stage</field>
-        <field name="view_mode">tree,kanban,form</field>
+        <field name="view_mode">list,kanban,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Create a new ECO stage
@@ -784,19 +754,19 @@
     </record>
 
     <record id="mrp_eco_tag_view_tree" model="ir.ui.view">
-        <field name="name">mrp.eco.tag.view.tree</field>
+        <field name="name">mrp.eco.tag.view.list</field>
         <field name="model">mrp.eco.tag</field>
         <field name="arch" type="xml">
-            <tree string="Tags" editable="bottom">
+            <list editable="bottom">
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 
     <record id="mrp_eco_tag_action" model="ir.actions.act_window">
         <field name="name">ECO Tags</field>
         <field name="res_model">mrp.eco.tag</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="help" type="html">
           <p class="o_view_nocontent_smiling_face">
             Add a new tag
@@ -806,95 +776,26 @@
 
 
     <!-- MENUS -->
-    <menuitem
-        id="menu_mrp_plm_root"
-        name="PLM"
-        web_icon="mrp_plm,static/description/icon.svg"
-        sequence="170"
-        groups="mrp_plm.group_plm_user"/>
+    <menuitem id="menu_mrp_plm_root" name="PLM" web_icon="mrp_plm,static/description/icon.svg" sequence="170" groups="mrp_plm.group_plm_user"/>
 
-    <menuitem
-        id="menu_mrp_plm_dashboard"
-        name="Overview"
-        action="mrp_eco_type_action_dashboard"
-        parent="menu_mrp_plm_root"
-        sequence="5"/>
+    <menuitem id="menu_mrp_plm_dashboard" name="Overview" action="mrp_eco_type_action_dashboard" parent="menu_mrp_plm_root" sequence="5"/>
 
-    <menuitem
-        id="menu_mrp_plm_changes"
-        name="Changes"
-        action="mrp_eco_action_main"
-        parent="menu_mrp_plm_root"
-        sequence="10"/>
+    <menuitem id="menu_mrp_plm_changes" name="Changes" action="mrp_eco_action_main" parent="menu_mrp_plm_root" sequence="10"/>
 
-    <menuitem
-        id="menu_mrp_plm_master_data"
-        name="Master Data"
-        parent="menu_mrp_plm_root"
-        sequence="15"/>
-    <menuitem
-        id="menu_mrp_plm_products"
-        name="Products"
-        action="product.product_template_action"
-        parent="menu_mrp_plm_master_data"
-        sequence="5"/>
-    <menuitem
-        id="menu_mrp_plm_boms"
-        name="Bill of Materials"
-        action="mrp_bom_action_kanban"
-        parent="menu_mrp_plm_master_data"
-        sequence="10"/>
-    <menuitem
-        id="menu_mrp_plm_workcenters"
-        name="Work Centers"
-        parent="menu_mrp_plm_master_data"
-        action="mrp.mrp_workcenter_action"
-        groups="mrp.group_mrp_routings"
-        sequence="20"/>
+    <menuitem id="menu_mrp_plm_master_data" name="Master Data" parent="menu_mrp_plm_root" sequence="15"/>
+    <menuitem id="menu_mrp_plm_products" name="Products" action="product.product_template_action" parent="menu_mrp_plm_master_data" sequence="5"/>
+    <menuitem id="menu_mrp_plm_boms" name="Bill of Materials" action="mrp_bom_action_kanban" parent="menu_mrp_plm_master_data" sequence="10"/>
+    <menuitem id="menu_mrp_plm_workcenters" name="Work Centers" parent="menu_mrp_plm_master_data" action="mrp.mrp_workcenter_action" groups="mrp.group_mrp_routings" sequence="20"/>
 
-    <menuitem
-        id="menu_mrp_plm_search"
-        name="Search"
-        parent="menu_mrp_plm_root"
-        sequence="20"/>
+    <menuitem id="menu_mrp_plm_search" name="Search" parent="menu_mrp_plm_root" sequence="20"/>
 
-    <menuitem
-        id="menu_mrp_plm_reporting"
-        name="Reporting"
-        parent="menu_mrp_plm_root"
-        groups="mrp_plm.group_plm_manager"
-        sequence="25"/>
-    <menuitem
-        id="menu_mrp_plm_eco_report"
-        name="ECOs"
-        action="mrp_eco_action_report"
-        parent="menu_mrp_plm_reporting"
-        sequence="1"/>
+    <menuitem id="menu_mrp_plm_reporting" name="Reporting" parent="menu_mrp_plm_root" groups="mrp_plm.group_plm_manager" sequence="25"/>
+    <menuitem id="menu_mrp_plm_eco_report" name="ECOs" action="mrp_eco_action_report" parent="menu_mrp_plm_reporting" sequence="1"/>
 
-    <menuitem
-        id="menu_mrp_plm_configuration"
-        name="Configuration"
-        parent="menu_mrp_plm_root"
-        groups="mrp_plm.group_plm_manager"
-        sequence="25"/>
-    <menuitem
-        id="menu_mrp_plm_eco_stages"
-        name="ECO Stages"
-        action="mrp_eco_stage_action"
-        parent="menu_mrp_plm_configuration"
-        sequence="5"/>
-    <menuitem
-        id="menu_mrp_plm_eco_types"
-        name="ECO Types"
-        action="mrp_eco_type_action_form"
-        parent="menu_mrp_plm_configuration"
-        sequence="10"/>
+    <menuitem id="menu_mrp_plm_configuration" name="Configuration" parent="menu_mrp_plm_root" groups="mrp_plm.group_plm_manager" sequence="25"/>
+    <menuitem id="menu_mrp_plm_eco_stages" name="ECO Stages" action="mrp_eco_stage_action" parent="menu_mrp_plm_configuration" sequence="5"/>
+    <menuitem id="menu_mrp_plm_eco_types" name="ECO Types" action="mrp_eco_type_action_form" parent="menu_mrp_plm_configuration" sequence="10"/>
 
-    <menuitem
-        id="menu_mrp_plm_eco_tag"
-        name="ECO Tags"
-        action="mrp_eco_tag_action"
-        parent="menu_mrp_plm_configuration"
-        sequence="11"/>
+    <menuitem id="menu_mrp_plm_eco_tag" name="ECO Tags" action="mrp_eco_tag_action" parent="menu_mrp_plm_configuration" sequence="11"/>
 
 </odoo>

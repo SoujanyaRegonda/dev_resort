@@ -70,7 +70,7 @@
                                 <field name="acs_laboratory_invoice_policy"/>
                             </div>
                         </div>
-                        <div attrs="{'invisible': [('acs_laboratory_invoice_policy','!=','in_advance')]}" >
+                        <div invisible="acs_laboratory_invoice_policy != 'in_advance'">
                             <div class="o_setting_left_pane">
                                 <field name="acs_check_laboratory_payment"/>
                             </div>

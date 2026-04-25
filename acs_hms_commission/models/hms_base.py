@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import fields, models, api, SUPERUSER_ID
 
@@ -27,7 +26,7 @@ class Appointment(models.Model):
 class AcsCommissionRule(models.Model):
     _inherit = "acs.commission"
 
-    invoice_patient_id = fields.Many2one('hms.patient', related="invoice_id.patient_id", string='Patient', readonly=True, store=True)
+    invoice_patient_id = fields.Many2one('hms.patient', related="invoice_id.patient_id", string='Patient', readonly=True)
 
 
 class ResCompany(models.Model):

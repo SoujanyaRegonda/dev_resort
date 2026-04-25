@@ -1,10 +1,9 @@
-# -*- coding: utf-8 -*-
 ##############################################################################
 #
 #    Shinefy Technologies Pvt. Ltd.
 #    Copyright (C) 2022 Shinefy Technologies.
 #    Author: Shinefy Technologies
-#    
+#
 #    For Module Support : shinefytech@gmail.com  or Skype : shinefytech@gmail.com
 #
 ##############################################################################
@@ -12,7 +11,7 @@
 {
     "name": "RFQ Separate Sequence",
     "summary": "Add a separate sequence to your RFQs.",
-    "version": "16.0.0.1",
+    "version": "18.0.1.0.0",
     'author': 'ShinefyTech',
     'maintainer': 'ShinefyTech',
     "category": "Purchases",

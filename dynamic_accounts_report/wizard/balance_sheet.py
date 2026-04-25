@@ -496,9 +496,9 @@ class BalanceSheetView(models.TransientModel):
         #         tuple(data.get('analytic_tags').ids) + tuple([0]))
         # current_lang = self.env.user.lang
         # Get move lines base on sql query and Calculate the total balance of move lines
-        base_sql = ('''SELECT l.account_id AS account_id, a.code AS code,a.id AS id, a.name AS name, 
-                    ROUND(COALESCE(SUM(l.debit),0),{}) AS debit, 
-                    ROUND(COALESCE(SUM(l.credit),0),{}) AS credit, 
+        base_sql = ('''SELECT l.account_id AS account_id, a.code AS code,a.id AS id, a.name AS name,
+                    ROUND(COALESCE(SUM(l.debit),0),{}) AS debit,
+                    ROUND(COALESCE(SUM(l.credit),0),{}) AS credit,
                     ROUND(COALESCE(SUM(l.balance),0),{}) AS balance,
                     anl.keys, act.name as tag
                     FROM account_move_line l
@@ -507,16 +507,16 @@ class BalanceSheetView(models.TransientModel):
                     LEFT JOIN res_partner p ON (l.partner_id=p.id)
                     LEFT JOIN account_account_tag_account_move_line_rel acc ON (acc.account_move_line_id=l.id)
                     JOIN account_journal j ON (l.journal_id=j.id)
-                    JOIN account_account a ON (l.account_id = a.id) LEFT JOIN account_account_account_tag acct ON 
+                    JOIN account_account a ON (l.account_id = a.id) LEFT JOIN account_account_account_tag acct ON
                     (acct.account_account_id = l.account_id)
-                    LEFT JOIN account_account_tag act ON 
+                    LEFT JOIN account_account_tag act ON
                     (act.id = acct.account_account_tag_id)
                     LEFT JOIN LATERAL (
-                    SELECT jsonb_object_keys(l.analytic_distribution)::INT 
+                    SELECT jsonb_object_keys(l.analytic_distribution)::INT
                     AS keys) anl ON true
-                    LEFT JOIN account_analytic_account an 
+                    LEFT JOIN account_analytic_account an
                     ON (anl.keys = an.id)''').format(decimal_places, decimal_places, decimal_places)
-        sql = base_sql + WHERE + final_filters + ''' GROUP BY l.account_id, 
+        sql = base_sql + WHERE + final_filters + ''' GROUP BY l.account_id,
                    a.code,a.id,a.name,anl.keys, act.name'''
 
         if data.get('accounts'):

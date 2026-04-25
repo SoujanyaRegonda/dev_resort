@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data noupdate="0">
+    <data>
         <!-- Category for your custom groups -->
         <record id="module_category_accounting" model="ir.module.category">
             <field name="name">Accounting Customization</field>

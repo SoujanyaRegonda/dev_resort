@@ -1,9 +1,11 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-
+from odoo import Command
+from odoo.exceptions import UserError
 from .test_common import TestQualityCommon
-from odoo.tests import Form
+from odoo.tests import Form, tagged
 
+
+@tagged('-at_install', 'post_install')
 class TestQualityCheck(TestQualityCommon):
 
     def test_00_picking_quality_check(self):
@@ -155,7 +157,6 @@ class TestQualityCheck(TestQualityCommon):
             'product_ids': [product_tracked_by_lot.id],
             'picking_type_ids': [self.picking_type_id],
             'test_type_id': self.env.ref('quality_control.test_type_measure').id,
-            'is_lot_tested_fractionally': True,
             'testing_percentage_within_lot': 10.02,
             'measure_on': 'move_line',
             'norm': 5.,
@@ -204,8 +205,7 @@ class TestQualityCheck(TestQualityCommon):
         self.assertTrue(self.picking_in, "Incoming shipment not created.")
 
         # Creating move lines with the serial number widget
-        move.next_serial = "1"
-        move._generate_serial_numbers(next_serial_count=10)
+        move._generate_serial_numbers("1", next_serial_count=10)
         self.assertTrue(len(move.move_line_ids) == 10, "Not all move lines are created with _generate_serial_number")
 
         # Check that quality checks were created
@@ -214,11 +214,11 @@ class TestQualityCheck(TestQualityCommon):
         # Create move line without qty_done and setting it after
         move_line_vals = move._prepare_move_line_vals()
         move_line = self.env['stock.move.line'].create(move_line_vals)
-        move_line.qty_done = 1.
+        move_line.quantity = 1.
         self.assertTrue(len(move.move_line_ids.check_ids) == 22, "Wrong number of Quality Checks created on the move lines")
 
         # Updating quantity of one move line
-        move.move_line_ids[0].qty_done = 2
+        move.move_line_ids[0].quantity = 2
         check_line1 = move.move_line_ids[0].check_ids[0]
         check_line2 = move.move_line_ids[1].check_ids[0]
 
@@ -239,7 +239,7 @@ class TestQualityCheck(TestQualityCommon):
             'name': product.name,
             'product_id': product.id,
             'product_uom_qty': 1,
-            'quantity_done': 1,
+            'quantity': 1,
             'product_uom': product.uom_id.id,
             'picking_id': self.picking_in.id,
             'location_id': self.location_id,
@@ -252,13 +252,13 @@ class TestQualityCheck(TestQualityCommon):
             'name': product.name,
             'product_id': product.id,
             'product_uom_qty': 1,
-            'quantity_done': 0,
+            'quantity': 0,
             'product_uom': product.uom_id.id,
             'picking_id': self.picking_in.id,
             'location_id': self.location_id,
             'location_dest_id': self.location_dest_id
         })
-        move_without_tracking2.quantity_done = 1
+        move_without_tracking2.quantity = 1
         self.assertTrue(len(move_without_tracking2.move_line_ids.check_ids) == 2, "Wrong number of Quality Checks created on the move lines")
 
     def test_04_picking_quality_check_creation_no_products_no_categories(self):
@@ -528,8 +528,8 @@ class TestQualityCheck(TestQualityCommon):
         })
         # Confirm incoming shipment.
         self.picking_in.action_confirm()
-        for line in self.picking_in.move_line_ids:
-            line.qty_done = line.reserved_qty
+        self.picking_in.move_ids.picked = True
+
         # Check that Quality Check for incoming shipment have been created for all the good move lines
         self.assertEqual(len(self.picking_in.check_ids), 3)
         self.assertEqual(len(self.picking_in.check_ids.filtered(lambda c: c.product_id.id == self.product.id)), 1)
@@ -568,6 +568,12 @@ class TestQualityCheck(TestQualityCommon):
         self.assertEqual(receipt.check_ids.point_id, quality_point_operation_type)
         self.assertEqual(receipt.check_ids.picking_id, receipt)
 
+        with self.assertRaises(UserError):
+            receipt._action_done()
+
+        receipt.check_ids.do_pass()
+        receipt._action_done()
+
     def test_checks_removal_on_SM_cancellation(self):
         """
         Configuration:
@@ -584,12 +590,12 @@ class TestQualityCheck(TestQualityCommon):
 
         p01, p02 = self.env['product.product'].create([{
             'name': name,
-            'type': 'product',
+            'is_storable': True,
         } for name in ('SuperProduct01', 'SuperProduct02')])
 
         self.env['quality.point'].create([{
             'product_ids': [(4, product.id)],
-            'picking_type_ids': [(4, warehouse.int_type_id.id)],
+            'picking_type_ids': [(4, warehouse.store_type_id.id)],
         } for product in (p01, p02)])
 
         receipt = self.env['stock.picking'].create({
@@ -608,13 +614,13 @@ class TestQualityCheck(TestQualityCommon):
             'location_dest_id': warehouse.wh_input_stock_loc_id.id,
         } for product in (p01, p02)])
         receipt.action_confirm()
-        receipt.move_ids.quantity_done = 1
+        receipt.move_ids.quantity = 1
         receipt.button_validate()
 
-        internal_transfer = self.env['stock.picking'].search(
-            [('location_id', '=', warehouse.wh_input_stock_loc_id.id), ('picking_type_id', '=', warehouse.int_type_id.id)],
+        storage_transfer = self.env['stock.picking'].search(
+            [('location_id', '=', warehouse.wh_input_stock_loc_id.id), ('picking_type_id', '=', warehouse.store_type_id.id)],
             order='id desc', limit=1)
-        self.assertEqual(internal_transfer.check_ids.product_id, p01 + p02)
+        self.assertEqual(storage_transfer.check_ids.product_id, p01 + p02)
 
         receipt = self.env['stock.picking'].create({
             'picking_type_id': self.picking_type_id,
@@ -632,14 +638,14 @@ class TestQualityCheck(TestQualityCommon):
             'location_dest_id': warehouse.wh_input_stock_loc_id.id,
         })
         receipt.action_confirm()
-        receipt.move_ids.quantity_done = 1
+        receipt.move_ids.quantity = 1
         receipt.button_validate()
 
-        self.assertRecordValues(internal_transfer.move_ids, [
+        self.assertRecordValues(storage_transfer.move_ids, [
             {'product_id': p01.id, 'product_uom_qty': 2},
             {'product_id': p02.id, 'product_uom_qty': 1},
         ])
-        self.assertEqual(internal_transfer.check_ids.product_id, p01 + p02)
+        self.assertEqual(storage_transfer.check_ids.product_id, p01 + p02)
 
     def test_propagate_sml_lot_name(self):
         self.env['quality.point'].create({
@@ -648,7 +654,7 @@ class TestQualityCheck(TestQualityCommon):
             'test_type_id': self.env.ref('quality_control.test_type_passfail').id
         })
         self.product.write({
-            'type': 'product',
+            'is_storable': True,
             'tracking': 'serial',
         })
 
@@ -670,13 +676,24 @@ class TestQualityCheck(TestQualityCommon):
         ml = move.move_line_ids
 
         ml.write({
-            'qty_done': 1,
+            'quantity': 1,
             'lot_name': '1457',
         })
         self.assertEqual(ml.check_ids.lot_name, '1457')
 
         ml.lot_name = '1458'
         self.assertEqual(ml.check_ids.lot_name, '1458')
+        # after validation check if lot_id is also propagated
+        ml.check_ids.do_pass()
+        receipt.button_validate()
+        self.assertEqual(ml.check_ids.lot_line_id, ml.lot_id)
+        self.assertEqual(ml.check_ids.lot_id, ml.lot_id)
+
+        # Get lot from lot name
+        self.assertEqual(ml.check_ids._get_check_action_name(), 'Quality Check : Office Chair - 1.0 Units - 1458')
+        ml.lot_name = False
+        # Get lot from lot id
+        self.assertEqual(ml.check_ids._get_check_action_name(), 'Quality Check : Office Chair - 1.0 Units - 1458')
 
     def test_update_sml_done_qty(self):
         """
@@ -705,13 +722,13 @@ class TestQualityCheck(TestQualityCommon):
         })
         picking.action_confirm()
 
-        move.quantity_done = 1.0
+        move.quantity = 1.0
         self.assertEqual(picking.check_ids.qty_line, 1)
 
-        move.quantity_done = 0.0
+        move.quantity = 0.0
         self.assertEqual(picking.check_ids.qty_line, 0)
 
-        move.quantity_done = 2.0
+        move.quantity = 2.0
         self.assertEqual(picking.check_ids.qty_line, 2)
 
     def test_quality_check_with_backorder(self):
@@ -724,11 +741,15 @@ class TestQualityCheck(TestQualityCommon):
             'groups_id': [(6, 0, [self.env.ref('stock.group_stock_user').id, self.env.ref('quality.group_quality_user').id])]
         })
 
-        self.env['quality.point'].create({
+        self.env['quality.point'].create([{
             'product_ids': [(4, self.product.id)],
             'picking_type_ids': [(4, self.picking_type_id)],
             'measure_on': 'operation',
-        })
+        }, {
+            'picking_type_ids': [(4, self.picking_type_id)],
+            'measure_on': 'move_line',
+        }])
+
         picking = self.env['stock.picking'].create({
             'picking_type_id': self.picking_type_id,
             'location_id': self.location_id,
@@ -744,60 +765,289 @@ class TestQualityCheck(TestQualityCommon):
             'location_dest_id': self.location_dest_id,
         })
         picking.action_confirm()
-        move.quantity_done = 1.0
+        move.quantity = 1.0
+        self.assertEqual(len(picking.check_ids), 2)
         # 'Pass' Quality Checks of shipment.
-        picking.check_ids.do_pass()
+        for check in picking.check_ids:
+            check.do_pass()
         # Validate the picking and create a backorder
-        backorder_wizard_dict = picking.button_validate()
-        backorder_wizard = Form(self.env[backorder_wizard_dict['res_model']].with_context(backorder_wizard_dict['context'])).save()
-        backorder_wizard.with_user(user).process()
+        Form.from_action(self.env, picking.button_validate()).save()\
+            .with_user(user).process()
 
         # Check that the backorder is created and in assigned state
         self.assertEqual(picking.state, 'done')
         backorder = picking.backorder_ids
         self.assertEqual(backorder.state, 'assigned')
+        self.assertEqual(len(backorder.check_ids), 2)
         # 'Pass' Quality Checks of backorder.
-        backorder.check_ids.do_pass()
+        for check in backorder.check_ids:
+            check.do_pass()
         # Validate the backorder
-        backorder.move_ids.quantity_done = 1.0
+        backorder.move_ids.quantity = 1.0
         backorder.with_user(user).button_validate()
         self.assertEqual(backorder.state, 'done')
 
-    def test_failed_measure_quality_check(self):
-        """Test that a quality check with a failed measure test is correctly validated and can be confirmed without error."""
+    def test_failure_location_move(self):
+        """ Quality point per quantity with failure locations list, a picking with 2 products / moves,
+            fail one move with qty less than total move qty, a new move with the failing quantity is created,
+            moving it to the failure location chosen
+        """
+        self.env['quality.point'].create({
+            'picking_type_ids': [Command.link(self.picking_type_id)],
+            'measure_on': 'move_line',
+            'test_type_id': self.env.ref('quality_control.test_type_passfail').id,
+            'failure_location_ids': [Command.link(self.failure_location.id)],
+        })
 
-        self.quality_point_test = self.env['quality.point'].create({
-            'product_ids': [(4, self.product.id)],
-            'picking_type_ids': [(4, self.picking_type_id)],
-            'test_type_id': self.env.ref('quality_control.test_type_measure').id,
-            'measure_on': 'product',
-            'norm': 5.,
-            'tolerance_min': 4.,
-            'tolerance_max': 6.,
+        (self.product | self.product_2).write({
+            'is_storable': True,
         })
 
         receipt = self.env['stock.picking'].create({
             'picking_type_id': self.picking_type_id,
+            'location_id': self.location_id,
+            'location_dest_id': self.location_dest_id,
+        })
+
+        product_move, product2_move = self.env['stock.move'].create([
+            {
+                'name': self.product.name,
+                'product_id': self.product.id,
+                'product_uom_qty': 2,
+                'picking_id': receipt.id,
+                'location_id': receipt.location_id.id,
+                'location_dest_id': receipt.location_dest_id.id,
+            },
+            {
+                'name': self.product_2.name,
+                'product_id': self.product_2.id,
+                'product_uom_qty': 2,
+                'picking_id': receipt.id,
+                'location_id': receipt.location_id.id,
+                'location_dest_id': receipt.location_dest_id.id,
+            }
+        ])
+        receipt.action_confirm()
+        self.assertEqual(len(receipt.check_ids), 2)
+        # open the wizard to do the checks
+        action = receipt.check_ids.action_open_quality_check_wizard()
+        wizard = self.env[action['res_model']].with_context(action['context']).create({})
+        self.assertEqual(len(wizard.check_ids), 2)
+        self.assertEqual(wizard.current_check_id.move_line_id, product_move.move_line_ids)
+        # pass the first quantity
+        action = wizard.do_pass()
+        wizard = self.env[action['res_model']].with_context(action['context']).create({})
+        self.assertEqual(wizard.current_check_id.move_line_id, product2_move.move_line_ids)
+        action = wizard.do_fail()
+        wizard = self.env[action['res_model']].with_context(action['context']).browse(action['res_id'])
+
+        self.assertEqual(wizard.qty_failed, 2)
+        # only fail one qty of the two
+        wizard.qty_failed = 1
+        wizard.failure_location_id = self.failure_location.id
+        wizard.confirm_fail()
+        # there should be 3 moves and 3 checks
+        self.assertEqual(len(receipt.move_ids), 3)
+        self.assertRecordValues(receipt.check_ids, [
+            {'quality_state': 'pass', 'product_id': self.product.id, 'qty_line': 2, 'failure_location_id': False},
+            {'quality_state': 'fail', 'product_id': self.product_2.id, 'qty_line': 1, 'failure_location_id': self.failure_location.id},
+            {'quality_state': 'pass', 'product_id': self.product_2.id, 'qty_line': 1, 'failure_location_id': False},
+        ])
+
+    def test_qp_with_product_ctg(self):
+        """
+        Test that the quality check is created based on the product category of product and quality point.
+        """
+        product_cat_2 = self.product_category_base.copy({'name': 'cat2'})
+        product_a = self.env['product.product'].create({
+            'name': 'Product A',
+            'is_storable': True,
+            'categ_id': product_cat_2.id,
+        })
+        product_b = self.env['product.product'].create({
+            'name': 'Product B',
+            'is_storable': True,
+            'categ_id': self.product_category_base.id,
+        })
+        self.env['quality.point'].create({
+            'title': 'QP1',
+            'product_category_ids': [(4, product_cat_2.id), (4, self.product_category_base.id)],
+            'picking_type_ids': [(4, self.picking_type_id)],
+            'measure_on': 'move_line',
+        })
+        self.env['quality.point'].create({
+            'title': 'QP2',
+            'product_category_ids': [(4, self.product_category_base.id)],
+            'picking_type_ids': [(4, self.picking_type_id)],
+            'measure_on': 'move_line',
+        })
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_id,
+            'location_id': self.location_id,
+            'location_dest_id': self.location_dest_id,
+        })
+        self.env['stock.move'].create({
+            'name': self.product.name,
+            'product_id': product_a.id,
+            'product_uom_qty': 1,
+            'picking_id': picking.id,
+            'location_id': self.location_id,
+            'location_dest_id': self.location_dest_id,
+        })
+        self.env['stock.move'].create({
+            'name': self.product.name,
+            'product_id': product_b.id,
+            'product_uom_qty': 1,
+            'picking_id': picking.id,
+            'location_id': self.location_id,
+            'location_dest_id': self.location_dest_id,
+        })
+        picking.action_confirm()
+        self.assertEqual(len(picking.check_ids), 3)
+
+    def test_qc_with_partial_reception(self):
+        """
+        Test that the quality check is required only for move lines with quantity set.
+        """
+        self.env['quality.point'].create({
+            'picking_type_ids': [self.picking_type_id],
+            'test_type_id': self.env.ref('quality_control.test_type_measure').id,
+            'measure_on': 'move_line',
+        })
+        (self.product_2 | self.product_3).is_storable = True
+        self.product_2.tracking = 'serial'
+        # Create incoming shipment.
+        picking_in = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_id,
             'partner_id': self.partner_id,
             'location_id': self.location_id,
             'location_dest_id': self.location_dest_id,
-            'move_ids': [(0, 0, {
-                'name': self.product.name,
-                'product_id': self.product.id,
-                'product_uom_qty': 1,
-                'product_uom': self.product.uom_id.id,
-                'location_id': self.location_id,
-                'location_dest_id': self.location_dest_id,
-            })]
         })
+        move_tracked_product = self.env['stock.move'].create({
+            'name': self.product_2.name,
+            'product_id': self.product_2.id,
+            'product_uom_qty': 1,
+            'product_uom': self.product_2.uom_id.id,
+            'picking_id': picking_in.id,
+            'location_id': self.location_id,
+            'location_dest_id': self.location_dest_id})
+        move_untracked = self.env['stock.move'].create({
+            'name': self.product_3.name,
+            'product_id': self.product_3.id,
+            'product_uom_qty': 1,
+            'product_uom': self.product_3.uom_id.id,
+            'picking_id': picking_in.id,
+            'location_id': self.location_id,
+            'location_dest_id': self.location_dest_id})
+        # Confirm incoming shipment.
+        picking_in.action_confirm()
+        # Check Quality Check for incoming shipment is created
+        self.assertEqual(len(picking_in.check_ids), 2)
+        self.assertTrue(picking_in.quality_check_todo)
+        # Set the quantity for the untracked product and complete its quality check.
+        move_untracked.quantity = 1
+        move_untracked.picked = True
+        untracked_check_ids = picking_in.check_ids.filtered(lambda qc: qc.product_id == self.product_3)
+        untracked_check_ids.do_pass()
+        self.assertEqual(untracked_check_ids.quality_state, 'pass')
+        self.env.invalidate_all()
+        self.assertEqual(move_tracked_product.quantity, 1)
+        self.assertFalse(move_tracked_product.picked)
+        # Validate incoming shipment.
+        res_dict = picking_in.button_validate()
+        wizard = Form(self.env[res_dict['res_model']].with_context(res_dict['context'])).save()
+        wizard.process()
+        backorder = picking_in.backorder_ids
+        self.assertEqual(picking_in.state, 'done')
+        self.assertEqual(len(backorder.check_ids), 1)
+        backorder.check_ids.do_pass()
+        self.assertTrue(backorder.check_ids.quality_state, 'pass')
 
-        receipt.action_confirm()
-        receipt.move_ids.quantity_done = 1
-        quality_check_wizard_dict = receipt.check_quality()
-        quality_check_wizard = Form(self.env[quality_check_wizard_dict['res_model']].with_context(quality_check_wizard_dict['context'])).save()
+    def test_quality_check_with_scrapped_moves(self):
+        """
+        Test that a quality check is not created for scrapped moves.
+        """
+        self.env['quality.point'].create({
+            'picking_type_ids': [Command.link(self.picking_type_id)],
+            'test_type_id': self.env.ref('quality_control.test_type_measure').id,
+            'measure_on': 'operation',
+        })
+        self.product_3.is_storable = True
+        # Create incoming shipment.
+        picking_in = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_id,
+            'partner_id': self.partner_id,
+            'location_id': self.location_id,
+            'location_dest_id': self.location_dest_id,
+        })
+        self.env['stock.move'].create({
+            'name': self.product_3.name,
+            'product_id': self.product_3.id,
+            'product_uom_qty': 2,
+            'product_uom': self.product_3.uom_id.id,
+            'picking_id': picking_in.id,
+            'location_id': self.location_id,
+            'location_dest_id': self.location_dest_id,
+        })
+        # Confirm incoming shipment.
+        picking_in.action_confirm()
+        # Check Quality Check for incoming shipment is created
+        self.assertEqual(len(picking_in.check_ids), 1)
+        # open the wizard to do the checks
+        action = picking_in.check_ids.action_open_quality_check_wizard()
+        wizard = Form(self.env[action['res_model']].with_context(action['context'])).save()
+        self.assertEqual(len(wizard.check_ids), 1)
+        wizard.do_fail()
+        self.assertEqual(picking_in.check_ids.quality_state, 'fail')
 
-        receipt.check_ids.measure = 3.
-        quality_check_wizard.current_check_id.do_measure()
+        scrap = self.env['stock.scrap'].create({
+            'picking_id': picking_in.id,
+            'product_id': self.product_3.id,
+            'product_uom_id': self.product_3.uom_id.id,
+            'scrap_qty': 5.0,
+        })
+        scrap.do_scrap()
+        self.assertEqual(len(picking_in.move_ids), 2)
+        self.assertEqual(len(picking_in.check_ids), 1)
 
-        res = quality_check_wizard.confirm_measure()
-        self.assertFalse(res)
+    def test_qc_by_product_with_partial_reception(self):
+        """
+        Test that a new quality check is created for the backorder.
+        """
+        self.env['quality.point'].create({
+            'picking_type_ids': [self.picking_type_id],
+            'test_type_id': self.env.ref('quality_control.test_type_measure').id,
+            'measure_on': 'product',
+        })
+        picking_in = self.env['stock.picking'].create({
+            'picking_type_id': self.picking_type_id,
+            'partner_id': self.partner_id,
+            'location_id': self.location_id,
+            'location_dest_id': self.location_dest_id,
+        })
+        move = self.env['stock.move'].create({
+            'name': self.product_2.name,
+            'product_id': self.product_2.id,
+            'product_uom_qty': 10,
+            'product_uom': self.product_2.uom_id.id,
+            'picking_id': picking_in.id,
+            'location_id': self.location_id,
+            'location_dest_id': self.location_dest_id})
+        picking_in.action_confirm()
+        self.assertEqual(len(picking_in.check_ids), 1)
+        self.assertTrue(picking_in.quality_check_todo)
+        move.quantity = 5
+        move.picked = True
+        # validate the incoming picking and create a backorder
+        action_quality_check = Form.from_action(self.env, picking_in.button_validate()).save().process()
+        # Confirm the quality check wizard
+        Form.from_action(self.env, action_quality_check).save().do_pass()
+        # Check that the first quality check is still linked to the first picking
+        self.assertEqual(len(picking_in.check_ids), 1)
+        self.assertEqual(picking_in.check_ids.quality_state, 'pass')
+        # Make sure that the backorder is correctly created
+        backorder = picking_in.backorder_ids
+        # Verify that a new quality check is created and linked to the backorder
+        self.assertEqual(len(backorder.check_ids), 1)
+        backorder.check_ids.do_pass()
+        self.assertEqual(backorder.check_ids.quality_state, 'pass')

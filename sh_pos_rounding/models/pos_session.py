@@ -1,7 +1,7 @@
 # Copyright (C) Softhealer Technologies.
 # Part of Softhealer Technologies.
 
-from odoo import models 
+from odoo import models
 
 
 class PosSession(models.Model):

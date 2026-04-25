@@ -3,19 +3,19 @@
 
     <!-- TREE VIEW -->
     <record id="view_coupon_redeem_tree" model="ir.ui.view">
-        <field name="name">coupon.redeem.tree</field>
+        <field name="name">coupon.redeem.list</field>
         <field name="model">coupon.redeem</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name"/>
                 <field name="coupon_code"/>
                 <field name="customer_id"/>
-                <field name="company_name" />
+                <field name="company_name"/>
                 <field name="coupon_value"/>
                 <field name="redeem_date"/>
                 <field name="redeem_by"/>
                 <field name="state"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -26,18 +26,13 @@
         <field name="arch" type="xml">
             <form string="Coupon Redeem">
                 <header>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,redeemed,cancelled"
-                           clickable="true"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,redeemed,cancelled" clickable="true"/>
                     <field name="show_redeem_button" invisible="1"/>
                     <field name="show_cancel_button" invisible="1"/>
                     <field name="show_reset_button" invisible="1"/>
-                    <button name="action_redeem" string="Redeem" type="object" class="btn-primary"
-                            attrs="{'invisible': [('show_redeem_button', '=', False)]}"/>
-                    <button name="action_cancel" string="Cancel" type="object" class="btn-danger"
-                            attrs="{'invisible': [('show_cancel_button', '=', False)]}"
-                            confirm="Are you sure you want to cancel this redeem?"/>
-                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary"
-                            attrs="{'invisible': [('show_reset_button', '=', False)]}"/>
+                    <button name="action_redeem" string="Redeem" type="object" class="btn-primary" invisible="not show_redeem_button"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-danger" confirm="Are you sure you want to cancel this redeem?" invisible="not show_cancel_button"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="not show_reset_button"/>
                 </header>
 
                 <sheet>
@@ -46,9 +41,7 @@
                     <group string="Coupon Selection">
                         <group>
                             <field name="name" readonly="1"/>
-                            <field name="coupon_issue_id"
-                                   attrs="{'readonly': [('state', '!=', 'draft')]}"
-                                   placeholder="Select coupon from list..."/>
+                            <field name="coupon_issue_id" placeholder="Select coupon from list..." readonly="state != 'draft'"/>
                             <field name="no_of_persons" invisible="1"/>
                             <field name="no_of_adults"/>
                             <field name="no_of_children"/>
@@ -60,16 +53,15 @@
                             <field name="coupon_redeem"/>
                             <field name="mobile_number"/>
                             <field name="designation"/>
-                            <field name="remarks"
-                                   string="Remarks"/>
+                            <field name="remarks" string="Remarks"/>
                             <field name="redeemed_coupon_ids" invisible="1"/>
                         </group>
                     </group>
 
                     <group string="Redeem Details">
                         <group>
-                            <field name="redeem_date" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
-                            <field name="redeem_by" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                            <field name="redeem_date" readonly="state != 'draft'"/>
+                            <field name="redeem_by" readonly="state != 'draft'"/>
                         </group>
                     </group>
 
@@ -93,11 +85,7 @@
                     </notebook>
                 </sheet>
 
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -132,12 +120,11 @@
     <record id="action_coupon_redeem" model="ir.actions.act_window">
         <field name="name">Coupon Redeems</field>
         <field name="res_model">coupon.redeem</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_coupon_redeem_search"/>
     </record>
 
     <!-- MENU -->
-    <menuitem id="menu_coupon_redeem_sales" name="Coupon Redeems" parent="sale.sale_order_menu"
-              action="action_coupon_redeem" sequence="35"/>
+    <menuitem id="menu_coupon_redeem_sales" name="Coupon Redeems" parent="sale.sale_order_menu" action="action_coupon_redeem" sequence="35"/>
 
 </odoo>

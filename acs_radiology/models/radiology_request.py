@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -27,8 +26,8 @@ class PatientLabTestLine(models.Model):
     instruction = fields.Char(string='Special Instructions')
     radiology_request_id = fields.Many2one('acs.radiology.request',string='Lines', ondelete='cascade')
     sale_price = fields.Float(string='Sale Price')
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Company',related='radiology_request_id.company_id') 
+    company_id = fields.Many2one('res.company', ondelete='restrict',
+        string='Company',related='radiology_request_id.company_id')
     quantity = fields.Integer(string='Quantity', default=1)
     amount_total = fields.Float(compute="_compute_amount", string="Sub Total", store=True)
     parent_line_id = fields.Many2one('radiology.request.line',string='Parent Line', ondelete='cascade', copy=False)
@@ -90,11 +89,9 @@ class RadiologyRequest(models.Model):
         for rec in self:
             rec.invoice_count = len(self.invoice_ids)
 
-    STATES = {'requested': [('readonly', True)], 'accepted': [('readonly', True)], 'in_progress': [('readonly', True)], 'cancel': [('readonly', True)], 'done': [('readonly', True)]}
-
     name = fields.Char(string='Request Number', readonly=True, index=True, copy=False, tracking=True)
-    notes = fields.Text(string='Notes', states=STATES)
-    date = fields.Datetime('Date', required=True, default=fields.Datetime.now, states=STATES, tracking=True)
+    notes = fields.Text(string='Notes')
+    date = fields.Datetime('Date', required=True, default=fields.Datetime.now, tracking=True)
     state = fields.Selection([
         ('draft','Draft'),
         ('requested','Requested'),
@@ -104,31 +101,31 @@ class RadiologyRequest(models.Model):
         ('done','Done'),
         ('cancel','Cancel'),],
         string='Status',readonly=True, default='draft', tracking=True)
-    patient_id = fields.Many2one('hms.patient', string='Patient', required=True, ondelete='restrict', states=STATES, tracking=True)
+    patient_id = fields.Many2one('hms.patient', string='Patient', required=True, ondelete='restrict', tracking=True)
     patient_age = fields.Char(compute="get_patient_age", string='Age', store=True,
         help="Computed patient age at the moment of the evaluation")
     physician_id = fields.Many2one('hms.physician',
-        string='Prescribing Doctor', help="Doctor who Request the lab test.", ondelete='restrict', states=STATES, tracking=True)
-    invoice_id = fields.Many2one('account.move',string='Invoice', copy=False, states=STATES)
-    radiology_bill_id = fields.Many2one('account.move',string='Vendor Bill', copy=False, states=STATES)
+        string='Prescribing Doctor', help="Doctor who Request the lab test.", ondelete='restrict', tracking=True)
+    invoice_id = fields.Many2one('account.move',string='Invoice', copy=False)
+    radiology_bill_id = fields.Many2one('account.move',string='Vendor Bill', copy=False)
     line_ids = fields.One2many('radiology.request.line', 'radiology_request_id',
-        string='Radiology Test Line', states=STATES, copy=True)
+        string='Radiology Test Line', copy=True)
     invoice_exempt = fields.Boolean(string='Invoice Exempt', readonly=True)
     total_price = fields.Float(compute=_get_total_price, string='Total', store=True)
-    info = fields.Text(string='Extra Info', states=STATES)
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
-        string='Hospital', default=lambda self: self.env.company, states=STATES)
-    pricelist_id = fields.Many2one('product.pricelist', string='Pricelist', check_company=True, 
+    info = fields.Text(string='Extra Info')
+    company_id = fields.Many2one('res.company', ondelete='restrict',
+        string='Hospital', default=lambda self: self.env.company)
+    pricelist_id = fields.Many2one('product.pricelist', string='Pricelist', check_company=True,
         domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
         help="If you change the pricelist, related invoice will be affected.")
-    payment_state = fields.Selection(related="invoice_id.payment_state", store=True, string="Payment Status")
-    radiology_group_id = fields.Many2one('radiology.group', ondelete="set null", string='Test Group', states=STATES)
+    payment_state = fields.Selection(related="invoice_id.payment_state", string="Payment Status")
+    radiology_group_id = fields.Many2one('radiology.group', ondelete="set null", string='Test Group')
     acs_radiology_invoice_policy = fields.Selection(related="company_id.acs_radiology_invoice_policy")
 
     #Just to make object selectable in selction field this is required: Waiting Screen
     acs_show_in_wc = fields.Boolean(default=True)
-    is_group_request = fields.Boolean(states=STATES)
-    group_patient_ids = fields.Many2many("hms.patient", "hms_patient_radiology_req_rel", "radiology_request_id", "patient_id", string="Other Group Patients", states=STATES)
+    is_group_request = fields.Boolean()
+    group_patient_ids = fields.Many2many("hms.patient", "hms_patient_radiology_req_rel", "radiology_request_id", "patient_id", string="Other Group Patients")
     patient_test_ids = fields.One2many('patient.radiology.test', 'radiology_request_id', string='Test Results')
 
     invoice_ids = fields.One2many('account.move', 'radiology_request_id', string='Invoices')

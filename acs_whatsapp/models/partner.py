@@ -21,14 +21,14 @@ class ResPartner(models.Model):
     generated_otp_whatsapp = fields.Char(string="Generated OTP Whatsapp")
     verified_mobile_whatsapp = fields.Boolean(string="Verified Whatsapp", help="The mobile number is verified using the Whatsapp message")
 
-    #can be updated for further changes easily 
+    #can be updated for further changes easily
     def get_acs_verify_otp_msg_whatsapp(self):
         company_id = self.sudo().company_id or self.env.user.sudo().company_id
         return company_id.acs_waba_verify_otp_template_id
 
     def whatsapp_chat_history(self):
         if not self.mobile:
-            raise UserError(_("No Mobile no linked with Record."))     
+            raise UserError(_("No Mobile no linked with Record."))
         return self.acs_whatsapp_chat_history(self.partner_id, self.mobile)
 
     def action_send_otp_whatsapp(self):
@@ -80,7 +80,7 @@ class ResPartner(models.Model):
 
     def whatsapp_chat_history(self):
         if not self.mobile:
-            raise UserError(_("No Mobile no linked with Record."))     
+            raise UserError(_("No Mobile no linked with Record."))
         return self.acs_whatsapp_chat_history(self, self.mobile)
 
 # vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4:

@@ -1,7 +1,6 @@
-# -*- coding: utf-8 -*-
 from datetime import datetime
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning, Warning
+from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning
 
 
 class ACSPatient(models.Model):
@@ -36,18 +35,17 @@ class ACSPatient(models.Model):
 class ACSAppointment(models.Model):
     _inherit = 'hms.appointment'
 
-    READONLY_STATES = {'cancel': [('readonly', True)], 'done': [('readonly', True)]}
 
-    insurance_id = fields.Many2one('hms.patient.insurance', string='Insurance Policy', states=READONLY_STATES)
-    claim_id = fields.Many2one('hms.insurance.claim', string='Claim', states=READONLY_STATES)
-    insurance_company_id = fields.Many2one('hms.insurance.company', related='insurance_id.insurance_company_id', string='Insurance Company', readonly=True, store=True)
+    insurance_id = fields.Many2one('hms.patient.insurance', string='Insurance Policy')
+    claim_id = fields.Many2one('hms.insurance.claim', string='Claim')
+    insurance_company_id = fields.Many2one('hms.insurance.company', related='insurance_id.insurance_company_id', string='Insurance Company', readonly=True)
     app_insurance_percentage = fields.Float(related='insurance_id.app_insurance_percentage', string="Insured Percentage", readonly=True)
 
     def create_invoice(self):
         res = super(ACSAppointment, self).create_invoice()
         if self.invoice_id and self.insurance_id and (self.insurance_id.app_insurance_limit >= self.invoice_id.amount_total or self.insurance_id.app_insurance_limit==0):
-            insurace_invoice = self.invoice_id.acs_create_insurace_invoice(self.insurance_id, self.insurance_id.app_insurance_type, 
-                self.insurance_id.app_insurance_amount, self.insurance_id.app_insurance_percentage, 
+            insurace_invoice = self.invoice_id.acs_create_insurace_invoice(self.insurance_id, self.insurance_id.app_insurance_type,
+                self.insurance_id.app_insurance_amount, self.insurance_id.app_insurance_percentage,
                 self, 'appointment', 'appointment_id', self.insurance_id.create_claim)
             if insurace_invoice and insurace_invoice.claim_id:
                 self.claim_id = insurace_invoice.claim_id.id
@@ -56,8 +54,8 @@ class ACSAppointment(models.Model):
     def create_consumed_prod_invoice(self):
         res = super(ACSAppointment, self).create_consumed_prod_invoice()
         if self.consumable_invoice_id and self.insurance_id and (self.insurance_id.app_insurance_limit >= self.consumable_invoice_id.amount_total or self.insurance_id.app_insurance_limit==0):
-            insurace_invoice = self.consumable_invoice_id.acs_create_insurace_invoice(self.insurance_id, self.insurance_id.app_insurance_type, 
-                self.insurance_id.app_insurance_amount, self.insurance_id.app_insurance_percentage, 
+            insurace_invoice = self.consumable_invoice_id.acs_create_insurace_invoice(self.insurance_id, self.insurance_id.app_insurance_type,
+                self.insurance_id.app_insurance_amount, self.insurance_id.app_insurance_percentage,
                 self, 'appointment', 'appointment_id', self.insurance_id.create_claim)
             if insurace_invoice and insurace_invoice.claim_id:
                 self.claim_id = insurace_invoice.claim_id.id
@@ -72,7 +70,7 @@ class ACSAppointment(models.Model):
             insurance = allow_appointment_insurances[0]
             insurance_id = insurance.id
             pricelist_id = insurance.pricelist_id and insurance.pricelist_id.id or False
-    
+
         self.insurance_id = insurance_id
         self.pricelist_id = pricelist_id
 
@@ -85,7 +83,7 @@ class Invoice(models.Model):
     insurance_company_id = fields.Many2one('hms.insurance.company', related='claim_id.insurance_company_id', string='Insurance Company', readonly=True)
     claim_sheet_id = fields.Many2one('acs.claim.sheet', string='Claim Sheet')
     patient_invoice_id = fields.Many2one('account.move', string='Patient Invoice')
-    patient_invoice_amount = fields.Monetary(related="patient_invoice_id.amount_total", string='Patient Invoice Amount', store=True)
+    patient_invoice_amount = fields.Monetary(related="patient_invoice_id.amount_total", string='Patient Invoice Amount')
 
     #ACS: Hook method to avoid error of spit invocie on auto invoice.
     def acs_check_auto_spliting_possibility(self, insurance_id):
@@ -100,7 +98,7 @@ class Invoice(models.Model):
                 insurance_amount += self.acs_get_patientshare_amount(insurance)
 
             split_context = {
-                'active_model':'account.move', 
+                'active_model':'account.move',
                 'active_id': self.id,
                 'insurance_id': insurance.id,
                 'insurance_type': insurance_type,
@@ -190,7 +188,7 @@ class ACSPrescriptionOrder(models.Model):
 
     insurance_id = fields.Many2one('hms.patient.insurance', string='Insurance Policy')
     claim_id = fields.Many2one('hms.insurance.claim', string='Claim')
-    insurance_company_id = fields.Many2one('hms.insurance.company', related='insurance_id.insurance_company_id', string='Insurance Company', readonly=True, store=True)
+    insurance_company_id = fields.Many2one('hms.insurance.company', related='insurance_id.insurance_company_id', string='Insurance Company', readonly=True)
     pha_insurance_percentage = fields.Float(related='insurance_id.pha_insurance_percentage', string="Insured Percentage", readonly=True)
 
     @api.onchange('patient_id')
@@ -204,8 +202,8 @@ class ACSPrescriptionOrder(models.Model):
     # def create_invoice(self):
     #     res = super(ACSPrescriptionOrder, self).create_invoice()
     #     if self.invoice_id and self.insurance_id and (self.insurance_id.pha_insurance_limit >= self.invoice_id.amount_total or self.insurance_id.pha_insurance_limit==0):
-    #         insurace_invoice = self.invoice_id.acs_create_insurace_invoice(self.insurance_id, self.insurance_id.pha_insurance_type, 
-    #             self.insurance_id.pha_insurance_amount, self.insurance_id.pha_insurance_percentage, 
+    #         insurace_invoice = self.invoice_id.acs_create_insurace_invoice(self.insurance_id, self.insurance_id.pha_insurance_type,
+    #             self.insurance_id.pha_insurance_amount, self.insurance_id.pha_insurance_percentage,
     #             self, 'pharmacy', 'prescription_id', self.insurance_id.pha_create_claim)
     #         if insurace_invoice and insurace_invoice.claim_id:
     #             self.claim_id = insurace_invoice.claim_id.id

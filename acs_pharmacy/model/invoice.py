@@ -1,12 +1,12 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning, Warning
+from odoo.exceptions import ValidationError, AccessError, UserError, RedirectWarning
 
-class AccountMove(models.Model): 
+
+class AccountMove(models.Model):
     _inherit = "account.move"
 
-    patient_id = fields.Many2one('hms.patient',string="Patient")
+    patient_id = fields.Many2one('hms.patient', string="Patient")
     hospital_invoice_type = fields.Selection(selection_add=[('pharmacy', 'Pharmacy')])
 
     def get_scan_line_data(self, product, lot=False):

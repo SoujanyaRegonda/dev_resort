@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -44,7 +43,7 @@ class LabTest(models.Model):
     list_price = fields.Float(related='product_id.list_price', string="Price", readonly=True)
     remark = fields.Char(string='Remark')
     report = fields.Text (string='Test Report')
-    company_id = fields.Many2one('res.company', ondelete='restrict', 
+    company_id = fields.Many2one('res.company', ondelete='restrict',
         string='Company' , default=lambda self: self.env.company)
     consumable_line_ids = fields.One2many('hms.consumable.line', 'radiology_test_id',
         string='Consumable Line')

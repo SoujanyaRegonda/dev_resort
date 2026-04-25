@@ -1,22 +1,29 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <data>
-        <!--    Change invoicing menu to Accounting     -->
+        <!-- Change Invoicing menu to Accounting in the main menu bar -->
         <record model="ir.ui.menu" id="account.menu_finance">
             <field name="name">Accounting</field>
         </record>
-        <!--    Change settings invoicing menu to Accounting     -->
+
+        <!-- Change Settings menu label from Invoicing to Accounting -->
         <record id="res_config_settings_view_accounting_kit" model="ir.ui.view">
             <field name="name">res.config.settings.view.form.inherit.kit</field>
             <field name="model">res.config.settings</field>
             <field name="inherit_id" ref="account.res_config_settings_view_form"/>
             <field name="arch" type="xml">
-                <div data-key="account" position="attributes">
+                <!--
+                    Odoo 18 Fix: Target the 'app' tag instead of 'div'.
+                    The data-key is now the 'name' attribute on the <app> element.
+                -->
+                <xpath expr="//app[@name='account']" position="attributes">
                     <attribute name="data-string">Accounting</attribute>
                     <attribute name="string">Accounting</attribute>
-                </div>
+                </xpath>
             </field>
         </record>
+
+        <!-- Additional Accounting Kit Menus -->
         <menuitem id="account_reports_generic_statements" sequence="1"
                   name="Generic Statements" parent="account.menu_finance_reports"/>
         <menuitem id="account_reports_daily_reports" sequence="2"

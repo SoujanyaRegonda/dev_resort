@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import http, fields, _
 from odoo.http import request
@@ -46,7 +45,7 @@ class HMSPortal(CustomerPortal):
 
         order = sortings.get(sortby, sortings['date'])['order']
         count = Appointment.search_count([])
- 
+
         pager = portal_pager(
             url="/my/appointments",
             url_args={},
@@ -93,7 +92,7 @@ class HMSPortal(CustomerPortal):
 
         order = sortings.get(sortby, sortings['date'])['order']
         count = Prescription.search_count([])
- 
+
         pager = portal_pager(
             url="/my/prescriptions",
             url_args={},
@@ -149,7 +148,7 @@ class HMSPortal(CustomerPortal):
         record_sudo.appointment_cancel()
 
         return request.redirect('/my/appointments')
- 
+
     #Evaluations
     @http.route(['/my/evaluations', '/my/evaluations/page/<int:page>'], type='http', auth="user", website=True, sitemap=False)
     def my_evaluations(self, page=1, sortby=None, **kw):
@@ -165,7 +164,7 @@ class HMSPortal(CustomerPortal):
 
         order = sortings.get(sortby, sortings['date'])['order']
         count = Evaluation.search_count([])
- 
+
         pager = portal_pager(
             url="/my/evaluations",
             url_args={},
@@ -238,9 +237,9 @@ class HMSPortal(CustomerPortal):
         relations = request.env['acs.family.relation'].sudo().search([])
         patient_id = request.env['hms.patient'].sudo()
         return {
-            'countries': countries, 
-            'states': states, 
-            'relations': relations, 
+            'countries': countries,
+            'states': states,
+            'relations': relations,
             'error': {},
             'record': patient_id,
         }

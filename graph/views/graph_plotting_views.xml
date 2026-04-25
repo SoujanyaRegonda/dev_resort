@@ -1,7 +1,7 @@
 
 <odoo>
 
-  <!-- 
+  <!--
    -->
     <record id="graph_layout" model="website.menu">
         <field name="name">Graph Plotting</field>
@@ -19,7 +19,7 @@
                     <li class="breadcrumb-item"><a href="/graph layout"><i class="fa fa-home"/></a></li>
                 </ol>
             </nav>
-            
+
             <div class="my-layout-container">
                 <div class="my-l-container">
                     <h1 class="land-layout">Land Layout</h1>
@@ -27,7 +27,7 @@
                     <div class="g box-2" id="g-b"><a t-att-href="'/graph'">Green House-B</a></div>
                     <div class="g box-3" id="g-c"><a t-att-href="'/graph'">Green House-C</a></div>
                     <div class="g box-4" id="g-d"><a t-att-href="'/graph'">Green House-D</a></div>
- 
+
                 </div>
             </div>
         </t>
@@ -46,13 +46,13 @@
 
                 </ol>
             </nav>
-        
+
 
             <div class="locations-container">
                 <div>
                     <h1 class="heading-stock-location">Green Houses Lands</h1>
                 </div>
-             
+
                 <div class="greenhouse-boxes" id="greenhouses-container">
                     <t t-foreach="greenhouses_records" t-as="greenhouse">
 
@@ -65,7 +65,7 @@
                                     <t t-foreach="greenhouses_zones_records" t-as="zones">
 
                                         <t t-if="zones.location_id.name == greenhouse.name">
-                                             <span class="zone-area-values"><t  t-esc="zones.name"/>,</span> 
+                                             <span class="zone-area-values"><t  t-esc="zones.name"/>,</span>
                                          </t>
                                      </t>
                                  <!-- </div> -->
@@ -78,9 +78,9 @@
                         </div>
                     </t>
                 </div>
-          
 
-       
+
+
                 <div class="open-land-boxes">
                     <div>
                         <h1 class="heading-stock-location">Open Lands</h1>
@@ -97,7 +97,7 @@
                                         <t t-foreach="openlands_zones_records" t-as="zones">
 
                                             <t t-if="zones.location_id.name == openland.name">
-                                                 <span class="zone-area-values"><t  t-esc="zones.name"/>,</span> 
+                                                 <span class="zone-area-values"><t  t-esc="zones.name"/>,</span>
                                              </t>
                                          </t>
                                      <!-- </div> -->
@@ -110,11 +110,11 @@
                             </div>
                         </t>
                     </div>
-          
-                </div>
-                
 
-                
+                </div>
+
+
+
             </div>
         </t>
     </template>
@@ -150,8 +150,8 @@
                                             <span class="location-side-heading">Zone Name:</span><span class="location-name"><t t-esc="zone.name"/></span>
 
                                         </div>
-                                    
-                                    
+
+
                                         <span class="location-side-heading">Zone Area(sq'yds): </span><span class="zone-area-values"><t  t-esc="zone.net_area"/></span>
                                     </div>
                                 </a>
@@ -160,7 +160,7 @@
                         </t>
                     </div>
                 </div>
-               
+
             </div>
         </t>
     </template>
@@ -203,7 +203,7 @@
                         </t>
                     </div>
                 </div>
-              
+
             </div>
         </t>
     </template>
@@ -213,7 +213,7 @@
     <template id="greenhouse_bed_info_template" name="greenhouse Bed info Page">
         <t t-call="website.layout">
             <t t-set="title"><t t-esc="greenhouse"/></t>
-            
+
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="graph layout"><i class="fa fa-home"/></a></li>
@@ -234,14 +234,14 @@
                                     <div>
                                         <button class="menure-pest" >Menure Information</button>
                                     </div>
-                                
+
                                 </a>
                                 <a t-att-href="'/graph/'+ greenhouse +'/'+zone +'/pest'" >
 
                                     <div>
                                         <button class="menure-pest" >Pest Information</button>
                                     </div>
-                                
+
                                 </a>
                                 <div>
                                     <button id="add-harvest" class="menure-pest" t-att-data-greenhousename="greenhouse" t-att-data-zonename="zone">Add Daily Harvest</button>
@@ -252,11 +252,11 @@
                                 <div>
                                     <button id="add-pest" class="menure-pest" t-att-data-greenhousename="greenhouse" t-att-data-zonename="zone">Add Pest</button>
                                 </div>
-                               
-                            </div>
-                           
 
-                            
+                            </div>
+
+
+
                         </div>
                     </div>
                 </div>
@@ -267,7 +267,7 @@
     <template id="openland_bed_info_template" name="openland Bed info Page">
         <t t-call="website.layout">
             <t t-set="title"><t t-esc="openland"/></t>
-            
+
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/graph layout"><i class="fa fa-home"/></a></li>
@@ -286,14 +286,14 @@
                                     <div>
                                         <button class="menure-pest" >Menure Information</button>
                                     </div>
-                                
+
                                 </a>
                                 <a t-att-href="'/graph/'+ openland +'/'+zone +'/pest'" >
 
                                     <div>
                                         <button class="menure-pest" >Pest Information</button>
                                     </div>
-                                
+
                                 </a>
                                 <div>
                                     <button id="add-harvest" class="menure-pest" t-att-data-greenhouse="openland" t-att-data-zonename="zone">Add Daily Harvest</button>
@@ -305,10 +305,10 @@
                                 <div>
                                     <button id="add-pest" class="menure-pest" t-att-data-greenhouse="openland" t-att-data-zonename="zone">Add Pest</button>
                                 </div>
-                                
+
                             </div>
-                            
-                           
+
+
                         </div>
                     </div>
                 </div>
@@ -321,7 +321,7 @@
     <template id="greenhouse_crop_planning_info_template" name="greenhouse Bed crop planning info Page">
         <t t-call="website.layout">
             <t t-set="title"><t t-esc="greenhouse"/></t>
-            
+
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/graph layout"><i class="fa fa-home"/></a></li>
@@ -343,7 +343,7 @@
 
                 <div class="middle-side-part">
                     <h1 class="stock-head ">Beds for: <t t-esc="greenhouse"/> - <t t-esc="zone"/></h1>
-                    
+
                     <div class="bed-boxes" >
 
                         <t t-foreach="greenhouse_beds_records" t-as="bed_info">
@@ -357,7 +357,7 @@
                                 </div>
                             </div>
                         </t>
-            
+
                         <t t-if="not greenhouse_beds_records">
                             <div class="no-beds-container">
                                 <span class="no-records">There are no beds available in <t t-esc="zone"/></span><br/>
@@ -372,7 +372,7 @@
     <template id="openland_crop_planning_info_template" name="openland Bed crop planning info Page">
         <t t-call="website.layout">
             <t t-set="title"><t t-esc="openland"/></t>
-            
+
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/graph layout"><i class="fa fa-home"/></a></li>
@@ -394,7 +394,7 @@
 
                 <div class="middle-side-part">
                     <h1 class="stock-head ">Beds for: <t t-esc="openland"/> - <t t-esc="zone"/></h1>
-                    
+
                     <div class="bed-boxes" >
 
                         <t t-foreach="openland_beds_records" t-as="bed_info">
@@ -407,7 +407,7 @@
                                 </div>
                             </div>
                         </t>
-            
+
                         <t t-if="not openland_beds_records">
                             <div class="no-beds-container">
                                 <span class="no-records">There are no beds available in <t t-esc="zone"/></span><br/>
@@ -423,7 +423,7 @@
      <template id="greenhouse_menure_info_template" name="greenhouse Bed Menure Info Page">
         <t t-call="website.layout">
             <t t-set="title"><t t-esc="greenhouse"/></t>
-            
+
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/graph layout"><i class="fa fa-home"/></a></li>
@@ -447,7 +447,7 @@
 
                 <div class="middle-side-part">
                     <h1 class="stock-head ">Beds for: <t t-esc="greenhouse"/> - <t t-esc="zone"/></h1>
-                    
+
                     <div class="bed-boxes" >
 
                         <t t-foreach="greenhouse_beds_records" t-as="bed_info">
@@ -474,7 +474,7 @@
                                 </div>
                             </div>
                         </t>
-            
+
                         <t t-if="not greenhouse_beds_records">
                             <div class="no-beds-container">
                                 <span class="no-records">There are no beds available in <t t-esc="zone"/></span><br/>
@@ -489,7 +489,7 @@
     <template id="openland_menure_info_template" name="openland Bed Menure Info Page">
         <t t-call="website.layout">
             <t t-set="title"><t t-esc="openland"/></t>
-            
+
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/graph layout"><i class="fa fa-home"/></a></li>
@@ -512,7 +512,7 @@
 
             <div class="middle-side-part">
                     <h1 class="stock-head ">Beds for: <t t-esc="openland"/> - <t t-esc="zone"/></h1>
-                    
+
                     <div class="bed-boxes" >
 
                         <t t-foreach="openland_beds_records" t-as="bed_info">
@@ -535,11 +535,11 @@
                                             </ol>
                                         </span><br/>
                                     </t>
-                                    
+
                                 </div>
                             </div>
                         </t>
-            
+
                         <t t-if="not openland_beds_records">
                             <div class="no-beds-container">
                                 <span class="no-records">There are no beds available in <t t-esc="zone"/></span><br/>
@@ -557,7 +557,7 @@
     <template id="greenhouse_pest_info_template" name="greenhouse Bed Pest Info Page">
         <t t-call="website.layout">
             <t t-set="title"><t t-esc="greenhouse"/></t>
-            
+
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/graph layout"><i class="fa fa-home"/></a></li>
@@ -580,7 +580,7 @@
 
                  <div class="middle-side-part">
                     <h1 class="stock-head ">Beds for: <t t-esc="greenhouse"/> - <t t-esc="zone"/></h1>
-                    
+
                     <div class="bed-boxes" >
 
                         <t t-foreach="greenhouse_beds_records" t-as="bed_info">
@@ -607,7 +607,7 @@
                                 </div>
                             </div>
                         </t>
-            
+
                         <t t-if="not greenhouse_beds_records">
                             <div class="no-beds-container">
                                 <span class="no-records">There are no beds available in <t t-esc="zone"/></span><br/>
@@ -618,12 +618,12 @@
             </div>
         </t>
     </template>
-    
+
     <!-- *******************************************openland pest info bed***************************** -->
      <template id="openland_pest_info_template" name="openland Bed Pest Info Page">
         <t t-call="website.layout">
             <t t-set="title"><t t-esc="openland"/></t>
-            
+
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/graph layout"><i class="fa fa-home"/></a></li>
@@ -646,7 +646,7 @@
 
                 <div class="middle-side-part">
                     <h1 class="stock-head ">Beds for: <t t-esc="openland"/> - <t t-esc="zone"/></h1>
-                    
+
                     <div class="bed-boxes" >
 
                         <t t-foreach="openland_beds_records" t-as="bed_info">
@@ -671,7 +671,7 @@
                                 </div>
                             </div>
                         </t>
-            
+
                         <t t-if="not openland_beds_records">
                             <div class="no-beds-container">
                                 <span class="no-records">There are no beds available in <t t-esc="zone"/></span><br/>
@@ -686,5 +686,5 @@
 
 
 
-    
+
 </odoo>

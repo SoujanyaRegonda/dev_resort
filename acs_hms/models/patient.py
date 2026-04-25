@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 from odoo import api, fields, models ,_
 from odoo.exceptions import UserError
@@ -40,7 +39,7 @@ class ACSPatient(models.Model):
     def _get_last_evaluation(self):
         for rec in self:
             evaluation_ids = rec.evaluation_ids.filtered(lambda x: x.state=='done')
-                   
+
             if evaluation_ids:
                 rec.last_evaluation_id = evaluation_ids[0].id if evaluation_ids else False
             else:
@@ -90,7 +89,7 @@ class ACSPatient(models.Model):
         for rec in self:
             show_cancellation_warning_flag = False
             cancelled_appointments = self.env['hms.appointment'].sudo().search_count([
-                ('date','>=', date_start), 
+                ('date','>=', date_start),
                 ('date','<=', date_end),
                 ('patient_id','=', rec.id),
                 ('state', 'in', ['cancel'])
@@ -101,7 +100,7 @@ class ACSPatient(models.Model):
             rec.acs_flag_days = acs_flag_days
             rec.acs_cancelled_appointments = cancelled_appointments
 
-    ref_doctor_ids = fields.Many2many('res.partner', 'rel_doc_pat', 'doc_id', 
+    ref_doctor_ids = fields.Many2many('res.partner', 'rel_doc_pat', 'doc_id',
         'patient_id', 'Referring Doctors', domain=[('is_referring_doctor','=',True)])
 
     #Diseases
@@ -140,9 +139,9 @@ class ACSPatient(models.Model):
     rr = fields.Integer(related="last_evaluation_id.rr", string='RR', readonly=True, help='Respiratory Rate')
     systolic_bp = fields.Integer(related="last_evaluation_id.systolic_bp", string="Systolic BP")
     diastolic_bp = fields.Integer(related="last_evaluation_id.diastolic_bp", string="Diastolic BP")
-    spo2 = fields.Integer(related="last_evaluation_id.spo2", string='SpO2', readonly=True, 
+    spo2 = fields.Integer(related="last_evaluation_id.spo2", string='SpO2', readonly=True,
         help='Oxygen Saturation, percentage of oxygen bound to hemoglobin')
-    rbs = fields.Integer(related="last_evaluation_id.rbs", string='RBS', readonly=True, 
+    rbs = fields.Integer(related="last_evaluation_id.rbs", string='RBS', readonly=True,
         help='Random blood sugar measures blood glucose regardless of when you last ate.')
     bmi = fields.Float(related="last_evaluation_id.bmi", string='Body Mass Index', readonly=True)
     bmi_state = fields.Selection(related="last_evaluation_id.bmi_state", string='BMI State', readonly=True)
@@ -242,7 +241,7 @@ class ACSFamilyMember(models.Model):
     _name = 'acs.family.member'
     _description= 'Family Member'
 
-    related_patient_id = fields.Many2one('hms.patient', string='Family Member', help='Family Member Name', required=True)    
+    related_patient_id = fields.Many2one('hms.patient', string='Family Member', help='Family Member Name', required=True)
     patient_id = fields.Many2one('hms.patient', string='Patient')
     relation_id = fields.Many2one('acs.family.relation', string='Relation', required=True)
     inverse_relation_id = fields.Many2one("acs.family.member", string="Inverse Relation")

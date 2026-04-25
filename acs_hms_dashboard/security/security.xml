@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data noupdate="0">
+    <data>
         <record id="group_hms_dashboard" model="res.groups">
             <field name="name">Display Dashboard</field>
             <field name="category_id" ref="acs_hms_base.module_category_hms_extra"/>
@@ -9,4 +9,3 @@
         </record>
     </data>
 </odoo>
-

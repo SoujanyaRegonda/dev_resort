@@ -469,4 +469,3 @@ msgstr ""
 #, python-format
 msgid "You cannot delete an record which is not draft or cancelled."
 msgstr ""
-
