@@ -143,10 +143,15 @@ class PaymentAdvice(models.Model):
     @api.depends('partner_id')
     def _compute_partner_balance_amount(self):
         for record in self:
-            if record.partner_id:
-                partner = record.partner_id
-                partner_balance_amount = partner.credit - partner.debit
-                record.partner_balance_amount = partner_balance_amount
+            account_id = record.partner_id.property_account_payable_id.id
+            if account_id:
+                # Fetch posted journal items for this specific vendor and their payable account
+                lines = self.env['account.move.line'].search([
+                    ('account_id', '=', account_id),
+                    ('parent_state', '=', 'posted')
+                ])
+                # Cleanly sum the credits and subtract the debits
+                record.partner_balance_amount = sum(lines.mapped('credit')) - sum(lines.mapped('debit'))
             else:
                 record.partner_balance_amount = 0.0
 
@@ -640,8 +645,18 @@ class PaymentAdvice(models.Model):
             self.partner_balance_amount = 0.0
             return
 
-        # Partner balance
-        self.partner_balance_amount = self.partner_id.credit - self.partner_id.debit
+        # ------------------------------
+        # Partner balance - Account Payable Only
+        # ------------------------------
+        account_id = self.partner_id.property_account_payable_id.id
+        if account_id:
+            lines = self.env['account.move.line'].search([
+                ('account_id', '=', account_id),
+                ('parent_state', '=', 'posted')
+            ])
+            self.partner_balance_amount = sum(lines.mapped('credit')) - sum(lines.mapped('debit'))
+        else:
+            self.partner_balance_amount = 0.0
 
         # ------------------------------
         # 1️⃣ Collect previously approved amounts
