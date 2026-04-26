@@ -16,9 +16,7 @@ The actual till still requires one user but an unlimited number of employees can
 
     # Odoo 18: Added 'web' explicitly to ensure @web core services are available for your JS
     'depends': [
-        'web',
         'mrp_workorder',
-        'mrp_workcenter',
         'hr_hourly_cost',
         'hr'
     ],
