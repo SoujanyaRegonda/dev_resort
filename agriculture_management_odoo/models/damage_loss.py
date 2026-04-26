@@ -20,7 +20,7 @@ class DamageLossDetails(models.Model):
                                    default=fields.Date.context_today,
                                    required=True, tracking=True)
     note = fields.Text(string='Damage/Loss Description', tracking=True)
-    damage_loss_image = fields.Binary(string='Image', attchment=True
+    damage_loss_image = fields.Binary(string='Image', attachment=True
                                       )
     damage_loss_image_file_name = fields.Binary(string='Image', tracking=True)
     user_id = fields.Many2one('res.users', string='Responsible user',
