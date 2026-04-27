@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_crop_planning_tree" model="ir.ui.view">
         <field name="name">crop.planning.list</field>
@@ -29,6 +30,7 @@
             </list>
         </field>
     </record>
+
     <record id="view_crop_planning_calendar" model="ir.ui.view">
         <field name="name">crop.planning.calendar</field>
         <field name="model">crop.planning</field>
@@ -90,7 +92,6 @@
                             <field name="sowing_date" force_save="1"/>
                             <field name="land_prepare_date"/>
                             <field name="crop_end_date"/>
-                            <!-- <field name="category_name" invisible="1"/> -->
                             <field name="harvest_date"/>
                         </group>
                         <group string="Areas">
@@ -130,7 +131,7 @@
                     <notebook>
                         <page name="line_page_details" string="Period Details">
                             <field name="crop_planning_line_ids">
-                                <list editable='bottom'>
+                                <list editable="bottom">
                                     <field name="planning_id" optional="hide"/>
                                     <field name="interval_period"/>
                                     <field name="start_date"/>
@@ -142,7 +143,7 @@
                         </page>
                     </notebook>
                 </sheet>
-
+                <!-- Odoo 17/18 native unified chatter -->
                 <chatter/>
             </form>
         </field>

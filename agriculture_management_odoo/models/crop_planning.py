@@ -1,6 +1,7 @@
-from odoo import models, fields, api, _
-from datetime import datetime, timedelta
+from odoo import models, fields, api, _, Command
+from datetime import timedelta
 from odoo.exceptions import ValidationError
+
 
 class CropPlanning(models.Model):
     _name = 'crop.planning'
@@ -11,9 +12,7 @@ class CropPlanning(models.Model):
     def _get_default_location_id(self):
         domain = [('name', 'ilike', "Gaddipati Family Trust")]
         location = self.env['stock.location'].search(domain, limit=1)
-        if location:
-            return location.id
-        return False
+        return location.id if location else False
 
     ref = fields.Char(string='Reference ID', required=True, copy=False,
                       readonly=True, tracking=True,
@@ -21,7 +20,7 @@ class CropPlanning(models.Model):
     product_id = fields.Many2one('product.product', string='Crop Name')
     product_name = fields.Char(string='Product Name', related='product_id.name')
 
-    # Odoo 18: Use fields.Datetime.now for defaults to handle context timezones correctly
+    # Odoo 18 compliant defaults
     land_prepare_date = fields.Datetime(string="Land Preparation Date", default=fields.Datetime.now)
     sowing_date = fields.Datetime(string="Sowing/Transplantation Date", default=fields.Datetime.now, tracking=True)
     crop_end_date = fields.Datetime(string="Crop end Date", default=fields.Datetime.now)
@@ -49,6 +48,7 @@ class CropPlanning(models.Model):
     total_length = fields.Float(string='Total Length(ft\'s)', compute='_compute_total_length', store=True)
     no_seeds_required = fields.Float(string='Total Expected Seeds Required', compute='_compute_no_seeds_required',
                                      store=True)
+
     crop_planning_line_ids = fields.One2many('crop.planning.line', 'planning_id')
     total_gain_output = fields.Float(string='Total Expected Output', compute='_compute_total_gain_output', store=True)
 
@@ -75,30 +75,29 @@ class CropPlanning(models.Model):
     def _compute_on_hand_qty(self):
         for record in self:
             if record.product_id and record.location_id:
-                product = record.product_id
-                location = record.location_id
                 stock_quant = self.env['stock.quant'].search([
-                    ('product_id', '=', product.id),
-                    ('location_id', '=', location.id)
+                    ('product_id', '=', record.product_id.id),
+                    ('location_id', '=', record.location_id.id)
                 ])
-                on_hand_qty = sum(stock_quant.mapped('quantity'))
-                record.on_hand_qty = on_hand_qty
+                record.on_hand_qty = sum(stock_quant.mapped('quantity'))
             else:
                 record.on_hand_qty = 0.0
 
     @api.model_create_multi
     def create(self, values_list):
-        # Odoo 18: Proper multi-create loop
         for values in values_list:
             if values.get('ref', _('New')) == _('New'):
                 values['ref'] = self.env['ir.sequence'].next_by_code('crop.planning') or _('New')
         return super().create(values_list)
 
-    # Odoo 18: name_get is replaced by _compute_display_name
+    # Odoo 18 replacement for name_get
     @api.depends('ref', 'product_name')
     def _compute_display_name(self):
         for rec in self:
-            rec.display_name = f'[{rec.ref}] - [{rec.product_name}]'
+            # Safely handle False values
+            name = rec.product_name or ''
+            ref = rec.ref or ''
+            rec.display_name = f'[{ref}] - [{name}]'
 
     @api.depends('product_id.no_of_seeds', 'total_length', 'product_id.standard_bed_length')
     def _compute_no_seeds_required(self):
@@ -122,17 +121,21 @@ class CropPlanning(models.Model):
     @api.onchange('product_id', 'total_length', 'sowing_date')
     def onchange_product_id(self):
         for record in self:
+            # Prevents errors if sowing_date is cleared/empty
+            if not record.sowing_date:
+                continue
+
             if record.product_id and record.product_id.crop_end_duration:
                 crop_end_duration = record.product_id.crop_end_duration
                 first_harvest_day = record.product_id.first_harvest_day
 
-                # record.sowing_date is already a python datetime object in Odoo 18
                 record.crop_end_date = record.sowing_date + timedelta(days=crop_end_duration)
                 record.harvest_date = record.sowing_date + timedelta(days=first_harvest_day)
                 record.land_prepare_date = record.sowing_date - timedelta(days=10)
 
-                record.crop_planning_line_ids = [(5, 0, 0)]
-                lines = []
+                # Odoo 18 standard relational operations via Command
+                lines = [Command.clear()]
+
                 # Avoid division by zero
                 standard_len = record.product_id.standard_bed_length or 1.0
                 area = record.total_length / standard_len
@@ -147,13 +150,12 @@ class CropPlanning(models.Model):
                         start_date = (record.sowing_date + timedelta(days=interval_start - 1)).date()
                         end_date = (record.sowing_date + timedelta(days=interval_end)).date()
                         vals.update({'start_date': start_date, 'end_date': end_date})
-                    except (ValueError, TypeError):
-                        continue
+                    except (ValueError, TypeError, AttributeError):
+                        pass
 
-                    lines.append((0, 0, vals))
+                    lines.append(Command.create(vals))
 
                 record.crop_planning_line_ids = lines
-
 
     def draft_planning(self):
         self.state = 'draft'
@@ -168,14 +170,13 @@ class CropPlanning(models.Model):
                     l1.append(bed.name)
 
             if l1:
-                bed_names = ",".join(l1)
+                bed_names = ", ".join(l1)
                 raise ValidationError(_("%s are already used for another crop") % bed_names)
 
             rec.state = 'confirm'
 
     @api.model
     def update_date_for_today(self):
-        # Odoo 18 standard for search
         confirmed_records = self.search([('state', '=', 'confirm')])
         for record in confirmed_records:
             if record.crop_end_date and record.crop_end_date < fields.Datetime.now():
@@ -183,27 +184,25 @@ class CropPlanning(models.Model):
                 expired_beds.write({'location_confirm': False})
                 record.state = 'complete'
 
-
-
     def cancel_planning(self):
-        self.state = 'cancel'
         for record in self:
+            record.state = 'cancel'
             for bed in record.beds_ids:
                 if bed.location_confirm:
                     bed.write({'location_confirm': False})
-
 
 
 class CropPlanningLine(models.Model):
     _name = 'crop.planning.line'
     _description = 'Planning of the crop intervals'
 
-    planning_id = fields.Many2one('crop.planning', string='Planning ID')
+    planning_id = fields.Many2one('crop.planning', string='Planning ID', ondelete='cascade')
     interval_period = fields.Char(string='Interval Periods')
     start_date = fields.Date(string='Harvest start date')
     end_date = fields.Date(string='Harvest end date')
     expected_output = fields.Float(string='Expected Output/Interval')
     uom_name = fields.Char(string='Unit of Measure', default='Kg')
+
     company_id = fields.Many2one('res.company', string='Company', required=True,
                                  default=lambda self: self.env.company.id,
                                  help='The default company for this user.', context={'user_preference': True})
