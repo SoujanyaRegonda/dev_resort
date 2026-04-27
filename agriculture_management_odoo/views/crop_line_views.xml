@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="view_crop_request_line_tree" model="ir.ui.view">
         <field name="name">view.crop.request.line.list</field>
@@ -15,8 +16,9 @@
             </list>
         </field>
     </record>
+
     <record id="view_crop_request_line_forms" model="ir.ui.view">
-        <field name="name">view.crop.request.line.from</field>
+        <field name="name">view.crop.request.line.form</field>
         <field name="model">crop.request.line</field>
         <field name="arch" type="xml">
             <form>
@@ -40,8 +42,14 @@
                     </h2>
                     <group>
                         <group>
-                            <field name="location_id"/>
-                            <field name="crop_id"/>
+                            <!-- Hidden calculation fields required for dynamic domains in Odoo 18 -->
+                            <!-- Note: inside forms, standard 'invisible="1"' is correctly supported -->
+                            <field name="allowed_location_ids" invisible="1"/>
+                            <field name="allowed_crop_ids" invisible="1"/>
+
+                            <!-- New domains utilizing the hidden fields above -->
+                            <field name="location_id" domain="[('id', 'in', allowed_location_ids)]"/>
+                            <field name="crop_id" domain="[('id', 'in', allowed_crop_ids)]"/>
                             <field name="zone_ids" widget="many2many_tags"/>
                             <field name="beds_ids" widget="many2many_tags"/>
                             <field name="harvest_zone" invisible="1"/>
@@ -71,7 +79,6 @@
             </pivot>
         </field>
     </record>
-
 
     <record id="view_crop_request_line_graph" model="ir.ui.view">
         <field name="name">crop.request.line.graph</field>
