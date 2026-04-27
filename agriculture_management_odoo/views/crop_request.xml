@@ -39,7 +39,6 @@
         </field>
     </record>
 
-
     <record id="view_crop_request_tree" model="ir.ui.view">
         <field name="name">crop.request.list</field>
         <field name="model">crop.requests</field>
@@ -136,15 +135,20 @@
                               invisible="state not in ['harvest', 'yeild']">
                             <field name="crop_line_ids">
                                 <list editable="bottom">
-                                    <field name="crop_id"/>
+                                    <!-- Hidden calculation fields required for dynamic domains in Odoo 18 -->
+                                    <!-- Note: column_invisible is required instead of invisible for lists/trees -->
+                                    <field name="allowed_location_ids" column_invisible="1"/>
+                                    <field name="allowed_crop_ids" column_invisible="1"/>
+
+                                    <field name="crop_id" domain="[('id', 'in', allowed_crop_ids)]"/>
                                     <field name="product_id"/>
                                     <field name="product_uom_id"/>
-                                    <field name="product_uom_category_id" invisible="1"/>
+                                    <field name="product_uom_category_id" column_invisible="1"/>
                                     <field name="quantity"/>
                                     <field name="date"/>
                                     <field name="farmer_emp" optional="hide"/>
                                     <field name="stock_picking_id"/>
-                                    <field name="location_id"/>
+                                    <field name="location_id" domain="[('id', 'in', allowed_location_ids)]"/>
                                     <field name="picking_type_id" optional="hide"/>
                                     <field name="location_dest_id"/>
                                     <button id="button_daily_harvest" name="daily_harvest_button" string="Submit"
@@ -160,7 +164,7 @@
                                     <field name="request_date"/>
                                     <field name="product_id_menure"/>
                                     <field name="product_uom_id"/>
-                                    <field name="product_uom_category_id" invisible="1"/>
+                                    <field name="product_uom_category_id" column_invisible="1"/>
                                     <field name="stock_picking_id"/>
                                     <field name="stock_change_menure"/>
                                     <field name="farmer_emp" optional="show"/>
@@ -181,7 +185,7 @@
                                     <field name="request_date"/>
                                     <field name="product_id_pest"/>
                                     <field name="product_uom_id"/>
-                                    <field name="product_uom_category_id" invisible="1"/>
+                                    <field name="product_uom_category_id" column_invisible="1"/>
                                     <field name="disease"/>
                                     <field name="stock_picking_id"/>
                                     <field name="stock_change_pest"/>
@@ -203,10 +207,12 @@
                         </group>
                     </group>
                 </sheet>
+                <!-- Native Odoo 17+ Unified Chatter -->
                 <chatter/>
             </form>
         </field>
     </record>
+
     <record id="view_crop_request_search" model="ir.ui.view">
         <field name="name">crop.request.search</field>
         <field name="model">crop.requests</field>
@@ -236,5 +242,4 @@
             </pivot>
         </field>
     </record>
-
 </odoo>
