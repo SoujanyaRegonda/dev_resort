@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="pragati_master_invoice_report" inherit_id="account.report_invoice_document">
+
+            <xpath expr="//div[hasclass('page')]" position="inside">
+                <div class="row mb16" style="border-bottom:1px solid #ccc; padding-bottom:8px;">
+                    <div class="col-6">
+                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)"
+                             style="max-height:80px;" alt="Company Logo"/>
+                    </div>
+                    <div class="col-6 text-end" style="font-size:12px;">
+                        <strong>PRAGATI BIOPHARMA PRIVATE LIMITED</strong>
+                        <br/>
+                        4-86/172, Salar Jung Rd, Salar Jung Colony, Toli Chowki,
+                        <br/>
+                        Hyderabad, Telangana 500008
+                        <br/>
+                        <b>GSTIN :</b>
+                        36AADCP4003C1Z2
+                    </div>
+                </div>
+            </xpath>
+
+            <xpath expr="//div[@name='shipping_address_block']" position="inside">
+                <div t-if="o.pos_order_ids" name="branch_address" class="mb-3">
+                    <strong>Branch Address:</strong>
+                    <br/>
+                    <span t-field="o.pos_order_ids[0].config_id.receipt_header"/>
+                </div>
+            </xpath>
+
+            <xpath expr="//div[@name='address_same_as_shipping']" position="inside">
+                <t t-set="information_block">
+                    <div t-if="o.pos_order_ids" name="branch_address" class="mb-3">
+                        <strong>Branch Address:</strong>
+                        <br/>
+                        <span t-field="o.pos_order_ids[0].config_id.receipt_header"/>
+                    </div>
+                </t>
+            </xpath>
+
+            <xpath expr="//div[@name='no_shipping']" position="inside">
+                <t t-set="information_block">
+                    <div t-if="o.pos_order_ids" name="branch_address" class="mb-3">
+                        <strong>Branch Address:</strong>
+                        <br/>
+                        <span t-field="o.pos_order_ids[0].config_id.receipt_header"/>
+                    </div>
+                </t>
+            </xpath>
+            <xpath expr="//div[@id='informations']" position="before">
+                <div class="mb-2" name="partner_contact_info">
+                    <strong>Contact Info:</strong>
+                    <p class="m-0">
+                        <t t-if="o.partner_id.phone">
+                            <strong>Phone:</strong>
+                            <t t-out="o.partner_id.phone"/>
+                            <br/>
+                        </t>
+                    </p>
+                </div>
+            </xpath>
+
+            <xpath expr="//div[@id='informations']" position="inside">
+                <t t-if="o.schedule_date">
+                    <div class="col-auto col-3 mw-100 mb-2" name="MRN date">
+                        <strong>MRN Date:</strong>
+                        <p class="m-0" t-field="o.schedule_date"/>
+                    </div>
+                </t>
+                <t t-if="o.stock_name">
+                    <div class="col-auto col-3 mw-100 mb-2" name="custom_section">
+                        <strong>MRN Bill Reference:</strong>
+                        <p class="m-0" t-field="o.stock_name"/>
+                    </div>
+                </t>
+            </xpath>
+
+            <xpath expr="//div[@name='address_not_same_as_shipping']//address" position="before">
+                <strong t-if="o.move_type == 'in_invoice'">Vendor:</strong>
+                <strong t-if="o.move_type == 'out_invoice'">Customer:</strong>
+            </xpath>
+            <xpath expr="//div[@name='address_same_as_shipping']//address" position="before">
+                <strong t-if="o.move_type == 'in_invoice'">Vendor:</strong>
+                <strong t-if="o.move_type == 'out_invoice'">Customer:</strong>
+            </xpath>
+            <xpath expr="//div[@name='no_shipping']//address" position="before">
+                <strong t-if="o.move_type == 'in_invoice'">Vendor:</strong>
+                <strong t-if="o.move_type == 'out_invoice'">Customer:</strong>
+            </xpath>
+
+            <xpath expr="//th[@name='th_priceunit']" position="replace">
+                <th name="th_priceunit"
+                    t-attf-class="text-end {{ 'd-none d-md-table-cell' if report_type == 'html' else '' }}">
+                    <span>PRICE</span>
+                </th>
+            </xpath>
+            <xpath expr="//th[@name='th_quantity']" position="after">
+                <th name="th_mrp_price" class="text-start">
+                    <span>MRP</span>
+                </th>
+            </xpath>
+
+            <xpath expr="//td[@name='td_quantity']" position="after">
+                <td name="td_mrp_price" class="text-start">
+                    <t t-if="o.move_type == 'in_invoice'">
+                        <span>0.0</span>
+                    </t>
+                    <t t-else="">
+                        <span t-field="line.mrp_price"/>
+                    </t>
+                </td>
+            </xpath>
+
+            <xpath expr="//p[@name='payment_communication']" position="after">
+                <div class="row mt16">
+                    <div class="col-12">
+                        <h1>Note</h1>
+                        <strong>Dear Beloved Customers,</strong>
+                        <br/>
+                        GST benefit passed to customers; MRPs unchanged for stock manufactured before
+                        <strong>22nd September 2025</strong>.
+                    </div>
+                </div>
+            </xpath>
+        </template>
+
+        <template id="pragati_master_l10n_in_report" inherit_id="l10n_in.l10n_in_report_invoice_document_inherit">
+
+            <xpath expr="//table[@name='invoice_line_table']/thead/tr/th[1]" position="replace">
+                <t t-if="o.company_id.account_fiscal_country_id.code == 'IN'">
+                    <th>PRODUCT</th>
+                </t>
+            </xpath>
+
+            <xpath expr="//div[@name='l10n_in_hsn_summary']" position="replace">
+            </xpath>
+        </template>
+    </data>
+</odoo>
