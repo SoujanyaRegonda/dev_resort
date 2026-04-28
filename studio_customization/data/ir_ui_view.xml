@@ -711,20 +711,20 @@
         <field name="priority">99</field>
         <field name="type">list</field>
     </record>
-    <record id="studio_customization.odoo_studio_l10n_in__e22e086d-87d0-412e-a735-5bceb0ba81ed" model="ir.ui.view"
-            context="{'studio': True}">
-        <field name="active" eval="True"/>
-        <field name="arch" type="xml">
-            <data/>
-        </field>
-        <field name="groups_id" eval="[(5, 0, 0)]"/>
-        <field name="inherit_id" ref="l10n_in.l10n_in_report_invoice_document_inherit"/>
-        <field name="key">gen_key.d94af1</field>
-        <field name="mode">extension</field>
-        <field name="name">Odoo Studio: l10n_in_report_invoice_document_inherit customization</field>
-        <field name="priority">160</field>
-        <field name="type">qweb</field>
-    </record>
+<!--    <record id="studio_customization.odoo_studio_l10n_in__e22e086d-87d0-412e-a735-5bceb0ba81ed" model="ir.ui.view"-->
+<!--            context="{'studio': True}">-->
+<!--        <field name="active" eval="True"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <data/>-->
+<!--        </field>-->
+<!--        <field name="groups_id" eval="[(5, 0, 0)]"/>-->
+<!--        <field name="inherit_id" ref="l10n_in.l10n_in_report_invoice_document_inherit"/>-->
+<!--        <field name="key">gen_key.d94af1</field>-->
+<!--        <field name="mode">extension</field>-->
+<!--        <field name="name">Odoo Studio: l10n_in_report_invoice_document_inherit customization</field>-->
+<!--        <field name="priority">160</field>-->
+<!--        <field name="type">qweb</field>-->
+<!--    </record>-->
     <record id="studio_customization.odoo_studio_ledger_p_10f025d4-d291-471c-adb2-c61b65c18a15" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
