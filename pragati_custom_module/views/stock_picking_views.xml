@@ -16,8 +16,7 @@
 
                 <label for="original_bill" invisible="custom_picking_type != 'Receipts'"/>
                 <div class="o_row" invisible="custom_picking_type != 'Receipts'">
-                    <field name="original_bill" invisible="custom_picking_type != 'Receipts'"
-                           filename="original_bill_file_name"/>
+                    <field name="original_bill" filename="original_bill_file_name"/>
                     <span>
                         <button name="open_pdf_viewer" string="View" type="object" class="oe_highlight"/>
                     </span>
