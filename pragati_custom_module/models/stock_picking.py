@@ -298,13 +298,13 @@ class StockPicking(models.Model):
     #         self.compute_balance_quantity()
     #     return res
 
-    def open_pdf_viewer(self):
+    def open_original_bill_viewer(self):
+        self.ensure_one()
         return {
             'type': 'ir.actions.act_url',
             'url': '/web/content/?model=stock.picking&id=%s&field=original_bill' % self.id,
             'target': 'new',
         }
-
 
     def action_approve(self):
 
