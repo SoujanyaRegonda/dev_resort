@@ -209,6 +209,27 @@ class AccountMove(models.Model):
             self._compute_tax_totals()
             self._recompute_cash_rounding_lines()
 
+    def _prepare_product_base_line_for_taxes_computation(self, product_line):
+        """ Odoo 18 Backend Fix: Ensure tax calculations use the discounted price natively for Vendor Bills """
+        base_line = super()._prepare_product_base_line_for_taxes_computation(product_line)
+
+        # Apply your custom discount logic directly to the base_line price
+        price = product_line.price_unit * (1 - (product_line.discount / 100.0))
+        if product_line.discount_type == 'fixed':
+            price = product_line.price_unit - (product_line.discount / (product_line.quantity or 1.0))
+
+        if product_line.global_discount_percent:
+            if product_line.global_discount_amount:
+                price = price - (product_line.global_discount_amount / (product_line.quantity or 1.0))
+            else:
+                price = price * (1 - float(product_line.global_discount_percent))
+
+        # Update the dictionary before Odoo computes the final tax lines
+        base_line['price_unit'] = price
+        base_line['discount'] = 0.0
+
+        return base_line
+
     @api.depends(
         'invoice_line_ids.currency_rate',
         'invoice_line_ids.tax_base_amount',
@@ -375,7 +396,9 @@ class AccountMoveLine(models.Model):
                 elif line.discount_type == 'fixed' and line.discount > line.price_subtotal:
                     raise ValidationError("Discount can be greater than line subtotal price")
 
-    @api.depends('quantity', 'discount', 'price_unit', 'tax_ids', 'currency_id')
+    # ORM Fix: Missing dependencies explicitly added so changes carry over natively
+    @api.depends('quantity', 'discount', 'price_unit', 'tax_ids', 'currency_id', 'discount_type',
+                 'global_discount_percent', 'global_discount_amount')
     def _compute_totals(self):
         for line in self:
             if line.display_type != 'product':
@@ -416,8 +439,10 @@ class AccountMoveLine(models.Model):
             else:
                 line.price_total = line.price_subtotal = subtotal
 
+    # ORM Fix: Missing dependencies explicitly added
     @api.depends('tax_ids', 'currency_id', 'partner_id', 'analytic_distribution', 'balance', 'partner_id',
-                 'move_id.partner_id', 'price_unit')
+                 'move_id.partner_id', 'price_unit', 'discount', 'discount_type', 'global_discount_percent',
+                 'global_discount_amount')
     def _compute_all_tax(self):
         for line in self:
             sign = line.move_id.direction_sign if hasattr(line.move_id, 'direction_sign') else 1

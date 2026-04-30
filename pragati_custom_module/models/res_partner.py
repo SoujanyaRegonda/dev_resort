@@ -57,7 +57,7 @@ class ResPartner(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         approver_1 = self.env['res.users'].search(
-            [('login', '=', "anilkumar@pragatigroup.com")], limit=1
+            [('login', '=', "chandukishore@pragatibiopharma.com")], limit=1
         )
         approver_2 = self.env['res.users'].search(
             [('login', '=', "hanumantharao.p@pragatigroup.com")], limit=1

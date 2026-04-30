@@ -9,7 +9,9 @@ import json
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 import logging
+
 _logger = logging.getLogger(__name__)
+
 
 class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
@@ -18,7 +20,7 @@ class PurchaseOrder(models.Model):
         if self.order_line:
             self.order_line.write({
                 'global_discount_percent': '',
-                'global_discount_amount':0
+                'global_discount_amount': 0
             })
             self.is_global_discount_applied = False
             self.global_order_discount = 0
@@ -29,16 +31,16 @@ class PurchaseOrder(models.Model):
             if not self.global_order_discount:
                 self.order_line.write({
                     'global_discount_percent': '',
-                    'global_discount_amount':0
+                    'global_discount_amount': 0
 
                 })
                 self.is_global_discount_applied = False
             elif self.global_discount_type == 'percent':
-                if self.global_order_discount >100 or self.global_order_discount <0:
+                if self.global_order_discount > 100 or self.global_order_discount < 0:
                     raise ValidationError("Please enter the valid discount")
                 self.order_line.write({
-                    'global_discount_percent':str(self.global_order_discount/100),
-                    'global_discount_amount':0
+                    'global_discount_percent': str(self.global_order_discount / 100),
+                    'global_discount_amount': 0
 
                 })
                 self.is_global_discount_applied = True
@@ -53,18 +55,24 @@ class PurchaseOrder(models.Model):
                         quantity = 1.0
                     else:
                         line_discount_price_unit = line.price_unit * (1 - (line.discount / 100.0))
-                    total_amount += line_discount_price_unit*quantity
+                    total_amount += line_discount_price_unit * quantity
                 if total_amount < self.global_order_discount:
                     raise ValidationError("Discount can't be greater than the order amount")
                 self.is_global_discount_applied = True
                 self.order_line.write({
-                    'global_discount_percent': str(self.global_order_discount/total_amount),
-                    'global_discount_amount':0
+                    'global_discount_percent': str(self.global_order_discount / total_amount),
+                    'global_discount_amount': 0
                 })
+
+            # Trigger calculations explicitly
             self.order_line._compute_amount()
+            self._amount_all()
+
+        # Return True instead of a reload action to instantly update the UI smoothly
+        return True
 
     @api.depends('order_line.price_total', 'order_line.discount_type',
-                 'order_line.discount')
+                 'order_line.discount', 'order_line.global_discount_amount', 'global_order_discount')
     def _amount_all(self):
         for order in self:
             amount_untaxed = amount_tax = total_discount = total_global_discount = 0.0
@@ -77,10 +85,9 @@ class PurchaseOrder(models.Model):
                     total_discount += line.discount
                 else:
                     total_discount += line.price_unit * line.product_qty * (
-                        (line.discount or 0.0) / 100.0)
+                            (line.discount or 0.0) / 100.0)
                 if line.global_discount_amount:
                     total_global_discount += line.global_discount_amount
-
 
             IrConfigPrmtrSudo = self.env['ir.config_parameter'].sudo()
             discTax = IrConfigPrmtrSudo.get_param('account.global_discount_tax')
@@ -88,7 +95,7 @@ class PurchaseOrder(models.Model):
                 discTax = 'untax'
             total = amount_untaxed
             if discTax == 'taxed':
-                total +=  amount_tax
+                total += amount_tax
             total_discount += total_global_discount
 
             if discTax != 'taxed':
@@ -130,16 +137,10 @@ class PurchaseOrder(models.Model):
         vals.update({
             'global_discount_type': self.global_discount_type,
             'global_order_discount': self.global_order_discount,
+            # Ensure the invoice knows the discount is applied natively upon creation
+            'is_global_discount_applied': self.is_global_discount_applied,
         })
         return vals
-
-    # def action_view_invoice(self, invoices=False):
-    #     moves = super(PurchaseOrder, self).action_view_invoice(invoices)
-    #     _logger.info("=========%r",invoices)
-    #     if invoices:
-    #         invoices._compute_amount()
-    #         invoices.with_context({'check_move_validity':False}).action_update_discount()
-    #     return moves
 
 
 class PurchaseOrderLine(models.Model):
@@ -156,7 +157,6 @@ class PurchaseOrderLine(models.Model):
                 quantity = line.product_qty
             taxes = line.taxes_id.compute_all(price, line.order_id.currency_id, quantity,
                                               product=line.product_id, partner=line.order_id.partner_id)
-            _logger.info("========%r",taxes)
             line.line_sub_total = taxes['total_excluded']
 
     global_discount_percent = fields.Char("Global Discount Percentage")
@@ -169,16 +169,16 @@ class PurchaseOrderLine(models.Model):
         string="Discount Type",
         default="percent")
 
-    @api.onchange('discount','discount_type')
+    @api.onchange('discount', 'discount_type')
     def onchange_line_discount(self):
         for line in self:
             if line.discount_type and line.discount:
-                if line.discount_type == 'percent' and line.discount>100:
+                if line.discount_type == 'percent' and line.discount > 100:
                     raise ValidationError("Discount can be greater than 100 percent")
                 elif line.discount_type == 'fixed' and line.discount > line.price_subtotal:
                     raise ValidationError("Discount can be greater than line subtotal price")
 
-    @api.onchange('product_uom_qty','discount', 'price_unit', 'taxes_id')
+    @api.onchange('product_uom_qty', 'discount', 'price_unit', 'taxes_id')
     def onchange_update_line_discount(self):
         for line in self:
             if line.discount:
@@ -186,9 +186,30 @@ class PurchaseOrderLine(models.Model):
                 if line.order_id.is_global_discount_applied:
                     line.order_id.action_update_discount()
 
-    @api.depends('product_qty', 'price_unit', 'taxes_id')
+    @api.depends('product_qty', 'price_unit', 'taxes_id', 'discount', 'discount_type', 'global_discount_percent',
+                 'global_discount_amount')
     def _compute_amount(self):
         return super(PurchaseOrderLine, self)._compute_amount()
+
+    def _prepare_base_line_for_taxes_computation(self, **kwargs):
+        """ Odoo 18 Backend Fix: Inject global discount into core tax dictionary """
+        self.ensure_one()
+        base_line = super()._prepare_base_line_for_taxes_computation(**kwargs)
+
+        price = self.price_unit * (1 - (self.discount or 0.0) / 100.0)
+        if self.discount_type == 'fixed':
+            price = self.price_unit - (self.discount or 0.0) / (self.product_qty or 1.0)
+
+        if getattr(self, 'global_discount_percent', False):
+            if getattr(self, 'global_discount_amount', False):
+                price = price - (self.global_discount_amount / (self.product_qty or 1.0))
+            else:
+                price = price * (1 - float(self.global_discount_percent))
+
+        base_line['price_unit'] = price
+        base_line['discount'] = 0.0
+
+        return base_line
 
     def _convert_to_tax_base_line_dict(self):
         """ Convert the current record to a dictionary in order to use the generic taxes computation method
@@ -203,8 +224,8 @@ class PurchaseOrderLine(models.Model):
             price = self.price_unit * (1 - (self.discount or 0.0) / 100.0)
             quantity = self.product_qty
         if self.global_discount_percent:
-                self.global_discount_amount = price*float(self.global_discount_percent)*quantity
-                price = price - price*float(self.global_discount_percent)
+            self.global_discount_amount = price * float(self.global_discount_percent) * quantity
+            price = price - price * float(self.global_discount_percent)
         return self.env['account.tax']._convert_to_tax_base_line_dict(
             self,
             partner=self.order_id.partner_id,
@@ -215,7 +236,6 @@ class PurchaseOrderLine(models.Model):
             quantity=quantity,
             price_subtotal=self.price_subtotal,
         )
-
 
     def _prepare_compute_all_values(self):
         vals = super(PurchaseOrderLine, self)._prepare_compute_all_values()
@@ -236,5 +256,8 @@ class PurchaseOrderLine(models.Model):
         res.update({
             'discount_type': self.discount_type,
             'discount': self.discount,
+            # Map the global discount fields to the account.move.line
+            'global_discount_percent': self.global_discount_percent,
+            'global_discount_amount': self.global_discount_amount,
         })
         return res
