@@ -52,7 +52,7 @@
             </xpath>
 
             <xpath expr="//button[@name='button_validate'][1]" position="attributes">
-               <attribute name="invisible">state in ['waiting', 'confirmed', 'approve'] or not show_validate</attribute>
+               <attribute name="invisible">state in ['waiting', 'confirmed', 'approve']</attribute>
             </xpath>
 
             <xpath expr="//form/sheet/group" position="inside">
