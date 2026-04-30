@@ -31,22 +31,23 @@ class StockPicking(models.Model):
     approval_id = fields.Many2one('approval.request', string="MI Link")
     bill_date = fields.Datetime(string="Bill Date", default=lambda self: datetime.today())
     bill_ref_id = fields.Char(string="Bill Number", tracking=True)
-    approval_submit_id = fields.Many2one('approval.request',string='MRN Approval ID', copy=False)
-    category_id = fields.Many2one('approval.category',string='category',default=_get_default_category_id)
+    approval_submit_id = fields.Many2one('approval.request', string='MRN Approval ID', copy=False)
+    category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id)
     request_owner_id = fields.Many2one('res.users', string="Request Owner",
-        check_company=True, domain="[('company_ids', 'in', company_id)]", default=lambda self: self.env.user)
+                                       check_company=True, domain="[('company_ids', 'in', company_id)]",
+                                       default=lambda self: self.env.user)
     approve_status = fields.Selection([('pending', 'Pending'), ('approve', 'Approved')],
-        string='Approval Status', default='pending', compute='_compute_approve_status')
-    custom_picking_type = fields.Char(string="Custom",related="picking_type_id.name")
+                                      string='Approval Status', default='pending', compute='_compute_approve_status')
+    custom_picking_type = fields.Char(string="Custom", related="picking_type_id.name")
     qr_code_label = fields.Binary(string='QR Code', readonly=True, copy=False)
     state = fields.Selection(selection_add=[
         ('draft', 'Draft'),
         ('waiting', 'Waiting Another Operation'),
         ('confirmed', 'Waiting'),
-        ('assigned', 'Ready'),("waiting1","Waiting Level1"),
-        ("waiting2","Waiting Level2"),
-        ("waiting3","Waiting Level3"),
-        ("approve","Approved"),
+        ('assigned', 'Ready'), ("waiting1", "Waiting Level1"),
+        ("waiting2", "Waiting Level2"),
+        ("waiting3", "Waiting Level3"),
+        ("approve", "Approved"),
         ('reject', 'Rejected'),
         ('done', 'Done'),
         ('sign', 'Customer Signed'),
@@ -64,35 +65,36 @@ class StockPicking(models.Model):
     approval_level_2 = fields.Many2one('res.users', string='Approver Level 2', domain="[('share', '=', False)]")
     approval_level_3 = fields.Many2one('res.users', string='Approver Level 3', domain="[('share', '=', False)]")
 
-    show_approve_button = fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button', tracking=True)
-    show_reject_button =  fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button', tracking=True)
-
+    show_approve_button = fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button',
+                                         tracking=True)
+    show_reject_button = fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button',
+                                        tracking=True)
 
     def action_reset_to_draft(self):
         for record in self:
             record.write({'state': 'draft'})
         return True
 
-
     @api.onchange('approval_level_1')
     def _onchange_approval_level_1(self):
         for record in self:
-            if record.approval_level_1 and (record.approval_level_1 == record.approval_level_2 or record.approval_level_1 == record.approval_level_3):
+            if record.approval_level_1 and (
+                    record.approval_level_1 == record.approval_level_2 or record.approval_level_1 == record.approval_level_3):
                 raise UserError("The same Approver is selected more than once. Please check and correct it.")
 
     @api.onchange('approval_level_2')
     def _onchange_approval_level_2(self):
         for record in self:
-            if record.approval_level_2 and (record.approval_level_2 == record.approval_level_1 or record.approval_level_2 == record.approval_level_3):
+            if record.approval_level_2 and (
+                    record.approval_level_2 == record.approval_level_1 or record.approval_level_2 == record.approval_level_3):
                 raise UserError("The same Approver is selected more than once. Please check and correct it.")
 
     @api.onchange('approval_level_3')
     def _onchange_approval_level_3(self):
         for record in self:
-            if record.approval_level_3 and (record.approval_level_3 == record.approval_level_1 or record.approval_level_3 == record.approval_level_2):
+            if record.approval_level_3 and (
+                    record.approval_level_3 == record.approval_level_1 or record.approval_level_3 == record.approval_level_2):
                 raise UserError("The same Approver is selected more than once. Please check and correct it.")
-
-
 
     def write(self, vals):
         if vals.get('picking_type_id') and any(picking.state != 'draft' for picking in self):
@@ -130,10 +132,8 @@ class StockPicking(models.Model):
             self.compute_balance_quantity()
         return res
 
-
-
-    original_bill = fields.Binary(string='Original Bill / DC', store=True)
-    original_bill_file_name = fields.Binary(string='Original Bill Name', tracking=True)
+    original_bill = fields.Binary(string='Original Bill / DC', attachment=True)
+    original_bill_file_name = fields.Char(string='Original Bill Name', tracking=True)
     approver_1 = fields.Char(string='Approver 1', compute='_compute_approvers_names', store=True)
     approver_2 = fields.Char(string='Approver 2', compute='_compute_approvers_names', store=True)
     reuse_button = fields.Boolean(default=False, copy=False)
@@ -156,7 +156,6 @@ class StockPicking(models.Model):
         for record in self:
             # if not record.state == 'approve' and record.custom_picking_type == 'Receipts':
             #     raise ValidationError(_("The record is not yet approved!!!, Please submit the record for Approval"))
-
 
             # Call the method to update the respective purchase order
             record.update_purchase_order()
@@ -196,7 +195,6 @@ class StockPicking(models.Model):
             # if not approver_list:
             #     raise UserError("Please assign at least one approver for approval.")
 
-
             # Create an approval request
             approval_request = record.env['approval.request'].create({
                 'stock_picking_id': record.id,
@@ -231,7 +229,6 @@ class StockPicking(models.Model):
 
         return True
 
-
     @api.depends('approval_submit_id.request_status')
     def _compute_approve_status(self):
         for record in self:
@@ -240,12 +237,11 @@ class StockPicking(models.Model):
             else:
                 record.approve_status = 'pending'
 
-
-
     def compute_balance_quantity(self):
         for record in self:
             for move in record.move_ids:
-                if move.location_id.usage in ['internal', 'transit'] and move.location_dest_id.usage not in ['internal', 'transit']:
+                if move.location_id.usage in ['internal', 'transit'] and move.location_dest_id.usage not in ['internal',
+                                                                                                             'transit']:
                     # For deliveries
                     move.balance_qty = move.on_hand_qty - move.product_uom_qty
                     move.issued_qty = move.product_uom_qty
@@ -264,7 +260,8 @@ class StockPicking(models.Model):
                         move.total = record.sale_id.amount_total
                         move.partner_name = record.sale_id.partner_id.name
 
-                elif move.location_id.usage not in ['internal', 'transit'] and move.location_dest_id.usage in ['internal', 'transit']:
+                elif move.location_id.usage not in ['internal', 'transit'] and move.location_dest_id.usage in [
+                    'internal', 'transit']:
                     # For receipts
                     move.balance_qty = move.on_hand_qty + move.product_uom_qty
                     move.received_qty = move.product_uom_qty
@@ -295,20 +292,18 @@ class StockPicking(models.Model):
                     move.total_wo_tax = 0.0
                     move.total = 0.0
 
-
     # def write(self, vals):
     #     res = super(StockPicking, self).write(vals)
     #     if 'move_ids' in vals:
     #         self.compute_balance_quantity()
     #     return res
 
-
-    def open_pdf_viewer(self):
+    def open_original_bill_viewer(self):
+        self.ensure_one()
         return {
             'type': 'ir.actions.act_url',
-            'url': '/web/content/?model=stock.picking&id={}&field=original_bill'.format(self.id),
+            'url': '/web/content/?model=stock.picking&id=%s&field=original_bill' % self.id,
             'target': 'new',
-
         }
 
     def action_approve(self):
@@ -384,8 +379,9 @@ class StockPicking(models.Model):
             ('user_id', '=', user.id)
         ]
         activities = self.env['mail.activity'].search(domain)
-        print("############",activities)
+        print("############", activities)
         return activities
+
 
 class StockMove(models.Model):
     _inherit = 'stock.move'
@@ -399,7 +395,6 @@ class StockMove(models.Model):
     total_wo_tax = fields.Float(string='Untaxable Value')
     total = fields.Float(string='Total Value')
     partner_name = fields.Char(string='Partner Name')
-
 
     @api.depends('product_id')
     def _compute_on_hand_qty(self):
@@ -420,7 +415,8 @@ class StockMove(models.Model):
     #         elif rec.product_uom_qty and (rec.location_usage not in ('internal','transit')) and (rec.location_dest_usage in ('internal','transit')):
     #             rec.balance_qty = rec.on_hand_qty + rec.product_uom_qty
 
+
 class StockMoveLine(models.Model):
     _inherit = "stock.move.line"
 
-    demand = fields.Float(string ="Demand", related="move_id.product_uom_qty")
+    demand = fields.Float(string="Demand", related="move_id.product_uom_qty")

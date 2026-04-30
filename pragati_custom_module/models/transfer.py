@@ -6,7 +6,7 @@ class StockPicking(models.Model):
     original_bills = fields.Binary(string="Attachment", attachment=True)
     original_bills_filename = fields.Char(string="File Name",tracking=True)
 
-    def open_pdf_viewer(self):
+    def open_attachment_viewer(self):
         return {
             'type': 'ir.actions.act_url',
             'url': '/web/content/?model=stock.picking&id={}&field=original_bills'.format(self.id),
