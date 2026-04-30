@@ -19,7 +19,7 @@
 
 
                         <div style="margin-left:100px;">
-                            <button name="open_pdf_viewer" string="View" type="object" class="oe_highlight"
+                            <button name="open_attachment_viewer" string="View" type="object" class="oe_highlight"
                                     />
                         </div>
 
