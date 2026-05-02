@@ -313,6 +313,7 @@ class CouponIssue(models.Model):
         'coupon_issue_id',
         string='Attachments'
     )
+
     def _done_my_activities(self):
         activities = self.env['mail.activity'].search([
             ('res_model', '=', self._name),
@@ -333,19 +334,22 @@ class CouponIssue(models.Model):
             record.display_name = f"{record.name} - {record.coupon_code}"
 
     @api.model
-    def _search_display_name(self, operator, value, limit=100, domain=None):
-        """Replacement for _name_search: Searches Reference OR Coupon Code"""
-        domain = domain or []
+    def _search_display_name(self, operator, value):
+        """
+        Correct Odoo 18 implementation:
+        Must return a DOMAIN list, not an executed search/Query object.
+        """
+        domain = []
+
         if value:
             # Search logic for sequence (name) OR coupon code
-            search_domain = ['|', ('name', operator, value), ('coupon_code', operator, value)]
-            domain = expression.AND([domain, search_domain])
+            domain = ['|', ('name', operator, value), ('coupon_code', operator, value)]
 
-        # Feature: Only show 'approved' coupons when requested by context (e.g. for redemption)
+        # Feature: Only show 'approved' coupons when requested by context
         if self._context.get('default_state') == 'approved':
             domain = expression.AND([domain, [('state', '=', 'approved')]])
 
-        return self._search(domain, limit=limit)
+        return domain
 
 
 class CouponIssueAttachment(models.Model):

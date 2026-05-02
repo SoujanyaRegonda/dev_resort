@@ -1,9 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_pos_details_wizard_xlsx" model="ir.ui.view">
         <field name="name">pos.details.wizard.inherit.xlsx</field>
         <field name="model">pos.details.wizard</field>
         <field name="inherit_id" ref="point_of_sale.view_pos_details_wizard"/>
         <field name="arch" type="xml">
+
+            <!-- 1. Force the date widget on the existing datetime fields -->
+            <field name="start_date" position="attributes">
+                <attribute name="widget">date</attribute>
+            </field>
+            <field name="end_date" position="attributes">
+                <attribute name="widget">date</attribute>
+            </field>
+
+            <!-- 2. Your existing Export XLSX button -->
             <xpath expr="//footer" position="inside">
                 <button name="action_export_xlsx"
                         string="Export XLSX"
@@ -11,6 +22,7 @@
                         class="btn-primary"
                         icon="fa-file-excel-o"/>
             </xpath>
+
         </field>
     </record>
 </odoo>
