@@ -1,21 +1,61 @@
-from odoo import models, _
+from odoo import models, fields, _
 from odoo.exceptions import UserError
 import xlsxwriter
 import base64
 from io import BytesIO
+from datetime import datetime, time
 
 
 class PosDetailsWizard(models.TransientModel):
     _inherit = 'pos.details.wizard'
 
+    def _default_start_date_override(self):
+        """ Override the default start date method to return date instead of datetime """
+        config_ids = self.env['pos.config'].search([]).ids
+        self.env.cr.execute("""
+            SELECT
+            max(start_at) as start,
+            config_id
+            FROM pos_session
+            WHERE config_id = ANY(%s)
+            AND start_at > (NOW() - INTERVAL '2 DAYS')
+            GROUP BY config_id
+        """, (config_ids,))
+        latest_start_dates = [res['start'] for res in self.env.cr.dictfetchall()]
+
+        if latest_start_dates:
+            return fields.Date.to_date(min(latest_start_dates))
+        return fields.Date.context_today(self)
+
+    # Override the datetime fields with date fields
+    start_date = fields.Date(required=True, default=_default_start_date_override)
+    end_date = fields.Date(required=True, default=lambda self: fields.Date.context_today(self))
+
+    def generate_report(self):
+        """ Override generate_report to safely convert dates to 00:00:00 and 23:59:59 """
+        start_dt = datetime.combine(self.start_date, time.min)
+        end_dt = datetime.combine(self.end_date, time.max)
+
+        data = {
+            'date_start': fields.Datetime.to_string(start_dt),
+            'date_stop': fields.Datetime.to_string(end_dt),
+            'config_ids': self.pos_config_ids.ids
+        }
+        return self.env.ref('point_of_sale.sale_details_report').report_action([], data=data)
+
     def action_export_xlsx(self):
+        """ Override the XLSX export to handle the new date formatting securely """
         if not self.start_date or not self.end_date:
             raise UserError(_("Please select both Start Date and End Date."))
 
+        # Safely apply 00:00:00 to start and 23:59:59 to end
+        start_dt = datetime.combine(self.start_date, time.min)
+        end_dt = datetime.combine(self.end_date, time.max)
+
         orders = self.env['pos.order'].search([
             ('session_id.config_id', 'in', self.pos_config_ids.ids),
-            ('date_order', '>=', self.start_date),
-            ('date_order', '<=', self.end_date),
+            ('date_order', '>=', fields.Datetime.to_string(start_dt)),
+            ('date_order', '<=', fields.Datetime.to_string(end_dt)),
             ('state', 'in', ['paid', 'done', 'invoiced'])
         ])
 
@@ -35,7 +75,7 @@ class PosDetailsWizard(models.TransientModel):
         # Title and date
         sheet.write(row, 0, "Sales Details", bold)
         row += 1
-        sheet.write(row, 0, f"{self.start_date.strftime('%d/%m/%Y %H:%M:%S')} - {self.end_date.strftime('%d/%m/%Y %H:%M:%S')}")
+        sheet.write(row, 0, f"{self.start_date} - {self.end_date}")
         row += 2
 
         # === PRODUCTS SECTION ===
