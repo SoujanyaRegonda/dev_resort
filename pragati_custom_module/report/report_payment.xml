@@ -70,9 +70,13 @@
                                                         <t t-esc="o.partner_id.name"/>
                                                     </td>
                                                     <td>
-                                                        <t t-if="o.ref"/>
-                                                        <t t-esc="o.ref"/>
+                                                        <t t-if="o.memo"/>
+                                                        <t t-esc="o.memo"/>
                                                     </td>
+                                                    <!--                                                    <td>-->
+                                                    <!--                                                        <t t-if="o.ref"/>-->
+                                                    <!--                                                        <t t-esc="o.ref"/>-->
+                                                    <!--                                                    </td>-->
                                                     <td>
                                                         <t t-if="o.amount"/>
                                                         <t t-esc="o.amount"/>
@@ -182,9 +186,13 @@
                                                         <t t-esc="o.partner_id.name"/>
                                                     </td>
                                                     <td>
-                                                        <t t-if="o.ref"/>
-                                                        <t t-esc="o.ref"/>
+                                                        <t t-if="o.memo"/>
+                                                        <t t-esc="o.memo"/>
                                                     </td>
+<!--                                                    <td>-->
+<!--                                                        <t t-if="o.ref"/>-->
+<!--                                                        <t t-esc="o.ref"/>-->
+<!--                                                    </td>-->
                                                     <td>
                                                         <t t-if="o.amount"/>
                                                         <t t-esc="o.amount"/>
