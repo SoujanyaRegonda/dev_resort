@@ -10,7 +10,6 @@ class PosDetailsWizard(models.TransientModel):
     _inherit = 'pos.details.wizard'
 
     def _default_start_date_override(self):
-        """ Override the default start date method to return date instead of datetime """
         config_ids = self.env['pos.config'].search([]).ids
         self.env.cr.execute("""
             SELECT
@@ -27,12 +26,10 @@ class PosDetailsWizard(models.TransientModel):
             return fields.Date.to_date(min(latest_start_dates))
         return fields.Date.context_today(self)
 
-    # Override the datetime fields with date fields
     start_date = fields.Date(required=True, default=_default_start_date_override)
     end_date = fields.Date(required=True, default=lambda self: fields.Date.context_today(self))
 
     def generate_report(self):
-        """ Override generate_report to safely convert dates to 00:00:00 and 23:59:59 """
         start_dt = datetime.combine(self.start_date, time.min)
         end_dt = datetime.combine(self.end_date, time.max)
 
@@ -44,11 +41,9 @@ class PosDetailsWizard(models.TransientModel):
         return self.env.ref('point_of_sale.sale_details_report').report_action([], data=data)
 
     def action_export_xlsx(self):
-        """ Override the XLSX export to handle the new date formatting securely """
         if not self.start_date or not self.end_date:
             raise UserError(_("Please select both Start Date and End Date."))
 
-        # Safely apply 00:00:00 to start and 23:59:59 to end
         start_dt = datetime.combine(self.start_date, time.min)
         end_dt = datetime.combine(self.end_date, time.max)
 
@@ -62,107 +57,173 @@ class PosDetailsWizard(models.TransientModel):
         if not orders:
             raise UserError(_('No POS Orders found for the selected criteria.'))
 
-        # Initialize workbook
         output = BytesIO()
         workbook = xlsxwriter.Workbook(output, {'in_memory': True})
         sheet = workbook.add_worksheet("Sales Details")
 
-        bold = workbook.add_format({'bold': True})
+        # --- UI/UX FORMATTING STYLES ---
+        sheet.set_column('A:A', 48)
+        sheet.set_column('B:E', 20)
+
+        # Header Styles
+        title_format = workbook.add_format({'bold': True, 'font_size': 16, 'align': 'center', 'font_color': '#1F4E78'})
+
+        # Cleaned Audit Info Format
+        audit_info_format = workbook.add_format(
+            {'align': 'center', 'font_color': '#333333', 'italic': True, 'font_size': 12, 'bold': True})
+
+        # Color-Coded Section Headers
+        header_prod = workbook.add_format({'bold': True, 'bg_color': '#D9E1F2', 'border': 1, 'align': 'center'})
+        header_pay = workbook.add_format({'bold': True, 'bg_color': '#E2EFDA', 'border': 1, 'align': 'center'})
+        header_tax = workbook.add_format({'bold': True, 'bg_color': '#FCE4D6', 'border': 1, 'align': 'center'})
+
+        # Summary Styles
+        summary_title = workbook.add_format(
+            {'bold': True, 'font_size': 14, 'bg_color': '#1F4E78', 'font_color': 'white', 'align': 'center',
+             'border': 1})
+        summary_label = workbook.add_format({'bold': True, 'bg_color': '#F2F2F2', 'border': 1})
+        summary_val = workbook.add_format({'bold': True, 'bg_color': '#F2F2F2', 'border': 1, 'num_format': '#,##0.00'})
+
+        # Number Styles
         currency = workbook.add_format({'num_format': '#,##0.00'})
+        red_currency = workbook.add_format({'num_format': '#,##0.00', 'font_color': '#C00000'})
+        bold_text = workbook.add_format({'bold': True})
+        total_label = workbook.add_format({'bold': True, 'top': 1})
+        total_val = workbook.add_format({'bold': True, 'top': 1, 'num_format': '#,##0.00'})
+        note_format = workbook.add_format({'italic': True, 'font_color': '#666666', 'font_size': 10, 'text_wrap': True})
 
-        row = 0
+        # --- MAIN REPORT HEADER ---
+        sheet.merge_range('A1:E1', "POS Daily Sales & Audit Report", title_format)
 
-        # Title and date
-        sheet.write(row, 0, "Sales Details", bold)
-        row += 1
-        sheet.write(row, 0, f"{self.start_date} - {self.end_date}")
-        row += 2
+        # Removed user and timestamp from header, keeping only Period and Total Orders
+        audit_text = f"Period: {self.start_date} to {self.end_date}  |  Total Orders: {len(orders)}"
+        sheet.merge_range('A2:E2', audit_text, audit_info_format)
+
+        row = 3
 
         # === PRODUCTS SECTION ===
-        sheet.write(row, 0, "Products", bold)
-        row += 1
-
-        product_headers = ['Product', 'Quantity', 'Price Unit', 'Discount (%)', 'Value (After Discount)']
+        product_headers = ['Products Sold', 'Quantity', 'Price Unit', 'Discount (%)', 'Net Value (₹)']
         for col, header in enumerate(product_headers):
-            sheet.write(row, col, header, bold)
+            sheet.write(row, col, header, header_prod)
         row += 1
 
+        sheet.freeze_panes(4, 0)
+
+        total_qty = 0.0
         total_discount = 0.0
+        total_products_value = 0.0
+
         for order in orders:
             for line in order.lines:
                 discount_amt = (line.qty * line.price_unit) * (line.discount / 100.0)
-                net_value = (line.qty * line.price_unit) - discount_amt
+                net_value = line.price_subtotal
+
                 product_name = f"[{line.product_id.default_code}] {line.product_id.name}" if line.product_id.default_code else line.product_id.name
 
+                val_format = red_currency if net_value < 0 else currency
+                qty_format = red_currency if line.qty < 0 else None
+
                 sheet.write(row, 0, product_name)
-                sheet.write(row, 1, line.qty)
+                sheet.write(row, 1, line.qty, qty_format)
                 sheet.write(row, 2, line.price_unit, currency)
                 sheet.write(row, 3, line.discount)
-                sheet.write(row, 4, net_value, currency)
+                sheet.write(row, 4, net_value, val_format)
 
+                total_qty += line.qty
                 total_discount += discount_amt
+                total_products_value += net_value
                 row += 1
 
-        row += 2
-
-        # === PAYMENTS SECTION ===
-        sheet.write(row, 0, "Payments", bold)
-        row += 1
-        sheet.write(row, 0, "Name", bold)
-        sheet.write(row, 1, "Total", bold)
-        row += 1
-
-        payments = {}
-        for order in orders:
-            for payment in order.payment_ids:
-                name = payment.payment_method_id.name
-                payments[name] = payments.get(name, 0.0) + payment.amount
-        for name, total in payments.items():
-            sheet.write(row, 0, name)
-            sheet.write(row, 1, total, currency)
-            row += 1
-
-        row += 2
+        sheet.write(row, 0, "Total Products (Untaxed):", total_label)
+        sheet.write(row, 1, total_qty, total_val)
+        sheet.write(row, 3, "Total Discount Savings:", bold_text)
+        sheet.write(row, 4, total_products_value, total_val)
+        row += 3
 
         # === TAXES SECTION ===
-        sheet.write(row, 0, "Taxes", bold)
-        row += 1
-        sheet.write(row, 0, "Name", bold)
-        sheet.write(row, 1, "Tax Amount", bold)
-        sheet.write(row, 2, "Base Amount", bold)
+        sheet.write(row, 0, "Tax Name", header_tax)
+        sheet.write(row, 1, "Tax Amount", header_tax)
+        sheet.write(row, 2, "Taxable Value (Base)", header_tax)
         row += 1
 
         taxes = {}
+        total_tax_amount = 0.0
         for order in orders:
             for line in order.lines:
+                price_after_discount = line.price_unit * (1 - (line.discount / 100.0))
                 tax_details = line.tax_ids_after_fiscal_position.compute_all(
-                    line.price_unit, order.currency_id, line.qty, line.product_id
+                    price_after_discount, order.currency_id, line.qty, line.product_id, is_refund=line.qty < 0
                 )
+
                 for tax in tax_details['taxes']:
                     name = tax['name']
                     taxes.setdefault(name, {'amount': 0.0, 'base': 0.0})
                     taxes[name]['amount'] += tax['amount']
                     taxes[name]['base'] += tax['base']
+
         for name, vals in taxes.items():
             sheet.write(row, 0, name)
             sheet.write(row, 1, vals['amount'], currency)
             sheet.write(row, 2, vals['base'], currency)
+            total_tax_amount += vals['amount']
             row += 1
 
-        row += 2
+        sheet.write(row, 0, "Total Taxes:", total_label)
+        sheet.write(row, 1, total_tax_amount, total_val)
+        row += 3
 
-        # === DISCOUNT SUMMARY ===
-        sheet.write(row, 0, "Discounts", bold)
+        # === PAYMENTS SECTION ===
+        sheet.write(row, 0, "Payment Method", header_pay)
+        sheet.write(row, 1, "Amount Collected", header_pay)
         row += 1
-        sheet.write(row, 0, "Total Discounts:", bold)
-        sheet.write(row, 1, total_discount, currency)
 
+        payments = {}
+        total_payments_sum = 0.0
+        for order in orders:
+            for payment in order.payment_ids:
+                name = payment.payment_method_id.name
+                payments[name] = payments.get(name, 0.0) + payment.amount
+
+        for name, total in payments.items():
+            sheet.write(row, 0, name)
+            sheet.write(row, 1, total, currency)
+            total_payments_sum += total
+            row += 1
+
+        sheet.write(row, 0, "Total Payments Collected:", total_label)
+        sheet.write(row, 1, total_payments_sum, total_val)
+        row += 3
+
+        # === EXECUTIVE SUMMARY SECTION ===
+        sheet.merge_range(row, 0, row, 1, "FINAL EXECUTIVE SUMMARY", summary_title)
+        row += 1
+
+        sheet.write(row, 0, "1. Total Untaxed Revenue:", summary_label)
+        sheet.write(row, 1, total_products_value, summary_val)
+        row += 1
+
+        sheet.write(row, 0, "2. Total Tax Amount:", summary_label)
+        sheet.write(row, 1, total_tax_amount, summary_val)
+        row += 1
+
+        total_invoice_amount = sum(order.amount_total for order in orders)
+        sheet.write(row, 0, "3. GRAND TOTAL (Invoice Amount):", summary_label)
+        sheet.write(row, 1, total_invoice_amount, summary_val)
         row += 2
 
-        # === GRAND TOTAL SECTION ===
-        total_paid = sum(order.amount_total for order in orders)
-        sheet.write(row, 0, "Total:", bold)
-        sheet.write(row, 1, total_paid, currency)
+        sheet.write(row, 0, "Total Physical/Digital Payments Collected:", bold_text)
+        sheet.write(row, 1, total_payments_sum, currency)
+        row += 1
+
+        rounding_difference = total_payments_sum - total_invoice_amount
+        sheet.write(row, 0, "Cash Rounding Variance:", bold_text)
+
+        var_format = red_currency if rounding_difference < 0 else currency
+        sheet.write(row, 1, rounding_difference, var_format)
+        row += 1
+
+        audit_note = "* AUDIT NOTE: 'Grand Total' is the mathematical system total. 'Payments Collected' is the actual cash/digital money received. A minor variance (paisas) represents standard cash rounding at the register. A large variance requires manager investigation."
+        sheet.merge_range(row, 0, row + 2, 4, audit_note, note_format)
 
         workbook.close()
         output.seek(0)
@@ -170,7 +231,7 @@ class PosDetailsWizard(models.TransientModel):
         output.close()
 
         attachment = self.env['ir.attachment'].create({
-            'name': 'pos_sales_details_report.xlsx',
+            'name': 'pos_sales_audit_report.xlsx',
             'type': 'binary',
             'datas': xlsx_data,
             'res_model': self._name,

@@ -43,7 +43,8 @@ class PaymentAdvice(models.Model):
                                        check_company=True, domain="[('company_ids', 'in', company_id)]",
                                        default=lambda self: self.env.user, tracking=True)
 
-    category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id, tracking=True)
+    category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id,
+                                  tracking=True)
 
     original_bills = fields.Binary(string="Original Bill", attachment=True)
     original_bills_filename = fields.Char(string="Original Bill Filename", tracking=True)
@@ -62,7 +63,8 @@ class PaymentAdvice(models.Model):
     payment_advice_line_ids = fields.One2many("payment.advice.line", "advice_id",
                                               string="Payment Advice lines", tracking=True, required=True)
 
-    amount_in_words = fields.Char(string='Amount in Words', compute='_compute_amount_in_words', store=True, tracking=True)
+    amount_in_words = fields.Char(string='Amount in Words', compute='_compute_amount_in_words', store=True,
+                                  tracking=True)
     currency_id = fields.Many2one('res.currency', 'Currency', required=True,
                                   default=lambda self: self.env.company.currency_id.id, tracking=True, readonly=True)
 
@@ -75,7 +77,8 @@ class PaymentAdvice(models.Model):
                                  default=lambda self: self.env.company.id, readonly=True)
 
     # Odoo 18 Fix: Merged duplicate location/department definitions from your snippet
-    location_id = fields.Many2one('stock.location', "Cost Center", tracking=True, domain=[('is_cost_center', '=', True)])
+    location_id = fields.Many2one('stock.location', "Cost Center", tracking=True,
+                                  domain=[('is_cost_center', '=', True)])
     department_id = fields.Many2one('hr.department', 'Department', tracking=True, required=True)
 
     shipping_address_id = fields.Many2one('res.partner', string='Shipping Address', tracking=True)
@@ -86,25 +89,39 @@ class PaymentAdvice(models.Model):
     reference_amount = fields.Float('Total Project Cost')
     approve_amount = fields.Float(string='Approved Amount', compute='_compute_approve_amount', tracking=True)
     balance_amount = fields.Float(string='Balance Amount', tracking=True)
-    partner_balance_amount = fields.Float(string='Partner Balance Amount', compute='_compute_partner_balance_amount', store=True)
-
+    partner_balance_amount = fields.Float(string='Partner Balance Amount', compute='_compute_partner_balance_amount',
+                                          store=True)
+    partner_balance_status = fields.Char(string='Balance Status', compute='_compute_partner_balance_status')
     payment_id = fields.Many2one('account.payment', string='Payment Id')
 
     approval_level_1 = fields.Many2one('res.users', string='Approver Level 1', domain="[('share', '=', False)]",
                                        default=_get_default_user_id, readonly=True, tracking=True)
     approval_level_2 = fields.Many2one('res.users', string='Approver Level 2', domain="[('share', '=', False)]",
                                        default=_get_default_user_id_1, readonly=True, tracking=True)
-    approval_level_3 = fields.Many2one('res.users', string='Approver Level 3', domain="[('share', '=', False)]", readonly=True)
+    approval_level_3 = fields.Many2one('res.users', string='Approver Level 3', domain="[('share', '=', False)]",
+                                       readonly=True)
 
     payments_count = fields.Integer(string='Payments Count', compute='_compute_payment_count')
     payments_value = fields.Float(string='Payments Value')
     journal_id = fields.Many2one('account.journal', string='Journal Id', domain=[('type', '=', 'bank')])
 
-    show_approve_button = fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button', tracking=True)
-    show_reject_button = fields.Boolean(string='Show Reject Button', compute='_compute_show_approve_button', tracking=True)
+    show_approve_button = fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button',
+                                         tracking=True)
+    show_reject_button = fields.Boolean(string='Show Reject Button', compute='_compute_show_approve_button',
+                                        tracking=True)
 
     amount_due = fields.Float(string="Amount Due")
     advice_id = fields.Many2one('payment.advice', string='Advice Id')
+
+    @api.depends('partner_balance_amount')
+    def _compute_partner_balance_status(self):
+        for record in self:
+            if record.partner_balance_amount < 0:  # Flipped to < 0
+                record.partner_balance_status = 'Amount Owed to Vendor'
+            elif record.partner_balance_amount > 0:  # Flipped to > 0
+                record.partner_balance_status = 'Advance Paid to Vendor'
+            else:
+                record.partner_balance_status = 'Account Settled (Zero Balance)'
 
 
     # @api.onchange('department_id')
@@ -151,7 +168,7 @@ class PaymentAdvice(models.Model):
                     ('parent_state', '=', 'posted')
                 ])
                 # Cleanly sum the credits and subtract the debits
-                record.partner_balance_amount = sum(lines.mapped('credit')) - sum(lines.mapped('debit'))
+                record.partner_balance_amount = sum(lines.mapped('debit')) - sum(lines.mapped('credit'))
             else:
                 record.partner_balance_amount = 0.0
 
@@ -159,7 +176,7 @@ class PaymentAdvice(models.Model):
     def _onchange_partner_id(self):
         if self.partner_id:
             partner = self.partner_id
-            partner_balance_amount = partner.credit - partner.debit
+            partner_balance_amount = partner.debit - partner.credit
             self.partner_balance_amount = partner_balance_amount
         else:
             self.partner_balance_amount = 0.0
@@ -654,7 +671,7 @@ class PaymentAdvice(models.Model):
                 ('account_id', '=', account_id),
                 ('parent_state', '=', 'posted')
             ])
-            self.partner_balance_amount = sum(lines.mapped('credit')) - sum(lines.mapped('debit'))
+            self.partner_balance_amount = sum(lines.mapped('debit')) - sum(lines.mapped('credit'))
         else:
             self.partner_balance_amount = 0.0
 
