@@ -910,6 +910,7 @@ class ks_dynamic_financial_base(models.Model):
                     m.name AS move_name,
                     m.state AS move_state,
                     l.ref AS lref,
+                    m.payment_reference AS payment_reference, 
                     m.narration AS lname,
                     l.is_brs_cleared,
                     l.move_id,
@@ -2899,6 +2900,7 @@ class ks_dynamic_financial_base(models.Model):
                         m.narration AS lname,
                         m.id AS move_id,
                         m.name AS move_name,
+                        m.payment_reference AS payment_reference,
                         c.symbol AS currency_symbol,
                         c.position AS currency_position,
                         c.rounding AS currency_precision,
@@ -2919,7 +2921,7 @@ class ks_dynamic_financial_base(models.Model):
                     LEFT JOIN res_partner p ON (l.partner_id=p.id)
                     JOIN account_journal j ON (l.journal_id=j.id)
                     WHERE %s
-                    GROUP BY l.id, l.account_id, l.date, {lcode_fix}, l.currency_id, l.amount_currency, m.narration, m.id, m.name, c.rounding, cc.id, cc.rounding, cc.position, c.position, c.symbol, cc.symbol, p.name
+                    GROUP BY l.id, l.account_id, l.date, {lcode_fix}, l.currency_id, l.amount_currency, m.narration, m.id, m.name, m.payment_reference, c.rounding, cc.id, cc.rounding, cc.position, c.position, c.symbol, cc.symbol, p.name
                     ORDER BY %s
                     OFFSET %s ROWS
                     FETCH FIRST %s ROWS ONLY
@@ -2994,6 +2996,7 @@ class ks_dynamic_financial_base(models.Model):
                     m.id AS move_id,
                     m.state AS move_state,
                     m.name AS move_name,
+                    m.payment_reference AS payment_reference,
                     l.is_brs_cleared,
                     c.symbol AS currency_symbol,
                     c.position AS currency_position,
@@ -3015,7 +3018,7 @@ class ks_dynamic_financial_base(models.Model):
                 LEFT JOIN res_partner p ON (l.partner_id=p.id)
                 JOIN account_journal j ON (l.journal_id=j.id)
                 WHERE %s
-                GROUP BY l.id, l.account_id, l.date, {lcode_fix}, l.currency_id, l.amount_currency, m.narration, m.id, m.state, m.name, l.is_brs_cleared, c.rounding, cc.id, cc.rounding, cc.position, c.position, c.symbol, cc.symbol, p.name
+                GROUP BY l.id, l.account_id, l.date, {lcode_fix}, l.currency_id, l.amount_currency, m.narration, m.id, m.state, m.name, m.payment_reference, l.is_brs_cleared, c.rounding, cc.id, cc.rounding, cc.position, c.position, c.symbol, cc.symbol, p.name
                 ORDER BY %s
                 OFFSET %s ROWS
                 FETCH FIRST %s ROWS ONLY
