@@ -9,6 +9,31 @@ class ServiceCompletion(models.Model):
     _inherit = ["mail.thread", 'mail.activity.mixin']
     _description = 'Service Completion Module'
 
+    bill_count = fields.Integer(string='Bill Count', compute='_compute_bill_count')
+
+    # 2. Add the compute method to calculate the count
+    def _compute_bill_count(self):
+        for record in self:
+            # Since account_move_id is a Many2one, there's either 1 or 0 bills
+            record.bill_count = 1 if record.account_move_id else 0
+
+    # 3. Add the action method to open the bill from the smart button
+    def action_view_bills(self):
+        self.ensure_one()
+
+        # Filter to only show the bill linked to this specific service completion
+        domain = [('id', '=', self.account_move_id.id)] if self.account_move_id else [('id', '=', False)]
+
+        return {
+            'name': _('Service Bills'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move',
+            # Odoo 18 Fix: 'list' is the preferred standard over 'tree'
+            'view_mode': 'list,form',
+            'domain': domain,
+            'target': 'current',
+        }
+
     def _get_default_category_id(self):
         domain = [('name', '=', "Service Completion")]
         category_type = self.env['approval.category'].search(domain, limit=1)
@@ -397,7 +422,8 @@ class ServiceCompletion(models.Model):
                         'move_type': 'in_invoice',
                         'company_id': record.company_id.id,
                         'original_bill': record.original_bills,
-                        'invoice_origin': record.service_order_id.name
+                        'invoice_origin': record.service_order_id.name,
+                        'payment_reference': record.name,
                     })
 
                     # Create invoice lines
