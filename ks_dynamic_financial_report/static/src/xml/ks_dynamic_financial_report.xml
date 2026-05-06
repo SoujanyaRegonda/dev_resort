@@ -851,171 +851,179 @@
     <!-- General Ledger Sub -->
     <!-- ========================================================================= -->
     <t t-name="ks_df_gl_subsection" owl="1">
-        <div class="ks_py-mline-table-div">
-            <t t-set="is_bank_acc"
-               t-value="account_data and account_data.length > 0 and account_data[0]['is_bank_account']"/>
+    <div class="ks_py-mline-table-div">
+        <t t-set="is_bank_acc"
+           t-value="account_data and account_data.length > 0 and account_data[0]['is_bank_account']"/>
 
-            <table class="table ks_table_2" id="general_ledger_table"
-                   style="border-collapse: collapse; width: 100%; border: 2px solid #555555;">
+        <table class="table ks_table_2" id="general_ledger_table"
+               style="border-collapse: collapse; width: 100%; border: 2px solid #555555;">
 
-                <thead class="ks_thead"
-                       style="background-color: #2d5b8c; color: #ffffff; border-bottom: 3px solid #1a3654; font-size: 14px;">
-                    <tr>
-                        <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
-                            Date
+            <thead class="ks_thead"
+                   style="background-color: #2d5b8c; color: #ffffff; border-bottom: 3px solid #1a3654; font-size: 14px;">
+                <tr>
+                    <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
+                        Date
+                    </th>
+                    <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
+                        Journal
+                    </th>
+                    <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
+                        Voucher
+                    </th>
+                    <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
+                        Service Completion Number
+                    </th>
+                    <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
+                        Accounts
+                    </th>
+                    <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
+                        Debit
+                    </th>
+                    <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
+                        Credit
+                    </th>
+                    <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
+                        Balance
+                    </th>
+                    <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
+                        Status
+                    </th>
+                    <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
+                        Reference / Narration
+                    </th>
+                    <t t-if="is_bank_acc">
+                        <th class="text-center"
+                            style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">BRS Status
                         </th>
-                        <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
-                            Journal
-                        </th>
-                        <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
-                            Voucher
-                        </th>
-                        <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
-                            Accounts
-                        </th>
-                        <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
-                            Debit
-                        </th>
-                        <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
-                            Credit
-                        </th>
-                        <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
-                            Balance
-                        </th>
-                        <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
-                            Status
-                        </th>
-                        <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
-                            Reference / Narration
-                        </th>
-                        <t t-if="is_bank_acc">
-                            <th class="text-center"
-                                style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">BRS Status
-                            </th>
-                        </t>
-                    </tr>
-                </thead>
-                <tbody>
-                    <t t-foreach="account_data" t-as="account_line" t-key="account_line_index">
-
-                        <t t-if="account_line['initial_bal']">
-                            <tr style="background-color: #e2e6eb; font-weight: bold; color: #000000;">
-                                <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
-                                <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
-                                <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
-                                <td style="white-space: nowrap; text-align: right; vertical-align: middle; padding-right: 20px; border: 1px solid #7a7a7a; padding: 8px;">
-                                    Initial Balance
-                                </td>
-                                <td class="ks_amt"
-                                    style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;"></td>
-                                <td class="ks_amt"
-                                    style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;"></td>
-                                <td class="ks_amt"
-                                    style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;">
-                                    <t t-out="account_line.balance"/>
-                                </td>
-                                <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
-                                <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
-                                <t t-if="is_bank_acc">
-                                    <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
-                                </t>
-                            </tr>
-                        </t>
-
-                        <t t-else="">
-                            <tr style="background-color: #ffffff;"
-                                t-att-data-move-id="account_line.move_id or account_line.mmove_id"
-                                t-att-data-account-id="account_line.account_id">
-
-                                <td style="border: 1px solid #7a7a7a; padding: 8px;">
-                                    <t t-if="account_line.ldate">
-                                        <div class="dropdown">
-                                            <a data-bs-toggle="dropdown" href="#"
-                                               class="text-decoration-none text-dark fw-bold">
-                                                <span t-att-data-bs-move-id="account_line.move_id">
-                                                    <t t-esc="account_line.ldate"/>
-                                                </span>
-                                                <i class="fa fa-caret-down ms-1"/>
-                                            </a>
-                                            <ul class="dropdown-menu p-2" role="menu">
-                                                <li t-if="account_line.move_name" role="presentation">
-                                                    <a role="menuitem" class="ks_view-source" tabindex="-1"
-                                                       action="ks_df_show_move_line"
-                                                       t-att-data-bs-move-id="account_line.move_id">
-                                                        Move Line
-                                                    </a>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </t>
-                                </td>
-
-                                <td style="border: 1px solid #7a7a7a; padding: 8px;">
-                                    <t t-esc="account_line.lcode"/>
-                                </td>
-
-                                <td style="border: 1px solid #7a7a7a; padding: 8px;">
-                                    <t t-esc="account_line.move_name"/>
-                                </td>
-
-                                <td class="all-accounts-cell"
-                                    style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;"
-                                    t-att-data-move-id="account_line.move_id"
-                                    t-att-data-account-id="account_line.account_id">
-                                    <span style="color: #555555; font-size: 0.9em;">Loading...</span>
-                                </td>
-
-                                <td class="ks_amt"
-                                    style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;">
-                                    <t t-out="account_line.debit"/>
-                                </td>
-
-                                <td class="ks_amt"
-                                    style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;">
-                                    <t t-out="account_line.credit"/>
-                                </td>
-
-                                <td class="ks_amt"
-                                    style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px; font-weight: 500;">
-                                    <t t-out="account_line.balance"/>
-                                </td>
-
-                                <td style="border: 1px solid #7a7a7a; padding: 8px;">
-                                    <t t-esc="account_line.move_state"/>
-                                </td>
-
-                                <td style="border: 1px solid #7a7a7a; padding: 8px;">
-                                    <t t-if="account_line.lref and account_line.lname and account_line.lref != account_line.lname">
-                                        <span style="font-weight: 500;" t-esc="account_line.lref"/>
-                                        <br/>
-                                        <span style="color: #555555; font-size: 0.9em;" t-esc="account_line.lname"/>
-                                    </t>
-                                    <t t-elif="account_line.lref">
-                                        <span style="font-weight: 500;" t-esc="account_line.lref"/>
-                                    </t>
-                                    <t t-elif="account_line.lname">
-                                        <span style="color: #555555;" t-esc="account_line.lname"/>
-                                    </t>
-                                </td>
-
-                                <t t-if="is_bank_acc">
-                                    <td style="border: 1px solid #7a7a7a; padding: 8px;">
-                                        <t t-if="account_line.is_brs_cleared">
-                                            <span style="color: #198754; font-weight: bold;">Cleared</span>
-                                        </t>
-                                        <t t-else="">
-                                            <span style="color: #fd7e14; font-weight: bold;">Pending</span>
-                                        </t>
-                                    </td>
-                                </t>
-
-                            </tr>
-                        </t>
                     </t>
-                </tbody>
-            </table>
-        </div>
-    </t>
+                </tr>
+            </thead>
+            <tbody>
+                <t t-foreach="account_data" t-as="account_line" t-key="account_line_index">
+
+                    <t t-if="account_line['initial_bal']">
+                        <tr style="background-color: #e2e6eb; font-weight: bold; color: #000000;">
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
+                            <td style="white-space: nowrap; text-align: right; vertical-align: middle; padding-right: 20px; border: 1px solid #7a7a7a; padding: 8px;">
+                                Initial Balance
+                            </td>
+                            <td class="ks_amt"
+                                style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;"></td>
+                            <td class="ks_amt"
+                                style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;"></td>
+                            <td class="ks_amt"
+                                style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;">
+                                <t t-out="account_line.balance"/>
+                            </td>
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
+                            <t t-if="is_bank_acc">
+                                <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
+                            </t>
+                        </tr>
+                    </t>
+
+                    <t t-else="">
+                        <tr style="background-color: #ffffff;"
+                            t-att-data-move-id="account_line.move_id or account_line.mmove_id"
+                            t-att-data-account-id="account_line.account_id">
+
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;">
+                                <t t-if="account_line.ldate">
+                                    <div class="dropdown">
+                                        <a data-bs-toggle="dropdown" href="#"
+                                           class="text-decoration-none text-dark fw-bold">
+                                            <span t-att-data-bs-move-id="account_line.move_id">
+                                                <t t-esc="account_line.ldate"/>
+                                            </span>
+                                            <i class="fa fa-caret-down ms-1"/>
+                                        </a>
+                                        <ul class="dropdown-menu p-2" role="menu">
+                                            <li t-if="account_line.move_name" role="presentation">
+                                                <a role="menuitem" class="ks_view-source" tabindex="-1"
+                                                   action="ks_df_show_move_line"
+                                                   t-att-data-bs-move-id="account_line.move_id">
+                                                    Move Line
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </t>
+                            </td>
+
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;">
+                                <t t-esc="account_line.lcode"/>
+                            </td>
+
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;">
+                                <t t-esc="account_line.move_name"/>
+                            </td>
+
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;">
+                                <t t-esc="account_line.payment_reference"/>
+                            </td>
+
+                            <td class="all-accounts-cell"
+                                style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;"
+                                t-att-data-move-id="account_line.move_id"
+                                t-att-data-account-id="account_line.account_id">
+                                <span style="color: #555555; font-size: 0.9em;">Loading...</span>
+                            </td>
+
+                            <td class="ks_amt"
+                                style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;">
+                                <t t-out="account_line.debit"/>
+                            </td>
+
+                            <td class="ks_amt"
+                                style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px;">
+                                <t t-out="account_line.credit"/>
+                            </td>
+
+                            <td class="ks_amt"
+                                style="white-space: nowrap; border: 1px solid #7a7a7a; padding: 8px; font-weight: 500;">
+                                <t t-out="account_line.balance"/>
+                            </td>
+
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;">
+                                <t t-esc="account_line.move_state"/>
+                            </td>
+
+                            <td style="border: 1px solid #7a7a7a; padding: 8px;">
+                                <t t-if="account_line.lref and account_line.lname and account_line.lref != account_line.lname">
+                                    <span style="font-weight: 500;" t-esc="account_line.lref"/>
+                                    <br/>
+                                    <span style="color: #555555; font-size: 0.9em;" t-esc="account_line.lname"/>
+                                </t>
+                                <t t-elif="account_line.lref">
+                                    <span style="font-weight: 500;" t-esc="account_line.lref"/>
+                                </t>
+                                <t t-elif="account_line.lname">
+                                    <span style="color: #555555;" t-esc="account_line.lname"/>
+                                </t>
+                            </td>
+
+                            <t t-if="is_bank_acc">
+                                <td style="border: 1px solid #7a7a7a; padding: 8px;">
+                                    <t t-if="account_line.is_brs_cleared">
+                                        <span style="color: #198754; font-weight: bold;">Cleared</span>
+                                    </t>
+                                    <t t-else="">
+                                        <span style="color: #fd7e14; font-weight: bold;">Pending</span>
+                                    </t>
+                                </td>
+                            </t>
+
+                        </tr>
+                    </t>
+                </t>
+            </tbody>
+        </table>
+    </div>
+</t>
 
     <!-- ========================================================================= -->
     <!-- Age Receivable/Payable Lines -->
