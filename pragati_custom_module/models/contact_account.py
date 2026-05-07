@@ -177,13 +177,25 @@ class AccountMove(models.Model):
     original_bill = fields.Binary(string='Original Bill', store=True, attchment=True)
     original_bill_file_name = fields.Char(string='Original Bill', tracking=True)
     bill_reference = fields.Char(string='MRN Bill Reference', tracking=True)
+
     account_approval_id = fields.Many2one("approval.request", string="Account Approval Id")
+
+    # NEW TRACKING: Pulls individual approver status lines from the background request
+    approval_line_ids = fields.One2many(
+        related='account_approval_id.approver_ids',
+        string="Approver Tracking",
+        readonly=True
+    )
+
+    # UPDATED: Added 'reject' state and changed labels for better UX
     account_approval_status = fields.Selection(
-        [('pending', 'Pending'), ('approve', 'Approved')],
+        [('pending', 'Waiting for Approval'), ('approve', 'Approved'), ('reject', 'Rejected')],
         string='Approval Status',
         default='pending',
-        compute='_compute_approve_status'
+        compute='_compute_approve_status',
+        store=True,
     )
+
     request_owner_id = fields.Many2one(
         'res.users',
         string="Request Owner",
@@ -195,7 +207,9 @@ class AccountMove(models.Model):
     approver_1 = fields.Char(string='Approver 1', compute='_compute_approvers_names', store=True)
     approver_2 = fields.Char(string='Approver 2', compute='_compute_approvers_names', store=True)
     reuse_button = fields.Boolean(default=False)
-    department_id = fields.Many2one('hr.department', 'Department', tracking=True, required=True)
+
+    department_id = fields.Many2one('hr.department', 'Department', tracking=True)
+
     approval_level_1 = fields.Many2one(
         'res.users',
         string='Approver Level 1',
@@ -215,8 +229,25 @@ class AccountMove(models.Model):
         readonly=True
     )
 
+    is_current_user_approver = fields.Boolean(
+        string="Is Current User Approver",
+        compute="_compute_is_current_user_approver"
+    )
+
+    @api.depends('approval_level_1', 'approval_level_2', 'approval_level_3')
+    def _compute_is_current_user_approver(self):
+        for record in self:
+            valid_approver_ids = [
+                record.approval_level_1.id if record.approval_level_1 else False,
+                record.approval_level_2.id if record.approval_level_2 else False,
+                record.approval_level_3.id if record.approval_level_3 else False,
+            ]
+            record.is_current_user_approver = self.env.user.id in valid_approver_ids
+
     @api.onchange('department_id')
     def _onchange_department_id(self):
+        if self.move_type not in ('in_invoice', 'in_refund'):
+            return
         if self.department_id:
             self.approval_level_1 = self.department_id.approver1.id if self.department_id.approver1 else False
             self.approval_level_2 = self.department_id.approver2.id if self.department_id.approver2 else False
@@ -263,26 +294,38 @@ class AccountMove(models.Model):
         for record in self:
             approver_1_name = False
             approver_2_name = False
-            if record.account_approval_id:
-                approved_approvers = record.account_approval_id.approver_ids.filtered(lambda a: a.status == 'approved')
-                if approved_approvers[:1]:
-                    approver_1_name = approved_approvers[0].user_id.name
-                if approved_approvers[1:2]:
-                    approver_2_name = approved_approvers[1].user_id.name
+            if record.move_type in ('in_invoice', 'in_refund'):
+                if record.account_approval_id:
+                    approved_approvers = record.account_approval_id.approver_ids.filtered(
+                        lambda a: a.status == 'approved')
+                    if approved_approvers[:1]:
+                        approver_1_name = approved_approvers[0].user_id.name
+                    if approved_approvers[1:2]:
+                        approver_2_name = approved_approvers[1].user_id.name
             record.approver_1 = approver_1_name
             record.approver_2 = approver_2_name
 
     @api.depends('account_approval_id.request_status')
     def _compute_approve_status(self):
         for record in self:
-            record.account_approval_status = (
-                'approve'
-                if record.account_approval_id and record.account_approval_id.request_status == 'approved'
-                else 'pending'
-            )
+            if record.move_type in ('in_invoice', 'in_refund'):
+                # UPDATED: Now maps refused status to 'reject' so the user is informed
+                if not record.account_approval_id:
+                    record.account_approval_status = False
+                elif record.account_approval_id.request_status == 'approved':
+                    record.account_approval_status = 'approve'
+                elif record.account_approval_id.request_status == 'refused':
+                    record.account_approval_status = 'reject'
+                else:
+                    record.account_approval_status = 'pending'
+            else:
+                record.account_approval_status = False
 
     def action_for_account_move_submit(self):
         for record in self:
+            if record.move_type not in ('in_invoice', 'in_refund'):
+                continue
+
             approver_list = []
             if record.approval_level_1:
                 approver_list.append(record.approval_level_1.id)
@@ -323,10 +366,28 @@ class AccountMove(models.Model):
 
         return True
 
+    def action_approve_vendor_bill(self):
+        for record in self:
+            if record.account_approval_id:
+                record.account_approval_id.action_approve()
+        return True
+
+    def action_reject_vendor_bill(self):
+        for record in self:
+            if record.account_approval_id:
+                record.account_approval_id.action_refuse()
+        return True
+
     def action_post(self):
         for record in self:
-            if record.move_type == 'in_invoice' and not record.account_approval_id:
-                raise UserError(_('Please submit the record for approval before posting'))
+            if record.move_type in ('in_invoice', 'in_refund'):
+                if not record.account_approval_id:
+                    raise UserError(_('Please submit the record for approval before posting.'))
+                elif record.account_approval_status == 'reject':
+                    raise UserError(_('You cannot confirm a Vendor Bill that has been rejected by the manager.'))
+                elif record.account_approval_status != 'approve':
+                    raise UserError(
+                        _('Vendor Bill must be approved by manager before posting. Current status is: Pending.'))
         return super().action_post()
 
     def action_reset_to_draft(self):
@@ -341,3 +402,4 @@ class AccountMove(models.Model):
             'url': '/web/content/?model=account.move&id=%s&field=original_bill' % self.id,
             'target': 'new',
         }
+
