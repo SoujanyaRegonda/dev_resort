@@ -6,64 +6,67 @@
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form/sheet/group/group/field[@name='category_id']" position="after">
+                <field name="supplier_rank" invisible="1"/>
+
                 <field name="taxes_id" widget="many2many_tags"/>
                 <field name="customer_type"/>
                 <field name="primary_physician_id"/>
-                <field name="approver_1" readonly="1"/>
-                <field name="approver_2" readonly="1"/>
+
+                <label for="gst_certificate" invisible="supplier_rank == 0"/>
+                <div class="o_row" invisible="supplier_rank == 0">
+                    <field name="gst_certificate" filename="gst_certificate_name" widget="binary"/>
+                    <button name="action_open_certificate"
+                            type="object"
+                            string=" View Document"
+                            icon="fa-external-link"
+                            class="btn btn-primary ms-2"
+                            invisible="not gst_certificate"/>
+                </div>
+                <field name="gst_certificate_name" invisible="1"/>
+
+                <field name="approver_1" readonly="1" invisible="supplier_rank == 0"/>
+                <field name="approver_2" readonly="1" invisible="supplier_rank == 0"/>
                 <field name="is_current_user_approver" invisible="1"/>
             </xpath>
 
-            <!--            HEADER SECTION-->
             <xpath expr="//sheet" position="before">
-                <header>
-                    <!-- Statusbar widget -->
+                <header invisible="supplier_rank == 0">
                     <field name="state" widget="statusbar" statusbar_visible="waiting_approval,approved,rejected"/>
-
-                    <!-- APPROVE button -->
-                    <button name="action_approve" type="object" string="Approve" invisible="(state in ['approved', 'rejected'] or not is_current_user_approver)"/>
-
-                    <button name="action_reject" type="object" string="Reject" invisible="(state in ['approved', 'rejected'] or not is_current_user_approver)"/>
-
-
+                    <button name="action_approve" type="object" string="Approve"
+                            invisible="state in ['approved', 'rejected'] or not is_current_user_approver"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state in ['approved', 'rejected'] or not is_current_user_approver"/>
                 </header>
             </xpath>
-
-
         </field>
     </record>
 
-    <!--    Add Search View with Filters-->
     <record id="view_partner_search_approval" model="ir.ui.view">
         <field name="name">res.partner.search.approval</field>
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_res_partner_filter"/>
         <field name="arch" type="xml">
-
-            <!-- Add approval state filters after Archived filter -->
             <xpath expr="//filter[@name='inactive']" position="after">
                 <separator/>
                 <filter string="Waiting Approval" name="filter_waiting" domain="[('state', '=', 'waiting_approval')]"/>
                 <filter string="Approved" name="filter_approved" domain="[('state', '=', 'approved')]"/>
                 <filter string="Rejected" name="filter_rejected" domain="[('state', '=', 'rejected')]"/>
             </xpath>
-
-            <!-- Add group by approval status -->
             <xpath expr="//filter[@name='group_country']" position="after">
                 <filter string="Approval Status" name="group_by_state" context="{'group_by': 'state'}"/>
             </xpath>
-
         </field>
     </record>
 
     <record id="view_partner_property_form_no_required_payable" model="ir.ui.view">
-    <field name="name">res.partner.property.form.inherit.automation</field>
-    <field name="model">res.partner</field>
-    <field name="inherit_id" ref="account.view_partner_property_form"/>
-    <field name="arch" type="xml">
-        <xpath expr="//field[@name='property_account_payable_id']" position="attributes">
-            <attribute name="required">0</attribute>
-        </xpath>
-    </field>
-</record>
+        <field name="name">res.partner.property.form.inherit.automation</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='property_account_payable_id']" position="attributes">
+                <attribute name="required">0</attribute>
+                <attribute name="domain">[('deprecated', '=', False)]</attribute>
+            </xpath>
+        </field>
+    </record>
 </odoo>
