@@ -7,6 +7,7 @@ class PurchaseRequest(models.Model):
     _name = 'purchase.request'
     _inherit = ["mail.thread", 'mail.activity.mixin']
     _description = 'Purchase Request Model'
+    _order = 'id desc'
 
     def _get_default_category_id(self):
         domain = [('name', '=', "Purchase Request")]

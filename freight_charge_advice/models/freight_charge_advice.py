@@ -6,6 +6,7 @@ class FreightChargeAdvice(models.Model):
     _name = "freight.charge.advice"
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = "Freight Charge Advice"
+    _order = 'id desc'
 
     # @api.model
     # def _get_default_user_id(self):

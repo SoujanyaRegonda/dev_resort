@@ -958,12 +958,6 @@
                                     <div style="font-weight: 500; font-size: 14px; color: #111111;">
                                         <t t-esc="account_line.move_name"/>
                                     </div>
-                                    <t t-if="account_line.payment_reference">
-                                        <div style="margin-top: 10px; font-size: 14px; color: #333333;">
-                                            <strong style="color: #2d5b8c;">SCN: </strong>
-                                            <t t-esc="account_line.payment_reference"/>
-                                        </div>
-                                    </t>
                                 </td>
 
                                 <td class="all-accounts-cell"
