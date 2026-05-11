@@ -58,9 +58,14 @@
             <xpath expr="//div[hasclass('page')]" position="before">
                 <style>
                     .address.row { margin-top: 5px !important; margin-bottom: 5px !important; }
-                    .page h2 { margin-top: 5px !important; margin-bottom: 5px !important; }
+                    .page h2 { margin-top: 5px !important; margin-bottom: 5px !important; font-size: 18px !important; }
                     #informations { margin-bottom: 5px !important; }
                     p { margin-bottom: 2px !important; }
+
+                    /* NEW PAPER-SAVING CSS: Reduces overall text size and table padding */
+                    .page { font-size: 12px !important; }
+                    table.table-sm th, table.table-sm td { padding: 0.2rem !important; font-size: 11px !important; }
+
                     /* Permanently hides the Indian HSN table without needing XML inheritance */
                     div[name="l10n_in_hsn_summary"] { display: none !important; }
                 </style>
@@ -161,11 +166,18 @@
                 </td>
             </xpath>
 
+            <xpath expr="//p[@name='note']" position="before">
+                <div t-if="o.payment_narration" class="mt-2 mb-2"
+                     style="font-size: 12px; padding: 5px; border: 1px dashed #333;">
+                    <strong>Internal Note:</strong>
+                    <span t-out="o.payment_narration"/>
+                </div>
+            </xpath>
+
             <xpath expr="//p[@name='payment_communication']" position="after">
-                <div class="row mt-2">
+                <div class="row mt-2" style="font-size: 11px; line-height: 1.2;">
                     <div class="col-12">
-                        <h1>Note</h1>
-                        <strong>Dear Beloved Customers,</strong>
+                        <strong>Note: Dear Beloved Customers,</strong>
                         <br/>
                         GST benefit passed to customers; MRPs unchanged for stock manufactured before
                         <strong>22nd September 2025</strong>.

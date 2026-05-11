@@ -33,7 +33,6 @@
     'website': "https://www.yourcompany.com",
 
     'category': 'Point of Sale',
-    # Updated from '0.1' to Odoo 18 versioning convention
     'version': '18.0.0.1',
 
     # Dependencies:
@@ -59,6 +58,7 @@
 
     'assets': {
         'point_of_sale._assets_pos': [
+            'pos_extension/static/src/js/pos_order_patch.js',
             # MUST load before OrderSummary.js and PaymentScreen.js
             'pos_extension/static/src/js/models.js',
             # 'pos_extension/static/src/js/OrderSummary.js',
