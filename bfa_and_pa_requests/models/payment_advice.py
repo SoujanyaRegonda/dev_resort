@@ -8,6 +8,7 @@ class PaymentAdvice(models.Model):
     _name = 'payment.advice'
     _inherit = ["mail.thread", 'mail.activity.mixin']
     _description = 'Payment advice module'
+    _order = 'id desc'
 
     def _get_default_category_id(self):
         domain = [('name', '=', "Payment Advice")]

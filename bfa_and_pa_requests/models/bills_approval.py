@@ -7,6 +7,7 @@ class BillsApproval(models.Model):
     _name = 'bills.approval'
     _inherit = ["mail.thread", 'mail.activity.mixin']
     _description = 'Bills for Approval module'
+    _order = 'id desc'
 
     def _get_default_category_id(self):
         domain = [('name', '=', "Bills Approval")]

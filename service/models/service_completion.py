@@ -8,6 +8,7 @@ class ServiceCompletion(models.Model):
     _name = 'service.completion'
     _inherit = ["mail.thread", 'mail.activity.mixin']
     _description = 'Service Completion Module'
+    _order = 'id desc'
 
     bill_count = fields.Integer(string='Bill Count', compute='_compute_bill_count')
 
