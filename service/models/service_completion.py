@@ -8,6 +8,7 @@ class ServiceCompletion(models.Model):
     _name = 'service.completion'
     _inherit = ["mail.thread", 'mail.activity.mixin']
     _description = 'Service Completion Module'
+    _order = 'id desc'
 
     bill_count = fields.Integer(string='Bill Count', compute='_compute_bill_count')
 
@@ -423,7 +424,7 @@ class ServiceCompletion(models.Model):
                         'company_id': record.company_id.id,
                         'original_bill': record.original_bills,
                         'invoice_origin': record.service_order_id.name,
-                        'payment_reference': record.name,
+                        'service_completion_id': record.id,
                     })
 
                     # Create invoice lines
@@ -731,3 +732,15 @@ class AccountMoveLine(models.Model):
             # if line.move_id.is_purchase_document(include_receipts=True):
             #     if (line.display_type == 'payment_term') ^ (account_type == 'liability_payable'):
             #         raise UserError(_("Any journal item on a payable account must have a due date and vice versa."))
+
+
+class AccountMove(models.Model):
+    _inherit = "account.move"
+
+    service_completion_id = fields.Many2one(
+        'service.completion',
+        string='Service Completion ID',
+        readonly=True,
+        copy=False,
+        help="Links the invoice back to the Service Completion record."
+    )

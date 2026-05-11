@@ -7,6 +7,7 @@ class MaterialIndent(models.Model):
     _name = 'material.indent'
     _inherit = ["mail.thread", 'mail.activity.mixin']
     _description = 'Material Indent Module'
+    _order = 'id desc'
 
 
     def _get_default_category_id(self):

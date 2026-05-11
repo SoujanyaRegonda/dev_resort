@@ -8,6 +8,7 @@ class ServiceOrder(models.Model):
     _name = 'service.order'
     _inherit = ["mail.thread", 'mail.activity.mixin']
     _description = 'Service Order Model'
+    _order = 'id desc'
 
     def _get_default_category_id(self):
         domain = [('name', '=', "Service Order")]
