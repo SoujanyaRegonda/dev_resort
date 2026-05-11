@@ -96,6 +96,10 @@
                 </page>
             </xpath>
 
+            <xpath expr="//field[@name='payment_reference']" position="after">
+                <field name="service_completion_id" invisible="service_completion_id == False"/>
+            </xpath>
+
         </field>
     </record>
 

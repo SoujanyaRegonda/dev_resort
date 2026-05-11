@@ -2,7 +2,7 @@
     'name': 'Service Custom Module',
     'license': 'LGPL-3',
     'summary': 'Service Management for Pragati Group',
-    'depends': ['base','stock','product','approvals','purchase', 'account', 'purchase_requisition','base_accounting_kit','delivery'],
+    'depends': ['base','stock','product','approvals','purchase', 'account', 'purchase_requisition','base_accounting_kit','delivery','mail'],
     'data': [
         'security/user_groups.xml',
         'security/ir.model.access.csv',
