@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_damage_transfer,damage.transfer,model_damage_transfer,base.group_user,1,1,1,1
+access_damage_transfer_report_wizard,damage.transfer.report.wizard,model_damage_transfer_report_wizard,,1,1,1,1
+access_damage_transfer_reject_wizard,damage.transfer.reject.wizard,model_damage_transfer_reject_wizard,base.group_user,1,1,1,1
