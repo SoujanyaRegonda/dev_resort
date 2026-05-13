@@ -13,10 +13,45 @@
                     <button name="action_reject" string="Reject" type="object" class="btn-danger"
                             invisible="not is_current_approver"/>
                     <button name="action_confirm" string="Confirm Transfer" type="object" class="oe_highlight"
-                            invisible="state != 'approved'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,confirmed"/>
+                            invisible="state not in ('approved', 'partial')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,partial,confirmed"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning text-center" role="alert"
+                         invisible="state not in ('partial', 'confirmed') or not_received_count == 0">
+                        <h4>
+                            <i class="fa fa-exclamation-triangle mr-2"/>
+                            Partially Processed
+                        </h4>
+                        <div>
+                            <strong>
+                                <field name="received_count" readonly="1" class="oe_inline"/>
+                                items
+                            </strong>
+                            were successfully marked as Received.
+                            <br/>
+                            <strong>
+                                <field name="not_received_count" readonly="1" class="oe_inline"/>
+                                items
+                            </strong>
+                            were Not Received. They have been released and can be fetched in a new transfer document.
+                        </div>
+                    </div>
+
+                    <div class="alert alert-danger text-center" role="alert" invisible="state != 'rejected'">
+                        <h4>
+                            <i class="fa fa-times-circle mr-2"/>
+                            Transfer Fully Rejected
+                        </h4>
+                        <div>All
+                            <strong>
+                                <field name="not_received_count" readonly="1" class="oe_inline"/>
+                                items
+                            </strong>
+                            were Not Received. They have been released.
+                        </div>
+                    </div>
+
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>
@@ -29,7 +64,7 @@
                             <field name="partner_id" readonly="state != 'draft'"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
                             <field name="department_id" readonly="state != 'draft'"/>
-                            <field name="reject_reason" invisible="state != 'rejected'"/>
+                            <field name="reject_reason" invisible="state not in ('rejected', 'partial')"/>
                         </group>
                         <group>
                             <field name="date" readonly="state != 'draft'"/>
@@ -40,65 +75,54 @@
                     </group>
                     <notebook>
                         <page string="Fetched Invoices" name="invoices">
-                            <field name="invoice_ids" readonly="state != 'draft'">
-                                <list create="false" delete="true" editable="bottom">
-                                    <field name="name" readonly="1"/>
-                                    <field name="invoice_date" readonly="1"/>
-                                    <field name="amount_total" string="Total Amount" sum="Total" readonly="1"/>
+                            <field name="transfer_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" create="0" delete="0"
+                                      decoration-success="damage_receipt_status == 'received'"
+                                      decoration-muted="parent.state in ('rejected', 'partial', 'confirmed') and damage_receipt_status == 'not_received'">
+
+                                    <field name="invoice_id" column_invisible="1"/>
+                                    <field name="name"/>
+                                    <field name="invoice_date"/>
+
+                                    <field name="total_qty" readonly="1"/>
+
                                     <field name="payment_state" widget="badge"
                                            decoration-success="payment_state == 'paid'"
-                                           decoration-info="payment_state == 'not_paid'" readonly="1"/>
+                                           decoration-info="payment_state == 'not_paid'"/>
                                     <field name="damage_receipt_status" widget="badge"
                                            decoration-success="damage_receipt_status == 'received'"
-                                           decoration-danger="damage_receipt_status == 'not_received'" readonly="1"/>
+                                           decoration-danger="damage_receipt_status == 'not_received'"/>
+
                                     <button name="action_mark_received" type="object" string="Mark Received"
                                             class="btn-success"
-                                            invisible="damage_receipt_status == 'received' or not parent.is_any_approver"/>
+                                            invisible="damage_receipt_status == 'received' or not parent.is_any_approver or parent.state in ('approved', 'confirmed', 'rejected', 'partial')"/>
                                     <button name="action_mark_not_received" type="object" string="Mark Not Received"
                                             class="btn-danger"
-                                            invisible="damage_receipt_status == 'not_received' or not parent.is_any_approver"/>
+                                            invisible="damage_receipt_status == 'not_received' or not parent.is_any_approver or parent.state in ('approved', 'confirmed', 'rejected', 'partial')"/>
+
                                     <button name="action_view_custom_invoice" type="object" string="View Invoice"
                                             class="btn-link"/>
                                     <button name="action_view_pos_order" type="object" string="View Order"
                                             class="btn-link"/>
+
                                     <field name="damage_remarks" placeholder="Add remarks..."/>
                                 </list>
                             </field>
+
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_transfer_qty"/>
+                                <field name="total_received_qty" class="oe_subtotal_footer_separator"/>
+                            </group>
+                            <div class="oe_clear"/>
+
                         </page>
                     </notebook>
-                    <!--                     <notebook> -->
-                    <!--                         <page string="Fetched Invoices" name="invoices"> -->
-                    <!--                             <field name="invoice_ids" readonly="state != 'draft'"> -->
-                    <!--                                 <list create="false" delete="true"> -->
-                    <!--                                     <field name="name"/> -->
-                    <!--                                     <field name="invoice_date"/> -->
-                    <!--                                     <field name="amount_total" string="Total Amount" sum="Total"/> -->
-                    <!--                                     <field name="payment_state" widget="badge" -->
-                    <!--                                            decoration-success="payment_state == 'paid'" -->
-                    <!--                                            decoration-info="payment_state == 'not_paid'"/> -->
-                    <!--                                     <field name="damage_receipt_status" widget="badge" -->
-                    <!--                                            decoration-success="damage_receipt_status == 'received'" -->
-                    <!--                                            decoration-danger="damage_receipt_status == 'not_received'"/> -->
-                    <!--                                     <button name="action_mark_received" type="object" -->
-                    <!--                                             string="Mark Received" class="btn-success" -->
-                    <!--                                             invisible="damage_receipt_status == 'received' or not parent.is_any_approver"/> -->
-                    <!--                                     <button name="action_mark_not_received" type="object" -->
-                    <!--                                             string="Mark Not Received" class="btn-danger" -->
-                    <!--                                             invisible="damage_receipt_status == 'not_received' or not parent.is_any_approver"/> -->
-                    <!--                                     <button name="action_view_custom_invoice" type="object" -->
-                    <!--                                             string="View Invoice" class="btn-link"/> -->
-                    <!--                                     <button name="action_view_pos_order" type="object" -->
-                    <!--                                             string="View Order" class="btn-link"/> -->
-                    <!--                                     <field name="damage_remarks" placeholder="Add remarks..."/> -->
-                    <!--                                 </list> -->
-                    <!--                             </field> -->
-                    <!--                         </page> -->
-                    <!--                     </notebook> -->
                 </sheet>
                 <chatter/>
             </form>
         </field>
     </record>
+
     <record id="view_damage_transfer_reject_wizard" model="ir.ui.view">
         <field name="name">damage.transfer.reject.wizard.form</field>
         <field name="model">damage.transfer.reject.wizard</field>
@@ -116,28 +140,43 @@
             </form>
         </field>
     </record>
+
     <record id="view_damage_transfer_list" model="ir.ui.view">
         <field name="name">damage.transfer.list</field>
         <field name="model">damage.transfer</field>
         <field name="arch" type="xml">
-            <list string="Damage Transfers">
-                <field name="name"/>
+            <list string="Damage Transfers"
+                  decoration-muted="state == 'rejected'"
+                  decoration-warning="state == 'partial'"
+                  decoration-info="state in ('waiting_1', 'waiting_2', 'waiting_3')">
+
+                <field name="name" string="Reference"/>
                 <field name="partner_id"/>
-                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="date" string="Transfer Date"/>
                 <field name="department_id"/>
-                <field name="date"/>
-                <field name="state" widget="badge" decoration-success="state == 'confirmed'"
+
+                <field name="total_transfer_qty"  sum="Total Requested" optional="show"/>
+                <field name="total_received_qty"  sum="Total Approved" optional="show"/>
+
+                <field name="received_count" optional="hide"/>
+                <field name="not_received_count" optional="hide"/>
+                <field name="reject_reason" optional="show" placeholder="No reason provided"/>
+
+                <field name="state" widget="badge"
+                       decoration-success="state == 'confirmed'"
                        decoration-info="state == 'draft'"
-                       decoration-warning="state in ('waiting_1', 'waiting_2', 'waiting_3')"
+                       decoration-warning="state in ('waiting_1', 'waiting_2', 'waiting_3', 'partial')"
                        decoration-danger="state == 'rejected'"/>
             </list>
         </field>
     </record>
+
     <record id="action_damage_transfer" model="ir.actions.act_window">
         <field name="name">Damage Transfer Screen</field>
         <field name="res_model">damage.transfer</field>
         <field name="view_mode">list,form</field>
     </record>
+
     <menuitem id="menu_pos_damage_transfer" name="Damage Transfers" parent="point_of_sale.menu_point_of_sale"
               action="action_damage_transfer" sequence="20"/>
 </odoo>
