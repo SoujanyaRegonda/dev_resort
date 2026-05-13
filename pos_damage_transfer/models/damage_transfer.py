@@ -9,6 +9,7 @@ class AccountMove(models.Model):
         ('not_received', 'Not Received'),
         ('received', 'Received')
     ], string='Receipt Status', default='not_received', tracking=True)
+    damage_remarks = fields.Char(string='Remarks', tracking=True)
 
     def action_mark_received(self):
         for move in self:
