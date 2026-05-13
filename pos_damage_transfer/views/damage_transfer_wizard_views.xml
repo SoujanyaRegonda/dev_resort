@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_damage_transfer_report_wizard" model="ir.ui.view">
+        <field name="name">damage.transfer.report.wizard.form</field>
+        <field name="model">damage.transfer.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Damage Transfer Report">
+                <group invisible="excel_file">
+                    <group>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                    </group>
+                    <group>
+                        <field name="pos_config_id" options="{'no_create': True}"/>
+                    </group>
+                </group>
+
+                <group invisible="not excel_file">
+                    <div class="alert alert-success" role="alert">
+                        Excel Report Generated Successfully!
+                    </div>
+                    <field name="file_name" invisible="1"/>
+                    <field name="excel_file" readonly="1" filename="file_name" widget="binary"/>
+                </group>
+
+                <footer>
+                    <button name="action_generate_excel" string="Generate Excel" type="object" class="btn-primary" invisible="excel_file"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_damage_transfer_report_wizard" model="ir.actions.act_window">
+        <field name="name">Damage Transfer Reporting</field>
+        <field name="res_model">damage.transfer.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_damage_transfer_report"
+              name="Reporting"
+              parent="point_of_sale.menu_point_of_sale"
+              action="action_damage_transfer_report_wizard"
+              sequence="30"/>
+</odoo>
