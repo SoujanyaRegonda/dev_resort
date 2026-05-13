@@ -63,12 +63,12 @@ class DamageTransferReportWizard(models.TransientModel):
         header_format = workbook.add_format({'bold': True, 'bg_color': '#D3D3D3', 'border': 1})
         cell_format = workbook.add_format({'border': 1})
 
-        # 4. Define the Headers (Replaced Department with Point of Sale)
+        # 4. Define the Headers (Added 'Remarks' as the last column)
         headers = [
             'Transfer Ref', 'Date', 'Status', 'Customer', 'Point of Sale',
             'Approver 1', 'Approver 2', 'Approver 3',
             'Invoice Ref', 'Receipt Status', 'POS Order Ref',
-            'Product', 'Quantity', 'Unit Price', 'Subtotal'
+            'Product', 'Quantity', 'Unit Price', 'Subtotal', 'Remarks'
         ]
 
         for col_num, header in enumerate(headers):
@@ -89,7 +89,7 @@ class DamageTransferReportWizard(models.TransientModel):
                 sheet.write(row_num, 5, transfer.approver_1_id.name or '', cell_format)
                 sheet.write(row_num, 6, transfer.approver_2_id.name or '', cell_format)
                 sheet.write(row_num, 7, transfer.approver_3_id.name or '', cell_format)
-                for col in range(8, 15):
+                for col in range(8, 16):  # Extended to 16 to clear the empty 'Remarks' column
                     sheet.write(row_num, col, '', cell_format)
                 row_num += 1
                 continue
@@ -131,6 +131,9 @@ class DamageTransferReportWizard(models.TransientModel):
                     sheet.write(row_num, 12, line.quantity, cell_format)
                     sheet.write(row_num, 13, line.price_unit, cell_format)
                     sheet.write(row_num, 14, line.price_subtotal, cell_format)
+
+                    # Added Invoice Remarks to the last column (Column 15)
+                    sheet.write(row_num, 15, invoice.damage_remarks or '', cell_format)
 
                     row_num += 1
 
