@@ -14,25 +14,29 @@
             </xpath>
 
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="tds_apply" widget="radio" options="{'horizontal':true}"/>
-                <label for="original_bill"/>
-                <div class="o_row">
+                <field name="tds_apply" widget="radio" options="{'horizontal':true}"
+                       invisible="move_type not in ('in_invoice', 'in_refund')"/>
+                <label for="original_bill" invisible="move_type not in ('in_invoice', 'in_refund')"/>
+                <div class="o_row" invisible="move_type not in ('in_invoice', 'in_refund')">
                     <field name="original_bill"/>
                     <span>
                         <button name="open_pdf_viewer" string="View" type="object" class="oe_highlight"/>
                     </span>
                 </div>
                 <!-- <field name="original_bill"/> -->
-                <field name="bill_reference"/>
+                <field name="bill_reference" invisible="move_type not in ('in_invoice', 'in_refund')"/>
                 <field name="stock_name" invisible="1"/>
                 <field name="schedule_date" invisible="1"/>
                 <field name="journal_id_name" invisible="1"/>
             </xpath>
 
             <xpath expr="//field[@name='partner_bank_id']" position="after">
-                <field name="account_approval_id" widget="many2one_tags"/>
-                <field name="account_approval_status" widget="radio" options="{'horizontal':true}"/>
-                <field name="request_owner_id" widget="many2one_tags"/>
+                <field name="account_approval_id" widget="many2one_tags"
+                       invisible="move_type not in ('in_invoice', 'in_refund')"/>
+                <field name="account_approval_status" widget="radio" options="{'horizontal':true}"
+                       invisible="move_type not in ('in_invoice', 'in_refund')"/>
+                <field name="request_owner_id" widget="many2one_tags"
+                       invisible="move_type not in ('in_invoice', 'in_refund')"/>
                 <field name="category_id" widget="many2one_tags" invisible="1"/>
             </xpath>
 
@@ -54,8 +58,9 @@
             </xpath>
 
             <xpath expr="//form/sheet/group" position="inside">
-                <group string="Select Approvers Here">
-                    <field name="department_id"/>
+                <group string="Select Approvers Here" invisible="move_type not in ('in_invoice', 'in_refund')">
+                    <!-- Added required condition here based on move_type -->
+                    <field name="department_id" required="move_type in ('in_invoice', 'in_refund')"/>
                     <field name="approval_level_1" readonly="1" force_save="1"/>
                     <field name="approval_level_2" readonly="1" force_save="1"/>
                     <field name="approval_level_3" readonly="1" force_save="1"/>

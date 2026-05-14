@@ -195,7 +195,10 @@ class AccountMove(models.Model):
     approver_1 = fields.Char(string='Approver 1', compute='_compute_approvers_names', store=True)
     approver_2 = fields.Char(string='Approver 2', compute='_compute_approvers_names', store=True)
     reuse_button = fields.Boolean(default=False)
-    department_id = fields.Many2one('hr.department', 'Department', tracking=True, required=True)
+
+    # REMOVED required=True from Python
+    department_id = fields.Many2one('hr.department', 'Department', tracking=True)
+
     approval_level_1 = fields.Many2one(
         'res.users',
         string='Approver Level 1',
@@ -265,23 +268,28 @@ class AccountMove(models.Model):
         for record in self:
             approver_1_name = False
             approver_2_name = False
-            if record.account_approval_id:
-                approved_approvers = record.account_approval_id.approver_ids.filtered(lambda a: a.status == 'approved')
-                if approved_approvers[:1]:
-                    approver_1_name = approved_approvers[0].user_id.name
-                if approved_approvers[1:2]:
-                    approver_2_name = approved_approvers[1].user_id.name
+            if record.move_type in ('in_invoice', 'in_refund'):
+                if record.account_approval_id:
+                    approved_approvers = record.account_approval_id.approver_ids.filtered(
+                        lambda a: a.status == 'approved')
+                    if approved_approvers[:1]:
+                        approver_1_name = approved_approvers[0].user_id.name
+                    if approved_approvers[1:2]:
+                        approver_2_name = approved_approvers[1].user_id.name
             record.approver_1 = approver_1_name
             record.approver_2 = approver_2_name
 
     @api.depends('account_approval_id.request_status')
     def _compute_approve_status(self):
         for record in self:
-            record.account_approval_status = (
-                'approve'
-                if record.account_approval_id and record.account_approval_id.request_status == 'approved'
-                else 'pending'
-            )
+            if record.move_type in ('in_invoice', 'in_refund'):
+                record.account_approval_status = (
+                    'approve'
+                    if record.account_approval_id and record.account_approval_id.request_status == 'approved'
+                    else 'pending'
+                )
+            else:
+                record.account_approval_status = False
 
     def action_for_account_move_submit(self):
         for record in self:
