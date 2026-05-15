@@ -36,6 +36,11 @@
                 <field name="on_hand_qty"/>
             </xpath>
 
+            <xpath expr="//field[@name='move_ids_without_package']//list//field[@name='quantity']"
+                   position="attributes">
+                <attribute name="string">Done</attribute>
+            </xpath>
+
             <xpath expr="//header/field[@name='state']" position="replace">
                 <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,assigned,done,sign"/>
             </xpath>
@@ -43,7 +48,7 @@
             <xpath expr="//header/button[@name='button_validate'][1]" position="before">
                 <button name="call_approval_request_submit_stock_picking" string="Submit" type="object"
                         class="btn-primary" data-hotkey="v"
-                        invisible="((state in ['done', 'sign'] or custom_picking_type != 'Receipts') or custom_picking_type != 'Internal Transfers') and approve_status == 'approve'"/>
+                        invisible="(state in ['done', 'sign'] or custom_picking_type not in ['Receipts', 'Internal Transfers']) and approve_status == 'approve'"/>
                 <button name="action_reset_to_draft" string="Reset to Draft" type="object" class="btn-warning"/>
                 <button name="action_approve" string="Approve" type="object" class="btn-primary" icon="fa-check"
                         invisible="not show_approve_button"/>
@@ -52,7 +57,12 @@
             </xpath>
 
             <xpath expr="//button[@name='button_validate'][1]" position="attributes">
-               <attribute name="invisible">state in ['waiting', 'confirmed', 'approve']</attribute>
+                <attribute name="invisible">state in ['waiting', 'confirmed', 'approve']</attribute>
+                <attribute name="groups">pragati_custom_module.group_special_validate_access</attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='button_validate'][2]" position="attributes">
+                <attribute name="invisible">1</attribute>
             </xpath>
 
             <xpath expr="//form/sheet/group" position="inside">
