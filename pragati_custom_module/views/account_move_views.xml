@@ -1,14 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_account_move_rejection_wizard_form" model="ir.ui.view">
+        <field name="name">account.move.rejection.wizard.form</field>
+        <field name="model">account.move.rejection.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reject Vendor Bill">
+                <group>
+                    <field name="move_id" invisible="1"/>
+                    <field name="reason" placeholder="Please type why this bill is being rejected..." required="1"/>
+                </group>
+                <footer>
+                    <button string="Confirm Reject" name="action_reject_confirm" type="object" class="btn-danger"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
     <record id="view_account_move_form_inherited" model="ir.ui.view">
         <field name="name">account.move.inherited</field>
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
-            <!--            <xpath expr="//field[@name='ref']" position="after">-->
-            <!--                <field name="payment_narration" string="Narration"/>-->
-            <!--                <field name="cheque_number" string="Cheque Number" readonly="1"/>-->
-            <!--            </xpath>-->
             <xpath expr="//button[@name='button_draft']" position="attributes">
                 <attribute name="groups">pragati_custom_module.group_can_reset_to_draft</attribute>
             </xpath>
@@ -23,7 +36,6 @@
                         <button name="open_pdf_viewer" string="View" type="object" class="oe_highlight"/>
                     </span>
                 </div>
-                <!-- <field name="original_bill"/> -->
                 <field name="bill_reference" invisible="move_type not in ('in_invoice', 'in_refund')"/>
                 <field name="stock_name" invisible="1"/>
                 <field name="schedule_date" invisible="1"/>
@@ -31,13 +43,16 @@
             </xpath>
 
             <xpath expr="//field[@name='partner_bank_id']" position="after">
-                <field name="account_approval_id" widget="many2one_tags"
+                <field name="bill_approval_state" readonly="1"
                        invisible="move_type not in ('in_invoice', 'in_refund')"/>
                 <field name="account_approval_status" widget="radio" options="{'horizontal':true}"
                        invisible="move_type not in ('in_invoice', 'in_refund')"/>
                 <field name="request_owner_id" widget="many2one_tags"
                        invisible="move_type not in ('in_invoice', 'in_refund')"/>
                 <field name="category_id" widget="many2one_tags" invisible="1"/>
+
+                <field name="rejection_reason" readonly="1"
+                       invisible="bill_approval_state != 'reject' or move_type not in ('in_invoice', 'in_refund')"/>
             </xpath>
 
             <xpath expr="//field[@name='invoice_line_ids']//field[@name='tax_ids']" position="after">
@@ -55,11 +70,18 @@
             <xpath expr="//header/button[@name='action_post'][1]" position="after">
                 <button name="action_for_account_move_submit" string="Submit" class="oe_highlight" type="object"
                         data-hotkey="v" invisible="move_type != 'in_invoice' or state != 'draft'"/>
+
+                <button name="action_approve" string="Approve" class="btn btn-success" type="object" icon="fa-check"
+                        invisible="not show_approve_button"/>
+
+                <button name="action_reject_wizard" string="Reject" class="btn btn-danger" type="object" icon="fa-times"
+                        invisible="not show_approve_button"/>
+
+                <field name="show_approve_button" invisible="1"/>
             </xpath>
 
             <xpath expr="//form/sheet/group" position="inside">
                 <group string="Select Approvers Here" invisible="move_type not in ('in_invoice', 'in_refund')">
-                    <!-- Added required condition here based on move_type -->
                     <field name="department_id" required="move_type in ('in_invoice', 'in_refund')"/>
                     <field name="approval_level_1" readonly="1" force_save="1"/>
                     <field name="approval_level_2" readonly="1" force_save="1"/>
@@ -144,5 +166,20 @@
         </field>
     </record>
 
+    <record id="view_invoice_tree_inherit_approvals_activity" model="ir.ui.view">
+        <field name="name">account.move.invoice.tree.inherit.approvals.activity</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='status_in_payment']" position="before">
+                <field name="account_approval_status"
+                       string="Approval Status"
+                       widget="badge"
+                       decoration-warning="account_approval_status == 'pending'"
+                       decoration-success="account_approval_status == 'approve'"/>
+            </xpath>
+
+        </field>
+    </record>
 
 </odoo>

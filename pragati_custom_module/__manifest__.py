@@ -96,6 +96,11 @@
     #         'static/src/js/website_sale_custom.js',
     #     ],
     # },
+    'assets': {
+        'web.assets_backend': [
+            'pragati_custom_module/static/src/js/activity_menu_patch.js'
+        ],
+    },
     'installable': True,
     'application': True,
     'auto_install': False,
