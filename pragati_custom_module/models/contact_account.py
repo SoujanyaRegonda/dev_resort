@@ -2,6 +2,7 @@ from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 from odoo.tools import float_is_zero
 import logging
+from markupsafe import Markup
 
 _logger = logging.getLogger(__name__)
 
@@ -88,7 +89,7 @@ class AccountMoveLine(models.Model):
         related='move_id.state'
     )
 
-    @api.depends('tax_ids', 'price_subtotal', 'display_type')
+    @api.depends('tax_ids', 'price_subtotal', 'display_type', 'move_id.move_type')
     def _compute_taxes(self):
         for line in self:
             igst = 0.0
@@ -100,60 +101,138 @@ class AccountMoveLine(models.Model):
             sgst_p = 0.0
             rem_p = 0.0
 
-            if line.display_type or not line.tax_ids:
-                line.igst_tax = 0.0
-                line.cgst_tax = 0.0
-                line.sgst_tax = 0.0
-                line.igst_tax_char = 0.0
-                line.cgst_tax_char = 0.0
-                line.sgst_tax_char = 0.0
-                line.rem_tax_char = 0.0
-                line.remaining_tax = 0.0
+            # 1. Skip non-product rows or rows with no taxes
+            if line.display_type not in ('product', False, None) or not line.tax_ids:
+                line.update({
+                    'igst_tax': 0.0, 'cgst_tax': 0.0, 'sgst_tax': 0.0,
+                    'igst_tax_char': 0.0, 'cgst_tax_char': 0.0, 'sgst_tax_char': 0.0,
+                    'rem_tax_char': 0.0, 'remaining_tax': 0.0
+                })
                 continue
 
             subtotal = line.price_subtotal or 0.0
 
+            # 2. Skip zero amount rows
             if float_is_zero(subtotal, precision_rounding=(line.currency_id.rounding or 0.01)):
-                line.igst_tax = 0.0
-                line.cgst_tax = 0.0
-                line.sgst_tax = 0.0
-                line.igst_tax_char = 0.0
-                line.cgst_tax_char = 0.0
-                line.sgst_tax_char = 0.0
-                line.rem_tax_char = 0.0
-                line.remaining_tax = 0.0
+                line.update({
+                    'igst_tax': 0.0, 'cgst_tax': 0.0, 'sgst_tax': 0.0,
+                    'igst_tax_char': 0.0, 'cgst_tax_char': 0.0, 'sgst_tax_char': 0.0,
+                    'rem_tax_char': 0.0, 'remaining_tax': 0.0
+                })
                 continue
 
-            for tax in line.tax_ids.flatten_taxes_hierarchy():
-                upper_name = (tax.name or '').upper()
+            try:
+                # 3. Safe calculation directly on subtotal to bypass delta-smoothing crash
+                taxes_res = line.tax_ids.compute_all(
+                    subtotal,
+                    currency=line.currency_id,
+                    quantity=1.0,
+                    product=line.product_id,
+                    partner=line.move_id.partner_id,
+                    is_refund=line.move_id.move_type in ('out_refund', 'in_refund')
+                )
 
-                if tax.amount_type == 'percent':
-                    tax_amount = subtotal * tax.amount / 100.0
-                    if 'IGST' in upper_name:
-                        igst += tax_amount
-                        igst_p += tax.amount
-                    elif 'CGST' in upper_name:
-                        cgst += tax_amount
-                        cgst_p += tax.amount
-                    elif 'SGST' in upper_name:
-                        sgst += tax_amount
-                        sgst_p += tax.amount
+                for tax_val in taxes_res['taxes']:
+                    tax_record = self.env['account.tax'].browse(tax_val['id'])
+                    upper_name = (tax_record.name or '').upper()
+                    tax_amount = tax_val['amount']
+
+                    if tax_record.amount_type == 'percent':
+                        if 'IGST' in upper_name:
+                            igst += tax_amount
+                            igst_p += tax_record.amount
+                        elif 'CGST' in upper_name:
+                            cgst += tax_amount
+                            cgst_p += tax_record.amount
+                        elif 'SGST' in upper_name:
+                            sgst += tax_amount
+                            sgst_p += tax_record.amount
+                        else:
+                            remaining_tax += tax_amount
+                            rem_p += tax_record.amount
                     else:
                         remaining_tax += tax_amount
-                        rem_p += tax.amount
-                else:
-                    remaining_tax += tax.amount
 
-            line.igst_tax = igst
-            line.cgst_tax = cgst
-            line.sgst_tax = sgst
-            line.igst_tax_char = igst_p
-            line.cgst_tax_char = cgst_p
-            line.sgst_tax_char = sgst_p
-            line.rem_tax_char = rem_p
-            line.remaining_tax = remaining_tax
+            except Exception:
+                # 4. Emergency fallback for corrupted/irregular legacy records
+                for tax in line.tax_ids.flatten_taxes_hierarchy():
+                    upper_name = (tax.name or '').upper()
+                    if tax.amount_type == 'percent':
+                        tax_amount = subtotal * tax.amount / 100.0
+                        if 'IGST' in upper_name:
+                            igst += tax_amount
+                            igst_p += tax.amount
+                        elif 'CGST' in upper_name:
+                            cgst += tax_amount
+                            cgst_p += tax.amount
+                        elif 'SGST' in upper_name:
+                            sgst += tax_amount
+                            sgst_p += tax.amount
+                        else:
+                            remaining_tax += tax_amount
+                            rem_p += tax.amount
+                    else:
+                        remaining_tax += tax.amount
+
+            line.update({
+                'igst_tax': igst,
+                'cgst_tax': cgst,
+                'sgst_tax': sgst,
+                'igst_tax_char': igst_p,
+                'cgst_tax_char': cgst_p,
+                'sgst_tax_char': sgst_p,
+                'rem_tax_char': rem_p,
+                'remaining_tax': remaining_tax
+            })
 
 
+# -------------------------------------------------------------
+# 1. NEW STANDALONE WIZARD CLASS (Add this to your python file)
+# -------------------------------------------------------------
+class AccountMoveRejectionWizard(models.TransientModel):
+    _name = 'account.move.rejection.wizard'
+    _description = 'Vendor Bill Rejection Wizard'
+
+    move_id = fields.Many2one('account.move', string='Vendor Bill', required=True)
+    reason = fields.Text(string='Rejection Reason', required=True)
+
+    def action_reject_confirm(self):
+        self.ensure_one()
+
+        # 1. CRITICAL ACCOUNTING FIX: If the bill is already live in the ledger,
+        # safely unpost it and pull it out of financial books back to Draft state.
+        if self.move_id.state == 'posted':
+            self.move_id.button_draft()
+
+        # 2. Update the custom approval state and store the reason on the form
+        self.move_id.write({
+            'bill_approval_state': 'reject',
+            'rejection_reason': self.reason
+        })
+
+        # 3. Post a direct tracking notification message to the chatter log
+        body = Markup("<b>{}</b><br/>{}: {}").format(
+            _("Vendor Bill Rejected & Removed From Ledger"), _("Reason"), self.reason
+        )
+        self.move_id.message_post(body=body, subtype_xmlid='mail.mt_note')
+
+        # 4. Mark the active notification activity as completed
+        domain = [
+            ('res_model', '=', 'account.move'),
+            ('res_id', '=', self.move_id.id),
+            ('activity_type_id', '=', self.env.ref('mail.mail_activity_data_todo').id),
+            ('user_id', '=', self.env.user.id)
+        ]
+        activities = self.env['mail.activity'].search(domain)
+        if activities:
+            activities.action_done()
+
+        return {'type': 'ir.actions.act_window_close'}
+
+
+# -------------------------------------------------------------
+# 2. UPDATED ACCOUNTMOVE CLASS (Replace this class in your file)
+# -------------------------------------------------------------
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
@@ -177,7 +256,18 @@ class AccountMove(models.Model):
     original_bill = fields.Binary(string='Original Bill', store=True, attachment=True)
     original_bill_file_name = fields.Char(string='Original Bill', tracking=True)
     bill_reference = fields.Char(string='MRN Bill Reference', tracking=True)
-    account_approval_id = fields.Many2one("approval.request", string="Account Approval Id")
+
+    # Native workflow state tracking
+    bill_approval_state = fields.Selection([
+        ("draft", "Draft"),
+        ("waiting1", "Waiting Level1"),
+        ("waiting2", "Waiting Level2"),
+        ("waiting3", "Waiting Level3"),
+        ("approve", "Approved"),
+        ('reject', 'Approval Rejected'),
+        ("cancel", "Cancel")
+    ], default="draft", tracking=True, string="Bill Approval State")
+
     account_approval_status = fields.Selection(
         [('pending', 'Pending'), ('approve', 'Approved')],
         string='Approval Status',
@@ -192,11 +282,13 @@ class AccountMove(models.Model):
         default=lambda self: self.env.user
     )
     category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id)
-    approver_1 = fields.Char(string='Approver 1', compute='_compute_approvers_names', store=True)
-    approver_2 = fields.Char(string='Approver 2', compute='_compute_approvers_names', store=True)
-    reuse_button = fields.Boolean(default=False)
 
-    # REMOVED required=True from Python
+    approver_1 = fields.Char(string='Approver 1', store=True)
+    approver_2 = fields.Char(string='Approver 2', store=True)
+    approver_3 = fields.Char(string='Approver 3', store=True)
+
+    rejection_reason = fields.Text(string="Rejection Reason", tracking=True)
+    reuse_button = fields.Boolean(default=False)
     department_id = fields.Many2one('hr.department', 'Department', tracking=True)
 
     approval_level_1 = fields.Many2one(
@@ -217,6 +309,8 @@ class AccountMove(models.Model):
         domain="[('share', '=', False)]",
         readonly=True
     )
+
+    show_approve_button = fields.Boolean(string='Show Approve Button', compute='_compute_show_approve_button')
 
     @api.onchange('department_id')
     def _onchange_department_id(self):
@@ -263,33 +357,28 @@ class AccountMove(models.Model):
         for record in self:
             record.tds_apply = 'yes' if record.partner_id and record.partner_id.taxes_id else 'no'
 
-    @api.depends('account_approval_id.approver_ids.status', 'account_approval_id.approver_ids.user_id')
-    def _compute_approvers_names(self):
-        for record in self:
-            approver_1_name = False
-            approver_2_name = False
-            if record.move_type in ('in_invoice', 'in_refund'):
-                if record.account_approval_id:
-                    approved_approvers = record.account_approval_id.approver_ids.filtered(
-                        lambda a: a.status == 'approved')
-                    if approved_approvers[:1]:
-                        approver_1_name = approved_approvers[0].user_id.name
-                    if approved_approvers[1:2]:
-                        approver_2_name = approved_approvers[1].user_id.name
-            record.approver_1 = approver_1_name
-            record.approver_2 = approver_2_name
-
-    @api.depends('account_approval_id.request_status')
+    @api.depends('bill_approval_state')
     def _compute_approve_status(self):
         for record in self:
             if record.move_type in ('in_invoice', 'in_refund'):
-                record.account_approval_status = (
-                    'approve'
-                    if record.account_approval_id and record.account_approval_id.request_status == 'approved'
-                    else 'pending'
-                )
+                record.account_approval_status = 'approve' if record.bill_approval_state == 'approve' else 'pending'
             else:
                 record.account_approval_status = False
+
+    @api.depends('bill_approval_state', 'approval_level_1', 'approval_level_2', 'approval_level_3')
+    def _compute_show_approve_button(self):
+        for record in self:
+            if record.move_type in ('in_invoice', 'in_refund'):
+                if record.bill_approval_state == 'waiting1' and record.approval_level_1 == self.env.user:
+                    record.show_approve_button = True
+                elif record.bill_approval_state == 'waiting2' and record.approval_level_2 == self.env.user:
+                    record.show_approve_button = True
+                elif record.bill_approval_state == 'waiting3' and record.approval_level_3 == self.env.user:
+                    record.show_approve_button = True
+                else:
+                    record.show_approve_button = False
+            else:
+                record.show_approve_button = False
 
     def action_for_account_move_submit(self):
         for record in self:
@@ -304,42 +393,97 @@ class AccountMove(models.Model):
             if record.approval_level_3:
                 approver_list.append(record.approval_level_3.id)
 
-            if not record.request_owner_id or not record.category_id:
-                raise UserError(_("Please fill in the required fields: Purchase No, Request Owner, and Category"))
+            if not record.request_owner_id:
+                raise UserError(_("Please fill in the Request Owner"))
 
             if record.move_type == 'in_invoice' and record.journal_id.name == 'Vendor Bills':
                 rounding_option = self.env['account.cash.rounding'].search([('name', '=', 'ROUNDING')], limit=1)
                 if rounding_option:
                     record.invoice_cash_rounding_id = rounding_option
 
-            approval_request = self.env['approval.request'].create({
-                'request_owner_id': record.request_owner_id.id,
-                'category_id': record.category_id.id,
-                'account_move_sep_id': record.id,
-                'company_id': record.company_id.id or self.env.company.id,
-            })
+            domain = [
+                ('res_model', '=', 'account.move'),
+                ('res_id', 'in', record.ids),
+                ('activity_type_id', '=', self.env.ref('mail.mail_activity_data_todo').id),
+            ]
+            old_activities = self.env['mail.activity'].search(domain)
+            if old_activities:
+                old_activities.action_done()
 
-            record.account_approval_id = approval_request.id
-
-            approver_values = []
-            for user_id in approver_list:
-                approver_values.append((0, 0, {
-                    'user_id': user_id,
-                    'required': True,
-                }))
-
-            approval_request.write({
-                'approver_ids': approver_values,
-            })
-
-            approval_request.action_confirm()
+            if approver_list:
+                first_approver = approver_list[0]
+                record.activity_schedule(
+                    'mail.mail_activity_data_todo',
+                    user_id=first_approver,
+                    summary='Vendor Bill Approval Required',
+                    note='Please review and approve this bill.'
+                )
+                record.bill_approval_state = 'waiting1'
+                record.rejection_reason = False  # Reset the reason field automatically on resubmission
+            else:
+                record.bill_approval_state = 'approve'
 
         return True
 
+    def action_approve(self):
+        for record in self:
+            if record.bill_approval_state == 'waiting1':
+                record.approver_1 = self.env.user.name
+                if record.approval_level_2:
+                    record.bill_approval_state = 'waiting2'
+                    record.activity_schedule(
+                        'mail.mail_activity_data_todo',
+                        user_id=record.approval_level_2.id,
+                        summary='Vendor Bill Approval Required',
+                        note='Please review and approve this bill.'
+                    )
+                else:
+                    record.bill_approval_state = 'approve'
+            elif record.bill_approval_state == 'waiting2':
+                record.approver_2 = self.env.user.name
+                if record.approval_level_3:
+                    record.bill_approval_state = 'waiting3'
+                    record.activity_schedule(
+                        'mail.mail_activity_data_todo',
+                        user_id=record.approval_level_3.id,
+                        summary='Vendor Bill Approval Required',
+                        note='Please review and approve this bill.'
+                    )
+                else:
+                    record.bill_approval_state = 'approve'
+            elif record.bill_approval_state == 'waiting3':
+                record.approver_3 = self.env.user.name
+                record.bill_approval_state = 'approve'
+
+            domain = [
+                ('res_model', '=', 'account.move'),
+                ('res_id', '=', record.id),
+                ('activity_type_id', '=', self.env.ref('mail.mail_activity_data_todo').id),
+                ('user_id', '=', self.env.user.id)
+            ]
+            activities = self.env['mail.activity'].search(domain)
+            if activities:
+                activities.action_done()
+        return True
+
+    def action_reject_wizard(self):
+        self.ensure_one()
+        return {
+            'name': _('Reason for Rejection'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move.rejection.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_move_id': self.id},
+        }
+
+    # -------------------------------------------------------------
+    # FIXED ENFORCEMENT METHOD: Blocks both Draft AND Reject entries
+    # -------------------------------------------------------------
     def action_post(self):
         for record in self:
-            if record.move_type == 'in_invoice' and not record.account_approval_id:
-                raise UserError(_('Please submit the record for approval before posting'))
+            if record.move_type == 'in_invoice' and record.bill_approval_state in ('draft', 'reject'):
+                raise UserError(_('Please submit the record for approval before posting.'))
         return super().action_post()
 
     def action_reset_to_draft(self):
@@ -354,3 +498,4 @@ class AccountMove(models.Model):
             'url': '/web/content/?model=account.move&id=%s&field=original_bill' % self.id,
             'target': 'new',
         }
+
