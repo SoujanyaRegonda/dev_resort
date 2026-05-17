@@ -14,7 +14,7 @@ import base64
 import re
 from odoo.osv import expression
 
-FETCH_RANGE = 2000
+FETCH_RANGE = 100
 _logger = logging.getLogger(__name__)
 
 
@@ -1040,6 +1040,7 @@ class ks_dynamic_financial_base(models.Model):
                 account_lines.append(ks_row)
 
             # Summary values
+            # Summary values
             ks_row_final = final_bal_dict.get(ks_code)
             if ks_row_final:
                 data['initial_balance'] = ks_opening_balance
@@ -1056,6 +1057,18 @@ class ks_dynamic_financial_base(models.Model):
                     'debit': data['debit'],
                     'credit': data['credit'],
                 })
+
+                # ==============================================================
+                # ODOO 18 OWL PAGINATION FIX
+                # Automatically calculate how many pages of 100 lines are needed
+                # ==============================================================
+                import math
+                fetch_limit = 100
+                total_pages = math.ceil(data['count'] / fetch_limit)
+
+                # OWL strictly requires a Python list (e.g., [1, 2, 3, 4]) to loop over
+                data['pages'] = list(range(1, total_pages + 1)) if total_pages > 1 else []
+                data['single_page'] = total_pages <= 1
 
             if selected_account_ids and ks_account.id not in selected_account_ids:
                 continue

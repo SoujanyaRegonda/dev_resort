@@ -63,22 +63,22 @@
                     data-bs-toggle="dropdown">
                 <span class="fa fa-calendar" title="Dates" role="img" aria-label="Dates"/>
                 <t t-if="ks_df_informations['date'].get('ks_string') and ks_df_informations['date'].get('ks_filter') != 'custom'">
-                    <t t-esc="ks_df_informations['date']['ks_string']"/>
+                    <t t-out="ks_df_informations['date']['ks_string']"/>
                 </t>
                 <t t-if="ks_df_informations['date'].get('ks_filter') == 'custom'">
                     <t t-if="ks_df_informations['date']['ks_process'] == 'single'">Date:
                         <span class="js_format_date">
-                            <t t-esc="ks_df_informations['date']['ks_end_date']"/>
+                            <t t-out="ks_df_informations['date']['ks_end_date']"/>
                         </span>
                     </t>
                     <t t-if="ks_df_informations['date']['ks_process'] == 'range'">From:
                         <span class="js_format_date">
-                            <t t-esc="ks_df_informations['date']['ks_start_date']"/>
+                            <t t-out="ks_df_informations['date']['ks_start_date']"/>
                         </span>
                         <br/>
                         <span class="o_reports_date_to">to:
                             <span class="js_format_date">
-                                <t t-esc="ks_df_informations['date']['ks_end_date']"/>
+                                <t t-out="ks_df_informations['date']['ks_end_date']"/>
                             </span>
                         </span>
                     </t>
@@ -129,24 +129,18 @@
                     <t t-if="ks_df_informations['date']['ks_process'] == 'range'">
                         <t t-if="ks_df_reports_ids.ks_name not in ['Age Receivable', 'Age Payable']">
                             <label class="custom-date" for="ks_start_date">Start Date :</label>
-                            <div class="form-group custom-date">
-                                <div class='o_datepicker js_account_reports_datetimepicker'
-                                     t-att-data-bs-default-value="ks_df_informations['date']['ks_start_date']">
-                                    <input type='text' class="o_datepicker_input" name="ks_start_date"/>
-                                    <span class="o_datepicker_button"/>
-                                </div>
+                            <div class="form-group custom-date mb-2">
+                                <input type="date" class="form-control o_input" name="ks_start_date"
+                                       t-att-value="ks_df_informations['date']['ks_start_date']"/>
                             </div>
                         </t>
                     </t>
-                    <label class="custom-date" for="ks_date_to"
+                    <label class="custom-date" for="ks_end_date"
                            t-if="ks_df_informations['date']['ks_process'] in ['single', 'range']">End Date :
                     </label>
-                    <div class="form-group custom-date">
-                        <div class='o_datepicker js_account_reports_datetimepicker'
-                             t-att-data-bs-default-value="ks_df_informations['date']['ks_end_date']">
-                            <input type='text' class="o_datepicker_input" name="ks_end_date"/>
-                            <span class="o_datepicker_button"/>
-                        </div>
+                    <div class="form-group custom-date mb-2">
+                        <input type="date" class="form-control o_input" name="ks_end_date"
+                               t-att-value="ks_df_informations['date']['ks_end_date']"/>
                     </div>
                     <button type="button" class="btn btn-primary js_account_report_date_filter mt-2"
                             data-bs-filter="custom">
@@ -209,31 +203,29 @@
                    data-bs-filter='custom_cmp_filter'>Custom
                 </a>
                 <div class="o_foldable_menu o_closed_menu o_account_report_search p-3"
-                     data-bs-filter='custom_cmp_filter'>
-                    <t t-if="ks_df_informations['date']['ks_process'] in ['range', 'single']">
-                        <label class="custom-date" for="date_from_cmp">Start Date :</label>
-                        <div class="form-group custom-date">
-                            <div class='o_datepicker js_account_reports_datetimepicker'
-                                 t-att-data-bs-default-value="ks_df_informations['ks_differ']['ks_start_date']">
-                                <input type='text' class="o_datepicker_input" name="date_from_cmp"/>
-                                <span class="o_datepicker_button"/>
+                     data-bs-filter='custom_filter_date'>
+                    <t t-if="ks_df_informations['date']['ks_process'] == 'range'">
+                        <t t-if="ks_df_reports_ids.ks_name not in ['Age Receivable', 'Age Payable']">
+                            <label class="custom-date" for="ks_start_date">Start Date :</label>
+                            <div class="form-group custom-date mb-2">
+                                <input type="date" class="form-control o_input" name="ks_start_date"
+                                       t-att-value="ks_df_informations['date']['ks_start_date']"/>
                             </div>
-                        </div>
+                        </t>
                     </t>
-                    <label class="custom-date" for="date_to_cmp"
-                           t-if="ks_df_informations['date']['ks_process'] in ['range', 'single']">End Date :
+                    <label class="custom-date" for="ks_end_date"
+                           t-if="ks_df_informations['date']['ks_process'] in ['single', 'range']">End Date :
                     </label>
-                    <div class="form-group custom-date">
-                        <div class='o_datepicker js_account_reports_datetimepicker'
-                             t-att-data-bs-default-value="ks_df_informations['ks_differ']['ks_end_date']">
-                            <input type='text' class="o_datepicker_input" name="date_to_cmp"/>
-                            <span class="o_datepicker_button"/>
-                        </div>
+                    <div class="form-group custom-date mb-2">
+                        <input type="date" class="form-control o_input" name="ks_end_date"
+                               t-att-value="ks_df_informations['date']['ks_end_date']"/>
                     </div>
-                    <button type="button" class="btn btn-primary js_account_report_date_cmp_filter"
-                            data-bs-filter='custom'>Apply
+                    <button type="button" class="btn btn-primary js_account_report_date_filter mt-2"
+                            data-bs-filter="custom">
+                        Apply
                     </button>
                 </div>
+
             </div>
         </template>
 
