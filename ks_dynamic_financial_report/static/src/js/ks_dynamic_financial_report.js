@@ -376,6 +376,8 @@ onWillStart(async () => {
         $el.on('click',            '.ks_pl-py-mline',    this.ksGetPlMoveLines.bind(this));
         $el.on('click',            '.ks_pr-py-mline',    this.ksGetAgedLinesInfo.bind(this));
         $el.on('click',            '.ks_cj-py-mline',    this.ksGetConsolidateInfo.bind(this));
+        // ---> ADD THIS NEW LINE FOR PAGINATION <---
+        $el.on('click',            '.ks_py-mline-page',  this.ksLoadMoreLines.bind(this));
         $el.on('click',            '.ks_report_pdf',     this.ksReportPrintPdf.bind(this));
         $el.on('click',            '.ks_report_xlsx',    this.ksPrintReportXlsx.bind(this));
         $el.on('click',            '[action]',           this.ksGetAction.bind(this));
@@ -900,9 +902,216 @@ ksSetExecutiveReportCurrencyConfig() {
         );
     }
 
+/**
+     * Handle Pagination Clicks (Page 1, 2, 3...)
+     */
+/**
+     * Handle Pagination Clicks (Page 1, 2, 3...)
+     */
+    ksLoadMoreLines(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var self = this;
+        var $target = $(event.currentTarget);
+        var xmlId = this.props.action.xml_id;
+
+        // SAFETY LOCK: Prevent clicks on disabled Prev/Next buttons
+        if ($target.hasClass('ks-prev-next-disabled')) {
+            return;
+        }
+
+        var account_id = $target.data('bsAccountId');
+        var partner_id = $target.data('bsPartnerId');
+        var page_number = parseInt($target.data('bsPageNumber')) || 1;
+
+        var limit = 100;
+        var offset = page_number - 1;
+
+        var $td = $target.closest('td');
+
+        // UX UPGRADE: Fade out the table to indicate loading
+        $td.find('.ks_py-mline-table-div').css('opacity', '0.5');
+
+        // GENERAL LEDGER PAGINATION
+        if (xmlId === 'ks_dynamic_financial_report.ks_df_gl_action') {
+            self.ksGetGlLineByPage(offset, account_id).then(function (datas) {
+                (datas[2] || []).forEach(function (k) {
+                    var curr_id = k.company_currency_id || self.env.company.currency_id[0] || false;
+                    var cfg = { currency_id: curr_id, noSymbol: true };
+                    k.debit  = self.ksFormatCurrencySign(k.debit || 0,  cfg, (k.debit || 0)  < 0 ? '-' : '');
+                    k.credit = self.ksFormatCurrencySign(k.credit || 0, cfg, (k.credit || 0) < 0 ? '-' : '');
+                    if (k.balance) {
+                        var bal_sfx  = k.balance < 0 ? ' Cr' : ' Dr';
+                        k.balance    = self.ksFormatCurrencySign(k.balance, cfg, '') + bal_sfx;
+                    } else {
+                        k.balance    = self.ksFormatCurrencySign(k.balance || 0, cfg, '');
+                    }
+                    if (k.initial_balance) {
+                        var init_sfx     = k.initial_balance < 0 ? ' Cr' : ' Dr';
+                        k.initial_balance = self.ksFormatCurrencySign(k.initial_balance, cfg, '') + init_sfx;
+                    } else {
+                        k.initial_balance = self.ksFormatCurrencySign(k.initial_balance || 0, cfg, '');
+                    }
+                    if (k.ldate) { k.ldate = formatDate(parseDate(k.ldate)); }
+                });
+
+                // CLEANUP: Destroy old table and old pagination
+                $td.find('.ks_py-mline-table-div, .ks-pagination-wrapper, .ks_py-mline-page').remove();
+
+                // INJECT: Append fresh table
+                $td.append(
+                    renderToString('ks_df_gl_subsection', {
+                        count:                   datas[0],
+                        offset:                  datas[1],
+                        account_data:            datas[2],
+                        ks_enable_ledger_in_bal: self.ks_enable_ledger_in_bal,
+                    })
+                );
+
+                // Pure HTML String Builder guarantees the buttons are drawn!
+                self._ksUpdatePageHighlight($td, page_number, Math.ceil(datas[0] / limit), `data-bs-account-id="${account_id}"`);
+
+                // Scroll smoothly back to top of the table
+                $td[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
+        // 2. PARTNER LEDGER PAGINATION
+        else if (xmlId === 'ks_dynamic_financial_report.ks_df_pl_action') {
+            self.ksGetPlLinesByPage(offset, partner_id).then(function (datas) {
+                (datas[2] || []).forEach(function (k) {
+                    var cfg = { currency_id: k.company_currency_id, noSymbol: true };
+                    k.debit          = self.ksFormatCurrencySign(k.debit,          cfg, k.debit          < 0 ? '-' : '');
+                    k.credit         = self.ksFormatCurrencySign(k.credit,         cfg, k.credit         < 0 ? '-' : '');
+                    k.balance        = self.ksFormatCurrencySign(k.balance,        cfg, k.balance        < 0 ? '-' : '');
+                    k.initial_balance = self.ksFormatCurrencySign(k.initial_balance, cfg, k.initial_balance < 0 ? '-' : '');
+                    if (k.ldate) { k.ldate = formatDate(parseDate(k.ldate)); }
+                });
+
+                $containerTd.find('.ks_py-mline-table-div').remove();
+                $containerTd.find('ul').after(
+                    renderToString('ks_df_sub_pl0', {
+                        count:                   datas[0],
+                        offset:                  datas[1],
+                        account_data:            datas[2],
+                        ks_enable_ledger_in_bal: self.ks_enable_ledger_in_bal,
+                    })
+                );
+                self._ksUpdatePageHighlight($containerTd, page_number, Math.ceil(datas[0] / limit), `data-bs-partner-id="${partner_id}"`);
+                $containerTd[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
+        // 3. AGED RECEIVABLE / PAYABLE PAGINATION
+        else if (xmlId === 'ks_dynamic_financial_report.ks_df_rec_action' || xmlId === 'ks_dynamic_financial_report.ks_df_pay_action') {
+            self.ksGetAgedReportDetailedInfo(offset, partner_id).then(function (datas) {
+                var count        = datas[0];
+                var data_offset  = datas[1];
+                var account_data = datas[2];
+                var period_list  = datas[3];
+
+                (account_data || []).forEach(function (k) {
+                    var cfg = { currency_id: k.company_currency_id, noSymbol: true };
+                    ['range_0','range_1','range_2','range_3','range_4','range_5','range_6'].forEach(function (r) {
+                        k[r] = self.ksFormatCurrencySign(k[r], cfg, k[r] < 0 ? '-' : '');
+                    });
+                    if (k.date_maturity) { k.date_maturity = formatDate(parseDate(k.date_maturity)); }
+                });
+
+                $containerTd.find('.ks_py-mline-table-div').remove();
+                $containerTd.find('ul').after(
+                    renderToString('ks_df_sub_receivable0', {
+                        count:        count,
+                        offset:       data_offset,
+                        account_data: account_data,
+                        period_list:  period_list,
+                    })
+                );
+                self._ksUpdatePageHighlight($td, page_number, Math.ceil(datas[0] / limit), `data-bs-account-id="${account_id}"`);
+
+                // Scroll smoothly back to top of the table
+                $td[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        }
+    }
+
+    /**
+     * JS HTML Builder: Generates the Rigid Cage and Pagination Buttons from scratch
+     * to prevent DOM detachment bugs.
+     */
+/**
+     * JS HTML Builder: Generates the Rigid Cage and Pagination Buttons from scratch
+     * to prevent DOM detachment bugs.
+     */
+    _ksUpdatePageHighlight($container, currentPage, totalPages, dataAttrHtml) {
+        // 1. Completely destroy the old pagination container
+        $container.find('.ks-pagination-wrapper, .ks_py-mline-page').remove();
+
+        if (totalPages <= 1) return;
+
+        // 2. Start building the fresh HTML String
+        var html = '<div class="ks-pagination-wrapper d-flex justify-content-center align-items-center mt-3 mb-3" style="width: 100%; gap: 15px;">';
+
+        // Prev Button
+        var prevDisabled = currentPage === 1 ? 'ks-prev-next-disabled' : '';
+        var disabledStyle = 'opacity: 0.5; cursor: not-allowed;';
+        html += `
+            <a class="ks_py-mline-page ks-prev-next ${prevDisabled}"
+               data-bs-page-number="${currentPage - 1}"
+               ${dataAttrHtml}
+               style="background-color: #f8f9fa; color: #2d5b8c; border: 1px solid #dee2e6; padding: 4px 0; min-width: 90px; text-align: center; border-radius: 4px; display: inline-block; font-weight: bold; margin: 0; ${currentPage === 1 ? disabledStyle : 'cursor: pointer;'}">
+               &laquo; Prev
+            </a>
+        `;
+
+        // The Rigid Cage
+        html += '<div class="ks-pagination-numbers d-flex justify-content-center align-items-center" style="width: 380px; gap: 4px;">';
+
+        // Sliding Window Array Math
+        var pagesToShow = new Set([1, totalPages, currentPage, currentPage - 1, currentPage + 1, currentPage - 2, currentPage + 2]);
+        var prevShown = 0;
+
+        for (var i = 1; i <= totalPages; i++) {
+            if (totalPages <= 7 || pagesToShow.has(i)) {
+                if (prevShown > 0 && i - prevShown > 1) {
+                    html += '<span class="ks-page-ellipsis" style="padding: 4px 8px; color: #666; font-weight: bold; min-width: 24px; text-align: center;">...</span>';
+                }
+                var isActive = (i === currentPage);
+                html += `
+                    <a class="ks_py-mline-page"
+                       data-bs-page-number="${i}"
+                       ${dataAttrHtml}
+                       style="background-color: ${isActive ? '#2d5b8c' : '#ffffff'}; color: ${isActive ? '#ffffff' : '#2d5b8c'}; border: 1px solid ${isActive ? '#2d5b8c' : '#dee2e6'}; padding: 4px 0; min-width: 36px; text-align: center; border-radius: 4px; cursor: pointer; font-weight: ${isActive ? 'bold' : '500'}; text-decoration: none; display: inline-block; margin: 0;">
+                       ${i}
+                    </a>
+                `;
+                prevShown = i;
+            }
+        }
+
+        html += '</div>'; // End Rigid Cage
+
+        // Next Button
+        var nextDisabled = currentPage === totalPages ? 'ks-prev-next-disabled' : '';
+        html += `
+            <a class="ks_py-mline-page ks-prev-next ${nextDisabled}"
+               data-bs-page-number="${currentPage + 1}"
+               ${dataAttrHtml}
+               style="background-color: #f8f9fa; color: #2d5b8c; border: 1px solid #dee2e6; padding: 4px 0; min-width: 90px; text-align: center; border-radius: 4px; display: inline-block; font-weight: bold; margin: 0; ${currentPage === totalPages ? disabledStyle : 'cursor: pointer;'}">
+               Next &raquo;
+            </a>
+        `;
+
+        html += '</div>'; // End Wrapper
+
+        // 3. Inject the fresh, perfect HTML back into the DOM
+        $container.prepend(html);
+        $container.append(html);
+    }
+
     /**
      * Expand a GL account row to show its detailed move lines.
-     * Triggered by clicking .ks_py-mline.
+     */
+/**
+     * Expand a GL account row to show its detailed move lines (INITIAL LOAD).
      */
     ksGetMoveLines(event) {
         event.preventDefault();
@@ -911,31 +1120,35 @@ ksSetExecutiveReportCurrencyConfig() {
         var self       = this;
         var account_id = $(event.currentTarget).data('bsAccountId');
         var offset     = 0;
-        var td         = $(event.currentTarget).next('tr').find('td');
+        var $td        = $(event.currentTarget).next('tr').find('td');
 
-        if (td.length === 1) {
+        if ($td.length === 1) {
             self.ksGetGlLineByPage(offset, account_id).then(function (datas) {
                 (datas[2] || []).forEach(function (k) {
-                    var cfg = { currency_id: k.company_currency_id, noSymbol: true };
-                    k.debit  = self.ksFormatCurrencySign(k.debit,  cfg, k.debit  < 0 ? '-' : '');
-                    k.credit = self.ksFormatCurrencySign(k.credit, cfg, k.credit < 0 ? '-' : '');
+                    var curr_id = k.company_currency_id || self.env.company.currency_id[0] || false;
+                    var cfg = { currency_id: curr_id, noSymbol: true };
+                    k.debit  = self.ksFormatCurrencySign(k.debit || 0,  cfg, (k.debit || 0)  < 0 ? '-' : '');
+                    k.credit = self.ksFormatCurrencySign(k.credit || 0, cfg, (k.credit || 0) < 0 ? '-' : '');
                     if (k.balance) {
                         var bal_sfx  = k.balance < 0 ? ' Cr' : ' Dr';
-                        k.balance    = self.ksFormatCurrencySign(k.balance,         cfg, '') + bal_sfx;
+                        k.balance    = self.ksFormatCurrencySign(k.balance, cfg, '') + bal_sfx;
                     } else {
-                        k.balance    = self.ksFormatCurrencySign(k.balance,         cfg, '');
+                        k.balance    = self.ksFormatCurrencySign(k.balance || 0, cfg, '');
                     }
                     if (k.initial_balance) {
                         var init_sfx     = k.initial_balance < 0 ? ' Cr' : ' Dr';
                         k.initial_balance = self.ksFormatCurrencySign(k.initial_balance, cfg, '') + init_sfx;
                     } else {
-                        k.initial_balance = self.ksFormatCurrencySign(k.initial_balance, cfg, '');
+                        k.initial_balance = self.ksFormatCurrencySign(k.initial_balance || 0, cfg, '');
                     }
                     if (k.ldate) { k.ldate = formatDate(parseDate(k.ldate)); }
                 });
 
-                $(event.currentTarget).next('tr').find('td .ks_py-mline-table-div').remove();
-                $(event.currentTarget).next('tr').find('td ul').after(
+                // 1. CLEANUP: Eradicate old tables and XML pagination completely
+                $td.find('.ks_py-mline-table-div, .ks-pagination-wrapper, .ks_py-mline-page').remove();
+
+                // 2. INJECT: Forcefully append the fresh table
+                $td.append(
                     renderToString('ks_df_gl_subsection', {
                         count:                   datas[0],
                         offset:                  datas[1],
@@ -943,48 +1156,27 @@ ksSetExecutiveReportCurrencyConfig() {
                         ks_enable_ledger_in_bal: self.ks_enable_ledger_in_bal,
                     })
                 );
-                $(event.currentTarget).next('tr').find('td ul li:first a').css({
-                    'background-color': '#00ede8',
-                    'font-weight':      'bold',
-                });
+
+                // 3. INJECT: Forcefully append the Rigid UI Pagination
+                self._ksUpdatePageHighlight($td, 1, Math.ceil(datas[0] / 100), `data-bs-account-id="${account_id}"`);
             });
         }
     }
 
     /**
-     * Fetch a page of Partner Ledger detailed move lines.
-     * @param {number} offset
-     * @param {number} account_id  – actually partner_id in PL context
-     */
-    ksGetPlLinesByPage(offset, account_id) {
-        return this.orm.call(
-            this.ks_dyn_fin_model,
-            'ks_build_detailed_move_lines',
-            [
-                this.ks_report_id,
-                offset,
-                account_id,
-                this.ks_df_report_opt,
-                this.$ks_searchview_buttons.find('.ks_search_account_filter').length,
-            ]
-        );
-    }
-
-    /**
      * Expand a Partner Ledger row.
-     * Triggered by clicking .ks_pl-py-mline.
      */
     ksGetPlMoveLines(event) {
         event.preventDefault();
         $(this.rootRef.el).find('.o_filter_menu').removeClass('ks_d_block');
 
         var self       = this;
-        var account_id = $(event.currentTarget).data('bsAccountId');
+        var partner_id = $(event.currentTarget).data('bsAccountId'); // PL uses accountId var for partner
         var offset     = 0;
         var td         = $(event.currentTarget).next('tr').find('td');
 
         if (td.length === 1) {
-            self.ksGetPlLinesByPage(offset, account_id).then(function (datas) {
+            self.ksGetPlLinesByPage(offset, partner_id).then(function (datas) {
                 (datas[2] || []).forEach(function (k) {
                     var cfg      = { currency_id: k.company_currency_id, noSymbol: true };
                     k.debit          = self.ksFormatCurrencySign(k.debit,          cfg, k.debit          < 0 ? '-' : '');
@@ -1006,10 +1198,59 @@ ksSetExecutiveReportCurrencyConfig() {
                     'background-color': '#00ede8',
                     'font-weight':      'bold',
                 });
+
+                // Pure JS DOM Builder
+                self._ksUpdatePageHighlight($(event.currentTarget).next('tr').find('td'), 1, Math.ceil(datas[0] / 100), `data-bs-partner-id="${partner_id}"`);
             });
         }
     }
 
+    /**
+     * Expand an Aged (Receivable/Payable) partner row.
+     */
+    ksGetAgedLinesInfo(event) {
+        event.preventDefault();
+        $(this.rootRef.el).find('.o_filter_menu').removeClass('ks_d_block');
+
+        var self       = this;
+        var partner_id = $(event.currentTarget).data('bsPartnerId');
+        var offset     = 0;
+        var td         = $(event.currentTarget).next('tr').find('td');
+
+        if (td.length === 1) {
+            self.ksGetAgedReportDetailedInfo(offset, partner_id).then(function (datas) {
+                var count        = datas[0];
+                var data_offset  = datas[1];
+                var account_data = datas[2];
+                var period_list  = datas[3];
+
+                (account_data || []).forEach(function (k) {
+                    var cfg = { currency_id: k.company_currency_id, noSymbol: true };
+                    ['range_0','range_1','range_2','range_3','range_4','range_5','range_6'].forEach(function (r) {
+                        k[r] = self.ksFormatCurrencySign(k[r], cfg, k[r] < 0 ? '-' : '');
+                    });
+                    if (k.date_maturity) { k.date_maturity = formatDate(parseDate(k.date_maturity)); }
+                });
+
+                $(event.currentTarget).next('tr').find('td .ks_py-mline-table-div').remove();
+                $(event.currentTarget).next('tr').find('td ul').after(
+                    renderToString('ks_df_sub_receivable0', {
+                        count:        count,
+                        offset:       data_offset,
+                        account_data: account_data,
+                        period_list:  period_list,
+                    })
+                );
+                $(event.currentTarget).next('tr').find('td ul li:first a').css({
+                    'background-color': '#00ede8',
+                    'font-weight':      'bold',
+                });
+
+                // Pure JS DOM Builder
+                self._ksUpdatePageHighlight($(event.currentTarget).next('tr').find('td'), 1, Math.ceil(count / 100), `data-bs-partner-id="${partner_id}"`);
+            });
+        }
+    }
     /**
      * Fetch detailed aging lines for one partner.
      * @param {number} offset
@@ -1321,35 +1562,63 @@ ksSetExecutiveReportCurrencyConfig() {
         var self = this;
 
         // ── Date picker initialisation ────────────────────────────────────
-        var $datetimepickers = this.$ks_searchview_buttons.find('.js_account_reports_datetimepicker');
-        if ($.fn.datetimepicker) {
-            var dtOptions = {
-                locale: luxon.Settings.defaultLocale,
-                format: 'L',
-                icons: { date: 'fa fa-calendar' },
-            };
-            $datetimepickers.each(function () {
-                var defaultValue = $(this).data('bsDefaultValue');
-                $(this).datetimepicker(dtOptions);
-                if (defaultValue) {
-                    $(this).find('input').val(DateTime.fromISO(defaultValue).toFormat('L'));
-                }
-            });
-        }
+//        var $datetimepickers = this.$ks_searchview_buttons.find('.js_account_reports_datetimepicker');
+//        if ($.fn.datetimepicker) {
+//            var dtOptions = {
+//                locale: luxon.Settings.defaultLocale,
+//                format: 'L',
+//                icons: { date: 'fa fa-calendar' },
+//            };
+//            $datetimepickers.each(function () {
+//                var defaultValue = $(this).data('bsDefaultValue');
+//                $(this).datetimepicker(dtOptions);
+//                if (defaultValue) {
+//                    $(this).find('input').val(DateTime.fromISO(defaultValue).toFormat('L'));
+//                }
+//            });
+//        }
 
         // Format any raw ISO dates displayed in the filter panel
-        this.$ks_searchview_buttons.find('.js_format_date').each(function () {
-            var date_value = $(this).html();
-            $(this).html(DateTime.fromISO(date_value).toLocaleString(DateTime.DATE_MED));
-        });
+this.$ks_searchview_buttons.find('.js_format_date').each(function () {
+    // 1. Use .text().trim() to safely remove any accidental XML spaces/newlines
+    var date_value = $(this).text().trim();
+
+    if (date_value) {
+        // 2. Parse using Luxon
+        var dt = luxon.DateTime.fromISO(date_value);
+
+        // 3. If valid, format it nicely. If invalid, leave it alone!
+        if (dt.isValid) {
+            $(this).text(dt.toLocaleString(luxon.DateTime.DATE_MED));
+        }
+    }
+});
+
 
         // Foldable filter groups
+
         this.$ks_searchview_buttons.find('.js_foldable_trigger').click(function (event) {
-            $(this).toggleClass('o_closed_menu o_open_menu');
-            self.$ks_searchview_buttons
-                .find('.o_foldable_menu[data-bs-filter="' + $(this).data('bsFilter') + '"]')
-                .toggleClass('o_closed_menu');
-        });
+    // 1. Add these two lines to stop the dropdown from closing
+    event.preventDefault();
+    event.stopPropagation();
+
+    $(this).toggleClass('o_closed_menu o_open_menu');
+    self.$ks_searchview_buttons
+        .find('.o_foldable_menu[data-bs-filter="' + $(this).data('bsFilter') + '"]')
+        .toggleClass('o_closed_menu');
+});
+
+// 2. Add this block right below it to protect the calendar inputs
+this.$ks_searchview_buttons.find('.o_foldable_menu').click(function (event) {
+    event.stopPropagation(); // Keeps menu open when interacting with the date fields
+});
+
+//        this.$ks_searchview_buttons.find('.js_foldable_trigger').click(function (event) {
+//            $(this).toggleClass('o_closed_menu o_open_menu');
+//            self.$ks_searchview_buttons
+//                .find('.o_foldable_menu[data-bs-filter="' + $(this).data('bsFilter') + '"]')
+//                .toggleClass('o_closed_menu');
+//        });
 
         // Pre-select filters matching the current report options
         Object.values(self.ks_df_report_opt).forEach(k => {
@@ -1393,39 +1662,43 @@ ksSetExecutiveReportCurrencyConfig() {
         });
 
         // ── Date filter click ─────────────────────────────────────────────
-        this.$ks_searchview_buttons.find('.js_account_report_date_filter').click(function (event) {
-            self.ks_df_context.ks_option_enable       = false;
-            self.ks_df_context.ks_journal_enable      = false;
-            self.ks_df_context.ks_account_enable      = false;
-            self.ks_df_context.ks_account_both_enable = false;
-            self.ks_df_report_opt.date.ks_filter = $(this).data('bsFilter');
-            var error = false;
-            if ($(this).data('bsFilter') === 'custom') {
-                var $start = self.$ks_searchview_buttons.find('.o_datepicker_input[name="ks_start_date"]');
-                var $end   = self.$ks_searchview_buttons.find('.o_datepicker_input[name="ks_end_date"]');
-                if ($start.length > 0) {
-                    error = ($start.val() === '' || $end.val() === '');
-                    self.ks_df_report_opt.date.ks_start_date = $start.val();
-                    self.ks_df_report_opt.date.ks_end_date   = $end.val();
-                } else {
-                    error = ($end.val() === '');
-                    self.ks_df_report_opt.date.ks_end_date = $end.val();
-                }
-            }
-            if (error) {
-                self.dialogService.add(AlertDialog, { title: _t('Odoo Warning'), body: _t('Date cannot be empty.') });
-            } else {
-                self.ksReloadReport();
-            }
-        });
+this.$ks_searchview_buttons.find('.js_account_report_date_filter').click(function (event) {
+    self.ks_df_context.ks_option_enable       = false;
+    self.ks_df_context.ks_journal_enable      = false;
+    self.ks_df_context.ks_account_enable      = false;
+    self.ks_df_context.ks_account_both_enable = false;
+    self.ks_df_report_opt.date.ks_filter = $(this).data('bsFilter');
+
+    var error = false;
+    if ($(this).data('bsFilter') === 'custom') {
+        var $start = self.$ks_searchview_buttons.find('input[name="ks_start_date"]');
+        var $end   = self.$ks_searchview_buttons.find('input[name="ks_end_date"]');
+
+        if ($start.length > 0) {
+            error = ($start.val() === '' || $end.val() === '');
+            self.ks_df_report_opt.date.ks_start_date = $start.val() || false;
+            self.ks_df_report_opt.date.ks_end_date   = $end.val() || false;
+        } else {
+            error = ($end.val() === '');
+            self.ks_df_report_opt.date.ks_end_date = $end.val() || false;
+        }
+    }
+
+    if (error) {
+        self.dialogService.add(AlertDialog, { title: _t('Odoo Warning'), body: _t('Date cannot be empty.') });
+    } else {
+        self.ksReloadReport();
+    }
+});
+
 
         // ── Partner-report date filter click ──────────────────────────────
         this.$ks_searchview_buttons.find('.ks_dynamic_report_base_partner_filter').click(function (event) {
             self.ks_df_report_opt.date.ks_filter = $(this).data('bsFilter');
             var error = false;
             if ($(this).data('bsFilter') === 'custom') {
-                var $start = self.$ks_searchview_buttons.find('.o_datepicker_input[name="ks_start_date"]');
-                var $end   = self.$ks_searchview_buttons.find('.o_datepicker_input[name="ks_end_date"]');
+                var $start = self.$ks_searchview_buttons.find('input[name="ks_start_date"]');
+var $end   = self.$ks_searchview_buttons.find('input[name="ks_end_date"]');
                 if ($start.length > 0) {
                     error = ($start.val() === '' || $end.val() === '');
                     self.ks_df_report_opt.date.ks_start_date = $start.val();
@@ -1561,44 +1834,47 @@ ksSetExecutiveReportCurrencyConfig() {
         });
 
         // ── Comparison / differentiation filter click ─────────────────────
-        this.$ks_searchview_buttons.find('.js_account_report_date_cmp_filter').click(function (event) {
-            self.ks_df_context.ks_option_enable       = false;
-            self.ks_df_context.ks_journal_enable      = false;
-            self.ks_df_context.ks_account_enable      = false;
-            self.ks_df_context.ks_account_both_enable = false;
+this.$ks_searchview_buttons.find('.js_account_report_date_cmp_filter').click(function (event) {
+    self.ks_df_context.ks_option_enable       = false;
+    self.ks_df_context.ks_journal_enable      = false;
+    self.ks_df_context.ks_account_enable      = false;
+    self.ks_df_context.ks_account_both_enable = false;
 
-            self.ks_df_report_opt.ks_differ.ks_differentiate_filter = $(this).data('bsFilter');
-            if (self.ks_df_report_opt.ks_differ.ks_differentiate_filter === 'no_differentiation') {
-                self.ks_df_report_opt.ks_diff_filter.ks_diff_filter_enablity      = false;
-                self.ks_df_report_opt.ks_diff_filter.ks_debit_credit_visibility   = true;
-            } else {
-                self.ks_df_report_opt.ks_diff_filter.ks_diff_filter_enablity      = true;
-                self.ks_df_report_opt.ks_diff_filter.ks_debit_credit_visibility   = false;
-            }
+    self.ks_df_report_opt.ks_differ.ks_differentiate_filter = $(this).data('bsFilter');
+    if (self.ks_df_report_opt.ks_differ.ks_differentiate_filter === 'no_differentiation') {
+        self.ks_df_report_opt.ks_diff_filter.ks_diff_filter_enablity      = false;
+        self.ks_df_report_opt.ks_diff_filter.ks_debit_credit_visibility   = true;
+    } else {
+        self.ks_df_report_opt.ks_diff_filter.ks_diff_filter_enablity      = true;
+        self.ks_df_report_opt.ks_diff_filter.ks_debit_credit_visibility   = false;
+    }
 
-            var error          = false;
-            var number_period  = $(this).parent().find('input[name="periods_number"]');
-            self.ks_df_report_opt.ks_differ.ks_no_of_interval =
-                (number_period.length > 0) ? parseInt(number_period.val()) : 1;
+    var error          = false;
+    var number_period  = $(this).parent().find('input[name="periods_number"]');
+    self.ks_df_report_opt.ks_differ.ks_no_of_interval =
+        (number_period.length > 0) ? parseInt(number_period.val()) : 1;
 
-            if ($(this).data('bsFilter') === 'custom') {
-                var $start = self.$ks_searchview_buttons.find('.o_datepicker_input[name="date_from_cmp"]');
-                var $end   = self.$ks_searchview_buttons.find('.o_datepicker_input[name="date_to_cmp"]');
-                if ($start.length > 0) {
-                    error = ($start.val() === '' || $end.val() === '');
-                    self.ks_df_report_opt.ks_differ.ks_start_date = $start.val();
-                    self.ks_df_report_opt.ks_differ.ks_end_date   = $end.val();
-                } else {
-                    error = ($end.val() === '');
-                    self.ks_df_report_opt.ks_differ.ks_end_date = $end.val();
-                }
-            }
-            if (error) {
-                self.dialogService.add(AlertDialog, { title: _t('Odoo Warning'), body: _t('Date cannot be empty.') });
-            } else {
-                self.ksReloadReport();
-            }
-        });
+    if ($(this).data('bsFilter') === 'custom') {
+        // FIX: Using comparison input names instead of the main report dates
+        var $start = self.$ks_searchview_buttons.find('input[name="date_from_cmp"]');
+        var $end   = self.$ks_searchview_buttons.find('input[name="date_to_cmp"]');
+
+        if ($start.length > 0) {
+            error = ($start.val() === '' || $end.val() === '');
+            self.ks_df_report_opt.ks_differ.ks_start_date = $start.val() || false;
+            self.ks_df_report_opt.ks_differ.ks_end_date   = $end.val() || false;
+        } else {
+            error = ($end.val() === '');
+            self.ks_df_report_opt.ks_differ.ks_end_date = $end.val() || false;
+        }
+    }
+
+    if (error) {
+        self.dialogService.add(AlertDialog, { title: _t('Odoo Warning'), body: _t('Date cannot be empty.') });
+    } else {
+        self.ksReloadReport();
+    }
+});
 
         // ── Many2Many partner filter ──────────────────────────────────────
         if (this.ks_df_report_opt.ks_partner) {
