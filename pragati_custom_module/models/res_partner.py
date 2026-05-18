@@ -351,10 +351,11 @@ class ResPartner(models.Model):
             attempts += 1
             next_code = str(next_code_num).zfill(6)
 
-            # Check if this exact code is used by ANY account type at all
-            existing = self.env['account.account'].search([
-                ('code', '=', next_code),
-                ('company_ids', 'in', company.id)
+            # [FIXED] Check if this exact code is used by ANY company in the database.
+            # We use sudo() and active_test=False to ensure we check archived
+            # accounts in other companies that the current user might not have access to.
+            existing = self.env['account.account'].sudo().with_context(active_test=False).search([
+                ('code', '=', next_code)
             ], limit=1)
 
             # If the code is totally free, create the account and stop
@@ -364,7 +365,6 @@ class ResPartner(models.Model):
                     'name': self.name,
                     'account_type': 'liability_current',
                     'reconcile': True,
-                    # ODOO 18 FIX: Use the Many2many command tuple [(6, 0, [IDs])] to set the multi-company field
                     'company_ids': [(6, 0, [company.id])],
                     'deprecated': True,  # Keep it archived until the vendor is officially approved
                 })
