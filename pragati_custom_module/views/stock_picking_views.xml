@@ -57,7 +57,7 @@
             </xpath>
 
             <xpath expr="//button[@name='button_validate'][1]" position="attributes">
-                <attribute name="invisible">state in ['waiting', 'confirmed', 'approve']</attribute>
+                <attribute name="invisible">0</attribute>
                 <attribute name="groups">pragati_custom_module.group_special_validate_access</attribute>
             </xpath>
 
