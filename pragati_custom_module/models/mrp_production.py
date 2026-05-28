@@ -7,6 +7,7 @@ _logger = logging.getLogger(__name__)
 
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
+    _order = 'id desc'
 
     total_quantity = fields.Float(string="Final Product Quantity")
     product_quantity_loss = fields.Float(
