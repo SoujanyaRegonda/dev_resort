@@ -377,6 +377,7 @@ onWillStart(async () => {
         $el.on('click',            '.ks_pr-py-mline',    this.ksGetAgedLinesInfo.bind(this));
         $el.on('click',            '.ks_cj-py-mline',    this.ksGetConsolidateInfo.bind(this));
         // ---> ADD THIS NEW LINE FOR PAGINATION <---
+        $el.on('click',            '.ks_hierarchy_toggle',this.ksToggleHierarchyView.bind(this));
         $el.on('click',            '.ks_py-mline-page',  this.ksLoadMoreLines.bind(this));
         $el.on('click',            '.ks_report_pdf',     this.ksReportPrintPdf.bind(this));
         $el.on('click',            '.ks_report_xlsx',    this.ksPrintReportXlsx.bind(this));
@@ -385,9 +386,48 @@ onWillStart(async () => {
         $el.on('hide.bs.dropdown',                       this.ksHideDropDown.bind(this));
         $el.on('click',            '.o_control_panel',   this.ksRemoveDisplayClass.bind(this));
         $el.on('click',            '.ks_thead',          this.ksRemoveDisplayClass.bind(this));
-
+        $el.on('click', '.ks_hierarchy_header', this.ksToggleHierarchyRow.bind(this));
         // Global listener for navbar clicks (scoped to this instance via namespace)
         $(document).on('click.ks_navbar_close', 'header .o_navbar', this.ksRemoveDisplayClass.bind(this));
+    }
+
+ksToggleHierarchyView() {
+        // Initialize if it doesn't exist yet
+        if (!this.ks_df_report_opt) {
+            this.ks_df_report_opt = {};
+        }
+
+        // Toggle the boolean state
+        this.ks_df_report_opt.ks_hierarchy_view = !this.ks_df_report_opt.ks_hierarchy_view;
+
+        // The reload will handle updating the button class automatically when it re-renders
+        this.ksReloadReport();
+    }
+
+
+ksToggleHierarchyRow(ev) {
+        var $currentTarget = $(ev.currentTarget);
+        var targetId = $currentTarget.data('row-id');
+        var isExpanded = $currentTarget.attr('data-expanded') === 'true';
+
+        if (isExpanded) {
+            // Collapse Action
+            $currentTarget.attr('data-expanded', 'false');
+            $currentTarget.find('.ks_hierarchy_icon').removeClass('fa-caret-down').addClass('fa-caret-right');
+
+            // Find all descendants using the ancestors string, hide them, and reset their icons
+            var $descendants = $(this.rootRef.el).find('tr[data-ancestors*="|' + targetId + '|"]').not($currentTarget);
+            $descendants.addClass('d-none');
+            $descendants.filter('.ks_hierarchy_header').attr('data-expanded', 'false')
+                .find('.ks_hierarchy_icon').removeClass('fa-caret-down').addClass('fa-caret-right');
+        } else {
+            // Expand Action
+            $currentTarget.attr('data-expanded', 'true');
+            $currentTarget.find('.ks_hierarchy_icon').removeClass('fa-caret-right').addClass('fa-caret-down');
+
+            // Show only the immediate children
+            $(this.rootRef.el).find('tr[data-parent-id="' + targetId + '"]').removeClass('d-none');
+        }
     }
 
 /** Hide the custom filter dropdown when anything outside it is clicked. */
@@ -494,6 +534,19 @@ onWillStart(async () => {
 
         // Left Side: Action Buttons (Print, Export, Email)
         $headerLayout.find('.ks_action_buttons').append(this.$ks_buttons);
+
+       // ---> NEW HIERARCHY BUTTON LOGIC <---
+        // 1. Safely determine the name of the active report from the breadcrumbs or action
+        var currentReportName = breadcrumbs.length > 0 ? breadcrumbs[breadcrumbs.length - 1].name : (this.props.action && this.props.action.name ? this.props.action.name : "");
+
+        // 2. Only inject the button if the user is looking at the Trial Balance
+        if (currentReportName.includes("Trial Balance")) {
+            var hierarchyActive = this.ks_df_report_opt && this.ks_df_report_opt.ks_hierarchy_view;
+            var btnClass = hierarchyActive ? 'btn-primary' : 'btn-secondary';
+            var $hierarchyToggle = $(`<button type="button" class="btn ${btnClass} ks_hierarchy_toggle">Group by Hierarchy</button>`);
+            $headerLayout.find('.ks_action_buttons').append($hierarchyToggle);
+        }
+        // -----------------------------------
 
         // Right Side: Search and Filter Dropdowns
         $headerLayout.find('.ks_filter_buttons').append(this.$ks_searchview_buttons);

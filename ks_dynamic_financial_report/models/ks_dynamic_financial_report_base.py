@@ -4416,6 +4416,7 @@ class ks_dynamic_financial_base(models.Model):
 
         # 1. SAVE THE STATE FROM JS BEFORE IT GETS WIPED
         custom_show_all = ks_df_informations.get('ks_show_all_accounts', False)
+        custom_hierarchy = ks_df_informations.get('ks_hierarchy_view', False)  # <--- ADD THIS
 
         current_company_id = self.env.company.id
         self = self.sudo()
@@ -4424,6 +4425,7 @@ class ks_dynamic_financial_base(models.Model):
 
         # 2. RESTORE THE STATE SO THE REPORT CAN USE IT
         ks_df_informations['ks_show_all_accounts'] = custom_show_all
+        ks_df_informations['ks_hierarchy_view'] = custom_hierarchy  # <--- ADD THIS
 
         ks_df_informations['ks_option_enable'] = self._context.get('ks_option_enable', False)
         ks_df_informations['ks_journal_enable'] = self._context.get('ks_journal_enable', False)
@@ -4439,6 +4441,169 @@ class ks_dynamic_financial_base(models.Model):
 
         if self.id == self.env.ref('ks_dynamic_financial_report.ks_df_tb0').id:
             ks_report_lines, ks_retained, ks_subtotal = self.ks_process_trial_balance(ks_df_informations)
+            # ---> START NEW HIERARCHY LOGIC <---
+            if ks_df_informations.get('ks_hierarchy_view'):
+                # Safely convert to list whether ks_report_lines is dict or list
+                if isinstance(ks_report_lines, dict):
+                    account_list = list(ks_report_lines.values())
+                else:
+                    account_list = list(ks_report_lines)
+
+                # --- NEW SORTING LOGIC: Forces UNCATEGORIZED to the absolute bottom ---
+
+                def hierarchy_sort_key(acc):
+                    m_group = str(acc.get('main_type') or 'UNCATEGORIZED').upper()
+                    a_type = str(acc.get('account_type') or 'UNCATEGORIZED').upper()
+                    s_type = str(acc.get('sub_type') or 'UNCATEGORIZED').upper()
+
+                    return (
+                        1 if m_group == 'UNCATEGORIZED' else 0, m_group,
+                        1 if a_type == 'UNCATEGORIZED' else 0, a_type,
+                        1 if s_type == 'UNCATEGORIZED' else 0, s_type
+                    )
+
+                account_list.sort(key=hierarchy_sort_key)
+
+                hierarchical_lines = []
+                current_main_group = None
+                current_account_type = None
+                current_sub_type = None
+
+                main_group_totals = {}
+                account_type_totals = {}
+                sub_type_totals = {}
+
+                # First Pass: Accumulate Totals
+                for account in account_list:
+                    main_group = account.get('main_type') or 'UNCATEGORIZED'
+                    account_type = account.get('account_type') or 'UNCATEGORIZED'
+                    sub_type = account.get('sub_type') or 'UNCATEGORIZED'
+
+                    if main_group not in main_group_totals:
+                        main_group_totals[main_group] = {
+                            'initial_debit': 0.0, 'initial_credit': 0.0, 'debit': 0.0, 'credit': 0.0,
+                            'ending_debit': 0.0, 'ending_credit': 0.0
+                        }
+                    group_key = (main_group, account_type)
+                    if group_key not in account_type_totals:
+                        account_type_totals[group_key] = {
+                            'initial_debit': 0.0, 'initial_credit': 0.0, 'debit': 0.0, 'credit': 0.0,
+                            'ending_debit': 0.0, 'ending_credit': 0.0
+                        }
+                    sub_key = (main_group, account_type, sub_type)
+                    if sub_key not in sub_type_totals:
+                        sub_type_totals[sub_key] = {
+                            'initial_debit': 0.0, 'initial_credit': 0.0, 'debit': 0.0, 'credit': 0.0,
+                            'ending_debit': 0.0, 'ending_credit': 0.0
+                        }
+
+                    for agg_dict in [main_group_totals[main_group], account_type_totals[group_key],
+                                     sub_type_totals[sub_key]]:
+                        agg_dict['initial_debit'] += float(account.get('initial_debit', 0.0))
+                        agg_dict['initial_credit'] += float(account.get('initial_credit', 0.0))
+                        agg_dict['debit'] += float(account.get('debit', 0.0))
+                        agg_dict['credit'] += float(account.get('credit', 0.0))
+                        agg_dict['ending_debit'] += float(account.get('ending_debit', 0.0))
+                        agg_dict['ending_credit'] += float(account.get('ending_credit', 0.0))
+
+                # Second Pass: Construct the Flat List with Parent/Child IDs
+                row_counter = 1
+                level_1_id = ""
+                level_2_id = ""
+                level_3_id = ""
+
+                for account in account_list:
+                    main_group = account.get('main_type') or 'UNCATEGORIZED'
+                    account_type = account.get('account_type') or 'UNCATEGORIZED'
+                    sub_type = account.get('sub_type') or 'UNCATEGORIZED'
+
+                    if main_group != current_main_group:
+                        current_main_group = main_group
+                        current_account_type = None
+                        current_sub_type = None
+                        level_1_id = f"L1_{row_counter}"
+                        row_counter += 1
+
+                        hierarchical_lines.append({
+                            'is_group_header': True,
+                            'group_level': 1,
+                            'name': str(main_group).upper(),
+                            'row_id': level_1_id,
+                            'parent_id': '',
+                            'ancestors': f"|{level_1_id}|",
+                            'show_initially': True,
+                            'initial_debit': round(main_group_totals[main_group]['initial_debit'], 2),
+                            'initial_credit': round(main_group_totals[main_group]['initial_credit'], 2),
+                            'debit': round(main_group_totals[main_group]['debit'], 2),
+                            'credit': round(main_group_totals[main_group]['credit'], 2),
+                            'ending_debit': round(main_group_totals[main_group]['ending_debit'], 2),
+                            'ending_credit': round(main_group_totals[main_group]['ending_credit'], 2),
+                        })
+
+                    if account_type != current_account_type:
+                        current_account_type = account_type
+                        current_sub_type = None
+                        group_key = (main_group, account_type)
+                        level_2_id = f"L2_{row_counter}"
+                        row_counter += 1
+
+                        hierarchical_lines.append({
+                            'is_group_header': True,
+                            'group_level': 2,
+                            'name': str(account_type).upper(),
+                            'row_id': level_2_id,
+                            'parent_id': level_1_id,
+                            'ancestors': f"|{level_1_id}|{level_2_id}|",
+                            'show_initially': False,
+                            'initial_debit': round(account_type_totals[group_key]['initial_debit'], 2),
+                            'initial_credit': round(account_type_totals[group_key]['initial_credit'], 2),
+                            'debit': round(account_type_totals[group_key]['debit'], 2),
+                            'credit': round(account_type_totals[group_key]['credit'], 2),
+                            'ending_debit': round(account_type_totals[group_key]['ending_debit'], 2),
+                            'ending_credit': round(account_type_totals[group_key]['ending_credit'], 2),
+                        })
+
+                    if sub_type != current_sub_type:
+                        current_sub_type = sub_type
+                        sub_key = (main_group, account_type, sub_type)
+                        level_3_id = f"L3_{row_counter}"
+                        row_counter += 1
+
+                        hierarchical_lines.append({
+                            'is_group_header': True,
+                            'group_level': 3,
+                            'name': str(sub_type).upper(),
+                            'row_id': level_3_id,
+                            'parent_id': level_2_id,
+                            'ancestors': f"|{level_1_id}|{level_2_id}|{level_3_id}|",
+                            'show_initially': False,
+                            'initial_debit': round(sub_type_totals[sub_key]['initial_debit'], 2),
+                            'initial_credit': round(sub_type_totals[sub_key]['initial_credit'], 2),
+                            'debit': round(sub_type_totals[sub_key]['debit'], 2),
+                            'credit': round(sub_type_totals[sub_key]['credit'], 2),
+                            'ending_debit': round(sub_type_totals[sub_key]['ending_debit'], 2),
+                            'ending_credit': round(sub_type_totals[sub_key]['ending_credit'], 2),
+                        })
+
+                    account['is_group_header'] = False
+                    account['is_hierarchical_account'] = True
+                    account['row_id'] = f"ACC_{row_counter}"
+                    row_counter += 1
+                    account['parent_id'] = level_3_id
+                    account['ancestors'] = f"|{level_1_id}|{level_2_id}|{level_3_id}|{account['row_id']}|"
+                    account['show_initially'] = False
+
+                    hierarchical_lines.append(account)
+
+                # Convert the list back into a Dictionary to prevent OWL Object.keys() from breaking
+                hierarchical_dict = {}
+                for index, line in enumerate(hierarchical_lines):
+                    hierarchical_dict[str(index)] = line
+
+                ks_report_lines = hierarchical_dict
+            # ---> END NEW HIERARCHY LOGIC <---
+
+
         elif self.id == self.env.ref('ks_dynamic_financial_report.ks_df_receivable0').id:
             ks_period_dict, ks_partner_dict = self.ks_partner_aging_process_data(ks_df_informations)
             ks_period_list = [ks_period_dict[a]['name'] for a in ks_period_dict]
