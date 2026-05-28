@@ -18,6 +18,34 @@ FETCH_RANGE = 100
 _logger = logging.getLogger(__name__)
 
 
+# =================================================================================
+# PERFORMANCE OPTIMIZATION FIX
+# Eliminates 'BitmapAnd' seq scans during GL & Balance Sheet date range calculations
+# =================================================================================
+class AccountMoveLine(models.Model):
+    _inherit = 'account.move.line'
+
+    def _auto_init(self):
+        # Let Odoo handle its standard table and index creation first
+        super()._auto_init()
+
+        # 1. Composite Covering Index for GL date-range and account lookups
+        # INCLUDE clause allows PG to sum debit/credit directly from the index tree
+        self.env.cr.execute("""
+            CREATE INDEX IF NOT EXISTS ks_aml_gl_optimized_idx 
+            ON account_move_line (company_id, account_id, date) 
+            INCLUDE (debit, credit);
+        """)
+
+        # 2. Optimized index for Move state to rapidly join posted/draft states
+        # heavily utilized by ks_df_where_clause
+        self.env.cr.execute("""
+            CREATE INDEX IF NOT EXISTS ks_account_move_state_date_idx 
+            ON account_move (state, date, id);
+        """)
+
+
+# =================================================================================
 class ks_dynamic_financial_base(models.Model):
     _name = 'ks.dynamic.financial.base'
     _description = 'ks_dynamic_financial_base'

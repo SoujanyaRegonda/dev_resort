@@ -669,183 +669,149 @@
     <!-- Partner Ledger -->
     <!-- ========================================================================= -->
     <t t-name="ks_df_pl0" owl="1">
-        <div class="container-fluid my-3">
-            <table id="data-bs-lines" class="table ks_table_1 ks_table_6 border" cellspacing="0" width="100%">
-                <thead class="ks_thead">
-                    <tr>
-                        <th colspan="6">Partner</th>
-                        <t t-if="ks_enable_ledger_in_bal">
-                            <th>Initial Balance</th>
-                        </t>
-                        <th class="">Debit</th>
-                        <th class="">Credit</th>
-                        <th class="">Balance</th>
-                        <th class=""></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- FIX: Object keys iteration for Dictionary in OWL -->
-                    <t t-foreach="Object.keys(ks_report_lines)" t-as="account" t-key="account">
-                        <t t-set="common_id" t-value="''"/>
-                        <tr class="ks_ps-py-mline" data-bs-toggle="collapse"
-                            t-att-data-bs-account-id="ks_report_lines[account]['id']"
-                            t-attf-data-bs-target=".a{{ks_report_lines[account]['id']}}">
-
-                            <td colspan="6">
-                                <i class="fa fa-caret-down" role="img" aria-label="Unfolded" title="Unfolded"></i>
-                                <span>
-                                    <t t-esc="ks_report_lines[account]['name']"/>
-                                </span>
-                            </td>
-                            <t t-if="ks_enable_ledger_in_bal">
-                                <td class="ks_amt">
-                                    <t t-out="ks_report_lines[account]['initial_balance']"/>
-                                </td>
-                            </t>
-                            <td class="ks_amt">
-                                <t t-out="ks_report_lines[account]['debit']"/>
-                            </td>
-                            <td class="ks_amt">
-                                <t t-out="ks_report_lines[account]['credit']"/>
-                            </td>
-                            <td class="ks_amt">
-                                <t t-out="ks_report_lines[account]['balance']"/>
-                            </td>
-                            <td class="ks_amt"></td>
-
-                            <t t-set="common_id" t-value="'a'+ks_report_lines[account]['id']"/>
-
-                        </tr>
-                        <tr t-attf-class="collapse a{{ks_report_lines[account]['id']}}">
-                            <td colspan="12" class="p-0">
-                                <ul class="ks_py-mline-ul">
-                                    <t t-if="!ks_report_lines[account]['single_page']">
-                                        <t t-foreach="ks_report_lines[account]['pages']" t-as="i" t-key="i_index">
-                                            <li>
-                                                <a class="ks_py-mline-page"
-                                                   t-att-data-bs-page-number="i"
-                                                   t-att-data-bs-count="ks_report_lines[account]['count']"
-                                                   t-att-data-bs-account-id="ks_report_lines[account]['id']">
-                                                    <t t-esc="i"/>
-                                                </a>
-                                            </li>
-                                        </t>
-                                    </t>
-                                </ul>
-                            </td>
-                        </tr>
+    <div class="container-fluid my-3">
+        <table id="data-bs-lines" class="table ks_table_1 ks_table_6 border" cellspacing="0" width="100%">
+            <thead class="ks_thead">
+                <tr>
+                    <th colspan="6">Partner</th>
+                    <t t-if="ks_enable_ledger_in_bal">
+                        <th>Initial Balance</th>
                     </t>
-                </tbody>
-            </table>
-        </div>
-    </t>
+                    <th class="">Debit</th>
+                    <th class="">Credit</th>
+                    <th class="">Balance</th>
+                    <th class=""></th>
+                </tr>
+            </thead>
+            <tbody>
+                <t t-foreach="Object.keys(ks_report_lines)" t-as="account" t-key="account">
+
+                    <tr class="ks_pl-py-mline" data-bs-toggle="collapse"
+                        t-att-data-bs-account-id="ks_report_lines[account]['id']"
+                        t-attf-data-bs-target=".a{{ks_report_lines[account]['id']}}">
+
+                        <td colspan="6">
+                            <i class="fa fa-caret-down" role="img" aria-label="Unfolded" title="Unfolded"></i>
+                            <span>
+                                <t t-out="ks_report_lines[account]['name']"/>
+                            </span>
+                        </td>
+                        <t t-if="ks_enable_ledger_in_bal">
+                            <td class="ks_amt">
+                                <t t-out="ks_report_lines[account]['initial_balance']"/>
+                            </td>
+                        </t>
+                        <td class="ks_amt"><t t-out="ks_report_lines[account]['debit']"/></td>
+                        <td class="ks_amt"><t t-out="ks_report_lines[account]['credit']"/></td>
+                        <td class="ks_amt"><t t-out="ks_report_lines[account]['balance']"/></td>
+                        <td class="ks_amt"></td>
+                    </tr>
+
+                    <tr class="p-0 m-0 border-0">
+                        <td colspan="12" class="p-0 border-0">
+                            <div t-attf-class="collapse a{{ks_report_lines[account]['id']}}">
+                                <div class="ks_partner_lines_container">
+                                    </div>
+                            </div>
+                        </td>
+                    </tr>
+                </t>
+            </tbody>
+        </table>
+    </div>
+</t>
 
     <!-- ========================================================================= -->
     <!-- Partner Ledger Sub -->
     <!-- ========================================================================= -->
     <t t-name="ks_df_sub_pl0" owl="1">
-        <div class="ks_py-mline-table-div ">
-            <table class="table">
-                <thead class="ks_thead">
-                    <tr>
-                        <th>Date</th>
-                        <th>JRNL</th>
-                        <th>Account</th>
-                        <th>Move</th>
-
-                        <th>Entry Label</th>
-                        <t t-if="ks_enable_ledger_in_bal">
-                            <th class="">Initial Balance</th>
-                        </t>
-
-                        <th class="">Debit</th>
-                        <th class="">Credit</th>
-                        <th class="">Balance</th>
-                        <th width="10%" class="">Balance in FC</th>
-                        <!--                        <th>Status</th>-->
-
-                    </tr>
-                </thead>
-                <tbody>
-                    <t t-foreach="account_data" t-as="account_line" t-key="account_line_index">
-                        <t t-set="style" t-value="''"/>
-                        <t t-if="account_line.move_name == 'Initial Balance'">
-                            <t t-set="style" t-value="'font-style: italic;'"/>
-                        </t>
-                        <t t-if="account_line.move_name == 'Ending Balance'">
-                            <t t-set="style" t-value="'font-style: italic;'"/>
-                        </t>
-                        <tr>
-                            <td t-att-data-bs-move-id="account_line.move_id">
-                                <t t-if="account_line.ldate">
-                                    <div class="dropdown">
-                                        <a data-bs-toggle="dropdown" href="#">
-                                            <span t-att-data-bs-move-id="account_line.move_id">
-                                                <t t-esc="account_line.ldate"/>
-                                            </span>
-                                            <i class="fa fa-caret-down" role="img" aria-label="Unfolded"
-                                               title="Unfolded"/>
-                                        </a>
-                                        <span t-att-data-bs-move-id="account_line.move_id"/>
-                                        <ul class="dropdown-menu p-2" role="menu">
-                                            <t t-if="account_line.move_name">
-                                                <li role="presentation">
-                                                    <a role="menuitem" class="ks_view-source" tabindex="-1"
-                                                       action="ks_df_show_move_line"
-                                                       t-att-data-bs-move-id="account_line.move_id">
-                                                        Move Line
-                                                    </a>
-                                                </li>
-                                            </t>
-                                        </ul>
-                                    </div>
-                                </t>
-                            </td>
-                            <td>
-                                <t t-esc="account_line.lcode"/>
-                            </td>
-                            <td>
-                                <t t-esc="account_line.account_name"/>
-                            </td>
-                            <td t-att-style="style">
-                                <t t-esc="account_line.move_name"/>
-                            </td>
-
-                            <td t-att-style="style">
-                                <t t-esc="account_line.lname"/>
-                            </td>
-                            <t t-if="ks_enable_ledger_in_bal">
-                                <td t-att-style="style" class="ks_amt">
-                                    <t t-out="account_line.initial_balance"/>
-                                </td>
-                            </t>
-                            <td t-att-style="style" class="ks_amt">
-                                <t t-out="account_line.debit"/>
-                            </td>
-                            <td t-att-style="style" class="ks_amt">
-                                <t t-out="account_line.credit"/>
-                            </td>
-                            <td t-att-style="style" class="ks_amt">
-                                <t t-out="account_line.balance"/>
-                            </td>
-                            <td t-att-style="style" class="ks_amt">
-                                <t t-if="account_line['currency_symbol'] != account_line['company_currency_symbol']">
-                                    <t t-if="account_line['currency_position'] == 'before'">
-                                        <span t-esc="account_line['currency_symbol']"/>
-                                        <span t-esc="account_line['amount_currency']"/>
-                                    </t>
-                                    <t t-if="account_line['currency_position'] == 'after'">
-                                        <span t-esc="account_line['amount_currency']"/>
-                                        <span t-esc="account_line['currency_symbol']"/>
-                                    </t>
-                                </t>
-                            </td>
-                        </tr>
+    <div class="ks_py-mline-table-div table-responsive"
+         style="background-color: #ffffff; border: 1px solid #dee2e6; margin: 10px;">
+        <table class="table table-sm table-hover table-bordered mb-0">
+            <thead class="ks_thead" style="background-color: #f1f3f5;">
+                <tr>
+                    <th>Date</th>
+                    <th>JRNL</th>
+                    <th>Account</th>
+                    <th>Move</th>
+                    <th>Entry Label</th>
+                    <t t-if="ks_enable_ledger_in_bal">
+                        <th class="text-end">Initial Balance</th>
                     </t>
-                </tbody>
-            </table>
-        </div>
-    </t>
+                    <th class="text-end">Debit</th>
+                    <th class="text-end">Credit</th>
+                    <th class="text-end">Balance</th>
+                    <th width="10%" class="text-end">Balance in FC</th>
+                </tr>
+            </thead>
+            <tbody>
+                <t t-foreach="account_data" t-as="account_line" t-key="account_line_index">
+                    <t t-set="style" t-value="''"/>
+                    <t t-if="account_line.move_name == 'Initial Balance'">
+                        <t t-set="style" t-value="'font-style: italic; background-color: #f8f9fa;'"/>
+                    </t>
+                    <t t-if="account_line.move_name == 'Ending Balance'">
+                        <t t-set="style" t-value="'font-style: italic; font-weight: bold; background-color: #f8f9fa;'"/>
+                    </t>
+                    <tr>
+                        <td t-att-data-bs-move-id="account_line.move_id">
+                            <t t-if="account_line.ldate">
+                                <div class="dropdown">
+                                    <a data-bs-toggle="dropdown" href="#"
+                                       style="text-decoration: none; color: #017e84;">
+                                        <span t-att-data-bs-move-id="account_line.move_id">
+                                            <t t-out="account_line.ldate"/>
+                                        </span>
+                                        <i class="fa fa-caret-down ms-1" role="img" aria-label="Unfolded"
+                                           title="Unfolded"/>
+                                    </a>
+                                    <ul class="dropdown-menu p-2" role="menu">
+                                        <t t-if="account_line.move_name">
+                                            <li role="presentation">
+                                                <a role="menuitem" class="ks_view-source dropdown-item" tabindex="-1"
+                                                   action="ks_df_show_move_line"
+                                                   t-att-data-bs-move-id="account_line.move_id">
+                                                    Move Line
+                                                </a>
+                                            </li>
+                                        </t>
+                                    </ul>
+                                </div>
+                            </t>
+                        </td>
+                        <td><t t-out="account_line.lcode"/></td>
+                        <td><t t-out="account_line.account_name"/></td>
+                        <td t-att-style="style"><t t-out="account_line.move_name"/></td>
+                        <td t-att-style="style"><t t-out="account_line.lname"/></td>
+
+                        <t t-if="ks_enable_ledger_in_bal">
+                            <td t-att-style="style" class="ks_amt text-end">
+                                <t t-out="account_line.initial_balance"/>
+                            </td>
+                        </t>
+                        <td t-att-style="style" class="ks_amt text-end"><t t-out="account_line.debit"/></td>
+                        <td t-att-style="style" class="ks_amt text-end"><t t-out="account_line.credit"/></td>
+                        <td t-att-style="style" class="ks_amt text-end"><t t-out="account_line.balance"/></td>
+
+                        <td t-att-style="style" class="ks_amt text-end">
+                            <t t-if="account_line['currency_symbol'] != account_line['company_currency_symbol']">
+                                <t t-if="account_line['currency_position'] == 'before'">
+                                    <span t-out="account_line['currency_symbol']"/>
+                                    <span t-out="account_line['amount_currency']"/>
+                                </t>
+                                <t t-if="account_line['currency_position'] == 'after'">
+                                    <span t-out="account_line['amount_currency']"/>
+                                    <span t-out="account_line['currency_symbol']"/>
+                                </t>
+                            </t>
+                        </td>
+                    </tr>
+                </t>
+            </tbody>
+        </table>
+    </div>
+</t>
+
 
     <!-- ========================================================================= -->
     <!-- General Ledger Sub -->

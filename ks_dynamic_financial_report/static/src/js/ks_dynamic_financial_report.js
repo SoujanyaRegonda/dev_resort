@@ -903,6 +903,19 @@ ksSetExecutiveReportCurrencyConfig() {
     }
 
 /**
+     * Fetch detailed move lines for a specific partner (Partner Ledger).
+     * @param {number} offset
+     * @param {number} partner_id
+     */
+    ksGetPlLinesByPage(offset, partner_id) {
+        return this.orm.call(
+            this.ks_dyn_fin_model,
+            'ks_build_detailed_move_lines',
+            [this.ks_report_id, offset, partner_id, this.ks_df_report_opt]
+        );
+    }
+
+/**
      * Handle Pagination Clicks (Page 1, 2, 3...)
      */
 /**
@@ -975,10 +988,21 @@ ksSetExecutiveReportCurrencyConfig() {
                 $td[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
             });
         }
-        // 2. PARTNER LEDGER PAGINATION
+// 2. PARTNER LEDGER PAGINATION
         else if (xmlId === 'ks_dynamic_financial_report.ks_df_pl_action') {
-            self.ksGetPlLinesByPage(offset, partner_id).then(function (datas) {
+            var actual_partner_id = partner_id || account_id;
+            var $container = $td.find('div.collapse'); // Target the collapsible inner container
+
+            self.ksGetPlLinesByPage(offset, actual_partner_id).then(function (datas) {
                 (datas[2] || []).forEach(function (k) {
+                    // --- ODOO 18 / OWL 2 DICT SANITIZATION ---
+                    ['account_name', 'lname', 'move_name', 'partner_name'].forEach(key => {
+                        if (typeof k[key] === 'object' && k[key] !== null) {
+                            k[key] = k[key].en_US || Object.values(k[key])[0] || '';
+                        }
+                    });
+                    // ------------------------------------------
+
                     var cfg = { currency_id: k.company_currency_id, noSymbol: true };
                     k.debit          = self.ksFormatCurrencySign(k.debit,          cfg, k.debit          < 0 ? '-' : '');
                     k.credit         = self.ksFormatCurrencySign(k.credit,         cfg, k.credit         < 0 ? '-' : '');
@@ -987,8 +1011,11 @@ ksSetExecutiveReportCurrencyConfig() {
                     if (k.ldate) { k.ldate = formatDate(parseDate(k.ldate)); }
                 });
 
-                $containerTd.find('.ks_py-mline-table-div').remove();
-                $containerTd.find('ul').after(
+                // Clear out the old elements cleanly from the container
+                $container.find('.ks_py-mline-table-div, .ks-pagination-wrapper, .ks_py-mline-page').remove();
+
+                // Append the next page of transactions inside the container
+                $container.append(
                     renderToString('ks_df_sub_pl0', {
                         count:                   datas[0],
                         offset:                  datas[1],
@@ -996,11 +1023,16 @@ ksSetExecutiveReportCurrencyConfig() {
                         ks_enable_ledger_in_bal: self.ks_enable_ledger_in_bal,
                     })
                 );
-                self._ksUpdatePageHighlight($containerTd, page_number, Math.ceil(datas[0] / limit), `data-bs-partner-id="${partner_id}"`);
-                $containerTd[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                // Draw the updated pagination bars inside the container
+                self._ksUpdatePageHighlight($container, page_number, Math.ceil(datas[0] / limit), `data-bs-partner-id="${actual_partner_id}"`);
+                $td[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
             });
         }
-        // 3. AGED RECEIVABLE / PAYABLE PAGINATION
+
+
+
+    // 3. AGED RECEIVABLE / PAYABLE PAGINATION
         else if (xmlId === 'ks_dynamic_financial_report.ks_df_rec_action' || xmlId === 'ks_dynamic_financial_report.ks_df_pay_action') {
             self.ksGetAgedReportDetailedInfo(offset, partner_id).then(function (datas) {
                 var count        = datas[0];
@@ -1166,44 +1198,66 @@ ksSetExecutiveReportCurrencyConfig() {
     /**
      * Expand a Partner Ledger row.
      */
-    ksGetPlMoveLines(event) {
-        event.preventDefault();
-        $(this.rootRef.el).find('.o_filter_menu').removeClass('ks_d_block');
+/**
+ * Expand a Partner Ledger row.
+ */
 
-        var self       = this;
-        var partner_id = $(event.currentTarget).data('bsAccountId'); // PL uses accountId var for partner
-        var offset     = 0;
-        var td         = $(event.currentTarget).next('tr').find('td');
+/**
+ * Expand a Partner Ledger row and pull all transactions directly without pagination.
+ */
+ksGetPlMoveLines(event) {
+    event.preventDefault();
+    $(this.rootRef.el).find('.o_filter_menu').removeClass('ks_d_block');
 
-        if (td.length === 1) {
-            self.ksGetPlLinesByPage(offset, partner_id).then(function (datas) {
-                (datas[2] || []).forEach(function (k) {
-                    var cfg      = { currency_id: k.company_currency_id, noSymbol: true };
-                    k.debit          = self.ksFormatCurrencySign(k.debit,          cfg, k.debit          < 0 ? '-' : '');
-                    k.credit         = self.ksFormatCurrencySign(k.credit,         cfg, k.credit         < 0 ? '-' : '');
-                    k.balance        = self.ksFormatCurrencySign(k.balance,        cfg, k.balance        < 0 ? '-' : '');
-                    k.initial_balance = self.ksFormatCurrencySign(k.initial_balance, cfg, k.initial_balance < 0 ? '-' : '');
-                    if (k.ldate) { k.ldate = formatDate(parseDate(k.ldate)); }
+    var self = this;
+    var partner_id = $(event.currentTarget).data('bsAccountId');
+    var $tr_next = $(event.currentTarget).next('tr');
+    var $container = $tr_next.find('.ks_partner_lines_container');
+
+    if (partner_id) {
+        // Clear old contents to handle re-clicks cleanly
+        $container.empty();
+
+        // Pass this.ks_report_id as the first element in the args array to avoid IndexError
+        this.orm.call(
+            this.ks_dyn_fin_model,
+            'ks_build_detailed_move_lines',
+            [this.ks_report_id],
+            {
+                offset: 0,
+                partner: partner_id,
+                ks_df_informations: this.ks_df_report_opt,
+                fetch_range: 1000000 // Large number tells python to skip paging limits
+            }
+        ).then(function (datas) {
+            (datas[2] || []).forEach(function (k) {
+                // Odoo 18 JSONB Translation Dictionary Filter
+                ['account_name', 'lname', 'move_name', 'partner_name'].forEach(key => {
+                    if (typeof k[key] === 'object' && k[key] !== null) {
+                        k[key] = k[key].en_US || Object.values(k[key])[0] || '';
+                    }
                 });
-                $(event.currentTarget).next('tr').find('td .ks_py-mline-table-div').remove();
-                $(event.currentTarget).next('tr').find('td ul').after(
-                    renderToString('ks_df_sub_pl0', {
-                        count:                   datas[0],
-                        offset:                  datas[1],
-                        account_data:            datas[2],
-                        ks_enable_ledger_in_bal: self.ks_enable_ledger_in_bal,
-                    })
-                );
-                $(event.currentTarget).next('tr').find('td ul li:first a').css({
-                    'background-color': '#00ede8',
-                    'font-weight':      'bold',
-                });
 
-                // Pure JS DOM Builder
-                self._ksUpdatePageHighlight($(event.currentTarget).next('tr').find('td'), 1, Math.ceil(datas[0] / 100), `data-bs-partner-id="${partner_id}"`);
+                var cfg = { currency_id: k.company_currency_id, noSymbol: true };
+                k.debit          = self.ksFormatCurrencySign(k.debit,          cfg, k.debit          < 0 ? '-' : '');
+                k.credit         = self.ksFormatCurrencySign(k.credit,         cfg, k.credit         < 0 ? '-' : '');
+                k.balance        = self.ksFormatCurrencySign(k.balance,        cfg, k.balance        < 0 ? '-' : '');
+                k.initial_balance = self.ksFormatCurrencySign(k.initial_balance, cfg, k.initial_balance < 0 ? '-' : '');
+                if (k.ldate) { k.ldate = formatDate(parseDate(k.ldate)); }
             });
-        }
+
+            // Inject the sub-table template layout cleanly
+            $container.append(
+                renderToString('ks_df_sub_pl0', {
+                    count:                   datas[0],
+                    offset:                  datas[1],
+                    account_data:            datas[2],
+                    ks_enable_ledger_in_bal: self.ks_enable_ledger_in_bal,
+                })
+            );
+        });
     }
+}
 
     /**
      * Expand an Aged (Receivable/Payable) partner row.
