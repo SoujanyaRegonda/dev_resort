@@ -21,4 +21,9 @@
             </xpath>
         </field>
     </record>
+
+    <record id="mrp.mrp_production_action" model="ir.actions.act_window">
+        <field name="context">{'default_company_id': allowed_company_ids[0]}</field>
+    </record>
+
 </odoo>
