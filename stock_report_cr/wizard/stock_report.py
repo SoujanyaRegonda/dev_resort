@@ -104,7 +104,6 @@ class ReportWizard(models.TransientModel):
 
         return initial_stock_dict
 
-
     def _get_report_data(self, start_dt, end_dt):
         domain_prod = [('product_id', 'in', self.products.ids)] if self.products else []
         initial_stock_dict = self._compute_initial_stock(self.products.ids if self.products else [], self.location_ids,
@@ -302,6 +301,44 @@ class ReportWizard(models.TransientModel):
 
         locations_str = ', '.join(self.location_ids.mapped('name')) if self.location_ids else "All Locations"
 
+        # --- PREPARE CONSOLIDATED DATA (Mirroring Excel) ---
+        consolidated_dict = {}
+        for rec in record_list:
+            prod_key = rec['rec_set'].id
+            if prod_key not in consolidated_dict:
+                consolidated_dict[prod_key] = {
+                    'default_code': rec['default_code'],
+                    'product': rec['product'],
+                    'uom': rec['uom'],
+                    'hsn': rec['hsn'],
+                    'initial_stock': 0,
+                    'in': 0,
+                    'out': 0,
+                    'balance': 0,
+                    'sale_price': rec['sale_price'],
+                    'cost_price': rec['cost_price'],
+                    'sale_value': 0,
+                    'cost_value': 0,
+                    'rec_set': rec['rec_set']
+                }
+            consolidated_dict[prod_key]['initial_stock'] += rec['initial_stock']
+            consolidated_dict[prod_key]['in'] += rec['in']
+            consolidated_dict[prod_key]['out'] += rec['out']
+            consolidated_dict[prod_key]['balance'] += rec['balance']
+            consolidated_dict[prod_key]['sale_value'] += rec['sale_value']  # Added missing sale_value
+            consolidated_dict[prod_key]['cost_value'] += rec['cost_value']
+
+        consolidated_list = sorted(list(consolidated_dict.values()), key=lambda k: k['product'])
+
+        consolidated_by_cat = {}
+        category_totals_cons = {}
+        if self.group_by_category:
+            for rec in consolidated_list:
+                cat_name = rec['rec_set'].categ_id.name
+                consolidated_by_cat.setdefault(cat_name, []).append(rec)
+            # Use existing helper to calculate totals dynamically
+            category_totals_cons = self._calculate_category_totals(consolidated_by_cat)
+
         data = {
             'report_start_date': self.start_date,
             'report_end_date': self.end_date,
@@ -317,11 +354,15 @@ class ReportWizard(models.TransientModel):
             'locations_data': locations_data,
             'location_totals': location_totals,
             'category_totals_by_loc': category_totals_by_loc,
+            'consolidated_list': consolidated_list,  # <-- NEW
+            'consolidated_by_cat': consolidated_by_cat,  # <-- NEW
+            'category_totals_cons': category_totals_cons,  # <-- NEW
             'include_sale_price': self.include_sale_price,
             'include_cost_price': self.include_cost_price,
         }
 
         return self.env.ref('stock_report_cr.action_report_stock_report').report_action(self, data=data)
+
 
     def button_export_xlsx(self):
         if not self.start_date or not self.end_date:

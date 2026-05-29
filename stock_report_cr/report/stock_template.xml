@@ -3,6 +3,7 @@
         <t t-call="web.html_container">
             <t t-call="web.external_layout">
                 <div class="page" style="color: #000000; background-color: #ffffff;">
+
                     <div class="text-center" style="margin-top: -20px; margin-bottom: 20px;">
                         <h2 style="color: #1e3a8a; font-weight: bold; text-transform: uppercase; margin-top: 0px;">
                             Stock Report
@@ -47,44 +48,405 @@
                         </div>
                     </div>
 
-                    <div>
-                        <t t-set="dynamic_colspan"
-                           t-value="8 + (2 if include_sale_price else 0) + (2 if include_cost_price else 0)"/>
+                    <t t-set="dynamic_colspan"
+                       t-value="8 + (2 if include_sale_price else 0) + (2 if include_cost_price else 0)"/>
 
-                        <table class="table table-sm table-bordered" style="border: 1px solid #dee2e6; color: #000000;">
-                            <thead style="background-color: #1e3a8a; color: #ffffff;">
-                                <tr style="font-size: 13px;">
-                                    <th class="text-center align-middle" style="width: 10%;">Reference</th>
-                                    <th class="text-start align-middle" style="width: 25%;">Product Name</th>
-                                    <th class="text-center align-middle" style="width: 5%;">UoM</th>
-                                    <th class="text-center align-middle" style="width: 5%;">HSN</th>
-                                    <th class="text-end align-middle" style="width: 10%;">Initial Stock</th>
-                                    <th class="text-end align-middle" style="width: 5%;">In</th>
-                                    <th class="text-end align-middle" style="width: 5%;">Out</th>
-                                    <th class="text-end align-middle" style="width: 5%;">Balance</th>
 
+                    <h4 style="color: #1e3a8a; font-weight: bold; margin-top: 20px; border-bottom: 2px solid #1e3a8a; padding-bottom: 5px;">
+                        1. Location Summary
+                    </h4>
+                    <table class="table table-sm table-bordered"
+                           style="border: 1px solid #dee2e6; color: #000000; margin-bottom: 30px;">
+                        <thead style="background-color: #1e3a8a; color: #ffffff;">
+                            <tr style="font-size: 13px;">
+                                <th class="text-start align-middle">Location</th>
+                                <th class="text-end align-middle">Initial Stock</th>
+                                <th class="text-end align-middle">In</th>
+                                <th class="text-end align-middle">Out</th>
+                                <th class="text-end align-middle">Balance</th>
+                                <t t-if="include_sale_price">
+                                    <th class="text-end align-middle">Sale Value</th>
+                                </t>
+                                <t t-if="include_cost_price">
+                                    <th class="text-end align-middle">Cost Value</th>
+                                </t>
+                            </tr>
+                        </thead>
+                        <tbody style="font-size: 13px; background-color: #ffffff;">
+                            <t t-foreach="location_totals" t-as="loc">
+                                <tr>
+                                    <td class="text-start">
+                                        <strong t-out="loc"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="location_totals[loc]['initial_stock']"
+                                              t-options='{"widget": "float", "precision": 2}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="location_totals[loc]['in']"
+                                              t-options='{"widget": "float", "precision": 2}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="location_totals[loc]['out']"
+                                              t-options='{"widget": "float", "precision": 2}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="location_totals[loc]['balance']"
+                                              t-options='{"widget": "float", "precision": 2}'/>
+                                    </td>
                                     <t t-if="include_sale_price">
-                                        <th class="text-end align-middle" style="width: 7%;">Sale Price</th>
-                                        <th class="text-end align-middle" style="width: 8%;">Sale Value</th>
+                                        <td class="text-end">
+                                            <span t-out="location_totals[loc]['sale_value']"
+                                                  t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
                                     </t>
                                     <t t-if="include_cost_price">
-                                        <th class="text-end align-middle" style="width: 7%;">Cost Price</th>
-                                        <th class="text-end align-middle" style="width: 8%;">Cost Value</th>
+                                        <td class="text-end">
+                                            <span t-out="location_totals[loc]['cost_value']"
+                                                  t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
                                     </t>
                                 </tr>
-                            </thead>
-                            <tbody style="font-size: 12px; background-color: #ffffff;">
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: #10b981; color: #ffffff; font-weight: bold; font-size: 14px;">
+                                <td class="text-end">GRAND TOTAL:</td>
+                                <td class="text-end">
+                                    <span t-out="total_initial_stock" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="total_in" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="total_out" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="total_balance" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <t t-if="include_sale_price">
+                                    <td class="text-end">
+                                        <span t-out="total_sale_value" t-options='{"widget": "float", "precision": 2}'/>
+                                    </td>
+                                </t>
+                                <t t-if="include_cost_price">
+                                    <td class="text-end">
+                                        <span t-out="total_cost_value" t-options='{"widget": "float", "precision": 2}'/>
+                                    </td>
+                                </t>
+                            </tr>
+                        </tfoot>
+                    </table>
 
-                                <t t-foreach="locations_data" t-as="loc_name">
+                    <div style="page-break-before: always;"/>
+
+                    <h4 style="color: #1e3a8a; font-weight: bold; margin-top: 20px; border-bottom: 2px solid #1e3a8a; padding-bottom: 5px;">
+                        2. Consolidated Report (All Locations)
+                    </h4>
+                    <table class="table table-sm table-bordered" style="border: 1px solid #dee2e6; color: #000000;">
+                        <thead style="background-color: #1e3a8a; color: #ffffff;">
+                            <tr style="font-size: 13px;">
+                                <th class="text-center align-middle" style="width: 10%;">Reference</th>
+                                <th class="text-start align-middle" style="width: 25%;">Product Name</th>
+                                <th class="text-center align-middle" style="width: 5%;">UoM</th>
+                                <th class="text-center align-middle" style="width: 5%;">HSN</th>
+                                <th class="text-end align-middle" style="width: 10%;">Initial Stock</th>
+                                <th class="text-end align-middle" style="width: 5%;">In</th>
+                                <th class="text-end align-middle" style="width: 5%;">Out</th>
+                                <th class="text-end align-middle" style="width: 5%;">Balance</th>
+                                <t t-if="include_sale_price">
+                                    <th class="text-end align-middle" style="width: 7%;">Sale Price</th>
+                                    <th class="text-end align-middle" style="width: 8%;">Sale Value</th>
+                                </t>
+                                <t t-if="include_cost_price">
+                                    <th class="text-end align-middle" style="width: 7%;">Cost Price</th>
+                                    <th class="text-end align-middle" style="width: 8%;">Cost Value</th>
+                                </t>
+                            </tr>
+                        </thead>
+                        <tbody style="font-size: 12px; background-color: #ffffff;">
+
+                            <t t-if="not report_group_by_category">
+                                <t t-foreach="consolidated_list" t-as="line">
+                                    <tr style="background-color: transparent;">
+                                        <td class="text-center">
+                                            <span t-out="line['default_code']"/>
+                                        </td>
+                                        <td class="text-start">
+                                            <span t-out="line['product']"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <span t-out="line['uom']"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <span t-out="line['hsn']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="line['initial_stock']"
+                                                  t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="line['in']" t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="line['out']" t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
+                                        <td class="text-end" style="font-weight: bold;">
+                                            <span t-out="line['balance']"
+                                                  t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
+                                        <t t-if="include_sale_price">
+                                            <td class="text-end">
+                                                <span t-out="line['sale_price']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="line['sale_value']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                        </t>
+                                        <t t-if="include_cost_price">
+                                            <td class="text-end">
+                                                <span t-out="line['cost_price']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="line['cost_value']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                        </t>
+                                    </tr>
+                                </t>
+                            </t>
+
+                            <t t-if="report_group_by_category">
+                                <t t-foreach="consolidated_by_cat" t-as="cat_name">
                                     <tr>
                                         <th t-att-colspan="dynamic_colspan" class="text-start"
-                                            style="background-color: #dbeafe; color: #1e3a8a; font-size: 14px; padding-left: 10px;">
-                                            <strong t-out="loc_name"/>
+                                            style="background-color: #f1f5f9; color: #334155; font-size: 13px; padding-left: 20px; border-bottom: 1px solid #cbd5e1;">
+                                            <strong>Category:</strong>
+                                            <t t-out="cat_name"/>
                                         </th>
                                     </tr>
+                                    <t t-foreach="consolidated_by_cat[cat_name]" t-as="line">
+                                        <tr style="background-color: transparent;">
+                                            <td class="text-center">
+                                                <span t-out="line['default_code']"/>
+                                            </td>
+                                            <td class="text-start">
+                                                <span t-out="line['product']"/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-out="line['uom']"/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-out="line['hsn']"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="line['initial_stock']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="line['in']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="line['out']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <td class="text-end" style="font-weight: bold;">
+                                                <span t-out="line['balance']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <t t-if="include_sale_price">
+                                                <td class="text-end">
+                                                    <span t-out="line['sale_price']"
+                                                          t-options='{"widget": "float", "precision": 2}'/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span t-out="line['sale_value']"
+                                                          t-options='{"widget": "float", "precision": 2}'/>
+                                                </td>
+                                            </t>
+                                            <t t-if="include_cost_price">
+                                                <td class="text-end">
+                                                    <span t-out="line['cost_price']"
+                                                          t-options='{"widget": "float", "precision": 2}'/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span t-out="line['cost_value']"
+                                                          t-options='{"widget": "float", "precision": 2}'/>
+                                                </td>
+                                            </t>
+                                        </tr>
+                                    </t>
+                                    <tr style="background-color: #f8fafc; color: #0f172a; font-weight: bold; font-size: 12px;">
+                                        <td colspan="4" class="text-end" style="color: #334155;">Category Subtotal:</td>
+                                        <td class="text-end">
+                                            <span t-out="category_totals_cons[cat_name]['initial_stock']"
+                                                  t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="category_totals_cons[cat_name]['in']"
+                                                  t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="category_totals_cons[cat_name]['out']"
+                                                  t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="category_totals_cons[cat_name]['balance']"
+                                                  t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
+                                        <t t-if="include_sale_price">
+                                            <td></td>
+                                            <td class="text-end">
+                                                <span t-out="category_totals_cons[cat_name]['sale_value']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                        </t>
+                                        <t t-if="include_cost_price">
+                                            <td></td>
+                                            <td class="text-end">
+                                                <span t-out="category_totals_cons[cat_name]['cost_value']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                        </t>
+                                    </tr>
+                                </t>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: #10b981; color: #ffffff; font-weight: bold; font-size: 14px;">
+                                <td colspan="4" class="text-end">GRAND TOTAL:</td>
+                                <td class="text-end">
+                                    <span t-out="total_initial_stock" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="total_in" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="total_out" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="total_balance" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <t t-if="include_sale_price">
+                                    <td></td>
+                                    <td class="text-end">
+                                        <span t-out="total_sale_value" t-options='{"widget": "float", "precision": 2}'/>
+                                    </td>
+                                </t>
+                                <t t-if="include_cost_price">
+                                    <td></td>
+                                    <td class="text-end">
+                                        <span t-out="total_cost_value" t-options='{"widget": "float", "precision": 2}'/>
+                                    </td>
+                                </t>
+                            </tr>
+                        </tfoot>
+                    </table>
 
-                                    <t t-if="not report_group_by_category">
-                                        <t t-foreach="locations_data[loc_name]" t-as="line">
+                    <div style="page-break-before: always;"/>
+
+                    <h4 style="color: #1e3a8a; font-weight: bold; margin-top: 20px; border-bottom: 2px solid #1e3a8a; padding-bottom: 5px;">
+                        3. Detailed Report by Location
+                    </h4>
+                    <table class="table table-sm table-bordered" style="border: 1px solid #dee2e6; color: #000000;">
+                        <thead style="background-color: #1e3a8a; color: #ffffff;">
+                            <tr style="font-size: 13px;">
+                                <th class="text-center align-middle" style="width: 10%;">Reference</th>
+                                <th class="text-start align-middle" style="width: 25%;">Product Name</th>
+                                <th class="text-center align-middle" style="width: 5%;">UoM</th>
+                                <th class="text-center align-middle" style="width: 5%;">HSN</th>
+                                <th class="text-end align-middle" style="width: 10%;">Initial Stock</th>
+                                <th class="text-end align-middle" style="width: 5%;">In</th>
+                                <th class="text-end align-middle" style="width: 5%;">Out</th>
+                                <th class="text-end align-middle" style="width: 5%;">Balance</th>
+                                <t t-if="include_sale_price">
+                                    <th class="text-end align-middle" style="width: 7%;">Sale Price</th>
+                                    <th class="text-end align-middle" style="width: 8%;">Sale Value</th>
+                                </t>
+                                <t t-if="include_cost_price">
+                                    <th class="text-end align-middle" style="width: 7%;">Cost Price</th>
+                                    <th class="text-end align-middle" style="width: 8%;">Cost Value</th>
+                                </t>
+                            </tr>
+                        </thead>
+                        <tbody style="font-size: 12px; background-color: #ffffff;">
+                            <t t-foreach="locations_data" t-as="loc_name">
+                                <tr>
+                                    <th t-att-colspan="dynamic_colspan" class="text-start"
+                                        style="background-color: #dbeafe; color: #1e3a8a; font-size: 14px; padding-left: 10px;">
+                                        <strong t-out="loc_name"/>
+                                    </th>
+                                </tr>
+
+                                <t t-if="not report_group_by_category">
+                                    <t t-foreach="locations_data[loc_name]" t-as="line">
+                                        <tr style="background-color: transparent;">
+                                            <td class="text-center">
+                                                <span t-out="line['default_code']"/>
+                                            </td>
+                                            <td class="text-start">
+                                                <span t-out="line['product']"/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-out="line['uom']"/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-out="line['hsn']"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="line['initial_stock']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="line['in']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="line['out']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <td class="text-end" style="font-weight: bold;">
+                                                <span t-out="line['balance']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <t t-if="include_sale_price">
+                                                <td class="text-end">
+                                                    <span t-out="line['sale_price']"
+                                                          t-options='{"widget": "float", "precision": 2}'/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span t-out="line['sale_value']"
+                                                          t-options='{"widget": "float", "precision": 2}'/>
+                                                </td>
+                                            </t>
+                                            <t t-if="include_cost_price">
+                                                <td class="text-end">
+                                                    <span t-out="line['cost_price']"
+                                                          t-options='{"widget": "float", "precision": 2}'/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span t-out="line['cost_value']"
+                                                          t-options='{"widget": "float", "precision": 2}'/>
+                                                </td>
+                                            </t>
+                                        </tr>
+                                    </t>
+                                </t>
+
+                                <t t-if="report_group_by_category">
+                                    <t t-foreach="locations_data[loc_name]" t-as="cat_name">
+                                        <tr>
+                                            <th t-att-colspan="dynamic_colspan" class="text-start"
+                                                style="background-color: #f1f5f9; color: #334155; font-size: 13px; padding-left: 20px; border-bottom: 1px solid #cbd5e1;">
+                                                <strong>Category:</strong>
+                                                <t t-out="cat_name"/>
+                                            </th>
+                                        </tr>
+                                        <t t-foreach="locations_data[loc_name][cat_name]" t-as="line">
                                             <tr style="background-color: transparent;">
                                                 <td class="text-center">
                                                     <span t-out="line['default_code']"/>
@@ -114,7 +476,6 @@
                                                     <span t-out="line['balance']"
                                                           t-options='{"widget": "float", "precision": 2}'/>
                                                 </td>
-
                                                 <t t-if="include_sale_price">
                                                     <td class="text-end">
                                                         <span t-out="line['sale_price']"
@@ -137,182 +498,110 @@
                                                 </t>
                                             </tr>
                                         </t>
-                                    </t>
-
-                                    <t t-if="report_group_by_category">
-                                        <t t-foreach="locations_data[loc_name]" t-as="cat_name">
-                                            <tr>
-                                                <th t-att-colspan="dynamic_colspan" class="text-start"
-                                                    style="background-color: #f1f5f9; color: #334155; font-size: 13px; padding-left: 20px; border-bottom: 1px solid #cbd5e1;">
-                                                    <strong>Category:</strong>
-                                                    <t t-out="cat_name"/>
-                                                </th>
-                                            </tr>
-                                            <t t-foreach="locations_data[loc_name][cat_name]" t-as="line">
-                                                <tr style="background-color: transparent;">
-                                                    <td class="text-center">
-                                                        <span t-out="line['default_code']"/>
-                                                    </td>
-                                                    <td class="text-start">
-                                                        <span t-out="line['product']"/>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <span t-out="line['uom']"/>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <span t-out="line['hsn']"/>
-                                                    </td>
-                                                    <td class="text-end">
-                                                        <span t-out="line['initial_stock']"
-                                                              t-options='{"widget": "float", "precision": 2}'/>
-                                                    </td>
-                                                    <td class="text-end">
-                                                        <span t-out="line['in']"
-                                                              t-options='{"widget": "float", "precision": 2}'/>
-                                                    </td>
-                                                    <td class="text-end">
-                                                        <span t-out="line['out']"
-                                                              t-options='{"widget": "float", "precision": 2}'/>
-                                                    </td>
-                                                    <td class="text-end" style="font-weight: bold;">
-                                                        <span t-out="line['balance']"
-                                                              t-options='{"widget": "float", "precision": 2}'/>
-                                                    </td>
-
-                                                    <t t-if="include_sale_price">
-                                                        <td class="text-end">
-                                                            <span t-out="line['sale_price']"
-                                                                  t-options='{"widget": "float", "precision": 2}'/>
-                                                        </td>
-                                                        <td class="text-end">
-                                                            <span t-out="line['sale_value']"
-                                                                  t-options='{"widget": "float", "precision": 2}'/>
-                                                        </td>
-                                                    </t>
-                                                    <t t-if="include_cost_price">
-                                                        <td class="text-end">
-                                                            <span t-out="line['cost_price']"
-                                                                  t-options='{"widget": "float", "precision": 2}'/>
-                                                        </td>
-                                                        <td class="text-end">
-                                                            <span t-out="line['cost_value']"
-                                                                  t-options='{"widget": "float", "precision": 2}'/>
-                                                        </td>
-                                                    </t>
-                                                </tr>
+                                        <tr style="background-color: #f8fafc; color: #0f172a; font-weight: bold; font-size: 12px;">
+                                            <td colspan="4" class="text-end" style="color: #334155;">Category
+                                                Subtotal:
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="category_totals_by_loc[loc_name][cat_name]['initial_stock']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="category_totals_by_loc[loc_name][cat_name]['in']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="category_totals_by_loc[loc_name][cat_name]['out']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-out="category_totals_by_loc[loc_name][cat_name]['balance']"
+                                                      t-options='{"widget": "float", "precision": 2}'/>
+                                            </td>
+                                            <t t-if="include_sale_price">
+                                                <td></td>
+                                                <td class="text-end">
+                                                    <span t-out="category_totals_by_loc[loc_name][cat_name]['sale_value']"
+                                                          t-options='{"widget": "float", "precision": 2}'/>
+                                                </td>
                                             </t>
-
-                                            <tr style="background-color: #f8fafc; color: #0f172a; font-weight: bold; font-size: 12px;">
-                                                <td colspan="4" class="text-end" style="color: #334155;">Category
-                                                    Subtotal:
-                                                </td>
+                                            <t t-if="include_cost_price">
+                                                <td></td>
                                                 <td class="text-end">
-                                                    <span t-out="category_totals_by_loc[loc_name][cat_name]['initial_stock']"
+                                                    <span t-out="category_totals_by_loc[loc_name][cat_name]['cost_value']"
                                                           t-options='{"widget": "float", "precision": 2}'/>
                                                 </td>
-                                                <td class="text-end">
-                                                    <span t-out="category_totals_by_loc[loc_name][cat_name]['in']"
-                                                          t-options='{"widget": "float", "precision": 2}'/>
-                                                </td>
-                                                <td class="text-end">
-                                                    <span t-out="category_totals_by_loc[loc_name][cat_name]['out']"
-                                                          t-options='{"widget": "float", "precision": 2}'/>
-                                                </td>
-                                                <td class="text-end">
-                                                    <span t-out="category_totals_by_loc[loc_name][cat_name]['balance']"
-                                                          t-options='{"widget": "float", "precision": 2}'/>
-                                                </td>
-
-                                                <t t-if="include_sale_price">
-                                                    <td></td>
-                                                    <td class="text-end">
-                                                        <span t-out="category_totals_by_loc[loc_name][cat_name]['sale_value']"
-                                                              t-options='{"widget": "float", "precision": 2}'/>
-                                                    </td>
-                                                </t>
-                                                <t t-if="include_cost_price">
-                                                    <td></td>
-                                                    <td class="text-end">
-                                                        <span t-out="category_totals_by_loc[loc_name][cat_name]['cost_value']"
-                                                              t-options='{"widget": "float", "precision": 2}'/>
-                                                    </td>
-                                                </t>
-                                            </tr>
-                                        </t>
+                                            </t>
+                                        </tr>
                                     </t>
-
-                                    <tr style="background-color: #e2e8f0; color: #0f172a; font-weight: bold; font-size: 13px;">
-                                        <td colspan="4" class="text-end" style="color: #1e3a8a;">Total:</td>
-                                        <td class="text-end">
-                                            <span t-out="location_totals[loc_name]['initial_stock']"
-                                                  t-options='{"widget": "float", "precision": 2}'/>
-                                        </td>
-                                        <td class="text-end">
-                                            <span t-out="location_totals[loc_name]['in']"
-                                                  t-options='{"widget": "float", "precision": 2}'/>
-                                        </td>
-                                        <td class="text-end">
-                                            <span t-out="location_totals[loc_name]['out']"
-                                                  t-options='{"widget": "float", "precision": 2}'/>
-                                        </td>
-                                        <td class="text-end">
-                                            <span t-out="location_totals[loc_name]['balance']"
-                                                  t-options='{"widget": "float", "precision": 2}'/>
-                                        </td>
-
-                                        <t t-if="include_sale_price">
-                                            <td></td>
-                                            <td class="text-end">
-                                                <span t-out="location_totals[loc_name]['sale_value']"
-                                                      t-options='{"widget": "float", "precision": 2}'/>
-                                            </td>
-                                        </t>
-                                        <t t-if="include_cost_price">
-                                            <td></td>
-                                            <td class="text-end">
-                                                <span t-out="location_totals[loc_name]['cost_value']"
-                                                      t-options='{"widget": "float", "precision": 2}'/>
-                                            </td>
-                                        </t>
-                                    </tr>
                                 </t>
-                            </tbody>
 
-                            <tfoot>
-                                <tr style="background-color: #10b981; color: #ffffff; font-weight: bold; font-size: 14px;">
-                                    <td colspan="4" class="text-end">GRAND TOTAL:</td>
+                                <tr style="background-color: #e2e8f0; color: #0f172a; font-weight: bold; font-size: 13px;">
+                                    <td colspan="4" class="text-end" style="color: #1e3a8a;">Total:</td>
                                     <td class="text-end">
-                                        <span t-out="total_initial_stock"
+                                        <span t-out="location_totals[loc_name]['initial_stock']"
                                               t-options='{"widget": "float", "precision": 2}'/>
                                     </td>
                                     <td class="text-end">
-                                        <span t-out="total_in" t-options='{"widget": "float", "precision": 2}'/>
+                                        <span t-out="location_totals[loc_name]['in']"
+                                              t-options='{"widget": "float", "precision": 2}'/>
                                     </td>
                                     <td class="text-end">
-                                        <span t-out="total_out" t-options='{"widget": "float", "precision": 2}'/>
+                                        <span t-out="location_totals[loc_name]['out']"
+                                              t-options='{"widget": "float", "precision": 2}'/>
                                     </td>
                                     <td class="text-end">
-                                        <span t-out="total_balance" t-options='{"widget": "float", "precision": 2}'/>
+                                        <span t-out="location_totals[loc_name]['balance']"
+                                              t-options='{"widget": "float", "precision": 2}'/>
                                     </td>
-
                                     <t t-if="include_sale_price">
                                         <td></td>
                                         <td class="text-end">
-                                            <span t-out="total_sale_value"
+                                            <span t-out="location_totals[loc_name]['sale_value']"
                                                   t-options='{"widget": "float", "precision": 2}'/>
                                         </td>
                                     </t>
                                     <t t-if="include_cost_price">
                                         <td></td>
                                         <td class="text-end">
-                                            <span t-out="total_cost_value"
+                                            <span t-out="location_totals[loc_name]['cost_value']"
                                                   t-options='{"widget": "float", "precision": 2}'/>
                                         </td>
                                     </t>
                                 </tr>
-                            </tfoot>
-                        </table>
-                    </div>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: #10b981; color: #ffffff; font-weight: bold; font-size: 14px;">
+                                <td colspan="4" class="text-end">GRAND TOTAL:</td>
+                                <td class="text-end">
+                                    <span t-out="total_initial_stock" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="total_in" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="total_out" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="total_balance" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <t t-if="include_sale_price">
+                                    <td></td>
+                                    <td class="text-end">
+                                        <span t-out="total_sale_value" t-options='{"widget": "float", "precision": 2}'/>
+                                    </td>
+                                </t>
+                                <t t-if="include_cost_price">
+                                    <td></td>
+                                    <td class="text-end">
+                                        <span t-out="total_cost_value" t-options='{"widget": "float", "precision": 2}'/>
+                                    </td>
+                                </t>
+                            </tr>
+                        </tfoot>
+                    </table>
+
                 </div>
             </t>
         </t>
