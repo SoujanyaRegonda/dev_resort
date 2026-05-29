@@ -1,95 +1,260 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
+        <template id="report_saledetails_custom_override" inherit_id="point_of_sale.pos_session_sales_details">
+            <xpath expr="//div[@class='page']" position="replace">
+                <div class="page">
 
-        <!-- Inherit existing Odoo 18 POS Session Sales Details template -->
-        <template id="report_saledetails_custom" inherit_id="point_of_sale.pos_session_sales_details">
+                    <style>
+                        .report-header { background-color: #1F4E78; color: white; padding: 12px; text-align: center;
+                        font-weight: bold; font-size: 22px; }
+                        .audit-info { text-align: center; color: #333333; font-style: italic; font-size: 14px;
+                        font-weight: bold; margin-bottom: 25px; margin-top: 10px; }
+                        .section-header th { font-weight: bold; text-align: center; border: 1px solid black !important;
+                        vertical-align: middle; }
+                        .header-prod th { background-color: #D9E1F2 !important; }
+                        .header-pay th { background-color: #E2EFDA !important; }
+                        .header-tax th { background-color: #FCE4D6 !important; }
+                        .summary-title { background-color: #1F4E78 !important; color: white !important; font-weight:
+                        bold; font-size: 16px; text-align: center; border: 1px solid black; }
+                        .summary-label { font-weight: bold; background-color: #F2F2F2 !important; border: 1px solid #ccc
+                        !important; }
+                        .summary-val { font-weight: bold; background-color: #F2F2F2 !important; border: 1px solid #ccc
+                        !important; }
+                        .text-red { color: #C00000; }
+                        .audit-note { font-style: italic; color: #666666; font-size: 11px; margin-top: 20px; text-align:
+                        justify; }
+                    </style>
 
-            <!-- 1. Add Headers to the Category Rows (Acts as a pseudo-header) -->
-            <xpath expr="//tr[@t-as='category']" position="inside">
-                <td class="text-end fw-bold">Discount Value</td>
-                <td class="text-end fw-bold">Net Total</td>
-            </xpath>
+                    <t t-set="net_qty" t-value="products_info['qty'] + refund_info['qty']"/>
+                    <t t-set="net_untaxed" t-value="products_info['total'] + refund_info['total']"/>
+                    <t t-set="net_tax" t-value="taxes_info['tax_amount'] + refund_taxes_info['tax_amount']"/>
+                    <t t-set="grand_total" t-value="net_untaxed + net_tax"/>
+                    <t t-set="total_payments_sum" t-value="sum(p.get('total', 0.0) for p in payments)"/>
+                    <t t-set="rounding_diff" t-value="total_payments_sum - grand_total"/>
 
-            <!-- 2. Add Data Columns to the actual Product Lines -->
-            <xpath expr="//tr[@t-as='line']" position="inside">
-                <td class="text-end">
-                    <t t-set="discount_value"
-                       t-value="(line['quantity'] * line.get('price_unit', 0)) * (line['discount'] / 100.0)"/>
-                    <t t-esc="discount_value" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
-                </td>
-                <td class="text-end">
-                    <t t-set="net_total"
-                       t-value="line['quantity'] * line.get('price_unit', 0) * (1 - (line['discount'] / 100.0))"/>
-                    <t t-esc="net_total" t-options="{'widget': 'float', 'precision': currency['precision']}"/>
-                </td>
-            </xpath>
+                    <div class="report-header">
+                        POS Daily Sales &amp; Audit Report
+                    </div>
+                    <div class="audit-info">
+                        Period:
+                        <span t-esc="str(date_start)[:10]"/>
+                        to
+                        <span t-esc="str(date_stop)[:10]"/>
+                        | Total Orders:
+                        <span t-out="nbr_orders"/>
+                    </div>
 
-            <!-- 3. Add padding to the "Total" row so the table structure doesn't break -->
-            <xpath expr="//div[@id='sales']//table//tbody/tr[last()]" position="inside">
-                <td/>
-                <td/>
-            </xpath>
-
-            <!-- 4. Append Total Discounts Summary using the secure 'id' anchor -->
-            <xpath expr="//div[@id='sales']" position="after">
-                <div class="mt-4 mb-4" id="custom_discounts_summary" style="page-break-inside: avoid;">
-                    <h6 class="bg-secondary p-1 fw-bold w-50 ms-auto">Discounts Summary</h6>
-                    <table class="table table-sm table-borderless w-50 ms-auto">
+                    <table class="table table-sm table-bordered mt-4">
+                        <thead>
+                            <tr class="section-header header-prod">
+                                <th class="text-start">Products Sold</th>
+                                <th>Quantity</th>
+                                <th class="text-end">Price Unit</th>
+                                <th class="text-end">Discount (%)</th>
+                                <th class="text-end">Net Value (<span t-out="currency['symbol']"/>)
+                                </th>
+                            </tr>
+                        </thead>
                         <tbody>
+                            <t t-foreach="products" t-as="category">
+                                <t t-foreach="category['products']" t-as="line">
+                                    <tr>
+                                        <td>
+                                            <t t-if="line['code']">[<span t-out="line['code']"/>]
+                                            </t>
+                                            <span t-out="line['product_name']"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <span t-out="line['quantity']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="line['price_unit']"
+                                                  t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="line['discount']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="line['base_amount']"
+                                                  t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </t>
+                            <t t-foreach="refund_products" t-as="category">
+                                <t t-foreach="category['products']" t-as="line">
+                                    <tr>
+                                        <td>
+                                            <t t-if="line['code']">[<span t-out="line['code']"/>]
+                                            </t>
+                                            <span t-out="line['product_name']"/>
+                                            (Refund)
+                                        </td>
+                                        <td class="text-center text-red">
+                                            <span t-out="line['quantity']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="line['price_unit']"
+                                                  t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="line['discount']"/>
+                                        </td>
+                                        <td class="text-end text-red">
+                                            <span t-out="line['base_amount']"
+                                                  t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </t>
                             <tr>
-                                <td>
-                                    <strong>Total Discounts</strong>
+                                <td class="fw-bold border-top border-dark">Total Products (Untaxed):</td>
+                                <td class="text-center fw-bold border-top border-dark">
+                                    <span t-out="net_qty"/>
                                 </td>
-                                <td class="text-end">
-                                    <!-- Fixed Python logic: Iterate through categories (c), then lines (l) -->
-                                    <t t-set="total_discount"
-                                       t-value="sum([l['quantity'] * l.get('price_unit', 0) * (l['discount'] / 100.0) for c in products for l in c['products']])"/>
-                                    <strong>
-                                        <t t-if="currency['position']">
-                                            <span t-esc="total_discount"
-                                                  t-options="{'widget': 'float', 'precision': currency['precision']}"/>
-                                            <span t-out="currency['symbol']"/>
-                                        </t>
-                                        <t t-else=''>
-                                            <span t-out="currency['symbol']"/>
-                                            <span t-esc="total_discount"
-                                                  t-options="{'widget': 'float', 'precision': currency['precision']}"/>
-                                        </t>
-                                    </strong>
+                                <td colspan="2" class="text-end fw-bold border-top border-dark">Total Untaxed Value:
+                                </td>
+                                <td class="text-end fw-bold border-top border-dark">
+                                    <span t-out="net_untaxed"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
+
+                    <table class="table table-sm table-bordered mt-4">
+                        <thead>
+                            <tr class="section-header header-tax">
+                                <th class="text-start">Tax Name</th>
+                                <th class="text-end">Tax Amount</th>
+                                <th class="text-end">Taxable Value (Base)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="taxes" t-as="tax">
+                                <td>
+                                    <span t-out="tax['name']"/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="tax['tax_amount']"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="tax['base_amount']"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                            </tr>
+                            <tr t-foreach="refund_taxes" t-as="tax">
+                                <td>
+                                    <span t-out="tax['name']"/>
+                                    (Refund)
+                                </td>
+                                <td class="text-end text-red">
+                                    <span t-out="tax['tax_amount']"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                                <td class="text-end text-red">
+                                    <span t-out="tax['base_amount']"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold border-top border-dark">Total Taxes:</td>
+                                <td class="text-end fw-bold border-top border-dark">
+                                    <span t-out="net_tax"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                                <td class="border-top border-dark"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="table table-sm table-bordered mt-4 w-75">
+                        <thead>
+                            <tr class="section-header header-pay">
+                                <th class="text-start">Payment Method</th>
+                                <th class="text-end">Amount Collected</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="payments" t-as="payment">
+                                <td>
+                                    <span t-out="payment['name']"/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="payment['total']"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold border-top border-dark">Total Payments Collected:</td>
+                                <td class="text-end fw-bold border-top border-dark">
+                                    <span t-out="total_payments_sum"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="table table-sm mt-5 w-100 table-borderless">
+                        <thead>
+                            <tr>
+                                <th colspan="2" class="summary-title p-2">FINAL EXECUTIVE SUMMARY</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="summary-label w-75 p-2 border-bottom">1. Total Untaxed Revenue:</td>
+                                <td class="summary-val text-end p-2 border-bottom">
+                                    <span t-out="net_untaxed"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="summary-label p-2 border-bottom">2. Total Tax Amount:</td>
+                                <td class="summary-val text-end p-2 border-bottom">
+                                    <span t-out="net_tax"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="summary-label p-2">3. GRAND TOTAL (Invoice Amount):</td>
+                                <td class="summary-val text-end p-2">
+                                    <span t-out="grand_total"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td colspan="2" class="p-2"></td>
+                            </tr>
+
+                            <tr>
+                                <td class="fw-bold p-1">Total Physical/Digital Payments Collected:</td>
+                                <td class="text-end fw-bold p-1">
+                                    <span t-out="total_payments_sum"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold p-1">Cash Rounding Variance:</td>
+                                <td t-attf-class="text-end fw-bold p-1 #{'text-red' if rounding_diff &lt; 0 else ''}">
+                                    <span t-out="rounding_diff"
+                                          t-options="{'widget': 'float', 'precision': currency['precision']}"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="audit-note">
+                        * AUDIT NOTE: 'Grand Total' is the mathematical system total. 'Payments Collected' is the actual
+                        cash/digital money received. A minor variance (paisas) represents standard cash rounding at the
+                        register. A large variance requires manager investigation.
+                    </div>
                 </div>
             </xpath>
-
         </template>
     </data>
 </odoo>
 
-        <!--<odoo>-->
-        <!--    <template id="report_saledetails_extended" inherit_id="point_of_sale.report_saledetails">-->
-        <!--        &lt;!&ndash; Add "Values" column header &ndash;&gt;-->
-        <!--        <xpath expr="//table[@class='table table-sm'][1]/thead/tr" position="inside">-->
-        <!--            <th>Values</th>-->
-        <!--        </xpath>-->
-
-        <!--        &lt;!&ndash; Add "Values" column content &ndash;&gt;-->
-        <!--        <xpath expr="//table[@class='table table-sm'][1]/tbody/tr" position="inside">-->
-        <!--            <td>-->
-        <!--                <t t-set="value_amount" t-value="line['quantity'] * line['price_unit']"/>-->
-        <!--                <t t-esc="value_amount" t-options="{'widget': 'float', 'precision': currency_precision}"/>-->
-        <!--            </td>-->
-        <!--        </xpath>-->
-
-        <!--        &lt;!&ndash; Add total value below the product table &ndash;&gt;-->
-        <!--        <xpath expr="//table[@class='table table-sm'][1]/following-sibling::br[1]" position="after">-->
-        <!--            <strong>-->
-        <!--                Total Value:-->
-        <!--                <t t-esc="sum([line['quantity'] * line['price_unit'] for line in products])"-->
-        <!--                   t-options="{'widget': 'float', 'precision': currency_precision}"/>-->
-        <!--            </strong>-->
-        <!--        </xpath>-->
-        <!--    </template>-->
-        <!--</odoo>-->
