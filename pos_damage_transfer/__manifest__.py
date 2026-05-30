@@ -4,7 +4,7 @@
     'category': 'Point of Sale',
     'summary': 'Track damaged vegetable sales through POS via a dedicated transfer screen',
     'author': 'Soujanya',
-    'depends': ['base', 'point_of_sale', 'account'],
+    'depends': ['base', 'point_of_sale', 'account','pos_extension'],
     'data': [
         'security/ir.model.access.csv',
         'data/damage_transfer_sequence.xml',

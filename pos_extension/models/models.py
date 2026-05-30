@@ -110,6 +110,14 @@ class AccountMoveLine(models.Model):
     @api.depends('product_id', 'product_id.taxes_id', 'product_id.list_price')
     def _get_mrp_price(self):
         for record in self:
+            # --- NEW BUSINESS LOGIC: FREEZE POSTED INVOICES ---
+            if record.move_id and record.move_id.state == 'posted':
+                # If the invoice is already posted, assign it to its own existing value
+                # and skip the recalculation.
+                record.mrp_price = record.mrp_price
+                continue
+
+            # Original logic
             if record.product_id:
                 record.mrp_price = record._construct_tax_string_mrp(record.product_id.list_price)
             else:
@@ -147,3 +155,23 @@ class AccountMoveLine(models.Model):
                 return price
 
         return price
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    total_mrp_value = fields.Float(
+        string='Total MRP Value',
+        compute='_compute_total_mrp_value',
+        store=True,
+        help="Sum of MRP values from all product lines."
+    )
+
+    @api.depends('invoice_line_ids.mrp_price', 'invoice_line_ids.quantity')
+    def _compute_total_mrp_value(self):
+        for move in self:
+            move.total_mrp_value = sum(
+                line.quantity * line.mrp_price
+                for line in move.invoice_line_ids
+                if line.display_type == 'product'
+            )

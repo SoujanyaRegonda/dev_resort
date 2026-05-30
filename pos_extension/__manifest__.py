@@ -40,7 +40,7 @@
     # - 'point_of_sale': POS module
     # - 'account': Required because we extend account.move.line
     # - 'product': Required because we extend product.template
-    'depends': ['base', 'point_of_sale', 'account', 'product'],
+    'depends': ['base', 'point_of_sale', 'account', 'product','discount_account_invoice'],
 
     'data': [
         # Security: ir.model.access.csv cleaned up (removed invalid model reference)
@@ -51,6 +51,7 @@
         # Backend views and templates
         'views/views.xml',
         'views/templates.xml',
+        'views/account_move_views.xml',
 
         # Report XML is fully commented out (preserved for future activation).
         # 'report/report_invoice_in_pos_extend.xml',
