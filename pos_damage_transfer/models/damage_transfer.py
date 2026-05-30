@@ -27,6 +27,39 @@ class DamageTransferLine(models.Model):
     # --- Quantity Tracking ---
     total_qty = fields.Float(compute='_compute_total_qty', string='Total Qty')
 
+    # --- NEW: MRP Tracking ---
+    total_mrp_value = fields.Float(compute='_compute_total_mrp_value', string='Total MRP Value', store=True)
+
+    # 2. CHANGE the dependencies.
+    # By ONLY depending on 'invoice_id', this calculation runs exactly ONCE
+    # when the invoice is added to the screen, and never again.
+    @api.depends('invoice_id')
+    def _compute_total_mrp_value(self):
+        for line in self:
+            if line.invoice_id:
+                mrp_total = sum(
+                    inv_line.quantity * inv_line.mrp_price
+                    for inv_line in line.invoice_id.invoice_line_ids
+                    if inv_line.display_type == 'product'
+                )
+                line.total_mrp_value = mrp_total
+            else:
+                line.total_mrp_value = 0.0
+
+    @api.depends('invoice_id.invoice_line_ids.quantity', 'invoice_id.invoice_line_ids.mrp_price')
+    def _compute_total_mrp_value(self):
+        for line in self:
+            if line.invoice_id:
+                # Calculate (Qty * MRP) only for actual product lines (ignoring notes/sections)
+                mrp_total = sum(
+                    inv_line.quantity * inv_line.mrp_price
+                    for inv_line in line.invoice_id.invoice_line_ids
+                    if inv_line.display_type == 'product'
+                )
+                line.total_mrp_value = mrp_total
+            else:
+                line.total_mrp_value = 0.0
+
     @api.depends('invoice_id.invoice_line_ids.quantity')
     def _compute_total_qty(self):
         for line in self:
@@ -121,6 +154,8 @@ class DamageTransfer(models.Model):
     total_transfer_qty = fields.Float(compute='_compute_counts', string="Total Requested Qty")
     total_received_qty = fields.Float(compute='_compute_counts', string="Total Approved Qty")
 
+    total_damage_value = fields.Float(compute='_compute_counts', string="Total Lost Value (MRP)")
+
     state = fields.Selection([
         ('draft', 'Draft'),
         ('waiting_1', 'Waiting for Level 1'),
@@ -143,6 +178,7 @@ class DamageTransfer(models.Model):
 
             rec.total_transfer_qty = sum(rec.transfer_line_ids.mapped('total_qty'))
             rec.total_received_qty = sum(received_lines.mapped('total_qty'))
+            rec.total_damage_value = sum(rec.transfer_line_ids.mapped('total_mrp_value'))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -278,8 +314,6 @@ class DamageTransfer(models.Model):
                     rec.state = get_final_state()  # Smart check applied here
             elif rec.state == 'waiting_3':
                 rec.state = get_final_state()  # Smart check applied here
-
-
 
     def action_reject(self):
         self.ensure_one()
