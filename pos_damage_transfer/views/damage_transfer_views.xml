@@ -85,7 +85,7 @@
                                     <field name="invoice_date"/>
 
                                     <field name="total_qty" readonly="1"/>
-
+                                    <field name="total_mrp_value" widget="monetary"/>
                                     <field name="payment_state" widget="badge"
                                            decoration-success="payment_state == 'paid'"
                                            decoration-info="payment_state == 'not_paid'"/>
@@ -112,6 +112,7 @@
                             <group class="oe_subtotal_footer oe_right">
                                 <field name="total_transfer_qty"/>
                                 <field name="total_received_qty" class="oe_subtotal_footer_separator"/>
+                                <field name="total_damage_value" widget="monetary" class="oe_subtotal_footer_separator"/>
                             </group>
                             <div class="oe_clear"/>
 
@@ -155,8 +156,8 @@
                 <field name="date" string="Transfer Date"/>
                 <field name="department_id"/>
 
-                <field name="total_transfer_qty"  sum="Total Requested" optional="show"/>
-                <field name="total_received_qty"  sum="Total Approved" optional="show"/>
+                <field name="total_transfer_qty" sum="Total Requested" optional="show"/>
+                <field name="total_received_qty" sum="Total Approved" optional="show"/>
 
                 <field name="received_count" optional="hide"/>
                 <field name="not_received_count" optional="hide"/>
