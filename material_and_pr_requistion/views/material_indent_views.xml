@@ -52,7 +52,7 @@
                             class="btn btn-primary"
                             type="object"
                             string="Cancel"
-                            invisible="state not in ('draft', 'approve')"/>
+                            invisible="state not in ('draft', 'approve') or stock_picking_id"/>
 
                     <button name="order_draft"
                             class="btn btn-secondary"
@@ -66,6 +66,25 @@
                 </header>
 
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_picking"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-truck"
+                                invisible="not stock_picking_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Transfer</span>
+                            </div>
+                        </button>
+                        <button name="action_view_purchase_requests"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-shopping-cart"
+                                invisible="purchase_request_count == 0">
+                            <field name="purchase_request_count" widget="statinfo" string="PR(s)"/>
+                        </button>
+                    </div>
+
                     <h1>
                         <field name="name"/>
                     </h1>
@@ -73,30 +92,31 @@
                     <group>
                         <group>
                             <field name="request_owner_id" widget="many2one_tags" readonly="1"/>
-                            <field name="currency_id" widget="many2one_tags"/>
-                            <field name="transport"/>
-                            <field name="service_narration"/>
-                            <field name="shipping_address_id"/>
-                            <field name="stock_picking_id"/>
+                            <field name="currency_id" widget="many2one_tags" readonly="state != 'draft'"/>
+                            <field name="transport" readonly="state != 'draft'"/>
+                            <field name="service_narration" required="1" readonly="state != 'draft'"/>
+                            <field name="shipping_address_id" readonly="state != 'draft'"/>
+                            <field name="stock_picking_id" readonly="state != 'draft'"/>
                             <field name="partner_id" invisible="1"/>
-                            <field name="close_indent" groups="material_and_pr_requistion.group_indent_purchase_admin"/>
+                            <field name="close_indent" groups="material_and_pr_requistion.group_indent_purchase_admin"
+                                   readonly="1"/>
                             <field name="show_approve_button" invisible="1"/>
                             <field name="show_reject_button" invisible="1"/>
                         </group>
 
                         <group>
-                            <field name="complete_date"/>
-                            <!-- <field name="material_indent_approval_id" widget="many2one_tags"/>
-                            <field name="service_approval_status"
-       widget="radio"
-       options="{'horizontal': true}"
-       invisible="state != 'draft'"/> -->
-                            <field name="expect_arrival"/>
-                            <field name="company_id"/>
-                            <field name="picking_type_id"/>
-                            <field name="location_id"/>
-                            <field name="location_dest_id"/>
-                            <field name="department_id" string="Department" readonly="state == 'complete'"/>
+                            <field name="complete_date" readonly="1"/>
+                            <field name="expect_arrival" readonly="state != 'draft'"/>
+                            <field name="company_id" options="{'no_create': True, 'no_create_edit': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="picking_type_id" options="{'no_create': True, 'no_create_edit': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="location_id" options="{'no_create': True, 'no_create_edit': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="location_dest_id" options="{'no_create': True, 'no_create_edit': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="department_id" string="Department"
+                                   options="{'no_create': True, 'no_create_edit': True}" readonly="state != 'draft'"/>
                         </group>
 
                         <group string="Select Approvers Here">
@@ -108,7 +128,7 @@
 
                     <notebook>
                         <page string="Materials" name="used_for_material_indents" id="page_id_for_materials">
-                            <field name="material_indent_line_ids">
+                            <field name="material_indent_line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
                                     <field name="product_id"/>
                                     <field name="description"/>
@@ -133,15 +153,20 @@
         <field name="name">material.indent.list</field>
         <field name="model">material.indent</field>
         <field name="arch" type="xml">
-            <list>
-                <field name="name"/>
+            <list default_order="id desc">
+                <field name="name"  decoration-bf="1"/>
+
                 <field name="complete_date"/>
-                <field name="expect_arrival"/>
-                <field name="company_id"/>
-                <field name="transport"/>
-                <field name="request_owner_id"/>
-                <field name="state"/>
-                <field name="service_approval_status" invisible="1"/>
+                <field name="expect_arrival" optional="show"/>
+                <field name="company_id" optional="show"/>
+                <field name="request_owner_id" widget="many2one_avatar" optional="show"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state in ('waiting1', 'waiting2', 'waiting3')"
+                       decoration-primary="state == 'approve'"
+                       decoration-success="state == 'complete'"
+                       decoration-muted="state == 'cancel'"/>
             </list>
         </field>
     </record>
