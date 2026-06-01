@@ -69,29 +69,24 @@
                     <group>
                         <group>
                             <field name="request_owner_id" widget="many2one_tags" readonly="1"/>
-                            <field name="currency_id" widget="many2one_tags"/>
-                            <field name="transport"/>
-                            <field name="service_narration"/>
-                            <field name="shipping_address_id"/>
+                            <field name="currency_id" widget="many2one_tags" readonly="state != 'draft'"/>
+                            <field name="transport" readonly="state != 'draft'"/>
+                            <field name="service_narration" readonly="state != 'draft'"/>
+                            <field name="shipping_address_id" readonly="state != 'draft'"/>
                             <field name="show_approve_button" invisible="1"/>
                             <field name="show_reject_button" invisible="1"/>
                         </group>
                         <group>
-                            <field name="material_indent_id" domain="[('close_indent', '=', False)]"/>
-                            <field name="order_date"/>
-                            <!-- <field name="purchase_request_approval_id" widget="many2one_tags"/>
-<field name="request_approval_status"
-       widget="radio"
-       options="{'horizontal': true}"
-       invisible="state != 'draft'"/>
-                            -->
-                            <field name="expect_arrival"/>
-                            <field name="company_id"/>
-                            <field name="location_id"/>
-                            <field name="location_dest_id"/>
+                            <field name="material_indent_id" domain="[('close_indent', '=', False)]"
+                                   options="{'no_create': True, 'no_create_edit': True}" readonly="state != 'draft'"/>
+                            <field name="order_date" readonly="1"/>
+                            <field name="expect_arrival" readonly="state != 'draft'"/>
+                            <field name="company_id" readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'"/>
+                            <field name="location_dest_id" readonly="state != 'draft'"/>
                             <field name="pr_confirmation"
                                    groups="material_and_pr_requistion.group_indent_purchase_admin"/>
-                            <field name="department_id" string="Department"/>
+                            <field name="department_id" string="Department" readonly="state != 'draft'"/>
                         </group>
 
 
@@ -103,7 +98,7 @@
                     </group>
                     <notebook>
                         <page string="Requests" name="used_for_purchase_requests" id="page_id_for_requests">
-                            <field name="pr_request_line_ids">
+                            <field name="pr_request_line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
                                     <field name="product_id"/>
                                     <field name="po_numbers" string="PO Numbers"/>
@@ -135,12 +130,10 @@
                 <field name="order_date"/>
                 <field name="expect_arrival"/>
                 <field name="company_id"/>
-                <field name="transport" invisible="1"/>
                 <field name="request_owner_id"/>
                 <field name="state"/>
-                <field name="request_approval_status" invisible="1"/>
-                <field name="material_status" string="Material Status " invisible="1"/>
-                <field name="delay_days" invisible="1"/>
+                <field name="material_status" string="Material Status " invisible="1" optional="hide"/>
+                <field name="delay_days" invisible="1" optional="hide"/>
 
             </list>
         </field>

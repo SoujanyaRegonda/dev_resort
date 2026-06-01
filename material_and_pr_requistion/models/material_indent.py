@@ -9,7 +9,6 @@ class MaterialIndent(models.Model):
     _description = 'Material Indent Module'
     _order = 'id desc'
 
-
     def _get_default_category_id(self):
         domain = [('name', '=', "Material Indent")]
         category_type = self.env['approval.category'].search(domain, limit=1)
@@ -34,11 +33,12 @@ class MaterialIndent(models.Model):
     name = fields.Char(string='Reference', required=True, copy=False,
                        readonly=True, tracking=True,
                        default=lambda self: _('New'))
-    complete_date = fields.Date(string="Date of Request", tracking=True, required=True)
+    complete_date = fields.Date(string="Date of Request", tracking=True, required=True,
+                                default=fields.Date.context_today)
     currency_id = fields.Many2one('res.currency', 'Currency', required=True,
                                   default=lambda self: self.env.company.currency_id.id, tracking=True)
     transport = fields.Char(string="Transportation", tracking=True)
-    service_narration = fields.Char(string="Indent Narration", tracking=True)
+    service_narration = fields.Char(string="Indent Narration", tracking=True, required=True)
     # service_link=fields.Many2many("approval.request",string="Service Link")
     material_indent_approval_id = fields.Many2one("approval.request", string="Material Indent Approval Id",
                                                   tracking=True)
@@ -48,7 +48,8 @@ class MaterialIndent(models.Model):
                                        check_company=True, domain="[('company_ids', 'in', company_id)]",
                                        default=lambda self: self.env.user, tracking=True)
     category_id = fields.Many2one('approval.category', string='category', default=_get_default_category_id)
-    expect_arrival = fields.Datetime(string="Expected Arrival", tracking=True, required=True)
+    expect_arrival = fields.Datetime(string="Expected Arrival", tracking=True, required=True,
+                                     default=fields.Datetime.now)
     state = fields.Selection([("draft", "Draft"), ("waiting1", "Waiting Level1"), ("waiting2", "Waiting Level2"),
                               ("waiting3", "Waiting Level3"), ("approve", "Approved"), ('reject', 'Approval Rejected'),
                               ("complete", "Completed"), ("cancel", "Cancel")], default="draft", tracking=True)
@@ -67,7 +68,7 @@ class MaterialIndent(models.Model):
     picking_type_id = fields.Many2one(
         'stock.picking.type', 'Operation Type', default=_get_default_picking_type_id,
         domain=[('name', 'ilike', 'Issued')], tracking=True)
-    location_id = fields.Many2one('stock.location', "Cost Center", readonly=False)
+    location_id = fields.Many2one('stock.location', "Cost Center", readonly=False, required=True, tracking=True)
     location_dest_id = fields.Many2one('stock.location', "warehouse", default=_get_default_location_id, readonly=False,
                                        required=True, tracking=True)
     stock_picking_id = fields.Many2one('stock.picking', string='Stock Picking ID', tracking=True)
@@ -86,6 +87,21 @@ class MaterialIndent(models.Model):
                                          tracking=True)
     show_reject_button = fields.Boolean(string='Show Reject Button', compute='_compute_show_approve_button',
                                         tracking=True)
+
+    # --- PR Smart Button Relational Fields ---
+    # This One2many field acts as the reverse link. It automatically finds all Purchase Requests
+    # where 'material_indent_id' matches this current Material Indent.
+    purchase_request_ids = fields.One2many(
+        'purchase.request',
+        'material_indent_id',
+        string='Purchase Requisitions'
+    )
+
+    # This integer field stores the total number of linked PRs to display on the smart button.
+    purchase_request_count = fields.Integer(
+        string='PR Count',
+        compute='_compute_purchase_request_count'
+    )
 
     @api.onchange('department_id')
     def _onchange_department_id(self):
@@ -279,6 +295,7 @@ class MaterialIndent(models.Model):
 
                 # Confirm the picking
                 picking.action_confirm()
+                self.state = 'complete'
 
                 action = {
                     'name': _('New Issued Id'),
@@ -367,6 +384,39 @@ class MaterialIndent(models.Model):
         activities = self.env['mail.activity'].search(domain)
         print("############", activities)
         return activities
+
+    def action_view_picking(self):
+        self.ensure_one()
+        return {
+            'name': 'Transfer',
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.picking',
+            'view_mode': 'form',
+            'res_id': self.stock_picking_id.id,
+            'target': 'current',
+        }
+
+    @api.depends('purchase_request_ids')
+    def _compute_purchase_request_count(self):
+        # Simply calculates the length of the One2many recordset.
+        for record in self:
+            record.purchase_request_count = len(record.purchase_request_ids)
+
+    def action_view_purchase_requests(self):
+        # This method triggers when the user clicks the smart button.
+        # It opens the purchase.request model, filtered to show only records linked to this MI.
+        self.ensure_one()
+        return {
+            'name': _('Purchase Requisitions'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'purchase.request',
+            'view_mode': 'list,form',
+            # Domain forces the view to only show PRs originating from this specific indent
+            'domain': [('material_indent_id', '=', self.id)],
+            # Context automatically populates the MI field if the user clicks "New" from this view
+            'context': {'default_material_indent_id': self.id},
+            'target': 'current',
+        }
 
 
 class MaterialIndentLine(models.Model):
