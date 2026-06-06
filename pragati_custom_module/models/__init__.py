@@ -28,7 +28,6 @@ from . import pos_note
 from . import account_test
 from . import account_balance
 from . import mobile
-from . import Bill_wise
 from . import Inventory_quant
 from . import purchase_request_line
 from . import Inventory_stock
@@ -38,7 +37,6 @@ from . import pos_invoice
 from . import stock_alert
 from . import purchase_analysis
 from . import follow_up_reports
-from . import bwa
 from . import account_account
 from . import res_partner
 from . import negative_bal_restriction

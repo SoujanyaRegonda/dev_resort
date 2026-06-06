@@ -10,6 +10,7 @@ class LedgerPayment(models.Model):
     department_id = fields.Many2one(
         'hr.department',
         string="Department",
+        required=True
     )
 
     def _get_default_category_id(self):
@@ -57,7 +58,11 @@ class LedgerPayment(models.Model):
 
     is_approval_user = fields.Boolean('Is Approval User', compute="_compute_is_approval_user")
     amount_in_words = fields.Char(string="Amount in Words", compute='_compute_amount_in_words')
-
+    currency_id = fields.Many2one(
+        'res.currency',
+        string='Currency',
+        default=lambda self: self.env.company.currency_id
+    )
     # --- NEW: Auto-fill Approvers from Department ---
     @api.onchange('department_id')
     def _onchange_department_id(self):
@@ -80,17 +85,29 @@ class LedgerPayment(models.Model):
         current_user = self.env.user
         for rec in self:
             can_approve = False
-            # Sequential approval logic
+
+            # Logic: You can only approve if:
+            # 1. You are assigned
+            # 2. You haven't approved yet
+            # 3. The PREVIOUS level is done (Sequential enforcement)
+
+            # Level 1: Can approve if assigned & not done
             if rec.approval_level_1 == current_user and not rec.l1_done:
                 can_approve = True
+
+            # Level 2: Can approve if assigned & not done AND (Level 1 is done OR Level 1 wasn't assigned)
             elif rec.approval_level_2 == current_user and not rec.l2_done:
                 if not rec.approval_level_1 or rec.l1_done:
                     can_approve = True
+
+            # Level 3: Can approve if assigned & not done AND (Level 2 is done...)
             elif rec.approval_level_3 == current_user and not rec.l3_done:
+                # Check if previous levels are clear
                 l1_ok = not rec.approval_level_1 or rec.l1_done
                 l2_ok = not rec.approval_level_2 or rec.l2_done
                 if l1_ok and l2_ok:
                     can_approve = True
+
             rec.is_approval_user = can_approve
 
     def approve_bank_receipt(self):
@@ -138,8 +155,11 @@ class LedgerPayment(models.Model):
     def send_for_approval(self):
         self.ensure_one()
         first_user = self.approval_level_1 or self.approval_level_2 or self.approval_level_3
+
+        # Now we only raise an error if the department exists but the HR manager forgot to assign approvers to it!
         if not first_user:
-            raise UserError(_('Please select a Department.'))
+            raise UserError(
+                _('The selected Department does not have any assigned approvers. Please configure the Approvers on the Department record.'))
 
         self.write({'state': 'submit'})
         self.activity_schedule(
@@ -150,46 +170,6 @@ class LedgerPayment(models.Model):
         )
         return True
 
-    @api.depends('amount')
-    def _compute_amount_in_words(self):
-        for order in self:
-            if order.amount and order.currency_id:
-                amount_words = order.currency_id.amount_to_text(order.amount)
-                order.amount_in_words = amount_words.title()
-            else:
-                order.amount_in_words = ""
-
-    # --- 2. UPDATED: Visibility Logic ---
-    # This ensures the "Approve" button disappears ONLY for the user who already clicked it.
-    @api.depends('approval_level_1', 'approval_level_2', 'approval_level_3', 'l1_done', 'l2_done', 'l3_done')
-    def _compute_is_approval_user(self):
-        current_user = self.env.user
-        for rec in self:
-            can_approve = False
-
-            # Logic: You can only approve if:
-            # 1. You are assigned
-            # 2. You haven't approved yet
-            # 3. The PREVIOUS level is done (Sequential enforcement)
-
-            # Level 1: Can approve if assigned & not done
-            if rec.approval_level_1 == current_user and not rec.l1_done:
-                can_approve = True
-
-            # Level 2: Can approve if assigned & not done AND (Level 1 is done OR Level 1 wasn't assigned)
-            elif rec.approval_level_2 == current_user and not rec.l2_done:
-                if not rec.approval_level_1 or rec.l1_done:
-                    can_approve = True
-
-            # Level 3: Can approve if assigned & not done AND (Level 2 is done...)
-            elif rec.approval_level_3 == current_user and not rec.l3_done:
-                # Check if previous levels are clear
-                l1_ok = not rec.approval_level_1 or rec.l1_done
-                l2_ok = not rec.approval_level_2 or rec.l2_done
-                if l1_ok and l2_ok:
-                    can_approve = True
-
-            rec.is_approval_user = can_approve
     # I have kept your commented code here as you requested not to remove features
     # @api.constrains("amount", "source_acc")
     # def _check_source_account_balance(self):
