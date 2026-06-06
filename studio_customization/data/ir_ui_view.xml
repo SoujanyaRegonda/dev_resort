@@ -725,56 +725,6 @@
 <!--        <field name="priority">160</field>-->
 <!--        <field name="type">qweb</field>-->
 <!--    </record>-->
-    <record id="studio_customization.odoo_studio_ledger_p_10f025d4-d291-471c-adb2-c61b65c18a15" model="ir.ui.view"
-            context="{'studio': True}">
-        <field name="active" eval="True"/>
-        <field name="arch" type="xml">
-            <data>
-                <xpath expr="//list[1]/field[@name='name']" position="after">
-                    <field name="date" optional="show"/>
-                    <field name="source_acc" optional="show"/>
-                    <field name="create_uid" optional="show"/>
-                    <field name="amount" optional="show"/>
-                </xpath>
-            </data>
-        </field>
-        <field name="groups_id" eval="[(5, 0, 0)]"/>
-        <field name="inherit_id" ref="gft_inter_account.ledger_payment_bill_wise_adjustment_tree"/>
-        <field name="key" eval="False"/>
-        <field name="mode">extension</field>
-        <field name="model">ledger.payment.bill.wise.adjustments</field>
-        <field name="name">Odoo Studio: ledger.payment.list customization</field>
-        <field name="priority">99</field>
-        <field name="type">list</field>
-    </record>
-    <record id="studio_customization.odoo_studio_ledger_p_1a81054d-735e-444b-ad07-f1858a9a652d" model="ir.ui.view"
-            context="{'studio': True}">
-        <field name="active" eval="True"/>
-        <field name="arch" type="xml">
-            <data>
-                <xpath expr="//list[1]/field[@name='name']" position="before">
-                    <field name="date" optional="show"/>
-                </xpath>
-                <xpath expr="//list[1]/field[@name='name']" position="after">
-                    <field name="dest_acc" optional="show"/>
-                    <field name="source_acc" optional="show"/>
-                    <field name="create_uid" optional="show"/>
-                    <field name="company_id" optional="show"/>
-                    <field name="create_date" optional="show"/>
-                    <field name="amount" optional="show"/>
-                    <field name="state" optional="show"/>
-                </xpath>
-            </data>
-        </field>
-        <field name="groups_id" eval="[(5, 0, 0)]"/>
-        <field name="inherit_id" ref="gft_inter_account.ledger_payment_transaction_tree"/>
-        <field name="key" eval="False"/>
-        <field name="mode">extension</field>
-        <field name="model">ledger.payment</field>
-        <field name="name">Odoo Studio: ledger.payment.list customization</field>
-        <field name="priority">99</field>
-        <field name="type">list</field>
-    </record>
     <!--  <record id="studio_customization.odoo_studio_pos_orde_ac877abd-885d-4ed5-915d-831142318122" model="ir.ui.view" context="{'studio': True}">-->
     <!--    <field name="active" eval="True"/>-->
     <!--    <field name="arch" type="xml">-->
