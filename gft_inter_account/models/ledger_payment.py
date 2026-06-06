@@ -9,17 +9,17 @@ class LedgerPayment(models.Model):
     _order = 'date desc, id desc'
 
     # Odoo 18 Fix: Removed READONLY_STATE dictionary and state= parameters
-    date = fields.Date(string="Date", default=fields.Date.context_today)
+    date = fields.Date(string="Date", default=fields.Date.context_today, tracking=True)
     boole = fields.Selection([('send', 'Send'), ('receive', 'Receive')], string="Payment Type", default='send')
-    source_acc = fields.Many2one('account.account', string="Customer Account", required=True)
-    dest_acc = fields.Many2one('account.account', string="To Account", required=True)
-    amount = fields.Float(string="Amount")
+    source_acc = fields.Many2one('account.account', string="Customer Account", required=True, tracking=True)
+    dest_acc = fields.Many2one('account.account', string="To Account", required=True, tracking=True)
+    amount = fields.Float(string="Amount", tracking=True)
     amount_paid = fields.Float(string="Amount paid")
     journal_id = fields.Many2one(
         'account.journal',
         string="Journal",
-        default=lambda self: self._default_journal_id(),
-        required=True
+        required=True,
+        tracking=True
     )
     is_complete_trans = fields.Boolean(string='Complete Transaction', default=False)
     transaction_id = fields.Many2one('account.bank.statement.line', string='Trans ID')
@@ -44,18 +44,40 @@ class LedgerPayment(models.Model):
 
     ledger_or_bill = fields.Selection([('ledger', 'Ledger'), ('bill', 'Bill')], default='ledger')
     company_id = fields.Many2one('res.company', 'Company', default=lambda self: self.env.company)
-    narration = fields.Char(string='Narration')
-    cheque_number = fields.Char(string='Cheque Number')
+    narration = fields.Char(string='Narration', tracking=True)
+    cheque_number = fields.Char(string='Cheque Number', tracking=True)
 
     def _compute_journal_count(self):
         for rec in self:
             count = self.env['account.move'].search_count([('ledger_payment_id', '=', rec.id)])
             rec.journal_entries = count
 
-    @api.model
-    def _default_journal_id(self):
-        journal = self.env['account.journal'].search([('name', '=', 'HDFC Bank - 50200023192175')], limit=1)
-        return journal.id if journal else None
+    @api.onchange('dest_acc')
+    def _onchange_dest_acc(self):
+        """
+        AUTOMATION: Automatically set the financial Journal when a user selects a destination account.
+        """
+        # Loop through self to safely handle record evaluation in Odoo's interface context
+        for record in self:
+            if record.dest_acc:
+                # Query the database to find a matching Bank or Cash Journal
+                search_domain = [
+                    ('type', 'in', ('bank', 'cash')),  # Enforce strict compliance: only Bank or Cash journals allowed
+                    ('default_account_id', '=', record.dest_acc.id),
+                    # Find the journal whose primary General Ledger account matches our selection
+                    ('company_id', '=', record.company_id.id or self.env.company.id)
+                    # Multi-company guardrail: keep transactions isolated to the current company
+                ]
+
+                # Execute search and fetch only the first matching record to optimize performance
+                matched_journal = self.env['account.journal'].search(search_domain, limit=1)
+
+                if matched_journal:
+                    # If an exact match is found, assign its ID to auto-populate the UI field
+                    record.journal_id = matched_journal.id
+                else:
+                    # If no match exists (or account is unlinked), clear the field to force manual selection
+                    record.journal_id = False
 
     @api.constrains('amount')
     def _check_amount_positive(self):
@@ -223,7 +245,6 @@ class LedgerPayment(models.Model):
     @api.onchange('source_acc')
     def _onchange_source_acc(self):
         """Overrides the onchange method to set account_move_ids to customer invoices only."""
-
         # Ensure source_acc is set
         if not self.source_acc:
             return
@@ -233,17 +254,19 @@ class LedgerPayment(models.Model):
         res = self.env['res.partner'].search([('property_account_receivable_id.id', '=', customer_acc)])
         print("GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG", res)
 
-        # Get only customer invoices (type='out_invoice')
+        # Get only customer invoices (type='out_invoice') greater than 0
         customer_invoices = self.env['account.move'].search([
             ('move_type', '=', 'out_invoice'),
             ('payment_state', '=', 'paid'),
             ('is_manual_reconcile', '=', False),
+            ('amount_total', '>', 0),
             # ('partner_id.property_account_receivable_id','=',self.source_acc.id)
         ], limit=200)
 
         # Assign the filtered account.move records to the account_move_ids field
         self.account_move_ids = customer_invoices
         self.bank_manual_line_ids = [(5, 0, 0)]
+
         # Prepare and set bank_manual_line_ids
         bank_manual_values = []
         for invoice in customer_invoices:
@@ -410,45 +433,111 @@ class LedgerPayment(models.Model):
             order.reconciled_amount = reconciled_amount
 
     def submit_reconciliation_records(self):
+        """
+        Finalizes the Bank Receipt by allocating the received amount to selected invoices.
+        Passes the remaining commission/shortfall to the invoice record so the
+        'Bill Wise Adjustment' screen can handle the actual expense journal entry later.
+        """
         for rec in self:
-            # if rec.amount == rec.reconciled_amount:
-            remaining_amount = rec.amount
+            # This is the total money sitting in the bank from this receipt
+            remaining_receipt_amount = rec.amount
 
-            # Filter and sort bank_manual_line_ids
-            sorted_lines = rec.bank_manual_line_ids.filtered(lambda l: l.is_manual_reconcile).sorted(
-                key=lambda l: l.amount)
+            # 1. Separate the user's selected invoices from the ignored ones
+            selected_lines = rec.bank_manual_line_ids.filtered(lambda l: l.is_manual_reconcile)
+            ignored_lines = rec.bank_manual_line_ids.filtered(lambda l: not l.is_manual_reconcile)
 
-            false_lines = rec.bank_manual_line_ids.filtered(lambda l: not l.is_manual_reconcile)
-            false_lines.unlink()
+            # 2. Delete the ignored lines from the database to permanently clean up the UI tab
+            ignored_lines.unlink()
 
-            for line in sorted_lines:
+            # 3. Process the selected invoices
+            for line in selected_lines:
                 invoice = line.invoice_id
-                line_manual_reconcile_amount = line.manual_reconcile_amount
+                applied_amount = line.manual_reconcile_amount
 
-                if line_manual_reconcile_amount <= remaining_amount:
-                    if line.commsn != 0:
-                        line.manual_reconcile_amount = line.commsn
-                        invoice.manual_reconcile_amount = line.commsn
-                        rec.amount_paid += line.manual_reconcile_amount
+                # Security Check: Prevent the user from allocating more money than the receipt actually holds
+                if applied_amount <= remaining_receipt_amount:
 
+                    # Hand-off to Bill Wise Adjustment:
+                    # We store the calculated commission onto the invoice's custom field for later processing.
+                    invoice.manual_reconcile_amount = line.commsn
+
+                    if line.commsn == 0:
+                        # If there is no commission, the invoice is fully settled here.
+                        invoice.is_manual_reconcile = True
+                    else:
+                        # If there is a commission, it is technically NOT fully settled yet
+                        # until the Bill Wise Adjustment screen finishes it.
                         invoice.is_manual_reconcile = False
 
-                        remaining_amount -= line_manual_reconcile_amount
-                        line.commsn = 0
+                    # Deduct the allocated money from our running bank receipt total
+                    remaining_receipt_amount -= applied_amount
 
+                    # Add to the total tracker on this Bank Receipt form
+                    rec.amount_paid += applied_amount
+                else:
+                    raise UserError(
+                        _("You are trying to allocate more money to invoices than you actually received in this Bank Receipt!"))
 
-                    else:
-                        line.manual_reconcile_amount = 0
-                        invoice.manual_reconcile_amount = 0
-                        invoice.is_manual_reconcile = True
+            # 4. Finalize the state of the Bank Receipt
+            rec.state = 'recocile'
 
-                        remaining_amount -= line_manual_reconcile_amount
-            # if rec.amount == rec.reconciled_amount:
+    @api.onchange('amount', 'bank_manual_line_ids')
+    def _onchange_calculate_bulk_reconciliation(self):
+        """
+        AUTOMATION: Bulk Proportional Allocation for Payment Gateways
+        When the user enters the bulk bank receipt amount and selects invoices,
+        this automatically distributes the money proportionally and calculates the exact commission per line.
+        """
+        for rec in self:
+            # 1. Identify which invoices the user has checked off
+            selected_lines = rec.bank_manual_line_ids.filtered(lambda l: l.is_manual_reconcile)
 
-            self.state = 'recocile'
+            # If no lines are selected, clean the slate and stop
+            if not selected_lines:
+                for line in rec.bank_manual_line_ids:
+                    line.manual_reconcile_amount = 0.0
+                    line.commsn = 0.0
+                continue
 
-            # else:
-            #     raise ValidationError("Reconciled amount should match with the amount. Please check the reconciled amount.")
+            # 2. Establish our baseline totals
+            total_gross_selected = sum(selected_lines.mapped('amount'))
+            total_receipt = rec.amount
+
+            # 3. Safety Check: If the invoices equal or are less than the receipt, there is no commission.
+            if total_gross_selected <= total_receipt:
+                for line in selected_lines:
+                    line.manual_reconcile_amount = line.amount
+                    line.commsn = 0.0
+                continue
+
+            # 4. Proportional Distribution Logic
+            accumulated_applied = 0.0
+
+            # We sort lines largest to smallest. Why? Because when we divide floats, we get rounding errors (e.g., 0.33333).
+            # By tracking the accumulated total, we can force the last line to absorb any 1-cent rounding difference, ensuring perfection.
+            sorted_lines = selected_lines.sorted(key=lambda l: l.amount, reverse=True)
+
+            for i, line in enumerate(sorted_lines):
+                if i == len(sorted_lines) - 1:
+                    # The final line simply gets whatever is left of the receipt to ensure exact matching
+                    line_applied = total_receipt - accumulated_applied
+                else:
+                    # Proportional split: (Line Gross / Total Gross) * Total Receipt
+                    # Rounded to 2 decimal places to respect standard currency precision
+                    line_applied = round((line.amount / total_gross_selected) * total_receipt, 2)
+
+                # Apply the calculations to the UI fields
+                line.manual_reconcile_amount = line_applied
+                line.commsn = line.amount - line_applied
+
+                # Track what we've spent so far
+                accumulated_applied += line_applied
+
+            # 5. Clean up unselected lines just in case the user toggled something off
+            unselected_lines = rec.bank_manual_line_ids.filtered(lambda l: not l.is_manual_reconcile)
+            for line in unselected_lines:
+                line.manual_reconcile_amount = 0.0
+                line.commsn = 0.0
 
 
 class BankAccountManualLine(models.Model):
@@ -457,6 +546,7 @@ class BankAccountManualLine(models.Model):
 
     ledger_pay_id = fields.Many2one('ledger.payment', string="Bank Manual ID:")
     name = fields.Char(string="Invoice Number")
+    parent_state = fields.Selection(related='ledger_pay_id.state', string='Parent State')
     date = fields.Date(string="Invoice Date")
     provider_reference = fields.Char(string="Razorpay ref id")
     amount = fields.Float(string="Amount")

@@ -13,13 +13,12 @@ class LedgerPaymentBillWiseAdjustments(models.Model):
     boole = fields.Selection([('send', 'Send'), ('receive', 'Receive')], string="Payment Type", default='send')
     source_acc = fields.Many2one('account.account', string="Customer Account")
     dest_acc = fields.Many2one('account.account', string="To Account")
-    amount = fields.Float(string="Amount", compute="_onchange_jv_amount", store=True)
+    amount = fields.Float(string="Amount", store=True)
     amount_paid = fields.Float(string="Amount paid")
     journal_id = fields.Many2one(
         'account.journal',
         string="Journal",
         readonly=False,
-        default=lambda self: self._default_journal_id()
     )
     is_complete_trans = fields.Boolean(string='Complete Transaction', default=False)
     transaction_id = fields.Many2one('account.bank.statement.line', string='Trans ID')
@@ -44,20 +43,6 @@ class LedgerPaymentBillWiseAdjustments(models.Model):
 
     ledger_or_bill = fields.Selection([('ledger', 'Ledger'), ('bill', 'Bill')], default='bill')
     jv_list = fields.Many2many('account.move', string='Journal Voucher')
-    jv_amount = fields.Float(string="Jv Amount", compute="_onchange_jv_list", store=True)
-
-    # Compute journal entry count
-
-    @api.depends('jv_list.amount_total_signed')
-    def _onchange_jv_list(self):
-        for record in self:
-            total_amount = sum(record.jv_list.mapped('amount_total_signed'))
-            record.jv_amount = total_amount
-
-    @api.onchange('jv_amount')
-    def _onchange_jv_amount(self):
-        for record in self:
-            record.amount = record.jv_amount
 
     def _compute_journal_count(self):
         for rec in self:
@@ -65,10 +50,6 @@ class LedgerPaymentBillWiseAdjustments(models.Model):
             rec.journal_entries = count
             print("LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL", rec.journal_entries)
 
-    @api.model
-    def _default_journal_id(self):
-        journal = self.env['account.journal'].search([('name', '=', 'HDFC Bank - 50200023192175')], limit=1)
-        return journal.id if journal else None
 
     @api.model_create_multi
     def create(self, values_list):
@@ -151,50 +132,70 @@ class LedgerPaymentBillWiseAdjustments(models.Model):
 
         return records
 
-    @api.onchange('source_acc')
-    def _onchange_source_acc(self):
-        """Overrides the onchange method to set account_move_ids to customer invoices only."""
-
-        # Ensure source_acc is set
-        if not self.source_acc:
+    @api.onchange('jv_list')
+    def _onchange_jv_list_automation(self):
+        """
+        AUTOMATION: Auto-fetch, auto-select, and auto-calculate commissions
+        based strictly on the selected Bank Receipt (Journal Voucher).
+        """
+        if not self.jv_list:
+            self.bank_manual_line_bwa_ids = [(5, 0, 0)]
+            self.amount = 0.0
             return
 
-        customer_acc = self.source_acc.id
-        print("GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG", customer_acc)
-        res = self.env['res.partner'].search([('property_account_receivable_id.id', '=', customer_acc)])
-        print("GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG", res)
+        # 1. SMART LOOKUP: Find the original Bank Receipt(s)
+        bank_receipts = self.env['ledger.payment'].search([
+            ('journal_entry_id', 'in', self.jv_list.ids)
+        ])
 
-        # Get only customer invoices (type='out_invoice')
-        customer_invoices = self.env['account.move'].search([
-            ('move_type', '=', 'out_invoice'),
-            ('payment_state', '=', 'paid'),
-            ('is_manual_reconcile', '=', False),
-            # ('partner_id.property_account_receivable_id','=',self.source_acc.id)
-        ], limit=200)
+        if not bank_receipts:
+            self.bank_manual_line_bwa_ids = [(5, 0, 0)]
+            self.amount = 0.0
+            return
 
-        self.account_move_ids = customer_invoices
-        self.bank_manual_line_bwa_ids = [(5, 0, 0)]
+        # Auto-fill Customer Account
+        if not self.source_acc and bank_receipts:
+            self.source_acc = bank_receipts[0].source_acc.id
 
         bank_manual_values = []
-        for invoice in customer_invoices:
-            bank_manual_values.append((0, 0, {
-                'name': invoice.name,  # Invoice number
-                'date': invoice.date,
-                'amount': invoice.amount_total_signed,
-                'customer_name': invoice.partner_id.name if invoice.partner_id else '',
-                'is_manual_reconcile': invoice.is_manual_reconcile,
-                'invoice_id': invoice.id,
-                'provider_reference': invoice.transaction_ids and invoice.transaction_ids[
-                    0].provider_reference or False,
-                'manual_reconcile_amount': invoice.manual_reconcile_amount,
-            }))
+        total_auto_commission = 0.0
 
+        for br in bank_receipts:
+            # 2. Check every line from the original Bank Receipt
+            for line in br.bank_manual_line_ids:
+                invoice = line.invoice_id
+
+                # 3. The true leftover commission is stored on the Invoice itself!
+                if invoice and invoice.manual_reconcile_amount > 0:
+                    commission_left = invoice.manual_reconcile_amount
+
+                    bank_manual_values.append((0, 0, {
+                        'name': invoice.name,
+                        'date': invoice.date,
+                        'amount': invoice.amount_total_signed,
+                        'customer_name': invoice.partner_id.name if invoice.partner_id else '',
+
+                        # AUTO-SELECT: Automatically check the toggle box
+                        'is_manual_reconcile': True,
+
+                        'invoice_id': invoice.id,
+                        'provider_reference': line.provider_reference,
+
+                        # AUTO-FILL: Bring over the exact commission
+                        'manual_reconcile_amount': commission_left,
+                    }))
+
+                    total_auto_commission += commission_left
+
+        # Apply lines to UI
         self.bank_manual_line_bwa_ids = bank_manual_values
 
-    def action_confirm(self):
-        self.amount = self.jv_amount
-        print("Ddddddddddddddddddddddd", self.journal_entry_id)
+        # HEADER AUTO-FILL: Set total commission
+        if total_auto_commission > 0:
+            self.amount = total_auto_commission
 
+
+    def action_confirm(self):
         self.ensure_one()
 
         if not self.journal_entry_id:
@@ -219,8 +220,6 @@ class LedgerPaymentBillWiseAdjustments(models.Model):
 
     @api.model
     def _write(self, values):
-        self.amount = self.jv_amount
-
         result = super(LedgerPaymentBillWiseAdjustments, self)._write(values)
 
         fields_changed = set(values.keys())
@@ -231,8 +230,6 @@ class LedgerPaymentBillWiseAdjustments(models.Model):
         return result
 
     def update_journal_entry(self):
-        self.amount = self.jv_amount
-
         self.ensure_one()
 
         if not self.journal_entry_id:
@@ -281,55 +278,43 @@ class LedgerPaymentBillWiseAdjustments(models.Model):
             order.reconciled_amount = reconciled_amount
 
     def submit_reconciliation_records(self):
+        """
+        Finalizes the Bill Wise Adjustment.
+        This applies the commission expense to the invoice, permanently clearing
+        the shortfall and marking the invoice as fully reconciled.
+        """
         for rec in self:
-            # if rec.amount == rec.reconciled_amount:
-            print("kkkkkkkkkkkkkkkkkkkkkkkkkk", rec.amount, rec.jv_amount, rec.reconciled_amount)
-            remaining_amount = rec.amount
+            remaining_adjustment_amount = rec.amount
 
-            # Filter and sort bank_manual_line_ids
-            sorted_lines = rec.bank_manual_line_bwa_ids.filtered(lambda l: l.is_manual_reconcile).sorted(
-                key=lambda l: l.amount)
+            # 1. Separate the selected lines from the ignored lines
+            selected_lines = rec.bank_manual_line_bwa_ids.filtered(lambda l: l.is_manual_reconcile)
+            ignored_lines = rec.bank_manual_line_bwa_ids.filtered(lambda l: not l.is_manual_reconcile)
 
-            false_lines = rec.bank_manual_line_bwa_ids.filtered(lambda l: not l.is_manual_reconcile)
-            false_lines.unlink()
+            # 2. Clean the slate by deleting unselected invoices from the UI
+            ignored_lines.unlink()
 
-            for line in sorted_lines:
+            # 3. Process the selected invoices to write off the commission
+            for line in selected_lines:
                 invoice = line.invoice_id
-                line_manual_reconcile_amount = line.manual_reconcile_amount
+                applied_commission = line.manual_reconcile_amount
 
-                if line.manual_reconcile_amount <= remaining_amount:
-                    line.manual_reconcile_amount = 0
-                    invoice.manual_reconcile_amount = 0
+                if applied_commission <= remaining_adjustment_amount:
+
+                    # Because we passed the commission shortfall to this field in the Bank Receipt screen,
+                    # we now zero it out, officially signifying the invoice has no pending balance.
+                    invoice.manual_reconcile_amount = 0.0
+
+                    # Mark the invoice as completely finalized
                     invoice.is_manual_reconcile = True
-                    remaining_amount -= line_manual_reconcile_amount
-                elif line.manual_reconcile_amount > remaining_amount:
-                    line.manual_reconcile_amount -= remaining_amount
-                    invoice.manual_reconcile_amount = line.manual_reconcile_amount
-                    invoice.is_manual_reconcile = False
-                    remaining_amount -= line.manual_reconcile_amount
 
-            # if rec.amount == rec.reconciled_amount:
-            self.state = 'recocile'
-            # else:
-            #     raise ValidationError("Reconciled amount should match with the amount. Please check the reconciled amount.")
+                    # Deduct what we just applied from the running BWA total
+                    remaining_adjustment_amount -= applied_commission
+                else:
+                    raise UserError(
+                        _("You are trying to write off more commission than you entered in the main Amount field!"))
 
-            # if line_manual_reconcile_amount <= remaining_amount:
-            #     if line.commsn != 0:
-            #         line.manual_reconcile_amount = line.commsn
-            #         invoice.manual_reconcile_amount = line.commsn
-            #         rec.amount_paid += line.manual_reconcile_amount
-
-            #         invoice.is_manual_reconcile = False
-
-            #         remaining_amount -= line_manual_reconcile_amount
-            #         line.commsn=0
-
-            #     else:
-            #         line.manual_reconcile_amount = 0
-            #         invoice.manual_reconcile_amount = 0
-            #         invoice.is_manual_reconcile = True
-
-            #         remaining_amount -= line_manual_reconcile_amount
+            # 4. Finalize the state of the Adjustment
+            rec.state = 'recocile'
 
 
 class BankAccountManualLineInBwa(models.Model):
@@ -337,7 +322,7 @@ class BankAccountManualLineInBwa(models.Model):
     _description = 'Bank Account Manual Line in BWA'
 
     ledger_pay_bwa_id = fields.Many2one('ledger.payment.bill.wise.adjustments', string="Bank Manual ID:")
-
+    parent_state = fields.Selection(related='ledger_pay_bwa_id.state', string='Parent State')
     name = fields.Char(string="Invoice Number")
     date = fields.Date(string="Invoice Date")
     provider_reference = fields.Char(string="Razorpay ref id")
