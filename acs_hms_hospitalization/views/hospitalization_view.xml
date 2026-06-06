@@ -827,7 +827,7 @@
                                         <li t-if="record.diseases_ids.raw_value">
                                             <b class="me-1">Disease:</b>
                                             <field name="diseases_ids" widget="many2many_tags"
-                                                   options="{'color_field': 'color'}"/>
+                                                   />
                                         </li>
                                     </ul>
                                 </div>
