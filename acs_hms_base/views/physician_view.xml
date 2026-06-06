@@ -133,8 +133,7 @@
                                 </div>
 
                                 <div class="o_kanban_record_body">
-                                    <field name="degree_ids" widget="many2many_tags"
-                                           options="{'color_field': 'color'}"/>
+                                    <field name="degree_ids" widget="many2many_tags"/>
                                     <ul class="mb-1">
                                         <li>
                                             <b class="me-1">Code:</b>
