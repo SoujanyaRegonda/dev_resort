@@ -62,7 +62,6 @@
         # 'views/accounting_invoice.xml',
         'views/mobile.xml',
         'views/pos_sales_details.xml',
-        'views/bwa.xml',
         # 'views/report_invoice.xml',
         'views/manufacturing_order_views.xml',
         'views/pos_order_views.xml',

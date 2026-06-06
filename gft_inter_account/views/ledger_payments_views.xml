@@ -35,9 +35,13 @@
                             <field name="amount_paid" invisible="state != 'recocile'"/>
                         </group>
                         <group>
-                            <field name="source_acc" readonly="state != 'draft'"/>
-                            <field name="dest_acc" readonly="state != 'draft'"/>
-                            <field name="journal_id" readonly="state != 'draft'"/>
+                            <field name="source_acc" readonly="state != 'draft'"
+                                   options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="dest_acc" readonly="state != 'draft'"
+                                   options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="journal_id" readonly="state != 'draft'"
+                                   domain="[('type', 'in', ('bank', 'cash'))]"
+                                   options="{'no_create': True, 'no_create_edit': True}"/>
                             <field name="is_complete_trans" groups='base.group_no_one'/>
                             <field name="transaction_id" groups='base.group_no_one'/>
                         </group>
@@ -45,32 +49,54 @@
                             <field name="narration" placeholder="Enter narration for BRS..."
                                    readonly="state != 'draft'"/>
                             <field name="cheque_number" readonly="state != 'draft'"/>
-                            <field name="company_id" readonly="state != 'draft'"/>
+                            <field name="company_id" readonly="state != 'draft'"
+                                   options="{'no_create': True, 'no_create_edit': True}"/>
                         </group>
                     </group>
 
                     <notebook invisible="state not in ['post','recocile']">
-                        <page string="Invoices">
+                        <page string="Invoices to Allocate">
                             <div class="text-center">
                                 <input type="text" placeholder="Search for invoice..." id="rayazorpaySearch"
                                        name="payment_search"/>
                             </div>
+
                             <field name="bank_manual_line_ids" readonly="state == 'recocile'">
-                                <list editable="bottom">
-                                    <field name="is_manual_reconcile"/>
-                                    <field name="name"/>
-                                    <field name="provider_reference"/>
-                                    <field name="customer_name" string="Customer Name"/>
-                                    <field name="date"/>
-                                    <field name="amount"/>
-                                    <field name="ledger_pay_id" invisible="1"/>
-                                    <field name="invoice_id"/>
-                                    <field name="manual_reconcile_amount"/>
-                                    <field name="commsn"/>
+
+                                <list editable="bottom" create="false" delete="false">
+
+                                    <field name="parent_state" column_invisible="1"/>
+
+                                    <field name="is_manual_reconcile"
+                                           string="Select"
+                                           widget="boolean_toggle"
+                                           readonly="parent_state == 'recocile'"/>
+
+                                    <field name="name" string="Invoice Ref" readonly="1" force_save="1"/>
+                                    <field name="customer_name" string="Customer" readonly="1" force_save="1"/>
+                                    <field name="date" readonly="1" force_save="1"/>
+
+                                    <field name="amount" string="Invoice Total" readonly="1" force_save="1"
+                                           sum="Total Open"/>
+
+                                    <field name="manual_reconcile_amount"
+                                           string="Amount Applied"
+                                           sum="Total Applied"
+                                           readonly="parent_state == 'recocile'"
+                                           force_save="1"/>
+
+                                    <field name="commsn" string="Pending Commission" sum="Total Commission" readonly="1"
+                                           force_save="1"/>
+
+                                    <field name="provider_reference" column_invisible="1" force_save="1"/>
+                                    <field name="ledger_pay_id" column_invisible="1" force_save="1"/>
+                                    <field name="invoice_id" column_invisible="1" force_save="1"/>
                                 </list>
                             </field>
+
                         </page>
                     </notebook>
+
                 </sheet>
                 <chatter/>
             </form>
@@ -82,16 +108,19 @@
         <field name="name">ledger.payment.list</field>
         <field name="model">ledger.payment</field>
         <field name="arch" type="xml">
-            <list>
-                <!-- <field name="boole"/> -->
-                <!-- <field name="patient_id"/> -->
-                <field name="name"/>
-                <!-- <field name="state"/> -->
-                <!--                <button name="submit_reconciliation_records"
-        type="object"
-        string="Reconcile"
-        class="btn-primary"
-        invisible="state != 'post'"/>-->
+            <list default_order="date desc, id desc">
+                <field name="date" optional="show"/>
+                <field name="name" string="Reference"/>
+                <field name="source_acc" string="Customer Account" optional="show"/>
+                <field name="dest_acc" string="To Account" optional="show"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+                <field name="create_uid" string="Created By" optional="hide" widget="many2one_avatar_user"/>
+                <field name="create_date" string="Created On" optional="show"/>
+                <field name="amount" sum="Total Amount" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state in ('submit', 'approve')"
+                       decoration-success="state in ('post', 'recocile')"/>
             </list>
         </field>
     </record>
