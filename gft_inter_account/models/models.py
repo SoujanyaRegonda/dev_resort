@@ -11,27 +11,39 @@ class InternalTransactions(models.Model):
     # Fields
     name = fields.Char(string='Reference', required=True, copy=False, readonly=True, tracking=True,
                        default=lambda self: _('New'))
-    date = fields.Date(string="Date", required=True)
-    boole = fields.Selection([('send', 'Send'), ('receive', 'Receive')], string="Payment Type", default='send')
-    source_acc = fields.Many2one('account.account', string="From Account")
-    dest_acc = fields.Many2one('account.account', string="To Account")
-    amount = fields.Float(string="Amount", required=True)
-    # invoiced_amount = fields.Float(string="Reconciled Amount")
+
+    # Auto-populated date
+    date = fields.Date(string="Date", required=True, default=fields.Date.context_today, tracking=True)
+
+    boole = fields.Selection([('send', 'Send'), ('receive', 'Receive')], string="Payment Type", default='send',
+                             tracking=True)
+
+    # Made accounts mandatory
+    source_acc = fields.Many2one('account.account', string="From Account", required=True, tracking=True,
+                                 domain="[('deprecated', '=', False)]")
+    dest_acc = fields.Many2one('account.account', string="To Account", required=True, tracking=True,
+                               domain="[('deprecated', '=', False)]")
+
+    amount = fields.Float(string="Amount", required=True, tracking=True)
+
+    # Made journal mandatory and restricted to specific accounting types
     journal_id = fields.Many2one(
         'account.journal',
         string="Journal",
-        default=lambda self: self._default_journal_id()
+        required=True, tracking=True,
+        domain="[('type', 'in', ('bank', 'cash', 'general'))]",  # Filters out 'sale' and 'purchase' journals
     )
-    is_complete_trans = fields.Boolean(string='Complete Transaction', default=False)
-    transaction_id = fields.Many2one('account.bank.statement.line', string='Trans ID')
-    remarks = fields.Text(string='Remarks')
+
+    transaction_id = fields.Many2one('account.bank.statement.line', string='Trans ID', tracking=True)
+    remarks = fields.Text(string='Remarks', tracking=True)
     journal_entries = fields.Integer(string='Journal Entries', compute='_compute_journal_count')
-    # Field to link the journal entry
     journal_entry_id = fields.Many2one('account.move', string='Journal Entry', readonly=True, copy=False)
-    reconciled_amount = fields.Float(string="Reconciled Amount", store=True)
-    company_id = fields.Many2one('res.company', 'Company', default=lambda self: self.env.company)
+
+    # Made company readonly
+    company_id = fields.Many2one('res.company', 'Company', default=lambda self: self.env.company, readonly=True)
+
     state = fields.Selection([('draft', 'Draft'), ('submit', 'Submit'), ('approve', 'Approved'), ('post', 'Posted'),
-                              ('cancel', 'Cancelled')], default='draft')
+                              ('cancel', 'Cancelled')], default='draft', tracking=True)
 
     department_id = fields.Many2one('hr.department', 'Department', tracking=True, required=True)
     approval_level_1 = fields.Many2one('res.users', string='Approver Level 1', domain="[('share', '=', False)]",
@@ -47,21 +59,48 @@ class InternalTransactions(models.Model):
                                        default=lambda self: self.env.user)
 
     approve_status = fields.Selection([('pending', 'Pending'), ('approve', 'Approved')],
-                                      string='Approval Status', default='pending')
+                                      string='Approval Status', default='pending', tracking=True)
 
     is_approval_user = fields.Boolean('res.users', compute="_compute_is_approval_user")
 
+    # --- NEW: Constraint to ensure amount is greater than zero ---
+    @api.constrains('amount')
+    def _check_amount_positive(self):
+        for rec in self:
+            if rec.amount <= 0:
+                raise ValidationError(_("The Amount must be strictly greater than zero."))
+
+    # --- NEW: Automate Journal Selection ---
+    @api.onchange('dest_acc')
+    def _onchange_dest_acc_auto_journal(self):
+        """
+        Auto-populate the Journal based on the 'To Account' (dest_acc).
+        Searches for an active journal where the default_account_id matches the selected To Account.
+        This saves user time by predicting the most likely journal for the transaction.
+        """
+        if self.dest_acc:
+            # Search for a matching journal that also respects our allowed types
+            matching_journal = self.env['account.journal'].search([
+                ('default_account_id', '=', self.dest_acc.id),
+                ('type', 'in', ('bank', 'cash', 'general'))
+            ], limit=1)
+
+            # If a match is found, auto-fill the field. The user can still manually change it if needed.
+            if matching_journal:
+                self.journal_id = matching_journal.id
+
     @api.depends('approval_level_1', 'approval_level_2', 'approval_level_3', 'state')
     def _compute_is_approval_user(self):
+        """Allow any of the assigned approvers to approve the document."""
         for rec in self:
-            user_id = self.env.user.id
             rec.is_approval_user = False
-            if rec.state in ['submit', 'waiting2', 'waiting3']:
-                if rec.state == 'submit' and rec.approval_level_1 and rec.approval_level_1.id == user_id:
-                    rec.is_approval_user = True
-                elif rec.state == 'waiting2' and rec.approval_level_2 and rec.approval_level_2.id == user_id:
-                    rec.is_approval_user = True
-                elif rec.state == 'waiting3' and rec.approval_level_3 and rec.approval_level_3.id == user_id:
+            if rec.state == 'submit':
+                valid_approvers = [
+                    rec.approval_level_1.id if rec.approval_level_1 else False,
+                    rec.approval_level_2.id if rec.approval_level_2 else False,
+                    rec.approval_level_3.id if rec.approval_level_3 else False
+                ]
+                if self.env.user.id in valid_approvers:
                     rec.is_approval_user = True
 
     @api.onchange('department_id')
@@ -76,44 +115,17 @@ class InternalTransactions(models.Model):
             self.approval_level_3 = False
 
     def approve_contra(self):
-        self.write({'state': 'approve'})
+        """Approve the transaction and mark associated activities as done."""
+        for record in self:
+            record.write({'state': 'approve'})
 
-    # def _compute_is_approval_user(self):
-    #     for lp in self:
-    #         approver_list = []
-    #
-    #         if lp.approval_level_1:
-    #             approver_list.append(lp.approval_level_1.id)
-    #         if lp.approval_level_2:
-    #             approver_list.append(lp.approval_level_2.id)
-    #         if lp.approval_level_3:
-    #             approver_list.append(lp.approval_level_3.id)
-    #         if lp.env.user.id in approver_list:
-    #             lp.is_approval_user = True
-    #         else:
-    #             lp.is_approval_user = False
-
-    def send_for_approval(self):
-        self.write({'state': 'submit'})
-        approver_list = []
-
-        if self.approval_level_1:
-            approver_list.append(self.approval_level_1.id)
-        if self.approval_level_2:
-            approver_list.append(self.approval_level_2.id)
-        if self.approval_level_3:
-            approver_list.append(self.approval_level_3.id)
-        if not approver_list:
-            raise ValidationError(_('Please Assign atleast one approver'))
+            # --- Close the scheduled activities ---
+            # Automatically marks the pending 'To Do' notifications as Done in the chatter
+            record.activity_feedback(
+                ['mail.mail_activity_data_todo'],
+                feedback=_('Transaction Approved')
+            )
         return True
-
-    @api.model
-    def _default_journal_id(self):
-        """Return the ID of the default journal ('Miscellaneous Operations')."""
-        journal = self.env['account.journal'].search([
-            ('name', '=', 'Miscellaneous Operations')
-        ], limit=1)
-        return journal.id if journal else None
 
     def _compute_journal_count(self):
         """Compute the number of journal entries associated with this transaction."""
@@ -123,7 +135,9 @@ class InternalTransactions(models.Model):
 
     @api.model_create_multi
     def create(self, values_list):
-        """Create a draft journal entry when the record is created."""
+        """
+        Create the record and generate the sequence.
+        """
         records = super(InternalTransactions, self).create(values_list)
 
         for record in records:
@@ -143,70 +157,79 @@ class InternalTransactions(models.Model):
                     else:
                         raise UserError(_("Receive sequence not found."))
 
-            # Create a draft journal entry
-            journal_entry = self.env['account.move'].create({
-                'date': record.date,
-                'ref': record.name,
-                'journal_id': record.journal_id.id,
-                'internal_trans_id': record.id,
-                'state': 'draft',  # Keep the journal entry in draft state
-            })
-
-            # Create journal items
-            account_values = []
-
-            if record.boole == 'receive':
-                # Debit source account
-                account_values.append((0, 0, {
-                    'account_id': record.source_acc.id,
-                    'debit': record.amount,
-                    'credit': 0.0,
-                    'date': record.date,
-                }))
-                # Credit destination account
-                account_values.append((0, 0, {
-                    'account_id': record.dest_acc.id,
-                    'debit': 0.0,
-                    'credit': record.amount,
-                    'date': record.date,
-                }))
-            elif record.boole == 'send':
-                # Credit source account
-                account_values.append((0, 0, {
-                    'account_id': record.source_acc.id,
-                    'debit': 0.0,
-                    'credit': record.amount,
-                    'date': record.date,
-                }))
-                # Debit destination account
-                account_values.append((0, 0, {
-                    'account_id': record.dest_acc.id,
-                    'debit': record.amount,
-                    'credit': 0.0,
-                    'date': record.date,
-                }))
-
-            # Add journal items to the journal entry
-            journal_entry.write({
-                'line_ids': account_values,
-            })
-
-            # Link the journal entry to the internal transaction
-            record.journal_entry_id = journal_entry.id
-
         return records
+
+    def _create_journal_entry(self):
+        """Helper method to create a draft journal entry. Called during Submit."""
+        self.ensure_one()
+        account_values = []
+
+        if self.boole == 'receive':
+            account_values.append((0, 0, {
+                'account_id': self.source_acc.id, 'debit': self.amount, 'credit': 0.0, 'date': self.date,
+            }))
+            account_values.append((0, 0, {
+                'account_id': self.dest_acc.id, 'debit': 0.0, 'credit': self.amount, 'date': self.date,
+            }))
+        elif self.boole == 'send':
+            account_values.append((0, 0, {
+                'account_id': self.source_acc.id, 'debit': 0.0, 'credit': self.amount, 'date': self.date,
+            }))
+            account_values.append((0, 0, {
+                'account_id': self.dest_acc.id, 'debit': self.amount, 'credit': 0.0, 'date': self.date,
+            }))
+
+        journal_entry = self.env['account.move'].create({
+            'date': self.date,
+            'ref': self.name,
+            'journal_id': self.journal_id.id,
+            'internal_trans_id': self.id,
+            'state': 'draft',  # Keep the journal entry in draft state
+            'line_ids': account_values,
+        })
+        self.journal_entry_id = journal_entry.id
+
+    def send_for_approval(self):
+        """Submit the transaction, validate approvers, generate draft journal, and notify."""
+        for record in self:
+            approver_list = []
+            if record.approval_level_1:
+                approver_list.append(record.approval_level_1.id)
+            if record.approval_level_2:
+                approver_list.append(record.approval_level_2.id)
+            if record.approval_level_3:
+                approver_list.append(record.approval_level_3.id)
+
+            if not approver_list:
+                raise ValidationError(_('Please Assign at least one approver.'))
+
+            # --- Create the draft journal entry ONLY when submitted ---
+            if not record.journal_entry_id:
+                record._create_journal_entry()
+
+            # --- Schedule Activities for Approvers ---
+            # Triggers a notification in the top navbar (Clock icon) for each approver
+            for approver_id in approver_list:
+                record.activity_schedule(
+                    'mail.mail_activity_data_todo',
+                    user_id=approver_id,
+                    summary=_('Approval Required'),
+                    note=_('Please review and approve the internal transaction: %s', record.name)
+                )
+
+            # Update the state to submit
+            record.write({'state': 'submit'})
+
+        return True
 
     def action_confirm(self):
         """Confirm the internal transaction and post the journal entry."""
         self.ensure_one()
         self.state = 'post'
-        # Ensure the journal entry is linked to the internal transaction
         if not self.journal_entry_id:
             raise UserError(_("No linked journal entry found for this transaction."))
 
-        # Post the draft journal entry
         self.journal_entry_id.action_post()
-
         return True
 
     def action_internal_journal_entries(self):
@@ -220,54 +243,85 @@ class InternalTransactions(models.Model):
             'target': 'current',
         }
 
-    @api.model
-    def _write(self, values):
+    def write(self, vals):
         """
-        Override the write method to update the linked journal entry when data changes.
+        Override the standard write method to update the linked journal entry when data changes.
+        Using standard 'write' instead of low-level '_write' ensures mail.thread tracking works perfectly.
         """
-        # Call the original write method
-        result = super(InternalTransactions, self)._write(values)
+        result = super(InternalTransactions, self).write(vals)
+        fields_changed = set(vals.keys())
 
-        # Check which fields have been changed
-        fields_changed = set(values.keys())
-
-        # If relevant fields have changed, update the journal entry
+        # If key fields change and a journal entry exists, update it.
         if fields_changed & {'date', 'boole', 'source_acc', 'dest_acc', 'amount'}:
-            self.update_journal_entry()
+            for record in self:
+                record.update_journal_entry()
 
         return result
 
     def update_journal_entry(self):
         """
         Update the journal entry associated with this internal transaction.
+        Correctly wipes old journal lines and writes new ones.
         """
         self.ensure_one()
-
-        # If there is no linked journal entry, skip
-        if not self.journal_entry_id:
+        # Don't try to update if it's already posted
+        if not self.journal_entry_id or self.journal_entry_id.state == 'posted':
             return
 
-        # Update the journal entry header fields (date, ref, journal)
         self.journal_entry_id.write({
             'date': self.date,
             'ref': self.name,
             'journal_id': self.journal_id.id,
         })
 
-        # Update the journal entry lines based on the new data
-        # **Important:** Get the lines before potentially deleting them
-        journal_entry_lines = self.journal_entry_id.line_ids
-
-        # Delete existing lines to avoid duplicates (optional)
-        # You might want to comment this out depending on your business logic
-        # journal_entry_lines.unlink()
-
-        # Update the debit and credit lines based on boole value
+        account_values = []
         if self.boole == 'receive':
-            debit_account = self.source_acc
-            credit_account = self.dest_acc
+            account_values.append(
+                (0, 0, {'account_id': self.source_acc.id, 'debit': self.amount, 'credit': 0.0, 'date': self.date}))
+            account_values.append(
+                (0, 0, {'account_id': self.dest_acc.id, 'debit': 0.0, 'credit': self.amount, 'date': self.date}))
         else:
-            debit_account = self.dest_acc
-            credit_account = self.source_acc
+            account_values.append(
+                (0, 0, {'account_id': self.source_acc.id, 'debit': 0.0, 'credit': self.amount, 'date': self.date}))
+            account_values.append(
+                (0, 0, {'account_id': self.dest_acc.id, 'debit': self.amount, 'credit': 0.0, 'date': self.date}))
 
-        # Create new journal items instead of updating existing
+        # (5, 0, 0) is Odoo's ORM command to delete all existing lines before adding the new ones
+        self.journal_entry_id.write({
+            'line_ids': [(5, 0, 0)] + account_values
+        })
+
+    def action_reject(self):
+        """Opens the wizard to ask the user for a rejection reason."""
+        self.ensure_one()
+        return {
+            'name': _('Reject Transaction'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'reject.transaction.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'active_id': self.id},
+        }
+
+    def _process_rejection(self, reason):
+        """
+        Core logic to cancel the transaction.
+        Logs the reason, cancels the journal entry, and clears pending tasks.
+        """
+        for record in self:
+            # 1. Log the beautifully formatted reason directly into the Chatter
+            record.message_post(
+                body=_("<p><strong>Transaction Canceled / Rejected</strong></p><p>Reason: %s</p>", reason),
+                subject="Transaction Rejected"
+            )
+
+            # 2. Cancel the linked Draft Journal Entry
+            # Note: We use button_cancel() instead of deleting it to preserve audit sequences.
+            if record.journal_entry_id and record.journal_entry_id.state == 'draft':
+                record.journal_entry_id.button_cancel()
+
+            # 3. Wipe any pending "To Do" notifications from the approvers' clock icons
+            record.activity_unlink(['mail.mail_activity_data_todo'])
+
+            # 4. Update the state
+            record.write({'state': 'cancel'})

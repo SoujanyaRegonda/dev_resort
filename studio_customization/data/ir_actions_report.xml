@@ -104,21 +104,6 @@
 <!--    </record>-->
 
     <!-- Report for Internal Transaction -->
-    <record id="studio_customization.internal_transaction_b35845dd-f31b-49c7-b89d-e05b9b22a059"
-            model="ir.actions.report" context="{'studio': True}">
-        <field name="attachment" eval="False"/>
-        <field name="attachment_use" eval="False"/>
-        <field name="binding_model_id" ref="gft_inter_account.model_internal_transaction"/>
-        <field name="binding_type">report</field>
-        <field name="binding_view_types">list,form</field>
-        <field name="groups_id" eval="[(6, 0, [])]"/>
-        <field name="model">internal.transaction</field>
-        <field name="multi" eval="False"/>
-        <field name="name">Internal Transaction Report</field>
-        <field name="paperformat_id" eval="False"/>
-        <field name="report_name">studio_customization.studio_report_docume_ce3e44de-1bd3-45c6-8220-cd08932c4c30</field>
-        <field name="report_type">qweb-pdf</field>
-    </record>
 
     <!-- Report for Contra Entry -->
 <!--    <record id="studio_customization.journal_entry_report_8b015aa3-5ef9-4c8b-bfca-d88105bc5e05"-->
