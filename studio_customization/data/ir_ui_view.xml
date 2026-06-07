@@ -642,53 +642,6 @@
         <field name="type">list</field>
     </record>
 
-    <record id="studio_customization.odoo_studio_internal_ec62d417-f9a4-4962-b72c-6347e2e939ab" model="ir.ui.view"
-            context="{'studio': True}">
-        <field name="active" eval="True"/>
-        <field name="arch" type="xml">
-            <data>
-                <xpath expr="//field[@name='journal_id']" position="attributes">
-                    <attribute name="required">True</attribute>
-                </xpath>
-            </data>
-        </field>
-        <field name="groups_id" eval="[(5, 0, 0)]"/>
-        <field name="inherit_id" ref="gft_inter_account.internal_transaction_form"/>
-        <field name="key" eval="False"/>
-        <field name="mode">extension</field>
-        <field name="model">internal.transaction</field>
-        <field name="name">Odoo Studio: internal.transaction.form customization</field>
-        <field name="priority">99</field>
-        <field name="type">form</field>
-    </record>
-
-    <record id="studio_customization.odoo_studio_internal_eceb18e3-d8d0-43bf-8319-98c8e0f81cf7" model="ir.ui.view"
-            context="{'studio': True}">
-        <field name="active" eval="True"/>
-        <field name="arch" type="xml">
-            <data>
-                <xpath expr="//list[1]/field[@name='name']" position="before">
-                    <xpath expr="//field[@name='date']" position="move"/>
-                </xpath>
-                <xpath expr="//list[1]/field[@name='name']" position="after">
-                    <field name="journal_id" optional="show"/>
-                </xpath>
-                <xpath expr="//field[@name='boole']" position="after">
-                    <field name="source_acc" optional="show"/>
-                    <field name="dest_acc" optional="show"/>
-                    <field name="amount" optional="show"/>
-                </xpath>
-            </data>
-        </field>
-        <field name="groups_id" eval="[(5, 0, 0)]"/>
-        <field name="inherit_id" ref="gft_inter_account.internal_transaction_tree"/>
-        <field name="key" eval="False"/>
-        <field name="mode">extension</field>
-        <field name="model">internal.transaction</field>
-        <field name="name">Odoo Studio: internal.transaction.list customization</field>
-        <field name="priority">99</field>
-        <field name="type">list</field>
-    </record>
     <record id="studio_customization.odoo_studio_ir_seque_13f55b98-0522-4be7-850f-aba6f652e20d" model="ir.ui.view"
             context="{'studio': True}">
         <field name="active" eval="True"/>
