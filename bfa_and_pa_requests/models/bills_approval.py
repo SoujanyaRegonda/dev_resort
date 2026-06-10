@@ -317,7 +317,9 @@ class BillsApproval(models.Model):
                         'journal_id': record.journal_id.id,
                         'move_type': 'in_invoice',
                         'company_id': record.company_id.id,
-                        # 'approve_acc_id': record.id,
+                        'original_bill': record.original_bills,
+                        'original_bill_file_name': record.original_bills_filename,
+                        'bills_approval_id': record.id,
                     })
 
                     # Create invoice lines
@@ -517,7 +519,10 @@ class BillsCompletionLine(models.Model):
     @api.depends('product_id')
     def _compute_price_unit(self):
         for line in self:
-            line.taxes_id = line.product_id.supplier_taxes_id
+            # Filter taxes to only those allowed for the current company (or no company)
+            line.taxes_id = line.product_id.supplier_taxes_id.filtered(
+                lambda t: not t.company_id or t.company_id == self.env.company
+            )
             line.price_unit = line.product_id.standard_price
 
     @api.depends('price_unit', 'taxes_id', 'quantity', 'discount_type', 'discount_amount')
@@ -584,3 +589,9 @@ class BillsCompletionLine(models.Model):
                 line.discounted_amount = discount_amount
             else:
                 line.discounted_amount = 0.0
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    bills_approval_id = fields.Many2one('bills.approval', string='Source Bill Approval', readonly=True)

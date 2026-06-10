@@ -124,7 +124,6 @@ class PaymentAdvice(models.Model):
             else:
                 record.partner_balance_status = 'Account Settled (Zero Balance)'
 
-
     # @api.onchange('department_id')
     # def _onchange_department_id(self):
     #     if self.department_id:
@@ -835,3 +834,54 @@ class PaymentAdviceLine(models.Model):
     #         new_rec = paid + approve
     #         line.rec_amount = new_rec
     #         line.balance_amount = max(0.0, ref_amt - new_rec)
+
+    def action_view_source_record(self):
+        """
+        Open the related source record for review in a new tab.
+        Checks Account Moves, Service Orders, Service Completions, Bill Approvals, and Purchase Orders.
+        """
+        self.ensure_one()
+
+        if not self.reference:
+            raise UserError(_("No reference available to open."))
+
+        # 1. Try Account Move (Bills/Invoices)
+        move = self.env['account.move'].search([
+            ('name', '=', self.reference),
+            ('move_type', 'in', ['in_invoice', 'out_invoice'])
+        ], limit=1)
+        if move:
+            return self._get_action_dict('account.move', move.id)
+
+        # 2. Try Service Order (SO/)
+        service_order = self.env['service.order'].search([('name', '=', self.reference)], limit=1)
+        if service_order:
+            return self._get_action_dict('service.order', service_order.id)
+
+        # 3. Try Service Completion (SCO/) - Catch historical records
+        service_completion = self.env['service.completion'].search([('name', '=', self.reference)], limit=1)
+        if service_completion:
+            return self._get_action_dict('service.completion', service_completion.id)
+
+        # 4. Try Bills Approval (BFA/)
+        bfa = self.env['bills.approval'].search([('name', '=', self.reference)], limit=1)
+        if bfa:
+            return self._get_action_dict('bills.approval', bfa.id)
+
+        # 5. Try Purchase Order (PO/)
+        po = self.env['purchase.order'].search([('name', '=', self.reference)], limit=1)
+        if po:
+            return self._get_action_dict('purchase.order', po.id)
+
+        # Fallback if nothing matches
+        raise UserError(_('No related record found in the database for reference: %s') % self.reference)
+
+    def _get_action_dict(self, res_model, res_id):
+        """Helper method to construct a URL action that opens in a new browser tab."""
+        url = f"/web#id={res_id}&model={res_model}&view_type=form"
+
+        return {
+            'type': 'ir.actions.act_url',
+            'url': url,
+            'target': 'new',
+        }
