@@ -108,6 +108,11 @@
                             <field name="payment_advice_line_ids" readonly="state == 'payment'">
                                 <list editable="bottom">
                                     <field name="reference"/>
+                                    <button name="action_view_source_record"
+                                            type="object"
+                                            icon="fa-external-link"
+                                            title="View Original Document"
+                                            class="btn-link"/>
                                     <field name="number"/>
                                     <field name="reference_amount"/>
                                     <field name="date" invisible="1"/>
