@@ -4,8 +4,9 @@ import publicWidget from "@web/legacy/js/public/public_widget";
 import "@website_sale/js/website_sale"; // Ensure standard shop widget is loaded before patching
 
 publicWidget.registry.WebsiteSale.include({
-    // Safely append to the existing WebsiteSale events so we do not break base Odoo 18 features,
-    // while explicitly keeping all the legacy bindings from the original file.
+    // Safely append to the existing WebsiteSale events.
+    // By merging with the prototype, core Odoo 18 legacy bindings are naturally preserved.
+    // We only declare the custom events here to avoid duplicate binding conflicts.
     events: Object.assign({}, publicWidget.registry.WebsiteSale.prototype.events, {
         'change form .js_product:first input[name="add_qty"]': '_onChangeAddQuantity',
         'mouseup .js_publish': '_onMouseupPublish',
@@ -26,11 +27,11 @@ publicWidget.registry.WebsiteSale.include({
         'click input.js_product_change': 'onChangeVariant',
         'change .js_main_product [data-attribute_exclusions]': 'onChangeVariant',
         'change oe_optional_products_modal [data-attribute_exclusions]': 'onChangeVariant',
-        
+
         // Custom Minimum Cart Value events
         'click .cart_update': '_onchangepricetarget',
-        'click .js_delete_product' : '_onchangepricetarget',
-        'change input.js_quantity' : '_onchangepricetarget',
+        'click .js_delete_product': '_onchangepricetarget',
+        'change input.js_quantity': '_onchangepricetarget',
     }),
 
     _onchangepricetarget: function () {
@@ -42,15 +43,21 @@ publicWidget.registry.WebsiteSale.include({
             var prices = parseFloat(price);
             var amount_total = this.$('.amount_total').val();
             var amount_totals = parseFloat(amount_total);
-            
-            if (amount_totals >= prices){
+
+            // Read the bypass flag from the DOM (injected via QWeb)
+            var bypassValidation = this.$('.bypass_min_validation').val() === 'true';
+
+            // Allow checkout if bypass is true OR the minimum amount is met
+            if (bypassValidation || amount_totals >= prices) {
                 $(".d-xl-inline-block").attr('style', 'display:none');
                 $(".warning-grater-value").hide();
-            }
-            else {
+            } else {
                 $(".d-xl-inline-block").attr('style', 'display:none !important');
                 $(".warning-grater-value").show();
             }
+
+            // Reload the page to trigger the QWeb template re-evaluation
+            // for the button state and warning banner
             location.reload();
         }, 750);
     },
