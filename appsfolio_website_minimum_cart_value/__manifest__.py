@@ -18,6 +18,7 @@
     'data': [
         'views/res_company.xml',
         'views/res_config_settings.xml',
+        'views/product_pricelist_views.xml',
         'views/template.xml',
     ],
     'price': 8.21,
