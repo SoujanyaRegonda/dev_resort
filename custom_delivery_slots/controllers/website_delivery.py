@@ -1,50 +1,51 @@
 from odoo import http
 from odoo.http import request
 from odoo.addons.website_sale.controllers.main import WebsiteSale
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, time
+import pytz
+
 
 class WebsiteSaleExtended(WebsiteSale):
     @http.route(['/shop/cart'], type='http', auth="public", website=True)
     def cart(self, **post):
         res = super(WebsiteSaleExtended, self).cart(**post)
 
-        # Compute the delivery_day when the customer enters the cart page
         sale_order = request.website.sale_get_order()
 
         if sale_order:
-            # Get the current date and time
-            current_datetime = datetime.now()
+            # 1. Setup explicit IST Timezone
+            tz = pytz.timezone('Asia/Kolkata')
+            now_utc = datetime.utcnow()
+            now_ist = pytz.utc.localize(now_utc).astimezone(tz)
 
-            # Find the next available delivery day from the delivery.slot model starting from the day after the current day
-            next_day = current_datetime.date() + timedelta(days=1)
+            # 2. Define standard 5 PM (17:00) cutoff
+            cutoff_time = time(17, 0)
+
+            # 3. Determine the effective order date based on cutoff
+            effective_date = now_ist.date()
+            if now_ist.time() >= cutoff_time:
+                effective_date += timedelta(days=1)
+
             delivery_slot = None
+            delivery_day = None
 
-            while not delivery_slot:
-                delivery_slot = request.env['delivery.slot'].search([('name', '=', next_day.strftime('%A'))], limit=1)
-                next_day += timedelta(days=1)
+            # 4. Find the next valid configured slot
+            for i in range(7):
+                check_date = effective_date + timedelta(days=i)
+                day_name = check_date.strftime('%A')
 
-            # Convert time_before to a time object
-            delivery_time = delivery_slot.convert_to_time(delivery_slot.time_before)
+                slot = request.env['delivery.slot'].search([('name', '=', day_name)], limit=1)
+                if slot:
+                    delivery_slot = slot
+                    delivery_day = day_name
+                    break
 
-            # Check if the current time is before the specified time_before
-            if current_datetime.time() <= delivery_time:
-                delivery_day = delivery_slot.name
-            else:
-                # If the current time is after the specified time_before, consider the next available delivery day
-                next_day = current_datetime.date() + timedelta(days=2)
-                next_delivery_slot = None
+            # Write values safely using sudo to avoid access right crashes in cart
+            if delivery_day and delivery_slot:
+                sale_order.sudo().write({
+                    'delivery_day': delivery_day,
+                    'slot_id': delivery_slot.id
+                })
 
-                while not next_delivery_slot:
-                    next_delivery_slot = request.env['delivery.slot'].search([('name', '=', next_day.strftime('%A'))], limit=1)
-                    next_day += timedelta(days=1)
-
-                delivery_day = next_delivery_slot.name
-                delivery_slot = next_delivery_slot
-
-            # Set the delivery day and slot_id based on the found delivery_slot
-            sale_order.delivery_day = delivery_day
-            sale_order.slot_id = delivery_slot.id
-
-        # Add the sale_order to the qcontext
         res.qcontext['sale_order'] = sale_order
         return res

@@ -1,13 +1,15 @@
-from odoo import api, fields, models
+from odoo import api, fields, models, exceptions
 from datetime import datetime, timedelta, time
-from odoo import exceptions
+import pytz
+
 
 class DeliverySlot(models.Model):
     _name = 'delivery.slot'
     _description = 'Delivery slot'
 
     name = fields.Char(string='Slot', help="Slot name")
-    time_before = fields.Float(string='Time Before (hours)', digits=(2, 2), default=11.30)
+    # time_before is kept for legacy compatibility, but our new logic uses strict IST 17:00
+    time_before = fields.Float(string='Time Before (hours)', digits=(2, 2), default=17.00)
 
     @api.constrains('name')
     def _check_valid_day(self):
@@ -26,41 +28,42 @@ class SaleOrder(models.Model):
     delivery_day = fields.Char(string='Delivery Day')
     slot_id = fields.Many2one('delivery.slot', string='Slot ID')
 
-    @api.model
-    def create(self, vals):
-        # Get the current date and time
-        current_datetime = datetime.now()
+    @api.model_create_multi
+    def create(self, vals_list):
+        # 1. Setup explicit IST Timezone
+        tz = pytz.timezone('Asia/Kolkata')
+        now_utc = datetime.utcnow()
+        now_ist = pytz.utc.localize(now_utc).astimezone(tz)
 
-        # Find the next available delivery day from the delivery.slot model starting from the day after the current day
-        next_day = current_datetime.date() + timedelta(days=1)
+        # 2. Define standard 5 PM (17:00) cutoff
+        cutoff_time = time(17, 0)
+
+        # 3. Determine the effective order date based on cutoff
+        effective_date = now_ist.date()
+        if now_ist.time() >= cutoff_time:
+            # If after 5 PM, order is logically treated as placed the next day
+            effective_date += timedelta(days=1)
+
         delivery_slot = None
+        delivery_day = None
 
-        while not delivery_slot:
-            delivery_slot = self.env['delivery.slot'].search([('name', '=', next_day.strftime('%A'))], limit=1)
-            next_day += timedelta(days=1)
+        # 4. Find the next valid configured slot (Lookahead max 7 days)
+        for i in range(7):
+            check_date = effective_date + timedelta(days=i)
+            day_name = check_date.strftime('%A')
 
-        # Convert time_before to a time object
-        delivery_time = delivery_slot.convert_to_time(delivery_slot.time_before)
+            slot = self.env['delivery.slot'].search([('name', '=', day_name)], limit=1)
+            if slot:
+                delivery_slot = slot
+                delivery_day = day_name
+                break
 
-        # Check if the current time is before the specified time_before
-        if current_datetime.time() <= delivery_time:
-            delivery_day = delivery_slot.name
-        else:
-            # If the current time is after the specified time_before, consider the next available delivery day
-            next_day = current_datetime.date() + timedelta(days=2)
-            next_delivery_slot = None
+        # Apply to all orders in batch
+        for vals in vals_list:
+            if delivery_day and delivery_slot:
+                vals.update({
+                    'delivery_day': delivery_day,
+                    'slot_id': delivery_slot.id,
+                })
 
-            while not next_delivery_slot:
-                next_delivery_slot = self.env['delivery.slot'].search([('name', '=', next_day.strftime('%A'))], limit=1)
-                next_day += timedelta(days=1)
-
-            delivery_day = next_delivery_slot.name
-            delivery_slot = next_delivery_slot
-
-        # Set the delivery day and slot_id based on the found delivery_slot
-        vals.update({
-            'delivery_day': delivery_day,
-            'slot_id': delivery_slot.id,
-        })
-
-        return super(SaleOrder, self).create(vals)
+        return super(SaleOrder, self).create(vals_list)
