@@ -110,14 +110,13 @@ class AccountMoveLine(models.Model):
     @api.depends('product_id', 'product_id.taxes_id', 'product_id.list_price')
     def _get_mrp_price(self):
         for record in self:
-            # --- NEW BUSINESS LOGIC: FREEZE POSTED INVOICES ---
-            if record.move_id and record.move_id.state == 'posted':
-                # If the invoice is already posted, assign it to its own existing value
-                # and skip the recalculation.
-                record.mrp_price = record.mrp_price
+            # --- FIXED BUSINESS LOGIC: FREEZE POSTED INVOICES ---
+            # Only freeze if the invoice is posted AND the mrp_price has already
+            # been successfully computed (is greater than 0).
+            if record.move_id and record.move_id.state == 'posted' and record.mrp_price > 0.0:
                 continue
 
-            # Original logic
+            # Original calculation logic
             if record.product_id:
                 record.mrp_price = record._construct_tax_string_mrp(record.product_id.list_price)
             else:
