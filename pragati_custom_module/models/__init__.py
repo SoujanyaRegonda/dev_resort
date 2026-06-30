@@ -42,3 +42,4 @@ from . import res_partner
 from . import negative_bal_restriction
 from . import spreadsheet
 # from . import qr_code
+from . import sale_order

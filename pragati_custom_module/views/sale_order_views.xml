@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================================
+         LIST (TREE) VIEW
+         Adds the button as a row-level action, visible only when the
+         order's computed is_delivery_ready field is True.
+         ================================================================ -->
+    <record id="pragati_custom_module.view_order_tree_delivery_button" model="ir.ui.view">
+        <field name="name">sale.order.tree.delivery.button</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="arch" type="xml">
+
+            <!-- Anchor on the existing Invoice Status column visible in
+                 your Orders list screenshot, inserting our button
+                 immediately after it. -->
+            <xpath expr="//list//field[@name='invoice_status']" position="after">
+
+                <button name="action_send_delivery_email"
+                        type="object"
+                        string=" Send Email"
+                        class="btn-primary"
+                        icon="fa-paper-plane"
+                        invisible="not is_delivery_ready or delivery_email_sent"
+                        help="Notify the customer that their order has been delivered."/>
+
+                <button name="action_send_delivery_email"
+                        type="object"
+                        string=" Sent"
+                        class="text-success"
+                        icon="fa-check-circle"
+                        invisible="not delivery_email_sent"
+                        disabled="1"
+                        help="Delivery confirmation email has been sent."/>
+
+            </xpath>
+
+        </field>
+    </record>
+
+
+    <!-- ================================================================
+         FORM VIEW
+         Adds the button to the header status-bar area, alongside the
+         Send by Email / Preview / Cancel buttons visible in your S00168
+         form screenshot.
+         ================================================================ -->
+    <record id="pragati_custom_module.view_order_form_delivery_button" model="ir.ui.view">
+        <field name="name">sale.order.form.delivery.button</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Anchor on the <header> block's existing button group.
+                 In your screenshot this is where "Send by Email",
+                 "Preview", and "Cancel" live alongside the status bar. -->
+            <xpath expr="//header/button[@name='action_cancel']" position="after">
+
+                <button name="action_send_delivery_email"
+                        type="object"
+                        string="Confirm Delivery &amp; Email"
+                        class="oe_highlight"
+                        icon="fa-truck"
+                        invisible="not is_delivery_ready or delivery_email_sent"
+                        help="Notify the customer that their order has been delivered. This becomes available once the Warehouse Team marks the delivery as Done."/>
+
+                <!-- Read-only confirmation badge once the email has
+                     already gone out, so re-opening the order later
+                     still shows clear status without showing an active
+                     (mis-clickable) button. -->
+                <button name="action_send_delivery_email"
+                        type="object"
+                        string="Delivery Email Sent ✓"
+                        class="btn-secondary"
+                        icon="fa-check"
+                        invisible="not delivery_email_sent"
+                        disabled="1"/>
+
+            </xpath>
+
+            <!-- Expose the two new fields as invisible helper fields so
+                 their values are loaded into the view's local state and
+                 available for the invisible domains above. Odoo's view
+                 engine requires fields referenced in invisible domains to
+                 be present somewhere in the view's field set. -->
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="is_delivery_ready" invisible="1"/>
+                <field name="delivery_email_sent" invisible="1"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>
