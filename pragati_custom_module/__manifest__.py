@@ -85,6 +85,8 @@
         'report/report_payment.xml',
         'report/label_printing.xml',
         'report/consolidated_invoice_report.xml',
+        'data/mail_template.xml',
+        'views/sale_order_views.xml',
     ],
     # 'js': [
     # 'static/src/js/website_sale_custom.js',

@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+    <data noupdate="1">
+
+        <record id="pragati_custom_module.email_template_delivery_confirmation" model="mail.template">
+            <field name="name">Sale Order: Delivery Confirmation</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="subject">Your fresh order {{ object.name }} has arrived! 🌿</field>
+            <field name="email_from">{{ object.company_id.email }}</field>
+            <field name="email_to">{{ object.partner_id.email }}</field>
+            <field name="auto_delete">False</field>
+            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="body_html" type="html">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%"
+                       style="background-color:#f4f6f1; padding:40px 0; font-family:Helvetica,Arial,sans-serif;">
+                    <tr>
+                        <td align="center">
+                            <table border="0" cellpadding="0" cellspacing="0" width="600"
+                                   style="max-width:600px; background-color:#ffffff; border-radius:10px; overflow:hidden; box-shadow:0 4px 18px rgba(45,74,43,0.08);">
+
+                                <!-- ============================================================
+                                     HERO SECTION
+                                     Clean geometric header in deep forest green, with a soft
+                                     sage accent band beneath it to suggest "freshness" without
+                                     relying on a real photograph (which would be stripped by
+                                     many email clients' image-blocking defaults anyway). -->
+                                <tr>
+                                    <td style="background-color:#2d4a2b; padding:48px 40px 36px 40px; text-align:center;">
+                                        <div style="font-size:13px; letter-spacing:3px; color:#a8c69f; text-transform:uppercase; margin-bottom:10px; font-weight:600;">
+                                            <t t-out="object.company_id.name or 'Our Farm'"/>
+                                        </div>
+                                        <div style="font-size:28px; font-weight:700; color:#ffffff; letter-spacing:0.3px; line-height:1.3;">
+                                            Freshly Delivered 🌿
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Sage accent band -->
+                                <tr>
+                                    <td style="background-color:#cfe0c4; padding:14px 40px; text-align:center;">
+                                        <span style="font-size:14px; font-weight:600; color:#2d4a2b; letter-spacing:0.4px;">
+                                            Order
+                                            <t t-out="object.name"/>
+                                            has reached your doorstep
+                                        </span>
+                                    </td>
+                                </tr>
+
+                                <!-- ============================================================
+                                     BODY / GREETING
+                                     ============================================================ -->
+                                <tr>
+                                    <td style="padding:40px 40px 8px 40px;">
+                                        <p style="font-size:17px; color:#23351f; margin:0 0 18px 0;">
+                                            Hi
+                                            <span style="font-weight:700; color:#2d4a2b;">
+                                                <t t-out="object.partner_id.name or 'there'"/>
+                                            </span>
+                                            ,
+                                        </p>
+
+                                        <p style="font-size:15px; color:#5a6b53; line-height:1.7; margin:0 0 28px 0;">
+                                            From our fields to your doorstep — your order has arrived safely.
+                                            Every item was picked, packed, and sent on its way with real care,
+                                            and we hope it brings a little more freshness to your table today.
+                                        </p>
+                                    </td>
+                                </tr>
+
+                                <!-- ============================================================
+                                     ORDER NUMBER / DELIVERED TO SUMMARY CARD
+                                     ============================================================ -->
+                                <tr>
+                                    <td style="padding:0 40px 28px 40px;">
+                                        <table border="0" cellpadding="0" cellspacing="0" width="100%"
+                                               style="background-color:#f7f9f4; border:1px solid #e3ead9; border-radius:8px;">
+                                            <tr>
+                                                <td style="padding:22px 24px;">
+                                                    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                        <tr>
+                                                            <td style="font-size:11px; color:#8a9a82; letter-spacing:1px; text-transform:uppercase; padding-bottom:5px;">
+                                                                Order Number
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:18px; color:#2d4a2b; font-weight:700; padding-bottom:16px;">
+                                                                <t t-out="object.name"/>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:11px; color:#8a9a82; letter-spacing:1px; text-transform:uppercase; padding-bottom:5px;">
+                                                                Delivered To
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="font-size:14px; color:#3d4d38; line-height:1.55;">
+                                                                <t t-out="object.partner_shipping_id.contact_address or object.partner_id.contact_address"/>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+
+                                <!-- ============================================================
+                                     ITEMIZED RECEIPT — Item / Qty / Price
+                                     Filtered to exclude: section/note display lines AND the
+                                     delivery/shipping line (is_delivery = True). Only tangible
+                                     products appear here.
+                                     ============================================================ -->
+                                <tr>
+                                    <td style="padding:0 40px;">
+                                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                            <tr>
+                                                <td colspan="3"
+                                                    style="font-size:11px; color:#8a9a82; letter-spacing:1.5px; text-transform:uppercase; padding-bottom:10px; border-bottom:2px solid #e3ead9;">
+                                                    Your Items
+                                                </td>
+                                            </tr>
+                                        </table>
+
+                                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                            <t t-foreach="object.order_line.filtered(lambda l: not l.display_type and not l.is_delivery)"
+                                               t-as="line">
+                                                <tr>
+                                                    <td style="padding:14px 0; font-size:14.5px; color:#23351f; border-bottom:1px solid #f0f3ec; width:55%;">
+                                                        <t t-out="line.product_id.name or line.name"/>
+                                                    </td>
+                                                    <td style="padding:14px 0; font-size:14.5px; color:#6b7a64; border-bottom:1px solid #f0f3ec; text-align:center; width:15%;">
+                                                        <t t-out="line.product_uom_qty"/>
+                                                        <t t-out="line.product_uom.name or ''"/>
+                                                    </td>
+                                                    <td style="padding:14px 0; font-size:14.5px; color:#23351f; font-weight:600; border-bottom:1px solid #f0f3ec; text-align:right; width:30%;">
+                                                        <t t-out="format_amount(line.price_subtotal, object.currency_id)"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </table>
+                                    </td>
+                                </tr>
+
+                                <!-- ============================================================
+                                     ORDER SUMMARY — Delivery charge (Free / amount) + Total
+                                     Delivery cost is sourced from the is_delivery line's
+                                     price_subtotal, shown separately from the items above.
+                                     ============================================================ -->
+                                <tr>
+                                    <td style="padding:24px 40px 8px 40px;">
+                                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+
+                                            <!-- Subtotal of physical items only -->
+                                            <tr>
+                                                <td style="padding:6px 0; font-size:14px; color:#6b7a64;">Items
+                                                    Subtotal
+                                                </td>
+                                                <td style="padding:6px 0; font-size:14px; color:#3d4d38; text-align:right;">
+                                                    <t t-out="format_amount(sum(object.order_line.filtered(lambda l: not l.display_type and not l.is_delivery).mapped('price_subtotal')), object.currency_id)"/>
+                                                </td>
+                                            </tr>
+
+                                            <!-- Delivery charge row — only rendered if a delivery line exists -->
+                                            <t t-if="object.order_line.filtered(lambda l: l.is_delivery)">
+                                                <tr>
+                                                    <td style="padding:6px 0; font-size:14px; color:#6b7a64;">Delivery
+                                                    </td>
+                                                    <td style="padding:6px 0; font-size:14px; text-align:right;">
+                                                        <t t-set="delivery_amount"
+                                                           t-value="sum(object.order_line.filtered(lambda l: l.is_delivery).mapped('price_subtotal'))"/>
+                                                        <t t-if="delivery_amount">
+                                                            <span style="color:#3d4d38;">
+                                                                <t t-out="format_amount(delivery_amount, object.currency_id)"/>
+                                                            </span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span style="color:#4a8c3f; font-weight:600;">Free</span>
+                                                        </t>
+                                                    </td>
+                                                </tr>
+                                            </t>
+
+                                        </table>
+                                    </td>
+                                </tr>
+
+                                <!-- Order Total — prominent -->
+                                <tr>
+                                    <td style="padding:14px 40px 36px 40px;">
+                                        <table border="0" cellpadding="0" cellspacing="0" width="100%"
+                                               style="background-color:#2d4a2b; border-radius:8px;">
+                                            <tr>
+                                                <td style="padding:18px 24px; font-size:15px; color:#cfe0c4; font-weight:600;">
+                                                    Order Total
+                                                </td>
+                                                <td style="padding:18px 24px; font-size:22px; color:#ffffff; font-weight:700; text-align:right;">
+                                                    <t t-out="format_amount(object.amount_total, object.currency_id)"/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+
+                                <!-- ============================================================
+                                     CLOSING COPY
+                                     ============================================================ -->
+                                <tr>
+                                    <td style="padding:0 40px 40px 40px;">
+                                        <p style="font-size:15px; color:#5a6b53; line-height:1.7; margin:0 0 14px 0;">
+                                            Thank you for choosing us to bring fresh, honest produce into your home.
+                                            Orders like yours are exactly why we do what we do, and we're deeply
+                                            grateful for your trust.
+                                        </p>
+                                        <p style="font-size:15px; color:#5a6b53; line-height:1.7; margin:0;">
+                                            If anything about this delivery doesn't look or feel right, just reply
+                                            to this email — we'll make it right, no questions asked.
+                                        </p>
+                                    </td>
+                                </tr>
+
+                                <!-- ============================================================
+                                     FOOTER
+                                     ============================================================ -->
+                                <tr>
+                                    <td style="background-color:#f7f9f4; padding:28px 40px; text-align:center; border-top:1px solid #e3ead9;">
+                                        <p style="font-size:13px; color:#5a6b53; font-weight:600; margin:0 0 4px 0;">
+                                            <t t-out="object.company_id.name or ''"/>
+                                        </p>
+                                        <p style="font-size:12px; color:#9aa893; margin:0;">
+                                            <t t-out="object.company_id.email or ''"/>
+                                            <t t-if="object.company_id.phone">·
+                                                <t t-out="object.company_id.phone"/>
+                                            </t>
+                                        </p>
+                                    </td>
+                                </tr>
+
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </field>
+        </record>
+
+    </data>
+</odoo>
