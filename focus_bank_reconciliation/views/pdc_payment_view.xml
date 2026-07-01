@@ -1,0 +1,181 @@
+<odoo>
+    <!--  =====================================================================
+             FORM VIEW
+             =====================================================================  -->
+    <record id="view_pdc_payment_form" model="ir.ui.view">
+        <field name="name">pdc.payment.form</field>
+        <field name="model">pdc.payment</field>
+        <field name="arch" type="xml">
+            <form string="Post-Dated Payment">
+                <header>
+                    <button name="action_register" type="object" string="Register" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_convert_matured" type="object" string="Mark as Matured" class="btn-primary"
+                            invisible="state != 'registered'"
+                            confirm="This will move the PDC into the Matured state, making it eligible for posting. Continue?"/>
+                    <button name="action_approve_and_post" type="object" string="Approve &amp; Post" class="btn-primary"
+                            invisible="state != 'matured'"
+                            confirm="This will generate and post a Journal Entry. This action cannot be undone. Continue?"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'registered', 'matured')"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,registered,matured,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_journal_entry" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="not move_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Journal Entry</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger"
+                            invisible="state != 'cancelled'"/>
+                    <widget name="web_ribbon" title="Posted" bg_color="text-bg-success" invisible="state != 'posted'"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="is_balanced">
+                        <strong>Unbalanced:</strong>
+                        Debit lines total (
+                        <field name="amount_lines_total" readonly="1" nolabel="1"/>
+                        ) does not match the PDC Amount (
+                        <field name="amount" readonly="1" nolabel="1"/>
+                        ).
+                    </div>
+                    <group>
+                        <group name="left_col">
+                            <field name="journal_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="maturity_date" readonly="state not in ('draft', 'registered')"/>
+                            <field name="cheque_number" readonly="state != 'draft'"/>
+                        </group>
+                        <group name="right_col">
+                            <field name="branch_id" readonly="state != 'draft'"/>
+                            <field name="department_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Debit Entries" name="debit_lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="account_id" options="{'no_create': True}"/>
+                                    <field name="reference"/>
+                                    <field name="remarks"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="amount" sum="Total"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_lines_total" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Narration" name="narration">
+                            <field name="narration" placeholder="Internal remarks about this PDC..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <!--  =====================================================================
+             LIST VIEW
+             =====================================================================  -->
+    <record id="view_pdc_payment_list" model="ir.ui.view">
+        <field name="name">pdc.payment.list</field>
+        <field name="model">pdc.payment</field>
+        <field name="arch" type="xml">
+            <list string="Post-Dated Payments" default_order="maturity_date asc">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="cheque_number"/>
+                <field name="journal_id"/>
+                <field name="branch_id" optional="hide"/>
+                <field name="maturity_date"/>
+                <field name="amount" sum="Total Amount"/>
+                <field name="is_due" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-warning="state == 'registered'" decoration-primary="state == 'matured'"
+                       decoration-success="state == 'posted'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+    <!--  List view variant for the "Matured PDCs" screen: adds the one-click
+             Approve &amp; Post action directly inline for accountant speed.  -->
+    <!--  =====================================================================
+             SEARCH VIEW
+             =====================================================================  -->
+    <record id="view_pdc_payment_search" model="ir.ui.view">
+        <field name="name">pdc.payment.search</field>
+        <field name="model">pdc.payment</field>
+        <field name="arch" type="xml">
+            <search string="Search Post-Dated Payments">
+                <field name="name"/>
+                <field name="cheque_number"/>
+                <field name="journal_id"/>
+                <field name="branch_id"/>
+                <field name="department_id"/>
+                <separator/>
+                <filter string="Due for Maturity" name="filter_due" domain="[('is_due', '=', True)]"
+                        help="Maturity date is today or earlier"/>
+                <separator/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Registered" name="filter_registered" domain="[('state', '=', 'registered')]"/>
+                <filter string="Matured" name="filter_matured" domain="[('state', '=', 'matured')]"/>
+                <filter string="Posted" name="filter_posted" domain="[('state', '=', 'posted')]"/>
+                <filter string="Cancelled" name="filter_cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter string="Maturity Date" name="filter_maturity_date" date="maturity_date"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="groupby_state" context="{'group_by': 'state'}"/>
+                    <filter string="Journal" name="groupby_journal" context="{'group_by': 'journal_id'}"/>
+                    <filter string="Branch" name="groupby_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Maturity Date" name="groupby_maturity" context="{'group_by': 'maturity_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <!--  =====================================================================
+             WINDOW ACTIONS
+             =====================================================================  -->
+    <record id="action_pdc_payment" model="ir.actions.act_window">
+        <field name="name">Post-Dated Payments</field>
+        <field name="res_model">pdc.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pdc_payment_search"/>
+        <field name="context">{'search_default_filter_draft': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smart_action">Register a new Post-Dated Cheque / Payment</p>
+            <p>Track post-dated cheques from entry through maturity to posting in the General Ledger.</p>
+        </field>
+    </record>
+    <record id="action_pdc_payment_view_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_pdc_payment_list"/>
+        <field name="act_window_id" ref="action_pdc_payment"/>
+    </record>
+    <record id="action_pdc_payment_view_form" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_pdc_payment_form"/>
+        <field name="act_window_id" ref="action_pdc_payment"/>
+    </record>
+    <!--  =====================================================================
+             MENUS
+             Nested under the existing "Bank Reconciliation" root menu so the
+             PDC subsystem lives alongside the rest of the Focus-style tools.
+             =====================================================================  -->
+    <menuitem id="menu_pdc_root" name="Post-Dated Payments" parent="menu_bank_reconciliation_root" sequence="3"/>
+    <menuitem id="menu_pdc_payment" name="Post-Dated Payments" action="action_pdc_payment" parent="menu_pdc_root"
+              sequence="1"/>
+</odoo>
