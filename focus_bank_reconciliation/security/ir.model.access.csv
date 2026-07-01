@@ -2,3 +2,8 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_bank_reconciliation_console,bank.reconciliation.console,model_bank_reconciliation_console,,1,1,1,1
 access_bank_reconciliation_statement_view,bank.reconciliation.statement.view,model_bank_reconciliation_statement_view,,1,1,1,1
 access_bank_reconciliation_statement_line,bank.reconciliation.statement.line,model_bank_reconciliation_statement_line,,1,1,1,1
+
+access_pdc_payment,pdc.payment,model_pdc_payment,base.group_user,1,1,1,1
+access_pdc_payment_line,pdc.payment.line,model_pdc_payment_line,base.group_user,1,1,1,1
+
+access_pdc_matured_console,pdc.matured.console,model_pdc_matured_console,base.group_user,1,1,1,1
