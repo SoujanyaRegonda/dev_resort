@@ -127,7 +127,10 @@ class PdcMaturedConsole(models.TransientModel):
         if not self.target_date:
             raise UserError(_("Please set a Target Date before loading."))
 
-        domain = [("state", "=", "matured")]
+        domain = [
+            ('state', '=', 'matured'),
+            ('company_id', '=', self.env.company.id)
+        ]
         if self.filter_type == "as_on_date":
             domain.append(("maturity_date", "<=", self.target_date))
         else:  # specific_date
