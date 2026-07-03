@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_pragati_property" model="report.paperformat">
+        <field name="name">Pragati Property - Landscape A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">35</field>
+        <field name="margin_bottom">25</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">30</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <template id="report_property_document">
+        <t t-call="web.html_container">
+
+            <div class="header" style="font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; border-bottom: 3px solid #0f172a; padding-bottom: 12px; margin-bottom: 10px;">
+                <div class="row align-items-center">
+                    <div class="col-4">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 70px;" alt="Company Logo"/>
+                        <h3 t-if="not company.logo" style="color: #0f172a; font-weight: 900; margin: 0;"><t t-esc="company.name"/></h3>
+                    </div>
+                    <div class="col-4 text-center">
+                        <h2 style="margin: 0; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 1px;">Property Unit Report</h2>
+                    </div>
+                    <div class="col-4 text-end" style="color: #475569; font-size: 11px; line-height: 1.4;">
+                        <strong style="color: #0f172a; font-size: 14px; text-transform: uppercase;"><t t-esc="company.name"/></strong><br/>
+                        <t t-if="company.street"><t t-esc="company.street"/>, </t>
+                        <t t-if="company.city"><t t-esc="company.city"/></t><br/>
+                        <t t-if="company.phone"><strong>Phone:</strong> <t t-esc="company.phone"/></t>
+                    </div>
+                </div>
+            </div>
+
+            <div class="article" style="font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1e293b;">
+                <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                    <thead style="background-color: #0f172a; color: #ffffff; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">
+                        <tr>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: left;">Unit ID</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: left;">Venture</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: left;">Sector</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">Type</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: right;">Area (Sq.Yd)</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">Facing</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">Status</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">Cycle</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: right;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody style="font-size: 12px;">
+                        <t t-foreach="docs" t-as="o">
+                            <tr t-att-style="'background-color: #f8fafc;' if o_index % 2 == 0 else 'background-color: #ffffff;'">
+                                <td style="padding: 10px; border: 1px solid #cbd5e1; font-weight: 800; color: #0f172a;"><t t-esc="o.name"/></td>
+                                <td style="padding: 10px; border: 1px solid #cbd5e1;"><t t-esc="o.venture_id.name"/></td>
+                                <td style="padding: 10px; border: 1px solid #cbd5e1;"><t t-esc="o.sector_id.name"/></td>
+                                <td style="padding: 10px; border: 1px solid #cbd5e1; text-align: center;"><t t-esc="dict(o._fields['property_type'].selection).get(o.property_type, '')"/></td>
+                                <td style="padding: 10px; border: 1px solid #cbd5e1; text-align: right;"><t t-esc="'%.2f' % o.plot_area_sqyd"/></td>
+                                <td style="padding: 10px; border: 1px solid #cbd5e1; text-align: center;"><t t-esc="dict(o._fields['facing'].selection).get(o.facing, '—') if o.facing else '—'"/></td>
+                                <td style="padding: 10px; border: 1px solid #cbd5e1; text-align: center;">
+                                    <span t-att-style="'padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 800; color: white; background-color:%s' % (
+                                        '#059669' if o.state == 'available' else
+                                        '#e11d48' if o.state == 'sold' else
+                                        '#d97706' if o.state == 'under_construction' else
+                                        '#2563eb'
+                                    )">
+                                        <t t-esc="dict(o._fields['state'].selection).get(o.state, '')"/>
+                                    </span>
+                                </td>
+                                <td style="padding: 10px; border: 1px solid #cbd5e1; text-align: center;"><t t-esc="dict(o._fields['maintenance_type'].selection).get(o.maintenance_type, '—')"/></td>
+                                <td style="padding: 10px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; color: #0f172a;">
+                                    <t t-if="o.property_type == 'plot'">
+                                        <span t-esc="o.plot_annual_maintenance" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                    </t>
+                                    <t t-if="o.property_type == 'villa'">
+                                        <span t-esc="o.villa_monthly_maintenance" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                                    </t>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <div class="row" style="margin-top: 60px;">
+                    <div class="col-6 text-center">
+                        <div style="border-top: 2px solid #0f172a; width: 250px; margin: 0 auto; padding-top: 8px; font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; color: #0f172a;">Authorized Signatory</div>
+                    </div>
+                    <div class="col-6 text-center">
+                        <div style="border-top: 2px solid #0f172a; width: 250px; margin: 0 auto; padding-top: 8px; font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; color: #0f172a;">Customer Signature</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer" style="font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11px; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 10px;">
+                <div class="row align-items-center">
+                    <div class="col-8">
+                        System Generated Document · <strong style="color: #0f172a;"><t t-esc="company.name"/></strong> ·
+                        <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %b %Y, %H:%M %p')"/>
+                    </div>
+                    <div class="col-4 text-end" style="font-weight: 800; color: #0f172a;">
+                        Page <span class="page"/> of <span class="topage"/>
+                    </div>
+                </div>
+            </div>
+
+        </t>
+    </template>
+
+    <record id="action_report_property_pdf" model="ir.actions.report">
+        <field name="name">Property Unit Report (PDF)</field>
+        <field name="model">pragati.property</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pragati_resort.report_property_document</field>
+        <field name="report_file">pragati_resort.report_property_document</field>
+        <field name="print_report_name">'Property - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="pragati_resort.model_pragati_property"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_pragati_property"/>
+    </record>
+
+</odoo>

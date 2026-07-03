@@ -1,5 +1,10 @@
-import re
+import logging
 import base64
+import binascii
+
+_logger = logging.getLogger(__name__)
+
+import re
 
 from odoo import models, fields, api
 from odoo.tools import misc
@@ -8,7 +13,6 @@ from odoo.addons.base.models.assetsbundle import EXTENSIONS
 
 
 class ScssEditor(models.AbstractModel):
-    
     _inherit = 'web_editor.assets'
 
     # ----------------------------------------------------------
@@ -31,14 +35,42 @@ class ScssEditor(models.AbstractModel):
     def _get_colors_from_url(self, url, bundle):
         custom_url = self._make_custom_asset_url(url, bundle)
         url_info = self._get_data_from_url(custom_url)
+
         if url_info['customized']:
-            attachment = self._get_colors_attachment(
-                custom_url
-            )
+            attachment = self._get_colors_attachment(custom_url)
+
             if attachment:
-                return base64.b64decode(attachment.datas)
+                _logger.info("Attachment ID: %s", attachment.id)
+                _logger.info("Attachment URL: %s", attachment.url)
+                _logger.info("Attachment Name: %s", attachment.name)
+                _logger.info("Store fname: %s", attachment.store_fname)
+
+                datas = attachment.datas or b''
+
+                if isinstance(datas, str):
+                    datas = datas.encode()
+
+                try:
+                    return base64.b64decode(datas, validate=True)
+                except binascii.Error:
+                    _logger.exception("Corrupted attachment %s", attachment.id)
+                    return b''
+
         with misc.file_open(url.strip('/'), 'rb', filter_ext=EXTENSIONS) as f:
             return f.read()
+
+    # @api.model
+    # def _get_colors_from_url(self, url, bundle):
+    #     custom_url = self._make_custom_asset_url(url, bundle)
+    #     url_info = self._get_data_from_url(custom_url)
+    #     if url_info['customized']:
+    #         attachment = self._get_colors_attachment(
+    #             custom_url
+    #         )
+    #         if attachment:
+    #             return base64.b64decode(attachment.datas)
+    #     with misc.file_open(url.strip('/'), 'rb', filter_ext=EXTENSIONS) as f:
+    #         return f.read()
 
     def _get_color_variable(self, content, variable):
         value = re.search(fr'\$mk_{variable}\:?\s(.*?);', content)
@@ -46,15 +78,15 @@ class ScssEditor(models.AbstractModel):
 
     def _get_color_variables(self, content, variables):
         return {
-            var: self._get_color_variable(content, var) 
+            var: self._get_color_variable(content, var)
             for var in variables
         }
 
     def _replace_color_variables(self, content, variables):
         for variable in variables:
             content = re.sub(
-                fr'{variable["name"]}\:?\s(.*?);', 
-                f'{variable["name"]}: {variable["value"]};', 
+                fr'{variable["name"]}\:?\s(.*?);',
+                f'{variable["name"]}: {variable["value"]};',
                 content
             )
         return content
@@ -109,7 +141,7 @@ class ScssEditor(models.AbstractModel):
         return self._get_color_variables(
             content.decode('utf-8'), variables
         )
-    
+
     def replace_color_variables_values(self, url, bundle, variables):
         original = self._get_colors_from_url(url, bundle).decode('utf-8')
         content = self._replace_color_variables(original, variables)

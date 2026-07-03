@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pragati_property_sale_list" model="ir.ui.view">
+        <field name="name">pragati.property.sale.list</field>
+        <field name="model">pragati.property.sale</field>
+        <field name="arch" type="xml">
+            <list string="Contracts &amp; Sales">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="property_type" widget="badge"/>
+                <field name="plot_maintenance_amount"/>
+                <field name="villa_maintenance_amount"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'active'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pragati_property_sale_form" model="ir.ui.view">
+        <field name="name">pragati.property.sale.form</field>
+        <field name="model">pragati.property.sale</field>
+        <field name="arch" type="xml">
+            <form string="Property Contract">
+                <header>
+                    <button name="action_create_sale_order" string="Create Plot Sale Order" type="object" class="oe_highlight" invisible="sale_order_id != False"/>
+                    <button name="action_create_invoice" string="Create Villa Invoice (Monthly)" type="object" class="btn-success" invisible="state == 'draft' or property_type == 'plot'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_order" type="object" class="oe_stat_button" icon="fa-dollar" invisible="sale_order_count == 0">
+                            <field name="sale_order_count" widget="statinfo" string="Sale Orders"/>
+                        </button>
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="invoice_count == 0">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" string="Contract Reference"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Customer Integration">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="mobile"/>
+                            <field name="email"/>
+                        </group>
+                        <group string="Asset Mapping">
+                            <field name="venture_id" readonly="1" force_save="1"/>
+                            <field name="property_id" readonly="1" force_save="1"/>
+                            <field name="property_type" widget="badge"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Financial Details" name="financials">
+                            <group>
+                                <group string="Plot Maintenance (Annual)">
+                                    <field name="plot_maintenance_amount"/>
+                                </group>
+                                <group string="Villa Maintenance (Monthly)">
+                                    <field name="villa_maintenance_amount"/>
+                                </group>
+                                <field name="currency_id" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pragati_property_sale" model="ir.actions.act_window">
+        <field name="name">Property Contracts</field>
+        <field name="res_model">pragati.property.sale</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
