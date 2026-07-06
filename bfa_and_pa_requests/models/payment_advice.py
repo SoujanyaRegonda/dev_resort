@@ -32,7 +32,7 @@ class PaymentAdvice(models.Model):
 
     partner_id = fields.Many2one("res.partner", string="Vendor", required=True, tracking=True)
     vendor_refernce = fields.Char(string="Vendor Reference", tracking=True)
-    order_date = fields.Date(string="Date", tracking=True, required=True)
+    order_date = fields.Date(string="Date", tracking=True, required=True, default=fields.Date.context_today)
     narration = fields.Char(string="Narration", tracking=True)
 
     payment_approval_id = fields.Many2one("approval.request", string="Payment Advice Approval Id",
@@ -87,9 +87,10 @@ class PaymentAdvice(models.Model):
     user_id = fields.Many2one('res.users', string='Responsible user', default=lambda self: self.env.user)
 
     rec_amount = fields.Float(string='Advanced Amount', compute='_compute_rec_amount', tracking=True)
-    reference_amount = fields.Float('Total Project Cost')
+    reference_amount = fields.Float(string='Total Project Cost', compute='_compute_reference_amount', store=True,
+                                    tracking=True)
     approve_amount = fields.Float(string='Approved Amount', compute='_compute_approve_amount', tracking=True)
-    balance_amount = fields.Float(string='Balance Amount', tracking=True)
+    balance_amount = fields.Float(string='Balance Amount', compute='_compute_balance_amount', store=True, tracking=True)
     partner_balance_amount = fields.Float(string='Partner Balance Amount', compute='_compute_partner_balance_amount',
                                           store=True)
     partner_balance_status = fields.Char(string='Balance Status', compute='_compute_partner_balance_status')
@@ -134,6 +135,18 @@ class PaymentAdvice(models.Model):
     #         self.approval_level_1 = False
     #         self.approval_level_2 = False
     #         self.approval_level_3 = False
+
+    @api.depends('payment_advice_line_ids.reference_amount')
+    def _compute_reference_amount(self):
+        for record in self:
+            # Sum the total project cost from all lines
+            record.reference_amount = sum(record.payment_advice_line_ids.mapped('reference_amount'))
+
+    @api.depends('payment_advice_line_ids.balance_amount')
+    def _compute_balance_amount(self):
+        for record in self:
+            # Sum the remaining balance from all lines
+            record.balance_amount = sum(record.payment_advice_line_ids.mapped('balance_amount'))
 
     @api.onchange('approval_level_1')
     def _onchange_approval_level_1(self):
@@ -439,12 +452,14 @@ class PaymentAdvice(models.Model):
         return True
 
     # ..............Amount in words..........
-    @api.depends('approve_amount', 'currency_id')
+    @api.depends('partner_balance_amount', 'currency_id')
     def _compute_amount_in_words(self):
         for order in self:
-            if order.approve_amount and order.currency_id:
+            # Check if there is a non-zero balance
+            if order.partner_balance_amount and order.currency_id:
                 try:
-                    amount = order.approve_amount
+                    # Use absolute value to handle negative balances cleanly
+                    amount = abs(order.partner_balance_amount)
                     currency = order.currency_id
 
                     integer_part = int(amount)
@@ -794,6 +809,82 @@ class PaymentAdvice(models.Model):
 
         # Final assignment
         self.payment_advice_line_ids = lines
+
+    def action_open_vendor_ledger(self):
+        self.ensure_one()
+
+        if not self.partner_id:
+            raise UserError(_("Please select a Vendor first."))
+
+        # Fetch the payable account for the specific vendor
+        payable_account = self.partner_id.property_account_payable_id
+        if not payable_account:
+            raise UserError(_("The selected vendor does not have an Account Payable configured."))
+
+        # Build the exhaustive dictionary Ksolves requires
+        ks_df_informations = {
+            # FIX 1: Leave partner IDs empty to bypass the Ksolves SQL crash
+            'ks_partner_ids': [],
+            # FIX 2: Filter strictly by the vendor's payable account
+            'account_ids': [payable_account.id],
+            # FIX 3: Turn off the override so it doesn't pull the entire Chart of Accounts
+            'ks_show_all_accounts': False,
+            # FIX: Enable the unfolding engine and specify the lines to expand
+            'ks_unfold_all_lines': True,
+            'unfolded_lines': [payable_account.id],
+
+            'ks_diff_filter': {
+                'ks_diff_filter_enablity': False,
+                'ks_debit_credit_visibility': True,
+                'ks_label_filter': False
+            },
+            'ks_differ': {
+                'ks_differentiate_filter': 'no_differentiation',
+                'ks_no_of_interval': 1,
+                'ks_start_date': False,
+                'ks_end_date': False,
+                'ks_intervals': []
+            },
+            'date': {
+                'ks_process': 'range',
+                'ks_filter': 'fiscalyear',
+                'ks_start_date': False,
+                'ks_end_date': False,
+                'ks_string': False,
+                'ks_range_constrain': False
+            },
+            'unfolded_lines': [payable_account.id],
+            'account_type': [],
+            'ks_posted_entries': True,
+            'ks_unposted_entries': False,
+            'ks_reconciled': False,
+            'ks_unreconciled': False,
+            'ks_comparison_range': False,
+            'ks_ignore_closing_entry': False,
+            'ks_report_with_lines': False,
+            'ks_journal_filter_visiblity': True,
+            'ks_account_filter_visiblity': True,
+            'ks_partner_filter': False,
+            'ks_partner_account_type_filter': False,
+            'ks_analytic_account_visibility': False,
+            'ks_intervals': False,
+            'ks_differentiation': False,
+            'company_id': self.env.company.id,
+            'company_ids': [self.env.company.id],
+        }
+
+        # Get the action base using Ksolves' own method
+        report_model = self.env['ks.dynamic.financial.reports']
+        ks_action = report_model.ks_show_df_general_ledger(
+            ks_df_informations,
+            ks_parameter={'accountId': payable_account.id}
+        )
+
+        # Force the action to open as a popup modal
+        ks_action['target'] = 'current'
+        ks_action['ignore_session'] = 'read'
+
+        return ks_action
 
 
 class PaymentAdviceLine(models.Model):

@@ -39,6 +39,16 @@
                 </header>
                 <sheet>
                     <div name="button_box" class="oe_button_box">
+                        <button name="action_open_vendor_ledger"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-book"
+                                invisible="not partner_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Vendor</span>
+                                <span class="o_stat_text">Ledger</span>
+                            </div>
+                        </button>
                         <button name="button_open_payments" type="object" class="oe_stat_button" icon="fa-bars">
                             <div class="o_stat_info">
                                 <field name="payments_count" class="o_stat_value"/>
@@ -53,7 +63,7 @@
 
                     <group>
                         <group>
-                            <field name="partner_id" widget="many2one_tags" readonly="state == 'payment'"/>
+                            <field name="partner_id" widget="many2one_tags" readonly="state != 'draft'"/>
                             <field name="balance_amount" invisible="1"/>
                             <field name="partner_balance_amount" readonly="1" force_save="1"/>
                             <field name="partner_balance_status"
@@ -66,13 +76,13 @@
                             <field name="approve_amount" invisible="1"/>
                             <field name="vendor_refernce" invisible="1"/>
                             <field name="currency_id" widget="many2one_tags" readonly="1"/>
-                            <field name="narration" readonly="state == 'payment'"/>
+                            <field name="narration" readonly="state != 'draft'"/>
                             <field name="amount_in_words"/>
                             <field name="show_approve_button" invisible="1"/>
                             <field name="show_reject_button" invisible="1"/>
                         </group>
                         <group>
-                            <field name="order_date" readonly="state == 'payment'"/>
+                            <field name="order_date" readonly="state != 'draft'"/>
                             <field name="payment_approval_status" widget="radio" options="{'horizontal':true}"
                                    invisible="state != 'draft'"/>
                             <field name="request_owner_id" widget="many2one_tags" readonly="1"/>
@@ -116,8 +126,11 @@
                                     <field name="number"/>
                                     <field name="reference_amount"/>
                                     <field name="date" invisible="1"/>
-                                    <field name="rec_amount" invisible="parent.state == 'approve'"/>
-                                    <field name="balance_amount"/>
+
+                                    <field name="rec_amount" readonly="1" force_save="1"
+                                           invisible="parent.state == 'approve'"/>
+                                    <field name="balance_amount" readonly="1" force_save="1"/>
+
                                     <field name="amount_due" invisible="1"/>
                                     <field name="approve_amount" sum="Total"/>
                                     <field name="remarks"/>
@@ -135,28 +148,32 @@
     </record>
 
     <!-- ...............order menu list view.............. -->
-    <record id="payment_advice_tree_view" model="ir.ui.view">
+    <record id="view_payment_advice_tree" model="ir.ui.view">
         <field name="name">payment.advice.list</field>
         <field name="model">payment.advice</field>
         <field name="arch" type="xml">
-            <list>
+            <list string="Payment Advices">
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="order_date"/>
-                <field name="company_id"/>
-                <field name="request_owner_id"/>
-                <field name="approve_amount"/>
-                <field name="reference_amount"/>
-                <field name="approver_1"/>
-                <field name="approver_2"/>
-                <field name="balance_amount" invisible="1"/>
-                <field name="state"/>
-                <!-- <field name="payment_approval_status"/> -->
+                <field name="company_id" optional="hide"/>
+                <field name="request_owner_id" widget="many2one_avatar_user"/>
+
+                <field name="reference_amount" string="Total Project Cost" sum="Total Project Cost"/>
+                <field name="approve_amount" sum="Total Approved"/>
+                <field name="balance_amount" string="Balance Amount" sum="Total Balance"/>
+
+                <field name="state"
+                       widget="badge"
+                       decoration-muted="state == 'draft'"
+                       decoration-warning="state == 'waiting1'"
+                       decoration-info="state == 'waiting2'"
+                       decoration-danger="state in ('waiting3', 'reject', 'cancel')"
+                       decoration-primary="state == 'approve'"
+                       decoration-success="state == 'payment'"/>
             </list>
         </field>
-    </record>
-
-    <!-- ...............menu.............. -->
+    </record>    <!-- ...............menu.............. -->
 
 
     <menuitem id="payment_advice_menu_id" name="Payment Advices" parent="bills_approval_main_menu_id"
