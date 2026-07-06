@@ -5,7 +5,7 @@ from odoo.exceptions import ValidationError, UserError
 class LedgerPayment(models.Model):
     _name = 'ledger.payment'
     _inherit = ['mail.thread', 'mail.activity.mixin']
-    _description = 'Ledger Payment'
+    _description = 'Bank Receipt'
     _order = 'date desc, id desc'
 
     # Odoo 18 Fix: Removed READONLY_STATE dictionary and state= parameters
