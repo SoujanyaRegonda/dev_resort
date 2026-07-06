@@ -836,6 +836,10 @@
                         <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
                             Voucher
                         </th>
+                        <!-- Added Bill Reference Header -->
+                        <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
+                            Bill Reference
+                        </th>
                         <th class="text-center" style="border: 1px solid #4a7ab0; padding: 12px; text-align: center;">
                             Accounts
                         </th>
@@ -868,6 +872,8 @@
                             <tr style="background-color: #e2e6eb; font-weight: bold; color: #000000;">
                                 <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
                                 <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
+                                <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
+                                <!-- Added empty cell for Bill Reference column to maintain alignment -->
                                 <td style="border: 1px solid #7a7a7a; padding: 8px;"></td>
                                 <td style="white-space: nowrap; text-align: right; vertical-align: middle; padding-right: 20px; border: 1px solid #7a7a7a; padding: 8px;">
                                     Initial Balance
@@ -924,6 +930,11 @@
                                     <div style="font-weight: 500; font-size: 14px; color: #111111;">
                                         <t t-esc="account_line.move_name"/>
                                     </div>
+                                </td>
+
+                                <!-- Added Bill Reference Cell -->
+                                <td style="border: 1px solid #7a7a7a; padding: 8px;">
+                                    <t t-esc="account_line.lref"/>
                                 </td>
 
                                 <td class="all-accounts-cell"
@@ -984,7 +995,6 @@
             </table>
         </div>
     </t>
-
     <!-- ========================================================================= -->
     <!-- Age Receivable/Payable Lines -->
     <!-- ========================================================================= -->
