@@ -1,31 +1,21 @@
 $(document).ready(function() {
-    // Function to update the total price when quantity is changed
-    var updateTotalPrice = function(lineId, quantity) {
-        $.ajax({
-            url: '/shop/cart/update_json',
-            type: 'POST',
-            data: {
-                line_id: lineId,
-                quantity: quantity,
-            },
-            dataType: 'json',
-            success: function(data) {
-                // Update the total price in the cart view
-                var totalAmountElement = $('#total_amount_' + lineId);
-                if (totalAmountElement.length) {
-                    totalAmountElement.text(data.total_amount);
-                }
-            },
-            error: function() {
-                console.log('Error occurred while updating quantity.');
-            }
-        });
-    };
+    // Instead of forcing a duplicate AJAX request that crashes the database,
+    // we safely hook into Odoo's core event bus to know when the cart updates natively.
 
-    // Event listener for quantity change
-    $('input[name="quantity"]').change(function() {
-        var lineId = $(this).closest('tr').data('line-id');
-        var quantity = $(this).val();
-        updateTotalPrice(lineId, quantity);
-    });
+    if (typeof odoo !== 'undefined' && odoo.define) {
+        odoo.define('deliver_slot.cart_update', function (require) {
+            var core = require('web.core');
+
+            // Listen for Odoo's core cart update event globally
+            core.bus.on('cart_updated', this, function (data) {
+                if (data && data.line_id && data.total_amount) {
+                    // Update the custom total price element in your theme's cart view
+                    var totalAmountElement = $('#total_amount_' + data.line_id);
+                    if (totalAmountElement.length) {
+                        totalAmountElement.text(data.total_amount);
+                    }
+                }
+            });
+        });
+    }
 });
