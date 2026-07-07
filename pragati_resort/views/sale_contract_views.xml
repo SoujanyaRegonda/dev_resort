@@ -1,16 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_pragati_property_sale_search" model="ir.ui.view">
+        <field name="name">pragati.property.sale.search</field>
+        <field name="model">pragati.property.sale</field>
+        <field name="arch" type="xml">
+            <search string="Search AMC Contracts">
+                <field name="name" string="Contract Reference"/>
+                <field name="partner_id" string="Owner Name"/>
+                <field name="mobile" string="Primary Mobile Number"/>
+                <field name="email" string="Primary Email"/>
+                <field name="passbook_number" string="Passbook Number"/>
+                <field name="property_id" string="Property Unit"/>
+
+                <filter string="Draft Contracts" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Active Contracts" name="filter_active" domain="[('state', '=', 'active')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Owner Name" name="group_by_owner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Mobile Number" name="group_by_mobile" context="{'group_by': 'mobile'}"/>
+                    <filter string="Email" name="group_by_email" context="{'group_by': 'email'}"/>
+                    <filter string="Passbook Number" name="group_by_passbook" context="{'group_by': 'passbook_number'}"/>
+                    <filter string="Property Type" name="group_by_type" context="{'group_by': 'property_type'}"/>
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="view_pragati_property_sale_list" model="ir.ui.view">
         <field name="name">pragati.property.sale.list</field>
         <field name="model">pragati.property.sale</field>
         <field name="arch" type="xml">
-            <list string="Contracts &amp; Sales">
+            <list string="AMC Contracts">
                 <field name="name"/>
                 <field name="partner_id"/>
+                <field name="mobile" optional="show"/>
+                <field name="passbook_number" optional="hide"/>
                 <field name="property_id"/>
                 <field name="property_type" widget="badge"/>
-                <field name="plot_maintenance_amount"/>
-                <field name="villa_maintenance_amount"/>
+                <field name="plot_maintenance_amount" optional="show"/>
+                <field name="villa_maintenance_amount" optional="show"/>
                 <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'active'"/>
             </list>
         </field>
@@ -20,17 +49,13 @@
         <field name="name">pragati.property.sale.form</field>
         <field name="model">pragati.property.sale</field>
         <field name="arch" type="xml">
-            <form string="Property Contract">
+            <form string="AMC Billing Contract">
                 <header>
-                    <button name="action_create_sale_order" string="Create Plot Sale Order" type="object" class="oe_highlight" invisible="sale_order_id != False"/>
-                    <button name="action_create_invoice" string="Create Villa Invoice (Monthly)" type="object" class="btn-success" invisible="state == 'draft' or property_type == 'plot'"/>
+                    <button name="action_generate_invoice" string="Generate Invoice" type="object" class="oe_highlight" invisible="state != 'draft'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_sale_order" type="object" class="oe_stat_button" icon="fa-dollar" invisible="sale_order_count == 0">
-                            <field name="sale_order_count" widget="statinfo" string="Sale Orders"/>
-                        </button>
                         <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="invoice_count == 0">
                             <field name="invoice_count" widget="statinfo" string="Invoices"/>
                         </button>
@@ -43,25 +68,27 @@
                         </h1>
                     </div>
                     <group>
-                        <group string="Customer Integration">
+                        <group string="Owner Details">
                             <field name="partner_id" options="{'no_create': True}"/>
                             <field name="mobile"/>
                             <field name="email"/>
+                            <field name="passbook_number"/>
                         </group>
                         <group string="Asset Mapping">
+                            <field name="property_id" options="{'no_create': True}"/>
                             <field name="venture_id" readonly="1" force_save="1"/>
-                            <field name="property_id" readonly="1" force_save="1"/>
                             <field name="property_type" widget="badge"/>
+                            <field name="company_id" invisible="1"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Financial Details" name="financials">
                             <group>
-                                <group string="Plot Maintenance (Annual)">
-                                    <field name="plot_maintenance_amount"/>
+                                <group string="Plot Maintenance (Annual)" invisible="property_type == 'villa'">
+                                    <field name="plot_maintenance_amount" decoration-bf="1" decoration-info="1"/>
                                 </group>
-                                <group string="Villa Maintenance (Monthly)">
-                                    <field name="villa_maintenance_amount"/>
+                                <group string="Villa Maintenance (Monthly)" invisible="property_type == 'plot'">
+                                    <field name="villa_maintenance_amount" decoration-bf="1" decoration-info="1"/>
                                 </group>
                                 <field name="currency_id" invisible="1"/>
                             </group>
@@ -74,8 +101,9 @@
     </record>
 
     <record id="action_pragati_property_sale" model="ir.actions.act_window">
-        <field name="name">Property Contracts</field>
+        <field name="name">AMC Contracts</field>
         <field name="res_model">pragati.property.sale</field>
         <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pragati_property_sale_search"/>
     </record>
 </odoo>

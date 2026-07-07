@@ -1,36 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- ==========================================
-                 SEARCH & FILTERS
-         ========================================== -->
     <record id="view_pragati_customer_search" model="ir.ui.view">
         <field name="name">pragati.customer.search</field>
         <field name="model">pragati.customer</field>
         <field name="arch" type="xml">
-            <search string="Search Customers">
-                <!-- Text Search Fields -->
-                <field name="name" string="Customer Name"/>
-                <field name="mobile"/>
-                <field name="email"/>
-                <field name="passbook_number"/>
-                <field name="venture_id"/>
-                <field name="property_id"/>
+            <search string="Search Owners">
+                <field name="name" string="Owner Name"/>
+                <field name="mobile" string="Primary Mobile Number"/>
+                <field name="email" string="Primary Email"/>
+                <field name="passbook_number" string="Passbook Number"/>
 
-                <!-- One-Click Filters -->
-                <filter string="Draft Registrations" name="filter_draft" domain="[('state', '=', 'draft')]"/>
-                <filter string="Confirmed Registrations" name="filter_registered" domain="[('state', '=', 'registered')]"/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Submitted" name="filter_submit" domain="[('state', '=', 'submit')]"/>
 
-                <!-- Group By Options -->
                 <group expand="0" string="Group By">
-                    <filter string="Venture Project" name="group_by_venture" context="{'group_by': 'venture_id'}"/>
-                    <filter string="Property Unit" name="group_by_property" context="{'group_by': 'property_id'}"/>
-                    <filter string="Registration Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Owner Name" name="group_by_name" context="{'group_by': 'name'}"/>
+                    <filter string="Mobile Number" name="group_by_mobile" context="{'group_by': 'mobile'}"/>
+                    <filter string="Email" name="group_by_email" context="{'group_by': 'email'}"/>
+                    <filter string="Passbook Number" name="group_by_passbook" context="{'group_by': 'passbook_number'}"/>
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
                 </group>
             </search>
         </field>
     </record>
 
-    <!-- Customer Kanban View -->
     <record id="view_pragati_customer_kanban" model="ir.ui.view">
         <field name="name">pragati.customer.kanban</field>
         <field name="model">pragati.customer</field>
@@ -61,41 +54,35 @@
         </field>
     </record>
 
-    <!-- Customer List View -->
     <record id="view_pragati_customer_list" model="ir.ui.view">
         <field name="name">pragati.customer.list</field>
         <field name="model">pragati.customer</field>
         <field name="arch" type="xml">
-            <list string="Registered Customers">
+            <list string="Owners">
                 <field name="name"/>
                 <field name="mobile"/>
                 <field name="email"/>
-                <field name="venture_id"/>
-                <field name="property_id"/>
-                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'registered'"/>
+                <field name="passbook_number"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'submit'"/>
             </list>
         </field>
     </record>
 
-    <!-- Customer Form View -->
     <record id="view_pragati_customer_form" model="ir.ui.view">
         <field name="name">pragati.customer.form</field>
         <field name="model">pragati.customer</field>
         <field name="arch" type="xml">
-            <form string="Customer Registration">
+            <form string="Owner Details">
                 <header>
-                    <button name="action_register" string="Confirm Registration" type="object" class="oe_highlight" invisible="state == 'registered'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,registered"/>
+                    <button name="action_submit" string="Submit Details" type="object" class="oe_highlight" invisible="state == 'submit'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submit"/>
                 </header>
                 <sheet>
                     <field name="photo" widget="image" class="oe_avatar"/>
                     <div class="oe_title">
-                        <label for="name" string="Customer Full Name"/>
-                        <h1>
-                            <field name="name" placeholder="e.g. Ramesh Kumar"/>
-                        </h1>
+                        <label for="name" string="Owner Full Name"/>
+                        <h1><field name="name" placeholder="e.g. Ramesh Kumar"/></h1>
                     </div>
-
                     <group>
                         <group string="Primary Contact Details">
                             <field name="mobile"/>
@@ -116,22 +103,7 @@
                             </div>
                         </group>
                     </group>
-
                     <notebook>
-                        <page string="Property Selection" name="property_details">
-                            <group>
-                                <group string="Target Asset">
-                                    <field name="venture_id" options="{'no_create': True}"/>
-                                    <field name="property_id" options="{'no_create': True}"/>
-                                </group>
-                            </group>
-                        </page>
-                        <page string="System Links" name="system_links" invisible="state == 'draft'">
-                            <group>
-                                <field name="partner_id"/>
-                                <field name="user_id"/>
-                            </group>
-                        </page>
                         <page string="Address Details" name="addresses">
                             <group>
                                 <group string="Permanent Address">
@@ -139,11 +111,52 @@
                                 </group>
                                 <group string="Temporary / Current Address">
                                     <field name="is_same_address"/>
-                                    <!-- Makes the temporary address required unless 'is_same_address' is True -->
                                     <field name="temporary_address" nolabel="1" placeholder="Enter full temporary address..."
                                            invisible="is_same_address == True"
                                            required="is_same_address == False"/>
                                 </group>
+                            </group>
+                        </page>
+
+                        <page string="Allowed Persons (Max 5)" name="allowed_persons">
+                            <field name="allowed_person_ids" mode="kanban">
+                                <kanban>
+                                    <field name="id"/>
+                                    <field name="name"/>
+                                    <field name="relation"/>
+                                    <field name="photo"/>
+                                    <templates>
+                                        <t t-name="kanban-box">
+                                            <div class="oe_kanban_global_click o_kanban_record_has_image_fill">
+                                                <div class="o_kanban_image">
+                                                    <img t-att-src="kanban_image('pragati.allowed.person', 'photo', record.id.raw_value)" alt="Person Photo" class="o_image_64_cover"/>
+                                                </div>
+                                                <div class="oe_kanban_details">
+                                                    <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                                    <div>
+                                                        <field name="relation" widget="badge"/>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <form string="Allowed Person">
+                                    <sheet>
+                                        <field name="photo" widget="image" class="oe_avatar"/>
+                                        <group>
+                                            <field name="name"/>
+                                            <field name="relation"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+
+                        <page string="System Links" name="system_links" invisible="state == 'draft'">
+                            <group>
+                                <field name="partner_id"/>
+                                <field name="user_id"/>
                             </group>
                         </page>
                     </notebook>
@@ -153,9 +166,8 @@
         </field>
     </record>
 
-    <!-- Window Action -->
     <record id="action_pragati_customer" model="ir.actions.act_window">
-        <field name="name">Customer Registrations</field>
+        <field name="name">Owner Details</field>
         <field name="res_model">pragati.customer</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="view_pragati_customer_search"/>

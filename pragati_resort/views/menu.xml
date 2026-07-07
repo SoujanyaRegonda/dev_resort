@@ -16,7 +16,7 @@
 
     <!-- Customer Registration Menu -->
     <menuitem id="menu_pragati_customer"
-              name="Customer Registrations"
+              name="Owner Details"
               parent="menu_pragati_operations"
               action="action_pragati_customer"
               sequence="1"/>

@@ -17,6 +17,7 @@ This core module handles the specialized real estate and resort infrastructure r
     'depends': ['base', 'mail', 'sale_management', 'account'],
     'data': [
         'security/ir.model.access.csv',
+        'security/security_rules.xml',
         'data/sequence.xml',
         'views/customer_views.xml',
         'views/property_units_views.xml',
@@ -24,6 +25,9 @@ This core module handles the specialized real estate and resort infrastructure r
         'views/menu.xml',
         'views/pragati_dashboard_views.xml',
         'report/pragati_property_reports.xml',
+        'report/pragati_customer_reports.xml',
+        'report/pragati_contract_reports.xml',
+
     ],
 
     'assets': {

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_pragati_amc_report" model="report.paperformat">
+        <field name="name">AMC Contracts Paper Format</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">15</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_property_sale" model="ir.actions.report">
+        <field name="name">AMC Billing Contracts Report</field>
+        <field name="model">pragati.property.sale</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pragati_resort.report_property_sale_template</field>
+        <field name="report_file">pragati_resort.report_property_sale_template</field>
+        <field name="print_report_name">'AMC_Contracts_Report'</field>
+        <field name="binding_model_id" ref="model_pragati_property_sale"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="pragati_resort.paperformat_pragati_amc_report"/>
+    </record>
+
+    <template id="report_property_sale_template">
+        <t t-call="web.html_container">
+            <t t-call="web.basic_layout">
+                <div class="page">
+                    <style>
+                        .amc_table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 20px;
+                            font-size: 12px;
+                        }
+                        .amc_table th, .amc_table td {
+                            border: 1px solid #000000 !important;
+                            padding: 6px;
+                            text-align: left;
+                        }
+                        .amc_table th {
+                            background-color: #1F4E78 !important;
+                            color: white !important;
+                        }
+                    </style>
+
+                    <div class="row style_header" style="border-bottom: 2px solid #1F4E78; margin-bottom: 20px; padding-bottom: 15px;">
+                        <div class="col-3 text-left">
+                            <img t-if="res_company.logo" t-att-src="image_data_uri(res_company.logo)" style="max-height: 90px; max-width: 100%;" alt="Company Logo"/>
+                        </div>
+                        <div class="col-9 text-right" style="color: #1F4E78;">
+                            <h2 t-field="res_company.name" style="font-weight: bold; margin: 0; text-transform: uppercase;"/>
+                            <div style="font-size: 11px; color: #555; margin-top: 3px; line-height: 1.3;">
+                                <span t-field="res_company.partner_id" t-options='{"widget": "contact", "fields": ["address", "phone", "email"], "no_marker": True}'/>
+                            </div>
+                            <h5 style="color: #666; font-weight: bold; margin-top: 10px; margin-bottom: 0; border-top: 1px dashed #ddd; padding-top: 5px;">
+                                AMC Billing Contracts Report
+                            </h5>
+                        </div>
+                    </div>
+
+                    <table class="amc_table">
+                        <thead>
+                            <tr>
+                                <th>Contract Ref</th>
+                                <th>Owner Name</th>
+                                <th>Mobile Number</th>
+                                <th>Passbook Number</th>
+                                <th>Property Unit</th>
+                                <th>Type</th>
+                                <th>Plot Maint (Ann)</th>
+                                <th>Villa Maint (Mon)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="docs" t-as="o">
+                                <tr>
+                                    <td><span t-field="o.name"/></td>
+                                    <td><span t-field="o.partner_id.name"/></td>
+                                    <td><span t-field="o.mobile"/></td>
+                                    <td><span t-field="o.passbook_number"/></td>
+                                    <td><span t-field="o.property_id.name"/></td>
+                                    <td>
+                                        <span t-if="o.property_type == 'plot'">Plot</span>
+                                        <span t-if="o.property_type == 'villa'">Villa</span>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.plot_maintenance_amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.villa_maintenance_amount" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                    </td>
+                                    <td>
+                                        <span t-if="o.state == 'active'" style="color: green; font-weight: bold;">Active</span>
+                                        <span t-if="o.state == 'draft'" style="color: orange; font-weight: bold;">Draft</span>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

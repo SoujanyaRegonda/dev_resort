@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+
     <record id="view_pragati_venture_list" model="ir.ui.view">
         <field name="name">pragati.venture.list</field>
         <field name="model">pragati.venture</field>
@@ -18,30 +19,28 @@
         <field name="name">pragati.venture.form</field>
         <field name="model">pragati.venture</field>
         <field name="arch" type="xml">
-            <form string="Venture">
+            <form string="Venture Details">
                 <sheet>
                     <div class="oe_title">
-                        <label for="name" string="Venture Project Name"/>
-                        <h1>
-                            <field name="name" placeholder="e.g. Pragati Green Valley"/>
-                        </h1>
+                        <label for="name" string="Venture Name"/>
+                        <h1><field name="name" placeholder="e.g. Pragati Green Meadows"/></h1>
                     </div>
                     <group>
-                        <group string="Basic Configuration">
-                            <field name="code" placeholder="e.g. PGV"/>
-                            <field name="dtcp_number" placeholder="e.g. DTCP/123/2026"/>
+                        <group>
+                            <field name="code"/>
+                            <field name="dtcp_number"/>
+                            <field name="company_id" invisible="1"/>
                         </group>
-                        <group string="Land Analytics">
+                        <group>
                             <field name="total_acres"/>
-                            <field name="location" placeholder="e.g. Shankarpally, Hyderabad"/>
+                            <field name="location"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Sectors / Phases" name="sectors">
                             <field name="sector_ids">
                                 <list editable="bottom">
-                                    <field name="name" placeholder="e.g. G Sector"/>
-                                    <field name="total_plots_count" string="Plots Onboarded"/>
+                                    <field name="name"/>
                                 </list>
                             </field>
                         </page>
@@ -58,14 +57,14 @@
         <field name="view_mode">list,form</field>
     </record>
 
+
     <record id="view_pragati_sector_list" model="ir.ui.view">
         <field name="name">pragati.sector.list</field>
         <field name="model">pragati.sector</field>
         <field name="arch" type="xml">
             <list string="Sectors" editable="bottom">
-                <field name="name" placeholder="e.g. Sector K"/>
-                <field name="venture_id" options="{'no_create': True}"/>
-                <field name="total_plots_count"/>
+                <field name="name"/>
+                <field name="venture_id"/>
             </list>
         </field>
     </record>
@@ -76,61 +75,25 @@
         <field name="view_mode">list</field>
     </record>
 
+
     <record id="view_pragati_property_search" model="ir.ui.view">
         <field name="name">pragati.property.search</field>
         <field name="model">pragati.property</field>
         <field name="arch" type="xml">
             <search string="Search Properties">
-                <field name="name" string="Property No / ID"/>
+                <field name="name" string="Property ID / No."/>
                 <field name="venture_id"/>
                 <field name="sector_id"/>
 
-                <filter string="Available" name="filter_available" domain="[('state', '=', 'available')]"/>
-                <filter string="Sold Plots" name="filter_sold" domain="[('state', '=', 'sold')]"/>
-                <filter string="Under Construction" name="filter_construction" domain="[('state', '=', 'under_construction')]"/>
-                <filter string="Completed Villas" name="filter_completed" domain="[('state', '=', 'completed')]"/>
-                <separator/>
-                <filter string="Plots Only" name="filter_plots" domain="[('property_type', '=', 'plot')]"/>
-                <filter string="Villas Only" name="filter_villas" domain="[('property_type', '=', 'villa')]"/>
+                <filter string="Plots" name="filter_plots" domain="[('property_type', '=', 'plot')]"/>
+                <filter string="Villas" name="filter_villas" domain="[('property_type', '=', 'villa')]"/>
 
                 <group expand="0" string="Group By">
                     <filter string="Venture" name="group_by_venture" context="{'group_by': 'venture_id'}"/>
                     <filter string="Sector" name="group_by_sector" context="{'group_by': 'sector_id'}"/>
                     <filter string="Property Type" name="group_by_type" context="{'group_by': 'property_type'}"/>
-                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
                 </group>
             </search>
-        </field>
-    </record>
-
-    <!-- Property Kanban View -->
-    <record id="view_pragati_property_kanban" model="ir.ui.view">
-        <field name="name">pragati.property.kanban</field>
-        <field name="model">pragati.property</field>
-        <field name="arch" type="xml">
-            <kanban default_group_by="state" class="o_kanban_mobile">
-                <field name="name"/>
-                <field name="venture_id"/>
-                <field name="sector_id"/>
-                <field name="property_type"/>
-                <field name="state"/>
-                <templates>
-                    <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click">
-                            <div class="oe_kanban_details">
-                                <strong class="o_kanban_record_title">
-                                    <field name="name"/>
-                                </strong>
-                                <ul>
-                                    <li>Venture: <field name="venture_id"/></li>
-                                    <li>Sector: <field name="sector_id"/></li>
-                                    <li>Type: <field name="property_type"/></li>
-                                </ul>
-                            </div>
-                        </div>
-                    </t>
-                </templates>
-            </kanban>
         </field>
     </record>
 
@@ -138,13 +101,13 @@
         <field name="name">pragati.property.list</field>
         <field name="model">pragati.property</field>
         <field name="arch" type="xml">
-            <list string="Properties" decoration-info="property_type == 'plot'" decoration-success="property_type == 'villa'">
+            <list string="Properties">
                 <field name="name"/>
                 <field name="venture_id"/>
                 <field name="sector_id"/>
-                <field name="property_type" widget="badge" decoration-info="property_type == 'plot'" decoration-success="property_type == 'villa'"/>
-                <field name="maintenance_type"/>
-                <field name="state" widget="badge"/>
+                <field name="property_type" widget="badge" decoration-info="property_type == 'plot'" decoration-warning="property_type == 'villa'"/>
+                <field name="plot_annual_maintenance" optional="show"/>
+                <field name="villa_monthly_maintenance" optional="hide"/>
             </list>
         </field>
     </record>
@@ -154,59 +117,38 @@
         <field name="model">pragati.property</field>
         <field name="arch" type="xml">
             <form string="Property Unit">
-                <header>
-                    <button name="action_mark_as_sold"
-                            string="Mark as Sold"
-                            type="object"
-                            class="btn-success"
-                            invisible="state != 'available'"/>
-                    <button name="action_start_construction"
-                            string="Start Construction"
-                            type="object"
-                            class="btn-warning"
-                            invisible="state != 'sold'"/>
-                    <button name="action_convert_to_villa"
-                            string="Complete &amp; Convert to Villa"
-                            type="object"
-                            class="btn-primary"
-                            invisible="state != 'under_construction'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="available,sold,under_construction,completed"/>
-                </header>
                 <sheet>
                     <div class="oe_title">
-                        <label for="name" string="Unit Identity Number"/>
+                        <label for="name" string="Property ID / No."/>
                         <h1>
-                            <field name="name" placeholder="e.g. PGV-67 G"/>
+                            <field name="name" placeholder="e.g. PGV-101"/>
                         </h1>
                     </div>
                     <group>
                         <group string="Location Mapping">
                             <field name="venture_id" options="{'no_create': True}"/>
                             <field name="sector_id" options="{'no_create': True}"/>
-                            <field name="facing"/>
+                            <field name="company_id" invisible="1"/>
                         </group>
-                        <group string="Physical Dimensions">
-                            <field name="property_type"/>
-                            <field name="plot_area_sqyd"/>
-                            <field name="currency_id" invisible="1"/>
+                        <group string="Unit Specifications">
+                            <field name="property_type" widget="radio" options="{'horizontal': true}"/>
                         </group>
                     </group>
+
                     <notebook>
-                        <page string="Maintenance Pricing Structure" name="maintenance_pricing">
+                        <page string="Maintenance &amp; Billing Details" name="billing_details">
                             <group>
-                                <group string="Plot Configuration">
-                                    <field name="maintenance_type" readonly="1" force_save="1"/>
-                                    <field name="plot_annual_maintenance" />
+                                <group string="Plot AMC Calculation" invisible="property_type == 'villa'">
+                                    <field name="plot_area_sqyd"/>
+                                    <field name="rate_per_sqyd"/>
+                                    <field name="plot_annual_maintenance" decoration-bf="1" decoration-success="1"/>
                                 </group>
-                                <group string="Villa Configuration">
-                                    <field name="villa_monthly_maintenance" invisible="property_type == 'plot'"/>
+
+                                <group string="Villa Fixed AMC" invisible="property_type == 'plot'">
+                                    <field name="villa_monthly_maintenance" decoration-bf="1" decoration-success="1"/>
                                 </group>
-                            </group>
-                        </page>
-                        <page string="Plot Boundaries" name="boundaries">
-                            <group>
-                                <field name="boundary_north"/>
-                                <field name="boundary_south"/>
+
+                                <field name="currency_id" invisible="1"/>
                             </group>
                         </page>
                     </notebook>
@@ -219,8 +161,9 @@
     <record id="action_pragati_property" model="ir.actions.act_window">
         <field name="name">Units (Plots/Villas)</field>
         <field name="res_model">pragati.property</field>
-        <!-- Added kanban view mode -->
-        <field name="view_mode">kanban,list,form</field>
+        <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_pragati_property_search"/>
+        <field name="context">{'search_default_group_by_venture': 1}</field>
     </record>
+
 </odoo>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="rule_pragati_venture_company" model="ir.rule">
+            <field name="name">Pragati Venture Multi-Company</field>
+            <field name="model_id" ref="model_pragati_venture"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+
+
+
+        <record id="rule_pragati_property_company" model="ir.rule">
+            <field name="name">Pragati Property Multi-Company</field>
+            <field name="model_id" ref="model_pragati_property"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+
+        <record id="rule_pragati_customer_company" model="ir.rule">
+            <field name="name">Pragati Customer Multi-Company</field>
+            <field name="model_id" ref="model_pragati_customer"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+
+        <record id="rule_pragati_property_sale_company" model="ir.rule">
+            <field name="name">Pragati Sale Contract Multi-Company</field>
+            <field name="model_id" ref="model_pragati_property_sale"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+
+        <!-- Rule for Pragati Allowed Persons -->
+        <record id="rule_pragati_allowed_person_company" model="ir.rule">
+            <field name="name">Pragati Allowed Person Multi-Company</field>
+            <field name="model_id" ref="model_pragati_allowed_person"/>
+            <!-- Since allowed persons are linked to the customer, we check the customer's company -->
+            <field name="domain_force">['|', ('customer_id.company_id', '=', False), ('customer_id.company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

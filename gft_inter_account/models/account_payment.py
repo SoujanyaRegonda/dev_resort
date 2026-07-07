@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from odoo.exceptions import UserError
 from datetime import date
 
 
@@ -27,14 +28,21 @@ class AccountPayment(models.Model):
             seq = self.env['ir.sequence'].next_by_code(
                 'outbound.payment.sequence',
                 sequence_date=p_date
-            ) or '1'
+            )
+
+            if not seq:
+                raise UserError(
+                    "Outbound Payment Sequence is not configured for company '%s'."
+                    % record.company_id.display_name
+                )
+
 
             # Result: RF25-26/0001 or RF26-27/0001
             record.name = f"RF{year_prefix}/{seq.zfill(4)}"
 
             # Sync with the Journal Entry (Account Move)
-            if record.move_id:
-                record.move_id.name = record.name
+            # if record.move_id:
+            #     record.move_id.name = record.name
 
         # 2. Call super to perform standard posting
         res = super(AccountPayment, self).action_post()

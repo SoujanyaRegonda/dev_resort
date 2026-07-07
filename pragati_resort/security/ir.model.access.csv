@@ -4,3 +4,4 @@ access_pragati_sector_user,access.pragati.sector.user,model_pragati_sector,base.
 access_pragati_property_user,access.pragati.property.user,model_pragati_property,base.group_user,1,1,1,1
 access_pragati_customer_user,access.pragati.customer.user,model_pragati_customer,base.group_user,1,1,1,1
 access_pragati_property_sale_user,access.pragati.property.sale.user,model_pragati_property_sale,base.group_user,1,1,1,1
+access_pragati_allowed_person,access_pragati_allowed_person,model_pragati_allowed_person,base.group_user,1,1,1,1
