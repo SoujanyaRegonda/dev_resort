@@ -185,6 +185,40 @@
     overflow: hidden;
     transform-style: preserve-3d;
 }
+
+/* --- SCROLLABLE PANEL: long menus (Accounting, etc.) get a capped height
+   with a scrollbar instead of running off the bottom of the viewport. ---
+   overflow-y handles the scrolling; overflow-x stays hidden so the
+   :hover translateX(10px) shift on items never triggers a horizontal
+   scrollbar. */
+.dropdown-menu {
+    max-height: min(70vh, 560px);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Custom scrollbar so it matches the panel's rounded, colorful theme
+   instead of the default OS scrollbar (WebKit/Chromium/Edge). */
+.dropdown-menu::-webkit-scrollbar {
+    width: 8px;
+}
+.dropdown-menu::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 6px 0;
+}
+.dropdown-menu::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--nav-sapphire), var(--nav-purple));
+    border-radius: 8px;
+}
+.dropdown-menu::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--nav-purple), var(--nav-rose));
+}
+
+/* Firefox scrollbar theming */
+.dropdown-menu {
+    scrollbar-width: thin;
+    scrollbar-color: var(--nav-sapphire) transparent;
+}
 .dropdown-menu::before {
     content: '';
     position: absolute;
@@ -390,4 +424,3 @@
     margin: 8px 10px !important;
     background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
 }
-

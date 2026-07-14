@@ -12,6 +12,7 @@
                 <field name="passbook_number" string="Passbook Number"/>
                 <field name="property_id" string="Property Unit"/>
 
+
                 <filter string="Draft Contracts" name="filter_draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Active Contracts" name="filter_active" domain="[('state', '=', 'active')]"/>
 
@@ -19,8 +20,8 @@
                     <filter string="Owner Name" name="group_by_owner" context="{'group_by': 'partner_id'}"/>
                     <filter string="Mobile Number" name="group_by_mobile" context="{'group_by': 'mobile'}"/>
                     <filter string="Email" name="group_by_email" context="{'group_by': 'email'}"/>
-                    <filter string="Passbook Number" name="group_by_passbook" context="{'group_by': 'passbook_number'}"/>
-                    <filter string="Property Type" name="group_by_type" context="{'group_by': 'property_type'}"/>
+                    <filter string="Passbook Number" name="group_by_passbook"
+                            context="{'group_by': 'passbook_number'}"/>
                     <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
                 </group>
             </search>
@@ -37,10 +38,11 @@
                 <field name="mobile" optional="show"/>
                 <field name="passbook_number" optional="hide"/>
                 <field name="property_id"/>
-                <field name="property_type" widget="badge"/>
+                <field name="property_type" widget="badge" column_invisible="1"/>
                 <field name="plot_maintenance_amount" optional="show"/>
                 <field name="villa_maintenance_amount" optional="show"/>
-                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'active'"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-success="state == 'active'"/>
             </list>
         </field>
     </record>
@@ -50,14 +52,36 @@
         <field name="model">pragati.property.sale</field>
         <field name="arch" type="xml">
             <form string="AMC Billing Contract">
+                <!-- IMPORTANT: Pre-load property_type so Odoo UI evaluates it correctly for conditional buttons -->
+                <field name="property_type" invisible="1"/>
+
                 <header>
-                    <button name="action_generate_invoice" string="Generate Invoice" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <!-- Button pointing to the Annual method (ALWAYS VISIBLE for both Plots and Villas) -->
+                    <button name="action_generate_annual_invoice" string="Generate Annual Maintenance Invoice"
+                            type="object"
+                            class="oe_highlight"/>
+
+                    <!-- Button pointing to the Monthly method (VISIBLE FOR VILLAS ONLY) -->
+                    <button name="action_generate_monthly_invoice" string="Generate Monthly Maintenance Invoice"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="property_type == 'plot'"/>
+
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="invoice_count == 0">
-                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        <!-- Smart button tracking ONLY Annual invoices -->
+                        <button name="action_view_annual_invoices" type="object" class="oe_stat_button"
+                                icon="fa-pencil-square-o" invisible="annual_invoice_count == 0">
+                            <field name="annual_invoice_count" widget="statinfo" string="Annual Invoices"/>
+                        </button>
+
+                        <!-- Smart button tracking ONLY Monthly invoices (VILLAS ONLY) -->
+                        <button name="action_view_monthly_invoices" type="object" class="oe_stat_button"
+                                icon="fa-pencil-square-o"
+                                invisible="monthly_invoice_count == 0 or property_type == 'plot'">
+                            <field name="monthly_invoice_count" widget="statinfo" string="Monthly Invoices"/>
                         </button>
                     </div>
 
@@ -84,9 +108,11 @@
                     <notebook>
                         <page string="Financial Details" name="financials">
                             <group>
-                                <group string="Plot Maintenance (Annual)" invisible="property_type == 'villa'">
+                                <!-- Show Plot Maintenance for BOTH Plot and Villa -->
+                                <group string="Plot Maintenance (Annual)">
                                     <field name="plot_maintenance_amount" decoration-bf="1" decoration-info="1"/>
                                 </group>
+                                <!-- Show Villa Maintenance ONLY for Villa -->
                                 <group string="Villa Maintenance (Monthly)" invisible="property_type == 'plot'">
                                     <field name="villa_maintenance_amount" decoration-bf="1" decoration-info="1"/>
                                 </group>
@@ -100,10 +126,24 @@
         </field>
     </record>
 
-    <record id="action_pragati_property_sale" model="ir.actions.act_window">
-        <field name="name">AMC Contracts</field>
+    <!-- Dedicated Action for PLOT Contracts -->
+    <record id="action_pragati_property_sale_plot" model="ir.actions.act_window">
+        <field name="name">Plot Contracts</field>
         <field name="res_model">pragati.property.sale</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_pragati_property_sale_search"/>
+        <!-- Strict filter to only show contracts where the property is a Plot -->
+        <field name="domain">[('property_type', '=', 'plot')]</field>
     </record>
+
+    <!-- Dedicated Action for VILLA Contracts -->
+    <record id="action_pragati_property_sale_villa" model="ir.actions.act_window">
+        <field name="name">Villa Contracts</field>
+        <field name="res_model">pragati.property.sale</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pragati_property_sale_search"/>
+        <!-- Strict filter to only show contracts where the property is a Villa -->
+        <field name="domain">[('property_type', '=', 'villa')]</field>
+    </record>
+
 </odoo>

@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Link in the "My Account" Portal Homepage Breadcrumbs -->
+    <template id="portal_my_home_room_request" name="Portal My Home : Room Request" inherit_id="portal.portal_my_home" priority="40">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Complimentary Room Requests</t>
+                <t t-set="url" t-value="'/my/room_requests'"/>
+                <t t-set="placeholder_count" t-value="'room_request_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_my_home_menu_room_request" inherit_id="portal.portal_breadcrumbs" priority="20">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'room_requests'" class="breadcrumb-item active">
+                <span>Room Requests</span>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- The Main Dashboard for Room Requests -->
+    <template id="portal_my_room_requests_list" name="My Room Requests">
+        <t t-call="portal.portal_layout">
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1200px;">
+
+                <!-- APP TOPBAR / QUOTA DASHBOARD -->
+                <div class="papp-topbar">
+                    <div>
+                        <div class="papp-eyebrow">Pragati Resort · Owner Portal</div>
+                        <h2 class="mb-1 text-white">Complimentary Room Requests</h2>
+                        <div class="papp-stat-big"><t t-esc="balance"/> <small style="font-size:1rem; font-weight:500; color:#DCEAE0;">night(s) left</small></div>
+                        <p class="papp-topbar-sub mb-0">Complimentary nights remaining for <t t-esc="current_year"/>.</p>
+                    </div>
+                    <div>
+                        <a t-if="balance > 0" href="/my/room_requests/create" class="papp-btn papp-btn-brass">
+                            <i class="fa fa-calendar-check-o"/> Book Free Room
+                        </a>
+                        <span t-else="" class="papp-btn papp-btn-disabled">Quota Exhausted</span>
+                    </div>
+                </div>
+
+                <div t-if="not requests" class="papp-empty">
+                    <i class="fa fa-bed"/>
+                    You have not made any room requests yet.
+                </div>
+
+                <!-- REQUEST "GATE PASS" CARDS -->
+                <div class="papp-grid" t-if="requests">
+                    <t t-foreach="requests" t-as="req">
+                        <div class="papp-pass">
+                            <div class="papp-pass-head">
+                                <div>
+                                    <div class="papp-eyebrow-sm"><t t-esc="dict(req._fields['room_type'].selection).get(req.room_type)"/></div>
+                                    <h5 class="mb-0" style="color:var(--pine);"><t t-esc="req.name"/></h5>
+                                </div>
+                                <span t-attf-class="papp-badge {{ 'papp-badge-pine' if req.state == 'confirmed' else 'papp-badge-clay' if req.state == 'rejected' else 'papp-badge-muted' }}">
+                                    <t t-esc="dict(req._fields['state'].selection).get(req.state)"/>
+                                </span>
+                            </div>
+                            <div class="papp-pass-body">
+                                <div class="d-flex justify-content-between border-bottom pb-2 mb-2" style="border-color:var(--mist) !important;">
+                                    <span class="papp-label mb-0">Total Rooms</span>
+                                    <strong><t t-esc="req.num_rooms"/></strong>
+                                </div>
+                            </div>
+                            <div class="papp-perforation"/>
+                            <div class="papp-pass-body">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <span class="papp-label">Check-In</span>
+                                        <strong class="papp-mono d-block" style="font-size:.85rem;"><t t-esc="req.check_in.strftime('%d %b %Y, %I:%M %p')"/></strong>
+                                    </div>
+                                    <div class="col-6">
+                                        <span class="papp-label">Check-Out</span>
+                                        <strong class="papp-mono d-block" style="font-size:.85rem;"><t t-esc="req.check_out.strftime('%d %b %Y, %I:%M %p')"/></strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="papp-pass-footer justify-content-between">
+                                <span class="text-muted small align-self-center">Quota Used</span>
+                                <span class="papp-badge papp-badge-brass" style="flex:none;"><t t-esc="req.consumed_quota"/> Night(s)</span>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- FORM FOR NEW REQUEST -->
+    <template id="portal_my_room_request_form" name="Request Room">
+        <t t-call="portal.portal_layout">
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:760px;">
+
+                <div class="papp-topbar">
+                    <div>
+                        <a href="/my/room_requests" class="papp-back"><i class="fa fa-arrow-left"/> Back to Requests</a>
+                        <h2 class="mb-1 text-white">Request Complimentary Room</h2>
+                        <p class="papp-topbar-sub mb-0">
+                            You have <strong style="color:#fff;"><t t-esc="balance"/></strong> free night(s) remaining. Nights used = Days Stayed × Number of Rooms.
+                        </p>
+                    </div>
+                </div>
+
+                <div t-if="error" class="papp-empty mb-3" style="border-color:var(--clay); color:var(--clay); text-align:left; display:flex; align-items:center; gap:.75rem; padding:1.1rem 1.25rem;">
+                    <i class="fa fa-exclamation-triangle fs-4 mb-0" style="color:var(--clay);"/>
+                    <span><strong>Request Failed:</strong> <t t-esc="error"/></span>
+                </div>
+
+                <form action="/my/room_requests/create" method="post" class="papp-card-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6 papp-field">
+                            <label>Room Category *</label>
+                            <select name="room_type" class="form-select" required="1">
+                                <option value="cottage">Cottage</option>
+                                <option value="deluxe">Deluxe Room</option>
+                                <option value="gvr">Garden View Room (GVR)</option>
+                                <option value="lagoon1">Lagoon-1</option>
+                                <option value="lagoon2">Lagoon-2</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6 papp-field">
+                            <label>Number of Rooms *</label>
+                            <input type="number" name="num_rooms" class="form-control" required="1" min="1" max="3" value="1"/>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6 papp-field">
+                            <label>Check-In Date &amp; Time *</label>
+                            <input type="datetime-local" name="check_in" class="form-control" required="1"/>
+                        </div>
+                        <div class="col-12 col-md-6 papp-field">
+                            <label>Check-Out Date &amp; Time *</label>
+                            <input type="datetime-local" name="check_out" class="form-control" required="1"/>
+                        </div>
+                    </div>
+
+                    <div class="papp-form-spacer d-md-none"/>
+                    <div class="papp-action-bar">
+                        <button type="submit" class="papp-btn papp-btn-brass">
+                            <i class="fa fa-check"/> Submit Reservation Request
+                        </button>
+                        <a href="/my/room_requests" class="papp-btn papp-btn-outline d-none d-md-inline-flex">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>
+<!--<?xml version="1.0" encoding="utf-8"?>-->
+<!--<odoo>-->
+
+<!--    &lt;!&ndash; Link in the "My Account" Portal Homepage Breadcrumbs &ndash;&gt;-->
+<!--    <template id="portal_my_home_room_request" name="Portal My Home : Room Request" inherit_id="portal.portal_my_home" priority="40">-->
+<!--        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">-->
+<!--            <t t-call="portal.portal_docs_entry">-->
+<!--                <t t-set="title">Complimentary Room Requests</t>-->
+<!--                <t t-set="url" t-value="'/my/room_requests'"/>-->
+<!--                <t t-set="placeholder_count" t-value="'room_request_count'"/>-->
+<!--            </t>-->
+<!--        </xpath>-->
+<!--    </template>-->
+
+<!--    <template id="portal_my_home_menu_room_request" inherit_id="portal.portal_breadcrumbs" priority="20">-->
+<!--        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">-->
+<!--            <li t-if="page_name == 'room_requests'" class="breadcrumb-item active">-->
+<!--                <span>Room Requests</span>-->
+<!--            </li>-->
+<!--        </xpath>-->
+<!--    </template>-->
+
+<!--    &lt;!&ndash; The Main Dashboard for Room Requests &ndash;&gt;-->
+<!--    <template id="portal_my_room_requests_list" name="My Room Requests">-->
+<!--        <t t-call="portal.portal_layout">-->
+
+<!--            &lt;!&ndash; BEAUTIFUL QUOTA DASHBOARD (FIXED COLORS) &ndash;&gt;-->
+<!--            <div class="row mb-4 mt-4">-->
+<!--                <div class="col-12">-->
+<!--                    <div class="card bg-white text-dark shadow-sm border-0 rounded-3 border-start border-4 border-warning">-->
+<!--                        <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-center p-4">-->
+<!--                            <div class="text-center text-sm-start mb-3 mb-sm-0">-->
+<!--                                <h3 class="mb-1 text-dark fw-bold">Yearly Complimentary Nights</h3>-->
+<!--                                <p class="mb-0 fs-5 text-muted">You have <strong class="fs-2 text-primary"><t t-esc="balance"/></strong> free nights remaining for <t t-esc="current_year"/>.</p>-->
+<!--                            </div>-->
+<!--                            <div>-->
+<!--                                <a t-if="balance > 0" href="/my/room_requests/create" class="btn btn-warning btn-lg font-weight-bold shadow-sm">-->
+<!--                                    <i class="fa fa-calendar-check-o me-2"/> Book Free Room-->
+<!--                                </a>-->
+<!--                                <button t-else="" class="btn btn-secondary btn-lg disabled">Quota Exhausted</button>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            <div t-if="not requests" class="alert alert-info">You have not made any room requests yet.</div>-->
+
+<!--            &lt;!&ndash; MOBILE RESPONSIVE REQUEST CARDS &ndash;&gt;-->
+<!--            <div class="row" t-if="requests">-->
+<!--                <t t-foreach="requests" t-as="req">-->
+<!--                    <div class="col-12 col-lg-6 mb-4">-->
+<!--                        <div class="card shadow-sm h-100 border-start border-4 border-primary">-->
+<!--                            <div class="card-header bg-white d-flex justify-content-between align-items-center">-->
+<!--                                <h5 class="mb-0 text-primary"><t t-esc="req.name"/></h5>-->
+<!--                                <span t-attf-class="badge fs-6 rounded-pill {{ 'bg-success' if req.state == 'confirmed' else 'bg-danger' if req.state == 'rejected' else 'bg-secondary' }}">-->
+<!--                                    <t t-esc="dict(req._fields['state'].selection).get(req.state)"/>-->
+<!--                                </span>-->
+<!--                            </div>-->
+<!--                            <div class="card-body">-->
+<!--                                <div class="row mb-3">-->
+<!--                                    <div class="col-6">-->
+<!--                                        <small class="text-muted text-uppercase d-block mb-1">Room Type</small>-->
+<!--                                        <strong class="text-dark"><t t-esc="dict(req._fields['room_type'].selection).get(req.room_type)"/></strong>-->
+<!--                                    </div>-->
+<!--                                    <div class="col-6">-->
+<!--                                        <small class="text-muted text-uppercase d-block mb-1">Total Rooms</small>-->
+<!--                                        <strong class="text-dark"><t t-esc="req.num_rooms"/></strong>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                                <div class="row bg-light rounded p-2 mb-2">-->
+<!--                                    <div class="col-6 border-end">-->
+<!--                                        <small class="text-muted d-block">Check-In</small>-->
+<!--                                        <strong class="text-dark"><t t-esc="req.check_in.strftime('%d %b %Y, %I:%M %p')"/></strong>-->
+<!--                                    </div>-->
+<!--                                    <div class="col-6">-->
+<!--                                        <small class="text-muted d-block">Check-Out</small>-->
+<!--                                        <strong class="text-dark"><t t-esc="req.check_out.strftime('%d %b %Y, %I:%M %p')"/></strong>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                                <div class="text-end mt-3">-->
+<!--                                    <span class="text-muted me-2">Quota Used:</span>-->
+<!--                                    <span class="badge bg-dark fs-6"><t t-esc="req.consumed_quota"/> Night(s)</span>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </t>-->
+<!--            </div>-->
+<!--        </t>-->
+<!--    </template>-->
+
+<!--    &lt;!&ndash; FORM FOR NEW REQUEST &ndash;&gt;-->
+<!--    <template id="portal_my_room_request_form" name="Request Room">-->
+<!--        <t t-call="portal.portal_layout">-->
+<!--            <div class="container mt-4 mb-5">-->
+<!--                <div class="d-flex align-items-center mb-4">-->
+<!--                    <a href="/my/room_requests" class="btn btn-outline-secondary me-3"><i class="fa fa-arrow-left"/> Back</a>-->
+<!--                    <h3 class="mb-0">Request Complimentary Room</h3>-->
+<!--                </div>-->
+
+<!--                <div t-if="error" class="alert alert-danger shadow-sm">-->
+<!--                    <strong><i class="fa fa-exclamation-triangle me-2"/> Request Failed:</strong> <t t-esc="error"/>-->
+<!--                </div>-->
+
+<!--                <form action="/my/room_requests/create" method="post" class="card p-4 shadow-sm border-0 rounded-3">-->
+<!--                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>-->
+
+<!--                    <div class="row mb-4">-->
+<!--                        <div class="col-md-6 mb-3 mb-md-0">-->
+<!--                            <label class="form-label text-muted text-uppercase fw-bold">Room Category *</label>-->
+<!--                            <select name="room_type" class="form-select form-select-lg" required="1">-->
+<!--                                <option value="cottage">Cottage</option>-->
+<!--                                <option value="deluxe">Deluxe Room</option>-->
+<!--                                <option value="gvr">Garden View Room (GVR)</option>-->
+<!--                                <option value="lagoon1">Lagoon-1</option>-->
+<!--                                <option value="lagoon2">Lagoon-2</option>-->
+<!--                            </select>-->
+<!--                        </div>-->
+<!--                        <div class="col-md-6">-->
+<!--                            <label class="form-label text-muted text-uppercase fw-bold">Number of Rooms *</label>-->
+<!--                            <input type="number" name="num_rooms" class="form-control form-control-lg" required="1" min="1" max="3" value="1"/>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="row mb-4">-->
+<!--                        <div class="col-md-6 mb-3 mb-md-0">-->
+<!--                            <label class="form-label text-muted text-uppercase fw-bold">Check-In Date &amp; Time *</label>-->
+<!--                            <input type="datetime-local" name="check_in" class="form-control form-control-lg" required="1"/>-->
+<!--                        </div>-->
+<!--                        <div class="col-md-6">-->
+<!--                            <label class="form-label text-muted text-uppercase fw-bold">Check-Out Date &amp; Time *</label>-->
+<!--                            <input type="datetime-local" name="check_out" class="form-control form-control-lg" required="1"/>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="alert alert-warning mb-4">-->
+<!--                        <i class="fa fa-info-circle me-2"/> Note: You currently have <strong><t t-esc="balance"/></strong> free nights remaining. Total nights used is calculated as: <em>(Days Stayed × Number of Rooms)</em>.-->
+<!--                    </div>-->
+
+<!--                    <div>-->
+<!--                        <button type="submit" class="btn btn-primary btn-lg shadow-sm px-5">Submit Reservation Request</button>-->
+<!--                    </div>-->
+<!--                </form>-->
+<!--            </div>-->
+<!--        </t>-->
+<!--    </template>-->
+<!--</odoo>-->

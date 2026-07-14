@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Family Member Views -->
+    <record id="view_pragati_family_list" model="ir.ui.view">
+        <field name="name">pragati.family.member.list</field>
+        <field name="model">pragati.family.member</field>
+        <field name="arch" type="xml">
+            <list string="Family Members">
+                <field name="name"/>
+                <field name="relation" widget="badge" decoration-info="relation == 'self'"/>
+                <field name="partner_id"/>
+                <field name="mobile"/>
+                <field name="blood_group"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pragati_family_form" model="ir.ui.view">
+        <field name="name">pragati.family.member.form</field>
+        <field name="model">pragati.family.member</field>
+        <field name="arch" type="xml">
+            <form string="Family Member">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Full Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Ramesh Kumar"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Personal Info">
+                            <field name="relation"/>
+                            <field name="dob"/>
+                            <field name="blood_group"/>
+                            <field name="mobile"/>
+                        </group>
+                        <group string="System &amp; QR">
+                            <field name="partner_id"/>
+                            <field name="qr_token" readonly="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pragati_family_member" model="ir.actions.act_window">
+        <field name="name">Family &amp; QR Access</field>
+        <field name="res_model">pragati.family.member</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Pet Views -->
+    <record id="view_pragati_pet_list" model="ir.ui.view">
+        <field name="name">pragati.pet.list</field>
+        <field name="model">pragati.pet</field>
+        <field name="arch" type="xml">
+            <list string="Pets">
+                <field name="name"/>
+                <field name="pet_type"/>
+                <field name="partner_id"/>
+                <field name="breed"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pragati_pet_form" model="ir.ui.view">
+        <field name="name">pragati.pet.form</field>
+        <field name="model">pragati.pet</field>
+        <field name="arch" type="xml">
+            <form string="Pet Details">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Pet Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Charlie"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Pet Information">
+                            <field name="pet_type"/>
+                            <field name="breed"/>
+                            <field name="color"/>
+                        </group>
+                        <group string="Owner Linking">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pragati_pet" model="ir.actions.act_window">
+        <field name="name">Pets</field>
+        <field name="res_model">pragati.pet</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Vehicle Views -->
+    <record id="view_pragati_vehicle_list" model="ir.ui.view">
+        <field name="name">pragati.vehicle.list</field>
+        <field name="model">pragati.vehicle</field>
+        <field name="arch" type="xml">
+            <list string="Vehicles">
+                <field name="plate_number"/>
+                <field name="vehicle_type"/>
+                <field name="partner_id"/>
+                <field name="make"/>
+                <field name="model"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_pragati_vehicle_form" model="ir.ui.view">
+        <field name="name">pragati.vehicle.form</field>
+        <field name="model">pragati.vehicle</field>
+        <field name="arch" type="xml">
+            <form string="Vehicle Details">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="plate_number" string="Registration Number"/>
+                        <h1>
+                            <field name="plate_number" placeholder="e.g. TS09 XY 1234"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Vehicle Specifications">
+                            <field name="vehicle_type"/>
+                            <field name="make"/>
+                            <field name="model"/>
+                            <field name="color"/>
+                        </group>
+                        <group string="Owner Linking">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_pragati_vehicle" model="ir.actions.act_window">
+        <field name="name">Vehicles</field>
+        <field name="res_model">pragati.vehicle</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

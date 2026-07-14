@@ -7,8 +7,7 @@
         <field name="default" eval="False"/>
         <field name="format">A4</field>
         <field name="orientation">Landscape</field>
-        <!-- Custom Margins to prevent the engine from deleting the header -->
-        <field name="margin_top">55</field>
+        <field name="margin_top">20</field>
         <field name="margin_bottom">28</field>
         <field name="margin_left">10</field>
         <field name="margin_right">10</field>
@@ -24,12 +23,12 @@
             <!-- Explicitly bind the active company -->
             <t t-set="company" t-value="docs[0].company_id if docs and docs[0].company_id else env.company"/>
 
-            <!-- CUSTOM HEADER: Logo Left, Title Center, Details Right -->
+            <!-- CUSTOM HEADER: Logo Left, Details Right -->
             <div class="header"
-                 style="font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; border-bottom: 3px solid #0f172a; padding-bottom: 12px; margin-bottom: 10px; width: 100%;">
+                 style="font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; border-bottom: 3px solid #0f172a; padding-bottom: 12px; margin-bottom: 20px; width: 100%;">
                 <div class="row align-items-center">
                     <!-- LEFT: Company Logo -->
-                    <div class="col-4 text-start">
+                    <div class="col-6 text-start">
                         <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 70px;"
                              alt="Company Logo"/>
                         <h3 t-if="not company.logo" style="color: #0f172a; font-weight: 900; margin: 0;">
@@ -37,19 +36,28 @@
                         </h3>
                     </div>
 
-                    <!-- CENTER: Report Title -->
-
-
-                    <!-- RIGHT: Company Details -->
-                    <div class="col-4 text-end" style="color: #475569; font-size: 11px; line-height: 1.4;">
+                    <!-- RIGHT: Company Details (With State, Zip, Country added!) -->
+                    <div class="col-6 text-end" style="color: #475569; font-size: 11px; line-height: 1.4;">
                         <strong style="color: #0f172a; font-size: 14px; text-transform: uppercase;">
                             <t t-esc="company.name"/>
                         </strong>
                         <br/>
                         <t t-if="company.street"><t t-esc="company.street"/>,
                         </t>
+                        <t t-if="company.street2"><t t-esc="company.street2"/>,
+                        </t>
                         <t t-if="company.city">
                             <t t-esc="company.city"/>
+                        </t>
+                        <t t-if="company.state_id">,
+                            <t t-esc="company.state_id.name"/>
+                        </t>
+                        <t t-if="company.zip">
+                            <t t-esc="company.zip"/>
+                        </t>
+                        <t t-if="company.country_id">
+                            <br/>
+                            <t t-esc="company.country_id.name"/>
                         </t>
                         <br/>
                         <t t-if="company.phone">
@@ -57,19 +65,21 @@
                             <t t-esc="company.phone"/>
                         </t>
                     </div>
-
-                </div>
-                <div class="col-4 text-center">
-                    <h2 style="margin: 0; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 1px;">
-                        Owner Master Dossier
-                    </h2>
                 </div>
             </div>
 
             <!-- TABULAR CONTENT BODY -->
             <div class="article"
                  style="font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1e293b;">
-                <table style="width: 100%; border-collapse: collapse; margin-top: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+
+                <!-- CENTER: Report Title (Moved above the table) -->
+                <div class="text-center" style="margin-bottom: 20px; margin-top: 10px;">
+                    <h2 style="margin: 0; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 1px;">
+                        Owner Master Dossier
+                    </h2>
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
                     <thead style="background-color: #0f172a; color: #ffffff; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">
                         <tr>
                             <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: left;">Owner Name</th>
@@ -97,8 +107,8 @@
                                 </td>
                                 <td style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">
                                     <span t-att-style="'padding: 4px 12px; border-radius: 4px; font-size: 10px; font-weight: 800; color: white; background-color:%s' % (
-                                        '#059669' if c.state == 'submit' else '#d97706'
-                                    )">
+                                    '#059669' if c.state == 'submit' else '#d97706'
+                                )">
                                         <t t-esc="'SUBMITTED' if c.state == 'submit' else 'DRAFT'"/>
                                     </span>
                                 </td>
@@ -167,6 +177,8 @@
         <field name="binding_view_types">list,form</field>
         <field name="state">code</field>
         <field name="code">
+
+
             if records:
             action = records.action_export_customer_xlsx()
         </field>

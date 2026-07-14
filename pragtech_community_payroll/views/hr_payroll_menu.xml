@@ -1,0 +1,176 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<odoo>
+
+    <menuitem id="menu_hr_payroll_root" 
+            name="Payroll" 
+            sequence="45" 
+            web_icon="pragtech_community_payroll,static/description/icon.png"/>
+
+            <menuitem id="hr_payroll_dashboard_menu"
+                  name="Dashboard"
+                  action="action_hr_payroll_dashboard_menu"
+                  parent="pragtech_community_payroll.menu_hr_payroll_root"
+                  sequence="1"/>
+
+            <menuitem id="menu_hr_payroll_employees_root"
+                    name="Contracts"
+                    parent="menu_hr_payroll_root"
+                    sequence="2"/>
+
+                    <menuitem id="hr_menu_all_contracts"
+                            name="Contracts"
+                            action="hr_contract.action_hr_contract"
+                            parent="menu_hr_payroll_employees_root"
+                            sequence="1"/>
+
+                    <menuitem id="hr_menu_salary_attachments_111"
+                            name="Salary Attachments"
+                            action="hr_salary_attachment_action"
+                            parent="menu_hr_payroll_employees_root"
+                            groups="pragtech_community_payroll.group_hr_payroll_user"
+                            sequence="2"/>
+
+            <menuitem id="menu_hr_payroll_work_entries_root"
+                    name="Work Entries"
+                    parent="menu_hr_payroll_root"
+                    sequence="3"/>
+
+                    <menuitem id="menu_work_entry"
+                            name="Work Entries"
+                            action="hr_work_entry_action"
+                            parent="menu_hr_payroll_work_entries_root"
+                            sequence="1"/>
+
+                    <menuitem id="menu_work_entry_leave_to_approve"
+                            name="Time Off to Report"
+                            action="hr_leave_work_entry_action"
+                            parent="menu_hr_payroll_work_entries_root"
+                            sequence="2"/>
+
+            <menuitem id="menu_hr_payroll_payslips"
+                    action="action_view_hr_payslip_form" 
+                    parent="menu_hr_payroll_root"
+                    name="Payslips"
+                    sequence="4"
+                    groups="pragtech_community_payroll.group_hr_payroll_user"/>
+
+                    <menuitem id="menu_hr_payroll_employee_payslips_to_pay"
+                            name="To Pay"
+                            parent="menu_hr_payroll_payslips"
+                            sequence="1"
+                            action="hr_payslip_action_view_to_pay"
+                            groups="pragtech_community_payroll.group_hr_payroll_user"/>
+
+                    <menuitem id="menu_hr_payroll_employee_payslips"
+                            name="All Payslips"
+                            parent="menu_hr_payroll_payslips"
+                            sequence="2"
+                            action="action_view_hr_payslip_month_form"
+                            groups="pragtech_community_payroll.group_hr_payroll_user"/>
+
+                    <menuitem id="menu_hr_payslip_run" 
+                            action="action_hr_payslip_run_tree"
+                            name="Batches"
+                            sequence="3"
+                            parent="menu_hr_payroll_payslips"/>
+
+            <menuitem id="menu_hr_payroll_report"
+                    name="Reporting"
+                    parent="menu_hr_payroll_root"
+                    sequence="5"/>
+
+                    <menuitem id="menu_report_payroll"
+                            name="Payroll"
+                            action="ir_actions_server_action_open_reporting"
+                            sequence="1"
+                            parent="menu_hr_payroll_report"/>
+
+                    <menuitem id="menu_hr_payroll_headcount_action"
+                            name="Headcount"
+                            action="hr_payroll_headcount_action"
+                            sequence="2"
+                            parent="menu_hr_payroll_report"/>
+
+                    <menuitem id="menu_hr_work_entry_report"
+                            name="Work Entry Analysis"
+                            action="hr_work_entry_report_action"
+                            sequence="3"
+                            parent="menu_hr_payroll_report"/>
+
+            <menuitem id="menu_hr_payroll_configuration"
+                    name="Configuration"
+                    parent="menu_hr_payroll_root"
+                    sequence="100"
+                    groups="pragtech_community_payroll.group_hr_payroll_manager"/>
+
+                    <menuitem id="menu_hr_payroll_work_entries_root_config"
+                            name="Work Entries"
+                            parent="menu_hr_payroll_configuration"
+                            sequence="3"/>
+
+                            <menuitem id="menu_hr_work_entry_type_view"
+                                    action="hr_work_entry.hr_work_entry_type_action"
+                                    parent="menu_hr_payroll_work_entries_root_config"
+                                    name="Work Entry Types"
+                                    sequence="1"/>
+
+                            <menuitem id="menu_resource_calendar_view"
+                                    action="resource.action_resource_calendar_form"
+                                    parent="menu_hr_payroll_work_entries_root_config"
+                                    name="Working Schedules"
+                                    sequence="2"/>
+
+                    <menuitem id="menu_hr_salary_configuration"
+                            parent="menu_hr_payroll_configuration"
+                            name="Salary"
+                            sequence="4"/>
+
+                            <menuitem id="menu_hr_payroll_structure_type_view"
+                                    action="action_hr_payroll_structure_type"
+                                    parent="menu_hr_salary_configuration"
+                                    name="Structure Types"
+                                    sequence="1"/>
+
+                            <menuitem id="menu_hr_payroll_structure_view"
+                                    action="action_view_hr_payroll_structure_list_form"
+                                    parent="menu_hr_salary_configuration"
+                                    name="Structures"
+                                    sequence="2"/>
+
+                            <menuitem id="menu_action_hr_salary_rule_form"
+                                    action="action_salary_rule_form"
+                                    parent="menu_hr_salary_configuration"
+                                    name="Rules"
+                                    sequence="3"/>
+
+                            <menuitem id="menu_hr_salary_rule_category"
+                                    action="action_hr_salary_rule_category"
+                                    parent="menu_hr_salary_configuration"
+                                    name="Rule Categories"
+                                    sequence="4"/>
+
+            
+
+            
+
+            <menuitem
+        id="hr_contract_advantage_template_menu_action"
+        action="hr_contract_advantage_template_action"
+        parent="menu_hr_payroll_configuration"
+        sequence="50"/>
+
+            <menuitem
+        id="menu_action_hr_contribution_register_form"
+        action="action_contribution_register_form"
+        parent="menu_hr_payroll_configuration"
+        sequence="14"
+    />
+
+            <menuitem id="menu_hr_payroll_global_settings" 
+                    name="Settings"
+                    parent="menu_hr_payroll_configuration" 
+                    sequence="0" 
+                    action="action_hr_payroll_configuration" 
+                    groups="base.group_system"/>
+
+</odoo>

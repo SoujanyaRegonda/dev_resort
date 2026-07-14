@@ -18,10 +18,10 @@ class PragatiCustomer(models.Model):
     alternate_email = fields.Char(string='Alternate Email ID', tracking=True)
 
     # Emergency Contacts
-    emergency_name_1 = fields.Char(string='Emergency Contact 1 Name', required=True)
-    emergency_number_1 = fields.Char(string='Emergency Contact 1 Number', required=True)
-    emergency_name_2 = fields.Char(string='Emergency Contact 2 Name')
-    emergency_number_2 = fields.Char(string='Emergency Contact 2 Number')
+    emergency_name_1 = fields.Char(string='Secondary Contact Name', required=True)
+    emergency_number_1 = fields.Char(string='Secondary Contact Number', required=True)
+    emergency_name_2 = fields.Char(string='Tertiary Contact Name')
+    emergency_number_2 = fields.Char(string='Tertiary Contact Number')
 
     # Identification
     passbook_number = fields.Char(string='Passbook Number', required=True, tracking=True)

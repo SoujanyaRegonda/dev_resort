@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sequence Generator Wrapped in noupdate block and company_id set to False -->
+    <data noupdate="1">
+        <record id="seq_pragati_room_request" model="ir.sequence">
+            <field name="name">Room Request Reference</field>
+            <field name="code">pragati.room.request</field>
+            <field name="prefix">RR/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+
+    <!-- List View -->
+    <record id="view_pragati_room_request_list" model="ir.ui.view">
+        <field name="name">pragati.room.request.list</field>
+        <field name="model">pragati.room.request</field>
+        <field name="arch" type="xml">
+            <list string="Room Requests" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'" decoration-danger="state == 'rejected'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="room_type"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="consumed_quota"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_pragati_room_request_form" model="ir.ui.view">
+        <field name="name">pragati.room.request.form</field>
+        <field name="model">pragati.room.request</field>
+        <field name="arch" type="xml">
+            <form string="Room Request">
+                <header>
+                    <button name="action_confirm" string="Confirm Reservation" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_reject" string="Reject Request" type="object" class="btn-secondary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Request Reference"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Owner Information">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="request_year"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group string="Reservation Details">
+                            <field name="room_type"/>
+                            <field name="num_rooms"/>
+                            <field name="check_in"/>
+                            <field name="check_out"/>
+                        </group>
+                    </group>
+                    <group string="Quota Calculation">
+                        <group>
+                            <field name="total_nights"/>
+                        </group>
+                        <group>
+                            <field name="consumed_quota" decoration-bf="1" decoration-info="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action & Menu -->
+    <record id="action_pragati_room_request" model="ir.actions.act_window">
+        <field name="name">Complimentary Room Requests</field>
+        <field name="res_model">pragati.room.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_pragati_room_requests"
+              name="Room Requests"
+              parent="menu_pragati_operations"
+              action="action_pragati_room_request"
+              sequence="5"/>
+</odoo>

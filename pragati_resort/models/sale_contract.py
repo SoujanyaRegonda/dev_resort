@@ -32,9 +32,14 @@ class PragatiPropertySale(models.Model):
                                                string='Villa Maintenance (Monthly)', currency_field='currency_id')
     currency_id = fields.Many2one('res.currency', related='property_id.currency_id')
 
-    # Invoice Tracking
-    invoice_ids = fields.Many2many('account.move', string='Maintenance Invoices', readonly=True)
-    invoice_count = fields.Integer(compute='_compute_invoice_count', string='Invoices')
+    # NEW: Separated Invoice Tracking
+    annual_invoice_ids = fields.Many2many('account.move', 'sale_annual_invoice_rel', string='Annual Invoices',
+                                          readonly=True)
+    monthly_invoice_ids = fields.Many2many('account.move', 'sale_monthly_invoice_rel', string='Monthly Invoices',
+                                           readonly=True)
+
+    annual_invoice_count = fields.Integer(compute='_compute_invoice_counts', string='Annual Invoices')
+    monthly_invoice_count = fields.Integer(compute='_compute_invoice_counts', string='Monthly Invoices')
 
     state = fields.Selection([
         ('draft', 'Draft'),
@@ -45,14 +50,12 @@ class PragatiPropertySale(models.Model):
     def _onchange_partner_id(self):
         """Auto-fetches the mobile, email, and passbook number from the Owner Details"""
         if self.partner_id:
-            # Search the Owner Details database for the matching contact
             owner = self.env['pragati.customer'].search([('partner_id', '=', self.partner_id.id)], limit=1)
             if owner:
                 self.mobile = owner.mobile
                 self.email = owner.email
                 self.passbook_number = owner.passbook_number
             else:
-                # Fallback to standard contact details if no custom Owner Profile exists
                 self.mobile = self.partner_id.mobile or self.partner_id.phone
                 self.email = self.partner_id.email
                 self.passbook_number = ''
@@ -64,10 +67,11 @@ class PragatiPropertySale(models.Model):
                 vals['name'] = self.env['ir.sequence'].next_by_code('pragati.property.sale') or _('New')
         return super().create(vals_list)
 
-    @api.depends('invoice_ids')
-    def _compute_invoice_count(self):
+    @api.depends('annual_invoice_ids', 'monthly_invoice_ids')
+    def _compute_invoice_counts(self):
         for record in self:
-            record.invoice_count = len(record.invoice_ids)
+            record.annual_invoice_count = len(record.annual_invoice_ids)
+            record.monthly_invoice_count = len(record.monthly_invoice_ids)
 
     def _get_or_create_service_product(self):
         product = self.env['product.product'].search([('name', '=', 'Property Maintenance')], limit=1)
@@ -79,22 +83,20 @@ class PragatiPropertySale(models.Model):
             })
         return product
 
-    def action_generate_invoice(self):
+    # ==========================================
+    # ANNUAL INVOICE LOGIC (Plots & Villas)
+    # ==========================================
+    def action_generate_annual_invoice(self):
         for record in self:
             if not record.property_id:
                 raise UserError(_("Please select a Property Unit first."))
 
-            product = self._get_or_create_service_product()
-
-            if record.property_type == 'plot':
-                amount = record.plot_maintenance_amount
-                desc = f"Annual Plot Maintenance Charge - {record.property_id.name}"
-            else:
-                amount = record.villa_maintenance_amount
-                desc = f"Monthly Villa Maintenance Charge - {record.property_id.name}"
-
+            amount = record.plot_maintenance_amount
             if amount <= 0:
-                raise UserError(_("The maintenance amount is 0. Please update the property pricing."))
+                raise UserError(_("The Annual maintenance amount is 0. Please update the property pricing."))
+
+            product = self._get_or_create_service_product()
+            desc = f"Annual Plot Maintenance Charge - {record.property_id.name}"
 
             invoice = self.env['account.move'].create({
                 'move_type': 'out_invoice',
@@ -107,28 +109,73 @@ class PragatiPropertySale(models.Model):
                 })]
             })
 
-            record.invoice_ids = [(4, invoice.id)]
+            record.annual_invoice_ids = [(4, invoice.id)]
             record.state = 'active'
 
-            return {
-                'type': 'ir.actions.client',
-                'tag': 'display_notification',
-                'params': {
-                    'title': _('Invoice Drafted!'),
-                    'message': _('The maintenance invoice has been generated successfully.'),
-                    'type': 'success',
-                    'sticky': False,
-                    'next': {'type': 'ir.actions.client', 'tag': 'reload'},
-                }
-            }
+            return self._return_success_notification()
 
-    def action_view_invoices(self):
+    def action_view_annual_invoices(self):
         self.ensure_one()
         return {
-            'name': _('Maintenance Invoices'),
+            'name': _('Annual Maintenance Invoices'),
             'type': 'ir.actions.act_window',
             'res_model': 'account.move',
             'view_mode': 'list,form',
-            'domain': [('id', 'in', self.invoice_ids.ids)],
+            'domain': [('id', 'in', self.annual_invoice_ids.ids)],
             'context': {'create': False},
+        }
+
+    # ==========================================
+    # MONTHLY INVOICE LOGIC (Villas Only)
+    # ==========================================
+    def action_generate_monthly_invoice(self):
+        for record in self:
+            if not record.property_id or record.property_type == 'plot':
+                raise UserError(_("Monthly invoicing is only applicable for Villas."))
+
+            amount = record.villa_maintenance_amount
+            if amount <= 0:
+                raise UserError(_("The Monthly maintenance amount is 0. Please update the property pricing."))
+
+            product = self._get_or_create_service_product()
+            desc = f"Monthly Villa Maintenance Charge - {record.property_id.name}"
+
+            invoice = self.env['account.move'].create({
+                'move_type': 'out_invoice',
+                'partner_id': record.partner_id.id,
+                'invoice_line_ids': [(0, 0, {
+                    'product_id': product.id,
+                    'name': desc,
+                    'quantity': 1,
+                    'price_unit': amount,
+                })]
+            })
+
+            record.monthly_invoice_ids = [(4, invoice.id)]
+            record.state = 'active'
+
+            return self._return_success_notification()
+
+    def action_view_monthly_invoices(self):
+        self.ensure_one()
+        return {
+            'name': _('Monthly Maintenance Invoices'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move',
+            'view_mode': 'list,form',
+            'domain': [('id', 'in', self.monthly_invoice_ids.ids)],
+            'context': {'create': False},
+        }
+
+    def _return_success_notification(self):
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('Invoice Drafted!'),
+                'message': _('The maintenance invoice has been generated successfully.'),
+                'type': 'success',
+                'sticky': False,
+                'next': {'type': 'ir.actions.client', 'tag': 'reload'},
+            }
         }

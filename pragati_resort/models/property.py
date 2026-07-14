@@ -11,11 +11,31 @@ class PragatiVenture(models.Model):
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
 
     location = fields.Char(string='Project Location')
-    total_acres = fields.Float(string='Total Area (Acres)')
+
+    # NEW AUTOMATED FIELD: Total Area (Sq. Yards)
+    total_area_sqyd = fields.Float(
+        string='Total Area (Sq. Yards)',
+        compute='_compute_total_area_sqyd',
+        store=True,
+        readonly=True,
+        tracking=True,
+        help="Automatically calculated sum of plot areas from all properties belonging to this venture."
+    )
+
     dtcp_number = fields.Char(string='DTCP/RERA Approval Number')
 
     sector_ids = fields.One2many('pragati.sector', 'venture_id', string='Sectors')
     property_ids = fields.One2many('pragati.property', 'venture_id', string='Properties')
+
+    @api.depends('property_ids.plot_area_sqyd')
+    def _compute_total_area_sqyd(self):
+        """
+        Calculates the total area of the venture in Square Yards.
+        This efficiently recalculates whenever a property is added, modified,
+        moved between ventures, or deleted due to the dependency trigger.
+        """
+        for venture in self:
+            venture.total_area_sqyd = sum(venture.property_ids.mapped('plot_area_sqyd'))
 
 
 class PragatiSector(models.Model):
@@ -45,6 +65,31 @@ class PragatiProperty(models.Model):
         ('villa', 'Villa')
     ], string='Property Type', default='plot', required=True, tracking=True)
 
+    # --- NEW: Boundaries & Dimensions ---
+    boundary_east = fields.Char(string='East Boundary', tracking=True)
+    dimension_east = fields.Float(string='East Dimension', tracking=True)
+
+    boundary_west = fields.Char(string='West Boundary', tracking=True)
+    dimension_west = fields.Float(string='West Dimension', tracking=True)
+
+    boundary_north = fields.Char(string='North Boundary', tracking=True)
+    dimension_north = fields.Float(string='North Dimension', tracking=True)
+
+    boundary_south = fields.Char(string='South Boundary', tracking=True)
+    dimension_south = fields.Float(string='South Dimension', tracking=True)
+
+    facing = fields.Selection([
+        ('east', 'East'),
+        ('west', 'West'),
+        ('north', 'North'),
+        ('south', 'South'),
+        ('ne', 'North-East'),
+        ('nw', 'North-West'),
+        ('se', 'South-East'),
+        ('sw', 'South-West'),
+    ], string='Facing', tracking=True)
+    # ------------------------------------
+
     plot_area_sqyd = fields.Float(string='Plot Area (Sq. Yards)', tracking=True)
     rate_per_sqyd = fields.Monetary(string='Rate per Sq. Yard', currency_field='currency_id', default=20.0,
                                     tracking=True)
@@ -69,5 +114,6 @@ class PragatiProperty(models.Model):
 
     @api.onchange('venture_id')
     def _onchange_venture_id(self):
-        if self.sector_id and self.sector_id.venture_id != self.venture_id:
+        """Reset sector when venture changes to maintain domain integrity"""
+        if self.venture_id and self.sector_id.venture_id != self.venture_id:
             self.sector_id = False

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="pragtech_community_payroll.AddPayslipsWidget">
+        <button class="btn btn-primary" t-on-click="onClick" t-att-disabled="!props.record">
+            <i class="fa fa-plus"/> Add Payslips
+        </button>
+    </t>
+</templates>

@@ -6,7 +6,7 @@
         <field name="default" eval="False"/>
         <field name="format">A4</field>
         <field name="orientation">Landscape</field>
-        <field name="margin_top">55</field>
+        <field name="margin_top">26</field>
         <field name="margin_bottom">28</field>
         <field name="margin_left">10</field>
         <field name="margin_right">10</field>
@@ -72,10 +72,10 @@
 
                     <div class="row" style="margin-top: 80px; page-break-inside: avoid;">
                         <div class="col-6 text-center">
-                            <div style="border-top: 2px solid #0f172a; width: 250px; margin: 0 auto; padding-top: 8px; font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; color: #0f172a;">Authorized Signatory</div>
+                            <div style="border-top: 2px solid #0f172a; width: 250px; margin: 0 auto; padding-top: 8px; font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; color: #0f172a;">AUTHORIZED SIGNITORY</div>
                         </div>
                         <div class="col-6 text-center">
-                            <div style="border-top: 2px solid #0f172a; width: 250px; margin: 0 auto; padding-top: 8px; font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; color: #0f172a;">Customer Signature</div>
+                            <div style="border-top: 2px solid #0f172a; width: 250px; margin: 0 auto; padding-top: 8px; font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; color: #0f172a;">CONTROLLER OF ACCOUNTS</div>
                         </div>
                     </div>
 

@@ -1,0 +1,947 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--    Helpdesk ticket menu.-->
+    <record id="website_helpdesk" model="website.menu">
+        <field name="name">Helpdesk</field>
+        <field name="url" eval="'/helpdesk_ticket'"/>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">55</field>
+    </record>
+
+    <!-- ============================================== -->
+    <!-- SHARED SITE-FACING STYLE BLOCK (app look/feel) -->
+    <!-- Same design tokens used across the Pragati      -->
+    <!-- Resort portal, embedded here so this addon has  -->
+    <!-- no cross-module dependency.                     -->
+    <!-- ============================================== -->
+    <template id="pragati_site_form_assets" name="Pragati Site Form Assets">
+        <link rel="preconnect" href="https://fonts.googleapis.com"/>
+        <link rel="stylesheet"
+              href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap"/>
+        <style>
+            .papp-shell{
+                --ink:#16241F; --canvas:#F7F4EC; --pine:#234D3D; --pine-light:#2F6552;
+                --brass:#B98A3E; --brass-light:#D4A855; --clay:#B5563C; --mist:#DCD5C4; --paper:#FFFFFF;
+                font-family:'Inter',sans-serif; color:var(--ink);
+            }
+            .papp-shell h1,.papp-shell h2,.papp-shell h3,.papp-shell h4,.papp-shell h5{
+                font-family:'Fraunces',serif; font-weight:600; letter-spacing:-0.01em;
+            }
+            .papp-mono{ font-family:'IBM Plex Mono',monospace; letter-spacing:.03em; }
+
+            .papp-hero{ background:linear-gradient(135deg,var(--pine),var(--pine-light)); border-radius:0 0 28px 28px;
+                padding:3rem 0 2.5rem; position:relative; overflow:hidden; }
+            .papp-hero::after{ content:""; position:absolute; inset:0; pointer-events:none;
+                background:radial-gradient(220px 220px at 90% -10%, rgba(185,138,62,.35), transparent 70%); }
+            .papp-hero h1{ color:#fff; margin:0; position:relative; }
+            .papp-hero p{ color:#DCEAE0; margin:.5rem 0 0; position:relative; max-width:34rem;}
+
+            .papp-card-form{ background:#fff; border:1px solid var(--mist); border-radius:22px; padding:1.75rem;
+                box-shadow:0 14px 34px -22px rgba(22,36,31,.4);}
+
+            .papp-shell .s_website_form_field{ margin-bottom:1.15rem !important; }
+            .papp-shell .s_website_form_field .row{ display:block !important; }
+            .papp-shell .s_website_form_label{ width:auto !important; float:none !important; text-align:left !important;
+                display:block; font-size:.72rem; text-transform:uppercase; letter-spacing:.07em; font-weight:700;
+                color:#7A715F; margin-bottom:.4rem; padding:0 !important;}
+            .papp-shell .s_website_form_label .s_website_form_mark{ color:var(--clay); margin-left:.15rem;}
+            .papp-shell .s_website_form_field .col-sm{ width:100% !important; max-width:100% !important; flex:none !important;}
+            .papp-shell .s_website_form_input, .papp-shell select.s_website_form_input, .papp-shell textarea.s_website_form_input{
+                border:1.5px solid var(--mist) !important; border-radius:12px !important; padding:.75rem .9rem !important;
+                font-size:1rem !important; background:#fff !important; width:100%; box-shadow:none !important; }
+            .papp-shell .s_website_form_input:focus{ border-color:var(--pine) !important; box-shadow:0 0 0 4px rgba(35,77,61,.12) !important; outline:none;}
+            .papp-shell textarea.s_website_form_input{ min-height:120px; }
+            .papp-shell input[type="file"]{ border:1.5px dashed var(--mist) !important; border-radius:12px !important;
+                padding:.75rem .9rem !important; background:#FBF9F3 !important; }
+
+            .papp-shell .s_website_form_send{ border:none; border-radius:999px; padding:.85rem 2.1rem; font-weight:700;
+                font-size:.95rem; background:var(--brass); color:#25190A !important; box-shadow:0 12px 24px -10px rgba(185,138,62,.8);
+                transition:transform .15s ease, background .15s ease; }
+            .papp-shell .s_website_form_send:hover{ background:var(--brass-light); transform:translateY(-1px);}
+            .papp-shell .s_website_form_send:active{ transform:scale(.97);}
+
+            .papp-contact-card{ background:#fff; border:1px solid var(--mist); border-radius:20px; padding:1.75rem;
+                box-shadow:0 12px 30px -22px rgba(22,36,31,.35);}
+            .papp-contact-card .papp-eyebrow{ text-transform:uppercase; letter-spacing:.12em; font-size:.68rem;
+                color:#8A8171; font-weight:700; margin-bottom:.5rem;}
+            .papp-contact-card h5{ color:var(--pine); margin-bottom:1rem;}
+            .papp-contact-card ul{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.9rem;}
+            .papp-contact-card ul li{ display:flex; align-items:flex-start; gap:.75rem; font-size:.92rem; color:var(--ink);}
+            .papp-contact-card ul li i{ color:var(--brass); width:1.1rem; text-align:center; margin-top:.2rem;}
+
+            @media (max-width:767.98px){
+                .papp-hero{ border-radius:0 0 22px 22px; padding:2.25rem 0 1.9rem; }
+                .papp-hero h1{ font-size:1.7rem; }
+                .papp-card-form, .papp-contact-card{ border-radius:18px; padding:1.35rem; }
+                .papp-shell .s_website_form_send{ width:100%; }
+            }
+        </style>
+    </template>
+
+    <!--For displaying a "Thank You" message after a helpdesk ticket is submitted. -->
+    <record id="odoo_website_helpdesk.helpdesk_thanks" model="website.page">
+        <field name="name">Thanks (Helpdesk)</field>
+        <field name="type">qweb</field>
+        <field name="url">/helpdesk-thank-you</field>
+        <field name="website_indexed" eval="False"/>
+        <field name="is_published">True</field>
+        <field name="key">odoo_website_helpdesk.helpdesk_thanks</field>
+        <field name="arch" type="xml">
+            <t name="Thanks (Helpdesk)"
+               t-name="odoo_website_helpdesk.helpdesk_thanks">
+                <t t-call="website.layout">
+                    <t t-call="odoo_website_helpdesk.pragati_site_form_assets"/>
+                    <div id="wrap" class="oe_structure oe_empty papp-shell">
+                        <div class="papp-hero text-center">
+                            <div class="container">
+                                <span class="d-inline-flex align-items-center justify-content-center fa fa-handshake-o"
+                                      style="width:72px;height:72px;font-size:1.8rem;background:var(--brass);color:#25190A;border-radius:50%;"/>
+                                <h1 class="mt-3">Thank You!</h1>
+                                <p class="mx-auto">Your ticket has been registered successfully. We'll get back to you shortly.</p>
+                            </div>
+                        </div>
+                        <section class="s_text_block pt40 pb40 o_colored_level" data-snippet="s_text_block">
+                            <div class="container s_allow_columns">
+                                <div class="row justify-content-center g-4">
+                                    <div class="col-12 col-lg-7">
+                                        <div class="papp-card-form text-center">
+                                            <h5 class="mb-2">
+                                                <span class="fa fa-check-circle" style="color:var(--pine);"/>
+                                                Your Ticket
+                                                <a t-attf-href="/my/tickets/#{request.session.ticket_id}">
+                                                    <strong style="color:var(--brass);">
+                                                        <t t-esc="request.session.ticket_number"/>
+                                                    </strong>
+                                                </a>
+                                                has been registered <b>successfully</b>
+                                            </h5>
+                                            <p class="text-muted mb-0">We will get back to you shortly.</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-lg-4">
+                                        <div class="papp-contact-card">
+                                            <div class="papp-eyebrow">Reach Us</div>
+                                            <h5><t t-esc="res_company.name"/></h5>
+                                            <ul>
+                                                <li>
+                                                    <i class="fa fa-map-marker fa-fw"/>
+                                                    <span class="o_force_ltr">
+                                                        <t t-esc="res_company.street"/><t t-if="res_company.street2">, <t t-esc="res_company.street2"/></t>,
+                                                        <t t-esc="res_company.city"/><t t-if="res_company.state_id"> , <t t-esc="res_company.state_id.name"/></t>
+                                                        <t t-if="res_company.zip"> - <t t-esc="res_company.zip"/></t>,
+                                                        <t t-esc="res_company.country_id.name"/>
+                                                    </span>
+                                                </li>
+                                                <li t-if="res_company.phone">
+                                                    <i class="fa fa-phone fa-fw"/>
+                                                    <span class="o_force_ltr"><t t-esc="res_company.phone"/></span>
+                                                </li>
+                                                <li t-if="res_company.email">
+                                                    <i class="fa fa-envelope fa-fw"/>
+                                                    <span><t t-esc="res_company.email"/></span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </t>
+            </t>
+        </field>
+    </record>
+<!--    Defines a helpdesk ticket form for the Odoo website module.-->
+    <template id="ticket_form" name="Helpdesk Ticket">
+        <t t-call="website.layout">
+            <t t-call="odoo_website_helpdesk.pragati_site_form_assets"/>
+            <t t-set="logged_partner"
+               t-value="request.env['website.visitor']._get_visitor_from_request().partner_id"/>
+            <t t-set="contactus_form_values" t-value="{
+                'email_to': res_company.email,
+                'name': request.params.get('name', ''),
+                'phone': request.params.get('phone', ''),
+                'email_from': request.params.get('email_from', ''),
+                'company': request.params.get('company', ''),
+                'subject': request.params.get('subject', ''),
+            }"/>
+            <span class="hidden" data-for="contactus_form"
+                  t-att-data-values="contactus_form_values"/>
+            <div id="wrap" class="oe_structure oe_empty papp-shell">
+                <div class="papp-hero">
+                    <div class="container">
+                        <h1>Support Tickets</h1>
+                        <p>Contact us about anything related to our company or services. We'll do our best to get back to you as soon as possible.</p>
+                    </div>
+                </div>
+                <section class="s_text_block pt40 pb40 o_colored_level "
+                         data-snippet="s_text_block">
+                    <div class="container s_allow_columns">
+                        <div class="row g-4">
+                            <div class="col-12 col-lg-8">
+                                <div class="papp-card-form">
+                                <section class="s_website_form" data-vcss="001"
+                                         data-snippet="s_website_form">
+                                    <div class="container p-0">
+                                        <form id="Ticket_form"
+                                              action="/website/form/"
+                                              method="post"
+                                              enctype="multipart/form-data"
+                                              class="o_mark_required"
+                                              data-mark="*"
+                                              data-model_name="ticket.helpdesk"
+                                              data-success-mode="redirect"
+                                              data-success-page="/helpdesk-thank-you"
+                                              data-pre-fill="true">
+                                            <div class="s_website_form_rows row s_col_no_bgcolor">
+                                                <div class="form-group col-12 col-md-6 s_website_form_field s_website_form_custom s_website_form_required"
+                                                     data-type="char"
+                                                     data-name="Field">
+                                                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                        <label class="col-form-label col-sm-auto s_website_form_label"
+                                                               style="width: 200px"
+                                                               for="contact1">
+                                                            <span class="s_website_form_label_content">
+                                                                Name
+                                                            </span>
+                                                            <span class="s_website_form_mark">
+                                                                *
+                                                            </span>
+                                                        </label>
+                                                        <div class="col-sm">
+                                                            <input id="contact1"
+                                                                   type="text"
+                                                                   class="form-control s_website_form_input"
+                                                                   name="customer_name"
+                                                                   required=""
+                                                                   data-fill-with="name"/>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-12 col-md-6 s_website_form_field s_website_form_custom"
+                                                     data-type="char"
+                                                     data-name="Field">
+                                                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                        <label class="col-form-label col-sm-auto s_website_form_label"
+                                                               style="width: 200px"
+                                                               for="contact2">
+                                                            <span class="s_website_form_label_content">
+                                                                Phone
+                                                            </span>
+                                                        </label>
+                                                        <div class="col-sm">
+                                                            <input id="contact2"
+                                                                   type="tel"
+                                                                   class="form-control s_website_form_input"
+                                                                   name="phone"
+                                                                   data-fill-with="phone"/>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-12 col-md-6 s_website_form_field s_website_form_required"
+                                                     data-type="email"
+                                                     data-name="Field">
+                                                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                        <label class="col-form-label col-sm-auto s_website_form_label"
+                                                               style="width: 200px"
+                                                               for="contact3">
+                                                            <span class="s_website_form_label_content">
+                                                                Email
+                                                            </span>
+                                                            <span class="s_website_form_mark">
+                                                                *
+                                                            </span>
+                                                        </label>
+                                                        <div class="col-sm">
+                                                            <input id="contact3"
+                                                                   type="email"
+                                                                   class="form-control s_website_form_input"
+                                                                   name="email_from"
+                                                                   required=""
+                                                                   data-fill-with="email"/>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-12 col-md-6 s_website_form_field s_website_form_custom"
+                                                     data-type="char"
+                                                     data-name="Field">
+                                                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                        <label class="col-form-label col-sm-auto s_website_form_label"
+                                                               style="width: 200px"
+                                                               for="contact4">
+                                                            <span class="s_website_form_label_content">
+                                                                Company
+                                                            </span>
+                                                        </label>
+                                                        <div class="col-sm">
+                                                            <input id="contact4"
+                                                                   type="text"
+                                                                   class="form-control s_website_form_input"
+                                                                   name="company"
+                                                                   data-fill-with="commercial_company_name"/>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-12 col-md-6 s_website_form_field s_website_form_required"
+                                                     data-type="char"
+                                                     data-name="Field">
+                                                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                        <label class="col-form-label col-sm-auto s_website_form_label"
+                                                               style="width: 200px"
+                                                               for="contact53">
+                                                            <span class="s_website_form_label_content">
+                                                                Ticket type
+                                                            </span>
+                                                            <span class="s_website_form_mark">
+                                                                *
+                                                            </span>
+                                                        </label>
+                                                        <div class="col-sm">
+                                                            <select name="ticket_type_id" id="contact53"
+                                                                    t-attf-class="form-control s_website_form_input"
+                                                                    required="1">
+                                                                <t t-foreach="types or []"
+                                                                   t-as="p">
+                                                                    <option t-att-value="p.id">
+                                                                        <t t-esc="p.name"/>
+                                                                    </option>
+                                                                </t>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-12 col-md-6 s_website_form_field s_website_form_required"
+                                                     data-type="char"
+                                                     data-name="Field">
+                                                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                        <label class="col-form-label col-sm-auto s_website_form_label"
+                                                               style="width: 200px"
+                                                               for="contact51">
+                                                            <span class="s_website_form_label_content">
+                                                                Category
+                                                            </span>
+                                                            <span class="s_website_form_mark">
+                                                                *
+                                                            </span>
+                                                        </label>
+                                                        <div class="col-sm">
+                                                            <select name="category" id="contact51"
+                                                                    t-attf-class="form-control s_website_form_input"
+                                                                    required="1">
+                                                                <t t-foreach="categories or []"
+                                                                   t-as="c">
+                                                                    <option t-att-value="c.id">
+                                                                        <t t-esc="c.name"/>
+                                                                    </option>
+                                                                </t>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <t t-set="product"
+                                                   t-value="request.env['ir.config_parameter'].sudo().get_param('odoo_website_helpdesk.product_website')"/>
+                                                <t t-if="product">
+                                                    <div class="form-group col-12 s_website_form_field s_website_form_custom s_website_form_required"
+                                                         data-type="text"
+                                                         data-name="Field">
+                                                        <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                            <label class="col-form-label col-sm-auto s_website_form_label"
+                                                                   style="width: 200px"
+                                                                   for="contact52">
+                                                                <span class="s_website_form_label_content">
+                                                                    Products
+                                                                </span>
+                                                            </label>
+                                                            <div class="col-sm">
+                                                                <select id="product"
+                                                                        name="product"
+                                                                        multiple="multiple" class="form-control">
+                                                                    <option value="0"
+                                                                            selected="true">
+                                                                        Choose
+                                                                        Products
+                                                                    </option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </t>
+                                                <div class="form-group col-12 s_website_form_field s_website_form_required"
+                                                     data-type="char"
+                                                     data-name="Field">
+                                                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                        <label class="col-form-label col-sm-auto s_website_form_label"
+                                                               style="width: 200px"
+                                                               for="contact5">
+                                                            <span class="s_website_form_label_content">
+                                                                Subject
+                                                            </span>
+                                                            <span class="s_website_form_mark">
+                                                                *
+                                                            </span>
+                                                        </label>
+                                                        <div class="col-sm">
+                                                            <input id="contact5"
+                                                                   type="text"
+                                                                   placeholder="Mention your Issue here"
+                                                                   class="form-control s_website_form_input"
+                                                                   name="subject"
+                                                                   required=""/>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div id="ticket_disc"
+                                                     class="form-group col-12 s_website_form_field s_website_form_custom s_website_form_required"
+                                                     data-type="text"
+                                                     data-name="Field">
+                                                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                        <label class="col-form-label col-sm-auto s_website_form_label"
+                                                               style="width: 200px"
+                                                               for="contact6">
+                                                            <span class="s_website_form_label_content">
+                                                                Description
+                                                            </span>
+                                                        </label>
+                                                        <div class="col-sm">
+                                                            <textarea
+                                                                    id="contact6"
+                                                                    class="form-control s_website_form_input"
+                                                                    name="description"
+                                                                    placeholder="Issue description in detail"
+                                                                    required=""/>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-12 s_website_form_field s_website_form_custom s_website_form_required"
+                                                     data-type="binary"
+                                                     data-name="Field">
+                                                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                        <label class="col-form-label col-sm-auto s_website_form_label"
+                                                               style="width: 200px"
+                                                               for="contact6">
+                                                            <span class="s_website_form_label_content">
+                                                                Attachment
+                                                            </span>
+                                                        </label>
+                                                        <div class="col-sm form-control">
+                                                            <input type="file"
+                                                                   name="ticket_attachment"
+                                                                   multiple="true"/>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-12 s_website_form_field s_website_form_dnone">
+                                                    <div class="row s_col_no_resize s_col_no_bgcolor">
+                                                        <label class="col-form-label col-sm-auto s_website_form_label"
+                                                               style="width: 200px"
+                                                               for="contact7">
+<!--                                                            <span class="s_website_form_label_content">-->
+<!--                                                                Email To-->
+<!--                                                            </span>-->
+                                                        </label>
+                                                        <div class="col-sm">
+                                                            <input id="contact7"
+                                                                   type="hidden"
+                                                                   class="form-control s_website_form_input"
+                                                                   name="email_to"/>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="form-group col-12 s_website_form_submit mt-2"
+                                                     data-name="Submit Button">
+                                                    <a href="#" role="button"
+                                                       class="btn btn-primary btn-lg s_website_form_send">
+                                                        Submit
+                                                    </a>
+                                                    <span id="s_website_form_result"/>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </section>
+                                </div>
+                            </div>
+                            <div class="col-12 col-lg-4">
+                                <div class="papp-contact-card">
+                                    <div class="papp-eyebrow">Reach Us</div>
+                                    <h5><t t-esc="res_company.name"/></h5>
+                                    <ul>
+                                        <li>
+                                            <i class="fa fa-map-marker fa-fw"/>
+                                            <span class="o_force_ltr">
+                                                <t t-esc="res_company.street"/><t t-if="res_company.street2">, <t t-esc="res_company.street2"/></t>,
+                                                <t t-esc="res_company.city"/><t t-if="res_company.state_id"> , <t t-esc="res_company.state_id.name"/></t>
+                                                <t t-if="res_company.zip"> - <t t-esc="res_company.zip"/></t>,
+                                                <t t-esc="res_company.country_id.name"/>
+                                            </span>
+                                        </li>
+                                        <li t-if="res_company.phone">
+                                            <i class="fa fa-phone fa-fw"/>
+                                            <span class="o_force_ltr"><t t-esc="res_company.phone"/></span>
+                                        </li>
+                                        <li t-if="res_company.email">
+                                            <i class="fa fa-envelope fa-fw"/>
+                                            <span><t t-esc="res_company.email"/></span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>
+<!--<?xml version="1.0" encoding="UTF-8" ?>-->
+<!--<odoo>-->
+<!--    &lt;!&ndash;    Helpdesk ticket menu.&ndash;&gt;-->
+<!--    <record id="website_helpdesk" model="website.menu">-->
+<!--        <field name="name">Helpdesk</field>-->
+<!--        <field name="url" eval="'/helpdesk_ticket'"/>-->
+<!--        <field name="parent_id" ref="website.main_menu"/>-->
+<!--        <field name="sequence" type="int">55</field>-->
+<!--    </record>-->
+<!--    &lt;!&ndash;For displaying a "Thank You" message after a helpdesk ticket is submitted. &ndash;&gt;-->
+<!--    <record id="odoo_website_helpdesk.helpdesk_thanks" model="website.page">-->
+<!--        <field name="name">Thanks (Helpdesk)</field>-->
+<!--        <field name="type">qweb</field>-->
+<!--        <field name="url">/helpdesk-thank-you</field>-->
+<!--        <field name="website_indexed" eval="False"/>-->
+<!--        <field name="is_published">True</field>-->
+<!--        <field name="key">odoo_website_helpdesk.helpdesk_thanks</field>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <t name="Thanks (Helpdesk)"-->
+<!--               t-name="odoo_website_helpdesk.helpdesk_thanks">-->
+<!--                <t t-call="website.layout">-->
+<!--                    <div id="wrap" class="oe_structure oe_empty">-->
+<!--                        <section class="s_text_block pt40 pb40 o_colored_level "-->
+<!--                                 data-snippet="s_text_block">-->
+<!--                            <div class="container s_allow_columns">-->
+<!--                                <div class="row">-->
+<!--                                    <div class="col-lg-7 col-xl-6 mr-lg-auto">-->
+<!--                                        <span class="d-block fa fa-4x fa-handshake-o mx-auto rounded-circle bg-primary"/>-->
+<!--                                        <br/>-->
+<!--                                        <h1 class="text-center">Thank You!</h1>-->
+<!--                                        <div class="pb16 pt16 s_hr"-->
+<!--                                             data-snippet="s_hr"-->
+<!--                                             data-name="Separator">-->
+<!--                                            <hr class="mx-auto border-top w-50 border-dark text-center"/>-->
+<!--                                        </div>-->
+<!--                                        <h5 class="text-center">-->
+<!--                                            <span class="fa fa-check-circle"/>-->
+<!--                                            <span>Your Ticket-->
+<!--                                                <a t-attf-href="/my/tickets/#{request.session.ticket_id}">-->
+<!--                                                    <strong>-->
+<!--                                                        <t t-esc="request.session.ticket_number"/>-->
+<!--                                                    </strong>-->
+<!--                                                </a>-->
+<!--                                                has been registered-->
+<!--                                                <b>successfully</b>-->
+<!--                                            </span>-->
+<!--                                        </h5>-->
+<!--                                        <p class="text-center">We will get back-->
+<!--                                            to you shortly.-->
+<!--                                        </p>-->
+<!--                                    </div>-->
+<!--                                    <div class="col-lg-4">-->
+<!--                                        <ul class="list-unstyled mb-0 pl-2">-->
+<!--                                            <li>My Company</li>-->
+<!--                                            <li>-->
+<!--                                                <i class="fa fa-map-marker fa-fw mr-2"/>-->
+<!--                                                <span class="o_force_ltr">3575-->
+<!--                                                    Demo Buena Vista Avenue-->
+<!--                                                </span>-->
+<!--                                            </li>-->
+<!--                                            <li>-->
+<!--                                                <i class="fa fa-phone fa-fw mr-2"/>-->
+<!--                                                <span class="o_force_ltr">+1-->
+<!--                                                    (650) 555-0111-->
+<!--                                                </span>-->
+<!--                                            </li>-->
+<!--                                            <li>-->
+<!--                                                <i class="fa fa-1x fa-fw fa-envelope mr-2"/>-->
+<!--                                                <span>-->
+<!--                                                    info@yourcompany.example.com-->
+<!--                                                </span>-->
+<!--                                            </li>-->
+<!--                                        </ul>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </section>-->
+<!--                    </div>-->
+<!--                </t>-->
+<!--            </t>-->
+<!--        </field>-->
+<!--    </record>-->
+<!--&lt;!&ndash;    Defines a helpdesk ticket form for the Odoo website module.&ndash;&gt;-->
+<!--    <template id="ticket_form" name="Helpdesk Ticket">-->
+<!--        <t t-call="website.layout">-->
+<!--            <t t-set="logged_partner"-->
+<!--               t-value="request.env['website.visitor']._get_visitor_from_request().partner_id"/>-->
+<!--            <t t-set="contactus_form_values" t-value="{-->
+<!--                'email_to': res_company.email,-->
+<!--                'name': request.params.get('name', ''),-->
+<!--                'phone': request.params.get('phone', ''),-->
+<!--                'email_from': request.params.get('email_from', ''),-->
+<!--                'company': request.params.get('company', ''),-->
+<!--                'subject': request.params.get('subject', ''),-->
+<!--            }"/>-->
+<!--            <span class="hidden" data-for="contactus_form"-->
+<!--                  t-att-data-values="contactus_form_values"/>-->
+<!--            <div id="wrap" class="oe_structure oe_empty">-->
+<!--                <section-->
+<!--                        class="s_title parallax s_parallax_is_fixed bg-black-50 pt24 pb24"-->
+<!--                        data-vcss="001" data-snippet="s_title"-->
+<!--                        data-scroll-background-ratio="1">-->
+<!--                    <span class="s_parallax_bg oe_img_bg"-->
+<!--                          style="background-image: url('/web/image/website.s_banner_default_image'); background-position: 50% 0;"/>-->
+<!--                    <div class="o_we_bg_filter bg-black-50"/>-->
+<!--                    <div class="container">-->
+<!--                        <h1>Support Tickets</h1>-->
+<!--                    </div>-->
+<!--                </section>-->
+<!--                <section class="s_text_block pt40 pb40 o_colored_level "-->
+<!--                         data-snippet="s_text_block">-->
+<!--                    <div class="container s_allow_columns">-->
+<!--                        <div class="row">-->
+<!--                            <div class="col-lg-8 mt-4 mt-lg-0">-->
+<!--                                <h5 style="line-height: 1.6;">-->
+<!--                                    Contact us about anything related to our-->
+<!--                                    company or services.-->
+<!--                                    <br/>-->
+<!--                                    We'll do our best to get back to you as-->
+<!--                                    soon-->
+<!--                                    as possible.-->
+<!--                                </h5>-->
+<!--                                <br/>-->
+<!--                                <section class="s_website_form" data-vcss="001"-->
+<!--                                         data-snippet="s_website_form">-->
+<!--                                    <div class="container">-->
+<!--                                        <form id="Ticket_form"-->
+<!--                                              action="/website/form/"-->
+<!--                                              method="post"-->
+<!--                                              enctype="multipart/form-data"-->
+<!--                                              class="o_mark_required"-->
+<!--                                              data-mark="*"-->
+<!--                                              data-model_name="ticket.helpdesk"-->
+<!--                                              data-success-mode="redirect"-->
+<!--                                              data-success-page="/helpdesk-thank-you"-->
+<!--                                              data-pre-fill="true">-->
+<!--                                            <div class="s_website_form_rows row s_col_no_bgcolor">-->
+<!--                                                <div class="form-group col-12 s_website_form_field s_website_form_custom s_website_form_required"-->
+<!--                                                     data-type="char"-->
+<!--                                                     data-name="Field">-->
+<!--                                                    <div class="row s_col_no_resize s_col_no_bgcolor">-->
+<!--                                                        <label class="col-form-label col-sm-auto s_website_form_label"-->
+<!--                                                               style="width: 200px"-->
+<!--                                                               for="contact1">-->
+<!--                                                            <span class="s_website_form_label_content">-->
+<!--                                                                Name-->
+<!--                                                            </span>-->
+<!--                                                            <span class="s_website_form_mark">-->
+<!--                                                                *-->
+<!--                                                            </span>-->
+<!--                                                        </label>-->
+<!--                                                        <div class="col-sm">-->
+<!--                                                            <input id="contact1"-->
+<!--                                                                   type="text"-->
+<!--                                                                   class="form-control s_website_form_input"-->
+<!--                                                                   name="customer_name"-->
+<!--                                                                   required=""-->
+<!--                                                                   data-fill-with="name"/>-->
+<!--                                                        </div>-->
+<!--                                                    </div>-->
+<!--                                                    <br/>-->
+<!--                                                </div>-->
+<!--                                                <div class="form-group col-12 s_website_form_field s_website_form_custom"-->
+<!--                                                     data-type="char"-->
+<!--                                                     data-name="Field">-->
+<!--                                                    <div class="row s_col_no_resize s_col_no_bgcolor">-->
+<!--                                                        <label class="col-form-label col-sm-auto s_website_form_label"-->
+<!--                                                               style="width: 200px"-->
+<!--                                                               for="contact2">-->
+<!--                                                            <span class="s_website_form_label_content">-->
+<!--                                                                Phone-->
+<!--                                                            </span>-->
+<!--                                                        </label>-->
+<!--                                                        <div class="col-sm">-->
+<!--                                                            <input id="contact2"-->
+<!--                                                                   type="tel"-->
+<!--                                                                   class="form-control s_website_form_input"-->
+<!--                                                                   name="phone"-->
+<!--                                                                   data-fill-with="phone"/>-->
+<!--                                                        </div>-->
+<!--                                                    </div>-->
+<!--                                                    <br/>-->
+<!--                                                </div>-->
+<!--                                                <div class="form-group col-12 s_website_form_field s_website_form_required"-->
+<!--                                                     data-type="email"-->
+<!--                                                     data-name="Field">-->
+<!--                                                    <div class="row s_col_no_resize s_col_no_bgcolor">-->
+<!--                                                        <label class="col-form-label col-sm-auto s_website_form_label"-->
+<!--                                                               style="width: 200px"-->
+<!--                                                               for="contact3">-->
+<!--                                                            <span class="s_website_form_label_content">-->
+<!--                                                                Email-->
+<!--                                                            </span>-->
+<!--                                                            <span class="s_website_form_mark">-->
+<!--                                                                *-->
+<!--                                                            </span>-->
+<!--                                                        </label>-->
+<!--                                                        <div class="col-sm">-->
+<!--                                                            <input id="contact3"-->
+<!--                                                                   type="email"-->
+<!--                                                                   class="form-control s_website_form_input"-->
+<!--                                                                   name="email_from"-->
+<!--                                                                   required=""-->
+<!--                                                                   data-fill-with="email"/>-->
+<!--                                                        </div>-->
+<!--                                                    </div>-->
+<!--                                                    <br/>-->
+<!--                                                </div>-->
+<!--                                                <div class="form-group col-12 s_website_form_field s_website_form_custom"-->
+<!--                                                     data-type="char"-->
+<!--                                                     data-name="Field">-->
+<!--                                                    <div class="row s_col_no_resize s_col_no_bgcolor">-->
+<!--                                                        <label class="col-form-label col-sm-auto s_website_form_label"-->
+<!--                                                               style="width: 200px"-->
+<!--                                                               for="contact4">-->
+<!--                                                            <span class="s_website_form_label_content">-->
+<!--                                                                Company-->
+<!--                                                            </span>-->
+<!--                                                        </label>-->
+<!--                                                        <div class="col-sm">-->
+<!--                                                            <input id="contact4"-->
+<!--                                                                   type="text"-->
+<!--                                                                   class="form-control s_website_form_input"-->
+<!--                                                                   name="company"-->
+<!--                                                                   data-fill-with="commercial_company_name"/>-->
+<!--                                                        </div>-->
+<!--                                                    </div>-->
+<!--                                                    <br/>-->
+<!--                                                </div>-->
+<!--                                                <div class="form-group col-12 s_website_form_field s_website_form_custom"-->
+<!--                                                     data-type="char"-->
+<!--                                                     data-name="Field">-->
+<!--                                                    <div class="row s_col_no_resize s_col_no_bgcolor">-->
+<!--                                                        <label class="col-form-label col-sm-auto s_website_form_label"-->
+<!--                                                               style="width: 200px"-->
+<!--                                                               for="contact53">-->
+<!--                                                            <span class="s_website_form_label_content">-->
+<!--                                                                Ticket type-->
+<!--                                                            </span>-->
+<!--                                                            <span class="s_website_form_mark">-->
+<!--                                                                *-->
+<!--                                                            </span>-->
+<!--                                                        </label>-->
+<!--                                                        <div class="col-sm">-->
+<!--                                                            <select name="ticket_type_id" id="contact53"-->
+<!--                                                                    t-attf-class="form-control s_website_form_input"-->
+<!--                                                                    required="1">-->
+<!--                                                                <t t-foreach="types or []"-->
+<!--                                                                   t-as="p">-->
+<!--                                                                    <option t-att-value="p.id">-->
+<!--                                                                        <t t-esc="p.name"/>-->
+<!--                                                                    </option>-->
+<!--                                                                </t>-->
+<!--                                                            </select>-->
+<!--                                                        </div>-->
+<!--                                                    </div>-->
+<!--                                                    <br/>-->
+<!--                                                </div>-->
+<!--                                                <div class="form-group col-12 s_website_form_field s_website_form_required"-->
+<!--                                                     data-type="char"-->
+<!--                                                     data-name="Field">-->
+<!--                                                    <div class="row s_col_no_resize s_col_no_bgcolor">-->
+<!--                                                        <label class="col-form-label col-sm-auto s_website_form_label"-->
+<!--                                                               style="width: 200px"-->
+<!--                                                               for="contact51">-->
+<!--                                                            <span class="s_website_form_label_content">-->
+<!--                                                                Category-->
+<!--                                                            </span>-->
+<!--                                                            <span class="s_website_form_mark">-->
+<!--                                                                *-->
+<!--                                                            </span>-->
+<!--                                                        </label>-->
+<!--                                                        <div class="col-sm">-->
+<!--                                                            <select name="category" id="contact51"-->
+<!--                                                                    t-attf-class="form-control s_website_form_input"-->
+<!--                                                                    required="1">-->
+<!--                                                                <t t-foreach="categories or []"-->
+<!--                                                                   t-as="c">-->
+<!--                                                                    <option t-att-value="c.id">-->
+<!--                                                                        <t t-esc="c.name"/>-->
+<!--                                                                    </option>-->
+<!--                                                                </t>-->
+<!--                                                            </select>-->
+<!--                                                        </div>-->
+<!--                                                    </div>-->
+<!--                                                    <br/>-->
+<!--                                                </div>-->
+<!--                                                <t t-set="product"-->
+<!--                                                   t-value="request.env['ir.config_parameter'].sudo().get_param('odoo_website_helpdesk.product_website')"/>-->
+<!--                                                <t t-if="product">-->
+<!--                                                    <div class="form-group col-12 s_website_form_field s_website_form_custom s_website_form_required"-->
+<!--                                                         data-type="text"-->
+<!--                                                         data-name="Field">-->
+<!--                                                        <div class="row s_col_no_resize s_col_no_bgcolor">-->
+<!--                                                            <label class="col-form-label col-sm-auto s_website_form_label"-->
+<!--                                                                   style="width: 200px"-->
+<!--                                                                   for="contact52">-->
+<!--                                                                <span class="s_website_form_label_content">-->
+<!--                                                                    Products-->
+<!--                                                                </span>-->
+<!--                                                            </label>-->
+<!--                                                            <div class="col-sm">-->
+<!--                                                                <select id="product"-->
+<!--                                                                        name="product"-->
+<!--                                                                        multiple="multiple" class="form-control">-->
+<!--                                                                    <option value="0"-->
+<!--                                                                            selected="true">-->
+<!--                                                                        Choose-->
+<!--                                                                        Products-->
+<!--                                                                    </option>-->
+<!--                                                                </select>-->
+<!--                                                            </div>-->
+<!--                                                        </div>-->
+<!--                                                        <br/>-->
+<!--                                                    </div>-->
+<!--                                                </t>-->
+<!--                                                <div class="form-group col-12 s_website_form_field s_website_form_required"-->
+<!--                                                     data-type="char"-->
+<!--                                                     data-name="Field">-->
+<!--                                                    <div class="row s_col_no_resize s_col_no_bgcolor">-->
+<!--                                                        <label class="col-form-label col-sm-auto s_website_form_label"-->
+<!--                                                               style="width: 200px"-->
+<!--                                                               for="contact5">-->
+<!--                                                            <span class="s_website_form_label_content">-->
+<!--                                                                Subject-->
+<!--                                                            </span>-->
+<!--                                                            <span class="s_website_form_mark">-->
+<!--                                                                *-->
+<!--                                                            </span>-->
+<!--                                                        </label>-->
+<!--                                                        <div class="col-sm">-->
+<!--                                                            <input id="contact5"-->
+<!--                                                                   type="text"-->
+<!--                                                                   placeholder="Mention your Issue here"-->
+<!--                                                                   class="form-control s_website_form_input"-->
+<!--                                                                   name="subject"-->
+<!--                                                                   required=""/>-->
+<!--                                                        </div>-->
+<!--                                                    </div>-->
+<!--                                                    <br/>-->
+<!--                                                </div>-->
+<!--                                                <div id="ticket_disc"-->
+<!--                                                     class="form-group col-12 s_website_form_field s_website_form_custom s_website_form_required"-->
+<!--                                                     data-type="text"-->
+<!--                                                     data-name="Field">-->
+<!--                                                    <div class="row s_col_no_resize s_col_no_bgcolor">-->
+<!--                                                        <label class="col-form-label col-sm-auto s_website_form_label"-->
+<!--                                                               style="width: 200px"-->
+<!--                                                               for="contact6">-->
+<!--                                                            <span class="s_website_form_label_content">-->
+<!--                                                                Description-->
+<!--                                                            </span>-->
+<!--                                                        </label>-->
+<!--                                                        <div class="col-sm">-->
+<!--                                                            <textarea-->
+<!--                                                                    id="contact6"-->
+<!--                                                                    class="form-control s_website_form_input"-->
+<!--                                                                    name="description"-->
+<!--                                                                    placeholder="Issue description in detail"-->
+<!--                                                                    required=""/>-->
+<!--                                                        </div>-->
+<!--                                                    </div>-->
+<!--                                                    <br/>-->
+<!--                                                </div>-->
+
+<!--                                                <div class="form-group col-12 s_website_form_field s_website_form_custom s_website_form_required"-->
+<!--                                                     data-type="text"-->
+<!--                                                     data-name="Field">-->
+<!--                                                    <br/>-->
+<!--                                                </div>-->
+<!--                                                <div class="form-group col-12 s_website_form_field s_website_form_custom s_website_form_required"-->
+<!--                                                     data-type="binary"-->
+<!--                                                     data-name="Field">-->
+<!--                                                    <div class="row s_col_no_resize s_col_no_bgcolor">-->
+<!--                                                        <label class="col-form-label col-sm-auto s_website_form_label"-->
+<!--                                                               style="width: 200px"-->
+<!--                                                               for="contact6">-->
+<!--                                                            <span class="s_website_form_label_content">-->
+<!--                                                                Attachment-->
+<!--                                                            </span>-->
+<!--                                                        </label>-->
+<!--                                                        <div class="col-sm form-control">-->
+<!--                                                            <input type="file"-->
+<!--                                                                   name="ticket_attachment"-->
+<!--                                                                   multiple="true"/>-->
+<!--                                                        </div>-->
+<!--                                                    </div>-->
+<!--                                                    <br/>-->
+<!--                                                </div>-->
+<!--                                                <div class="form-group col-12 s_website_form_field s_website_form_dnone">-->
+<!--                                                    <div class="row s_col_no_resize s_col_no_bgcolor">-->
+<!--                                                        <label class="col-form-label col-sm-auto s_website_form_label"-->
+<!--                                                               style="width: 200px"-->
+<!--                                                               for="contact7">-->
+<!--                                                            <span class="s_website_form_label_content">-->
+<!--                                                                Email To-->
+<!--                                                            </span>-->
+<!--                                                        </label>-->
+<!--                                                        <div class="col-sm">-->
+<!--                                                            <input id="contact7"-->
+<!--                                                                   type="hidden"-->
+<!--                                                                   class="form-control s_website_form_input"-->
+<!--                                                                   name="email_to"/>-->
+<!--                                                        </div>-->
+<!--                                                    </div>-->
+<!--                                                </div>-->
+<!--                                                <div class="form-group col-12 s_website_form_submit"-->
+<!--                                                     data-name="Submit Button">-->
+<!--                                                    <div style="width: 200px;"-->
+<!--                                                         class="s_website_form_label"/>-->
+<!--                                                    <a href="#" role="button"-->
+<!--                                                       class="btn btn-primary btn-lg s_website_form_send">-->
+<!--                                                        Submit-->
+<!--                                                    </a>-->
+<!--                                                    <span id="s_website_form_result"/>-->
+<!--                                                </div>-->
+<!--                                            </div>-->
+<!--                                        </form>-->
+<!--                                    </div>-->
+<!--                                </section>-->
+<!--                            </div>-->
+<!--                            <div class="col-lg-4 m-1 mt-5 mt-lg-0">-->
+<!--                                <ul class="list-unstyled  mb-0 pl-2">-->
+<!--                                    <li class="mt-5">My Company</li>-->
+<!--                                    <li>-->
+<!--                                        <i class="fa fa-map-marker fa-fw mr-2"/>-->
+<!--                                        <span class="o_force_ltr">3575 Demo-->
+<!--                                            Buena-->
+<!--                                            Vista Avenue-->
+<!--                                        </span>-->
+<!--                                    </li>-->
+<!--                                    <li>-->
+<!--                                        <i class="fa fa-phone fa-fw mr-2"/>-->
+<!--                                        <span class="o_force_ltr">+1 (650)-->
+<!--                                            555-0111-->
+<!--                                        </span>-->
+<!--                                    </li>-->
+<!--                                    <li>-->
+<!--                                        <i class="fa fa-1x fa-fw fa-envelope mr-2"/>-->
+<!--                                        <span>-->
+<!--                                            info@yourcompany.example.com-->
+<!--                                        </span>-->
+<!--                                    </li>-->
+<!--                                </ul>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </section>-->
+<!--            </div>-->
+<!--        </t>-->
+<!--    </template>-->
+<!--</odoo>-->

@@ -22,11 +22,18 @@ This core module handles the specialized real estate and resort infrastructure r
         'views/customer_views.xml',
         'views/property_units_views.xml',
         'views/sale_contract_views.xml',
+        'views/tenant_views.xml',
         'views/menu.xml',
         'views/pragati_dashboard_views.xml',
         'report/pragati_property_reports.xml',
         'report/pragati_customer_reports.xml',
         'report/pragati_contract_reports.xml',
+        'views/fruit_distribution_engine_views.xml',
+        'report/pragati_fruit_reports.xml',
+        'views/family_views.xml',
+        'templates_views/family_template_views.xml',
+        'views/room_request_views.xml',
+        'templates_views/portal_room_request_templates.xml',
 
     ],
 

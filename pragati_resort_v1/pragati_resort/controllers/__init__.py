@@ -1,1 +1,0 @@
-from . import pragati_dashboard

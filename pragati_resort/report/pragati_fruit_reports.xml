@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- MISSING BLOCK RESTORED: Landscape Orientation Configuration -->
+    <record id="paperformat_pragati_fruit_landscape" model="report.paperformat">
+        <field name="name">Pragati Fruit - Landscape A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">28</field>
+        <field name="margin_bottom">28</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">10</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <!-- Master Report Template Layout -->
+    <template id="report_fruit_document">
+        <t t-call="web.html_container">
+
+            <!-- Explicitly bind the active company -->
+            <t t-set="company" t-value="docs[0].company_id if docs and docs[0].company_id else env.company"/>
+
+            <!-- CUSTOM HEADER: Logo Left, Details Right -->
+            <div class="header"
+                 style="font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; border-bottom: 3px solid #0f172a; padding-bottom: 12px; margin-bottom: 20px; width: 100%;">
+                <div class="row align-items-center">
+                    <!-- LEFT: Company Logo -->
+                    <div class="col-6 text-start">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 70px;"
+                             alt="Company Logo"/>
+                        <h3 t-if="not company.logo" style="color: #0f172a; font-weight: 900; margin: 0;">
+                            <t t-esc="company.name"/>
+                        </h3>
+                    </div>
+
+                    <!-- RIGHT: Company Details (With State, Zip, Country added!) -->
+                    <div class="col-6 text-end" style="color: #475569; font-size: 11px; line-height: 1.4;">
+                        <strong style="color: #0f172a; font-size: 14px; text-transform: uppercase;">
+                            <t t-esc="company.name"/>
+                        </strong>
+                        <br/>
+                        <t t-if="company.street"><t t-esc="company.street"/>, </t>
+                        <t t-if="company.street2"><t t-esc="company.street2"/>, </t>
+                        <t t-if="company.city"><t t-esc="company.city"/></t>
+                        <t t-if="company.state_id">, <t t-esc="company.state_id.name"/></t>
+                        <t t-if="company.zip"> <t t-esc="company.zip"/></t>
+                        <t t-if="company.country_id"><br/><t t-esc="company.country_id.name"/></t>
+                        <br/>
+                        <t t-if="company.phone">
+                            <strong>Phone:</strong> <t t-esc="company.phone"/>
+                        </t>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABULAR CONTENT BODY -->
+            <div class="article"
+                 style="font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1e293b;">
+
+                <!-- CENTER: Report Title (Moved above the table) -->
+                <div class="text-center" style="margin-bottom: 20px; margin-top: 10px;">
+                    <h2 style="margin: 0; font-weight: 900; color: #0f172a; text-transform: uppercase; letter-spacing: 1px;">
+                        Fruit Distribution Ledger
+                    </h2>
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                    <thead style="background-color: #0f172a; color: #ffffff; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">
+                        <tr>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: left;">Tracking Ref</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">Date</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: left;">Owner Name</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">Unit ID</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: left;">Fruit Details</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">Qty (Kg)</th>
+                            <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody style="font-size: 12px; font-weight: 500;">
+                        <!-- Iterate rows for the Master List -->
+                        <t t-foreach="docs" t-as="d">
+                            <tr t-att-style="'background-color: #f8fafc;' if d_index % 2 == 0 else 'background-color: #ffffff;'">
+                                <td style="padding: 12px; border: 1px solid #cbd5e1; font-weight: 700; color: #0f172a;">
+                                    <t t-esc="d.name"/>
+                                </td>
+                                <td style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">
+                                    <t t-esc="d.distribution_date" t-options='{"widget": "date"}'/>
+                                </td>
+                                <td style="padding: 12px; border: 1px solid #cbd5e1;">
+                                    <t t-esc="d.partner_id.name"/>
+                                </td>
+                                <td style="padding: 12px; border: 1px solid #cbd5e1; text-align: center; font-weight: 700;">
+                                    <t t-esc="d.property_id.name"/>
+                                </td>
+                                <td style="padding: 12px; border: 1px solid #cbd5e1;">
+                                    <t t-esc="d.fruit_details"/>
+                                </td>
+                                <td style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">
+                                    <t t-esc="'%.1f' % d.quantity_kg"/>
+                                </td>
+                                <td style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">
+                                    <span t-att-style="'padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 800; color: white; background-color:%s' % (
+                                '#059669' if d.state == 'distributed' else
+                                '#2563eb' if d.state == 'ready' else
+                                '#64748b'
+                            )">
+                                        <t t-esc="dict(d._fields['state'].selection).get(d.state, '')"/>
+                                    </span>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <!-- Signature Verification Zone -->
+                <div class="row" style="margin-top: 80px; page-break-inside: avoid;">
+                    <div class="col-6 text-center">
+                        <div style="border-top: 2px solid #0f172a; width: 240px; margin: 0 auto; padding-top: 8px; font-weight: 800; text-transform: uppercase; font-size: 11px; color: #0f172a;">
+                            Farm Supervisor
+                        </div>
+                    </div>
+                    <div class="col-6 text-center">
+                        <div style="border-top: 2px solid #0f172a; width: 240px; margin: 0 auto; padding-top: 8px; font-weight: 800; text-transform: uppercase; font-size: 11px; color: #0f172a;">
+                            Controller of Accounts
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUSTOM FOOTER -->
+            <div class="footer"
+                 style="font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11px; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 10px;">
+                <div class="row align-items-center">
+                    <div class="col-8">
+                        System Generated Document ·
+                        <strong style="color: #0f172a;">
+                            <t t-esc="company.name"/>
+                        </strong>
+                        ·
+                        <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %b %Y, %H:%M %p')"/>
+                    </div>
+                    <div class="col-4 text-end" style="font-weight: 800; color: #0f172a;">
+                        Page
+                        <span class="page"/>
+                        of
+                        <span class="topage"/>
+                    </div>
+                </div>
+            </div>
+
+        </t>
+    </template>
+
+    <!-- PDF Action Trigger Definition -->
+    <record id="action_report_fruit_pdf" model="ir.actions.report">
+        <field name="name">Print Fruit Ledger (PDF)</field>
+        <field name="model">pragati.fruit.distribution</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pragati_resort.report_fruit_document</field>
+        <field name="report_file">pragati_resort.report_fruit_document</field>
+        <field name="print_report_name">'Fruit_Ledger_%s' % (object.name)</field>
+        <field name="binding_model_id" ref="pragati_resort.model_pragati_fruit_distribution"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_pragati_fruit_landscape"/>
+    </record>
+
+    <!-- EXCEL Action Linker -->
+    <record id="action_fruit_export_xlsx" model="ir.actions.server">
+        <field name="name">Export Selected to Excel (XLSX)</field>
+        <field name="model_id" ref="pragati_resort.model_pragati_fruit_distribution"/>
+        <field name="binding_model_id" ref="pragati_resort.model_pragati_fruit_distribution"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">
+if records:
+    action = records.action_export_fruit_xlsx()
+        </field>
+    </record>
+
+</odoo>

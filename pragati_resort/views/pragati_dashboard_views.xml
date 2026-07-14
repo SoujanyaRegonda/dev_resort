@@ -42,8 +42,12 @@
                 :root {
                     /* Pure white canvas, everywhere. Color lives only in text / icons / borders / glow. */
                     --bg-page: #ffffff;
-                    --bg-card: #ffffff;
-                    --bg-card-soft: #fbfcfe;
+                    --bg-card: #eef2fb;
+                    --bg-card-soft: #e4eafb;
+                    --bg-card-emerald: #e6f7ef;
+                    --bg-card-emerald-soft: #dbf3e6;
+                    --bg-card-amber: #fdf3e2;
+                    --bg-card-amber-soft: #fbead0;
                     --border-subtle: #e6eaf1;
                     --border-highlight: #c7d0dd;
                     --emerald: #059669;
@@ -54,9 +58,9 @@
                     --amber-glow: rgba(217, 119, 6, 0.35);
                     --rose: #e11d48;
                     --text-main: #0f172a;
-                    --text-muted: #64748b;
+                    --text-muted: #1e293b;
                     --ink: #0f172a;
-                    --ink-muted: #64748b;
+                    --ink-muted: #1e293b;
                 }
 
                 * { box-sizing: border-box; }
@@ -68,8 +72,13 @@
                     background-size: 26px 26px;
                     font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
                     color: var(--ink);
+                    font-weight: 700;
                     padding: 32px;
                     overflow-x: hidden;
+                }
+
+                body, body * {
+                    font-weight: 700 !important;
                 }
 
                 /* Smooth Entrance Animation */
@@ -150,6 +159,13 @@
                 .hover-emerald::after { background: var(--emerald); }
                 .hover-amber::after { background: var(--amber); }
 
+                .premium-card.hover-emerald {
+                    background: linear-gradient(180deg, var(--bg-card-emerald) 0%, var(--bg-card-emerald-soft) 100%);
+                }
+                .premium-card.hover-amber {
+                    background: linear-gradient(180deg, var(--bg-card-amber) 0%, var(--bg-card-amber-soft) 100%);
+                }
+
                 .premium-card::before {
                     content: '';
                     position: absolute;
@@ -161,6 +177,37 @@
                     pointer-events: none;
                 }
                 .premium-card:hover::before { opacity: 1; }
+
+                /* Generic lift + shadow for every card, even non-clickable ones */
+                .premium-card:hover {
+                    box-shadow: 0 24px 48px -18px rgba(15,23,42,0.22), 0 8px 18px -8px rgba(15,23,42,0.10);
+                }
+
+                /* Colored glow ring around the icon badge on hover */
+                .kpi-icon-wrap { box-shadow: 0 0 0 0 rgba(0,0,0,0); transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease; }
+                .hover-sapphire:hover .kpi-icon-wrap { box-shadow: 0 0 0 8px var(--sapphire-glow); }
+                .hover-emerald:hover .kpi-icon-wrap { box-shadow: 0 0 0 8px var(--emerald-glow); }
+                .hover-amber:hover .kpi-icon-wrap { box-shadow: 0 0 0 8px var(--amber-glow); }
+
+                .panel-icon { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease; }
+                .premium-card:hover .panel-icon { box-shadow: 0 0 0 8px rgba(37,99,235,0.14); }
+
+                /* Chips and badges lift slightly on card hover */
+                .kpi-chip { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+                .premium-card:hover .kpi-chip { transform: translateY(-2px); box-shadow: 0 6px 14px -6px rgba(15,23,42,0.25); }
+
+                /* Subtle diagonal shine sweep across the card on hover */
+                .premium-card .shine {
+                    content: '';
+                    position: absolute;
+                    top: 0; left: -60%;
+                    width: 40%; height: 100%;
+                    background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.5) 50%, transparent 100%);
+                    transform: skewX(-20deg);
+                    pointer-events: none;
+                    transition: left 0.75s ease;
+                }
+                .premium-card:hover .shine { left: 140%; }
 
                 .clickable { cursor: pointer; }
                 .clickable:hover {
@@ -521,6 +568,13 @@
                 }
                 initTilt();
 
+                // Inject a shine sweep element into every card for the hover shimmer effect
+                document.querySelectorAll('.premium-card').forEach((card) => {
+                    const shine = document.createElement('div');
+                    shine.className = 'shine';
+                    card.appendChild(shine);
+                });
+
                 // Simple, Safe URL Router mapping to the exact Backend Actions
                 function openOdooAction(actionId) {
                     if (!actionId) return;
@@ -532,7 +586,7 @@
                     window.parent.location.href = '/web#action=' + actionId + '&amp;model=' + modelName + '&amp;view_type=form&amp;id=' + recordId;
                 }
 
-                const chartTextColor = '#64748b';
+                const chartTextColor = '#0f172a';
                 const gridColor = '#eef1f6'; // border-subtle
 
                 // Doughnut Chart
@@ -552,7 +606,7 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'bottom', labels: { color: chartTextColor, boxWidth: 12, padding: 20, font: { family: 'Inter', weight: '500' } } }
+                            legend: { position: 'bottom', labels: { color: chartTextColor, boxWidth: 12, padding: 20, font: { family: 'Inter', weight: '700' } } }
                         },
                         cutout: '70%',
                         onClick: (event, elements) => {
@@ -586,8 +640,8 @@
                         maintainAspectRatio: false,
                         plugins: { legend: { display: false } },
                         scales: {
-                            x: { ticks: { color: chartTextColor, font: { family: 'Inter', weight: '500' } }, grid: { display: false } },
-                            y: { ticks: { color: chartTextColor, font: { family: 'Inter' } }, border: { dash: [4, 4] }, grid: { color: gridColor, drawBorder: false } }
+                            x: { ticks: { color: chartTextColor, font: { family: 'Inter', weight: '700' } }, grid: { display: false } },
+                            y: { ticks: { color: chartTextColor, font: { family: 'Inter', weight: '700' } }, border: { dash: [4, 4] }, grid: { color: gridColor, drawBorder: false } }
                         },
                         onClick: (event, elements) => {
                             if (elements.length > 0) {
@@ -643,3 +697,4 @@ action = {
               sequence="1"/>
 
 </odoo>
+

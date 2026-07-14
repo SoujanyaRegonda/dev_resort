@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+    <!-- VENTURE VIEWS -->
     <record id="view_pragati_venture_list" model="ir.ui.view">
         <field name="name">pragati.venture.list</field>
         <field name="model">pragati.venture</field>
@@ -9,7 +10,7 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="dtcp_number"/>
-                <field name="total_acres"/>
+                <field name="total_area_sqyd"/>
                 <field name="location"/>
             </list>
         </field>
@@ -23,7 +24,9 @@
                 <sheet>
                     <div class="oe_title">
                         <label for="name" string="Venture Name"/>
-                        <h1><field name="name" placeholder="e.g. Pragati Green Meadows"/></h1>
+                        <h1>
+                            <field name="name" placeholder="e.g. Pragati Green Meadows"/>
+                        </h1>
                     </div>
                     <group>
                         <group>
@@ -32,12 +35,12 @@
                             <field name="company_id" invisible="1"/>
                         </group>
                         <group>
-                            <field name="total_acres"/>
+                            <field name="total_area_sqyd" force_save="1"/>
                             <field name="location"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Sectors / Phases" name="sectors">
+                        <page string="Sectors" name="sectors">
                             <field name="sector_ids">
                                 <list editable="bottom">
                                     <field name="name"/>
@@ -57,7 +60,7 @@
         <field name="view_mode">list,form</field>
     </record>
 
-
+    <!-- SECTOR VIEWS -->
     <record id="view_pragati_sector_list" model="ir.ui.view">
         <field name="name">pragati.sector.list</field>
         <field name="model">pragati.sector</field>
@@ -75,25 +78,53 @@
         <field name="view_mode">list</field>
     </record>
 
-
+    <!-- PROPERTY VIEWS (Shared by both Plots and Villas) -->
     <record id="view_pragati_property_search" model="ir.ui.view">
         <field name="name">pragati.property.search</field>
         <field name="model">pragati.property</field>
         <field name="arch" type="xml">
             <search string="Search Properties">
-                <field name="name" string="Property ID / No."/>
-                <field name="venture_id"/>
-                <field name="sector_id"/>
-
-                <filter string="Plots" name="filter_plots" domain="[('property_type', '=', 'plot')]"/>
-                <filter string="Villas" name="filter_villas" domain="[('property_type', '=', 'villa')]"/>
+                <field name="name" string="Unit ID"/>
+                <field name="venture_id" string="Venture"/>
+                <field name="sector_id" string="Sector"/>
 
                 <group expand="0" string="Group By">
                     <filter string="Venture" name="group_by_venture" context="{'group_by': 'venture_id'}"/>
                     <filter string="Sector" name="group_by_sector" context="{'group_by': 'sector_id'}"/>
-                    <filter string="Property Type" name="group_by_type" context="{'group_by': 'property_type'}"/>
                 </group>
             </search>
+        </field>
+    </record>
+
+    <record id="view_pragati_property_kanban" model="ir.ui.view">
+        <field name="name">pragati.property.kanban</field>
+        <field name="model">pragati.property</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="property_type"/>
+                <field name="venture_id"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_kanban_record_has_image_fill">
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                </strong>
+                                <div>
+                                    <span class="text-muted">
+                                        <field name="venture_id"/>
+                                    </span>
+                                </div>
+                                <div class="mt-2">
+                                    <field name="property_type" widget="badge"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 
@@ -105,9 +136,10 @@
                 <field name="name"/>
                 <field name="venture_id"/>
                 <field name="sector_id"/>
-                <field name="property_type" widget="badge" decoration-info="property_type == 'plot'" decoration-warning="property_type == 'villa'"/>
-                <field name="plot_annual_maintenance" optional="show"/>
-                <field name="villa_monthly_maintenance" optional="hide"/>
+                <field name="property_type" widget="badge"
+                       column_invisible="1"/> <!-- Hidden since menus are separate -->
+                <field name="plot_area_sqyd" optional="show"/>
+                <field name="facing" optional="show"/>
             </list>
         </field>
     </record>
@@ -116,12 +148,12 @@
         <field name="name">pragati.property.form</field>
         <field name="model">pragati.property</field>
         <field name="arch" type="xml">
-            <form string="Property Unit">
+            <form string="Property Unit Details">
                 <sheet>
                     <div class="oe_title">
-                        <label for="name" string="Property ID / No."/>
+                        <label for="name" string="Unit ID"/>
                         <h1>
-                            <field name="name" placeholder="e.g. PGV-101"/>
+                            <field name="name" placeholder="e.g. Plot-101"/>
                         </h1>
                     </div>
                     <group>
@@ -130,15 +162,18 @@
                             <field name="sector_id" options="{'no_create': True}"/>
                             <field name="company_id" invisible="1"/>
                         </group>
-                        <group string="Unit Specifications">
+                        <group string="Asset Characteristics">
+                            <!-- Type can be changed at any time; saving will move the record to the correct menu! -->
                             <field name="property_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="facing"/>
                         </group>
                     </group>
 
                     <notebook>
+
                         <page string="Maintenance &amp; Billing Details" name="billing_details">
                             <group>
-                                <group string="Plot AMC Calculation" invisible="property_type == 'villa'">
+                                <group string="Plot AMC Calculation">
                                     <field name="plot_area_sqyd"/>
                                     <field name="rate_per_sqyd"/>
                                     <field name="plot_annual_maintenance" decoration-bf="1" decoration-success="1"/>
@@ -151,6 +186,36 @@
                                 <field name="currency_id" invisible="1"/>
                             </group>
                         </page>
+
+                        <!-- NEW: Plot Information exactly matching the legacy layout -->
+                        <page string="Property Information" name="plot_info">
+                            <group string="Boundaries / Dimensions">
+                                <group>
+                                    <label for="boundary_east" string="East"/>
+                                    <div class="o_row">
+                                        <field name="boundary_east" placeholder="e.g. 33 FT ROAD"/>
+                                        <field name="dimension_east" placeholder="0.00"/>
+                                    </div>
+                                    <label for="boundary_west" string="West"/>
+                                    <div class="o_row">
+                                        <field name="boundary_west" placeholder="e.g. AGFL NO 130"/>
+                                        <field name="dimension_west" placeholder="0.00"/>
+                                    </div>
+                                </group>
+                                <group>
+                                    <label for="boundary_north" string="North"/>
+                                    <div class="o_row">
+                                        <field name="boundary_north" placeholder="e.g. 35 FT ROAD"/>
+                                        <field name="dimension_north" placeholder="0.00"/>
+                                    </div>
+                                    <label for="boundary_south" string="South"/>
+                                    <div class="o_row">
+                                        <field name="boundary_south" placeholder="e.g. AGFL NO 131"/>
+                                        <field name="dimension_south" placeholder="0.00"/>
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
                     </notebook>
                 </sheet>
                 <chatter/>
@@ -158,12 +223,26 @@
         </field>
     </record>
 
-    <record id="action_pragati_property" model="ir.actions.act_window">
-        <field name="name">Units (Plots/Villas)</field>
+    <!-- NEW: Dedicated Action for PLOTS -->
+    <record id="action_pragati_property_plot" model="ir.actions.act_window">
+        <field name="name">Plots</field>
         <field name="res_model">pragati.property</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,form,kanban</field>
         <field name="search_view_id" ref="view_pragati_property_search"/>
-        <field name="context">{'search_default_group_by_venture': 1}</field>
+        <!-- Strict Domain Filter & Defaulting Context -->
+        <field name="domain">[('property_type', '=', 'plot')]</field>
+        <field name="context">{'default_property_type': 'plot', 'search_default_group_by_venture': 1}</field>
+    </record>
+
+    <!-- NEW: Dedicated Action for VILLAS -->
+    <record id="action_pragati_property_villa" model="ir.actions.act_window">
+        <field name="name">Villas</field>
+        <field name="res_model">pragati.property</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="search_view_id" ref="view_pragati_property_search"/>
+        <!-- Strict Domain Filter & Defaulting Context -->
+        <field name="domain">[('property_type', '=', 'villa')]</field>
+        <field name="context">{'default_property_type': 'villa', 'search_default_group_by_venture': 1}</field>
     </record>
 
 </odoo>

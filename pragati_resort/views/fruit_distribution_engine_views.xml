@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_pragati_fruit_distribution" model="ir.sequence">
+        <field name="name">Fruit Distribution Sequence</field>
+        <field name="code">pragati.fruit.distribution</field>
+        <field name="prefix">FD/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="view_pragati_fruit_distribution_search" model="ir.ui.view">
+        <field name="name">pragati.fruit.distribution.search</field>
+        <field name="model">pragati.fruit.distribution</field>
+        <field name="arch" type="xml">
+            <search string="Search Distributions">
+                <field name="name" string="Reference"/>
+                <field name="partner_id" string="Owner Name"/>
+                <field name="mobile" string="Mobile Number"/>
+                <field name="secondary_contact_name" string="Secondary Contact Name"/>
+                <field name="secondary_contact_mobile" string="Secondary Contact Mobile"/>
+                <field name="property_id" string="Property Unit"/>
+                <field name="fruit_details" string="Fruit Type"/>
+
+                <filter string="Draft / Planned" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Ready for Pickup" name="filter_ready" domain="[('state', '=', 'ready')]"/>
+                <filter string="Distributed" name="filter_distributed" domain="[('state', '=', 'distributed')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Owner Name" name="group_by_owner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Property Unit" name="group_by_property" context="{'group_by': 'property_id'}"/>
+                    <filter string="Venture" name="group_by_venture" context="{'group_by': 'venture_id'}"/>
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_pragati_fruit_distribution_list" model="ir.ui.view">
+        <field name="name">pragati.fruit.distribution.list</field>
+        <field name="model">pragati.fruit.distribution</field>
+        <field name="arch" type="xml">
+            <list string="Fruit Distributions">
+                <field name="name"/>
+                <field name="distribution_date"/>
+                <field name="partner_id"/>
+                <field name="mobile" optional="show"/>
+                <field name="secondary_contact_name" optional="hide"/>
+                <field name="secondary_contact_mobile" optional="hide"/>
+                <field name="property_id"/>
+                <field name="fruit_details"/>
+                <field name="quantity_kg" sum="Total Fruits Distributed"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'"
+                       decoration-warning="state == 'ready'" decoration-success="state == 'distributed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pragati_fruit_distribution_form" model="ir.ui.view">
+        <field name="name">pragati.fruit.distribution.form</field>
+        <field name="model">pragati.fruit.distribution</field>
+        <field name="arch" type="xml">
+            <form string="Fruit Distribution">
+                <header>
+                    <button name="action_mark_ready" string="Mark Ready" type="object" class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_mark_distributed" string="Confirm Handover" type="object" class="oe_highlight"
+                            invisible="state != 'ready'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,ready,distributed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Tracking Reference"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Owner Details">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="mobile"/>
+                            <field name="email"/>
+                            <separator string="Authorized Representative (Optional)"/>
+                            <field name="secondary_contact_name" placeholder="e.g. Ramesh (Relative)"/>
+                            <field name="secondary_contact_mobile" placeholder="Mobile Number"/>
+                        </group>
+
+                        <group string="Plot / Asset Mapping">
+                            <field name="property_id" options="{'no_create': True}"/>
+                            <field name="venture_id" readonly="1" force_save="1"/>
+                            <field name="sector_id" readonly="1" force_save="1"/>
+                            <field name="property_type" widget="badge" readonly="1" force_save="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Harvest &amp; Yield Information" name="harvest_info">
+                            <group>
+                                <group>
+                                    <field name="fruit_details" placeholder="e.g. Mangoes (Alphonso), Guavas..."/>
+                                    <field name="quantity_kg"/>
+                                </group>
+                                <group>
+                                    <field name="distribution_date"/>
+                                    <field name="create_uid" string="Handled By" readonly="1"/>
+                                </group>
+                            </group>
+                            <group string="Notes">
+                                <field name="notes" nolabel="1"
+                                       placeholder="Any additional information regarding the collection..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pragati_fruit_distribution" model="ir.actions.act_window">
+        <field name="name">Fruit Distribution</field>
+        <field name="res_model">pragati.fruit.distribution</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pragati_fruit_distribution_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record your first Fruit Distribution!
+            </p>
+            <p>
+                Track harvest yields, assign them to plot owners, and manage handovers perfectly.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_pragati_fruit_distribution"
+              name="Fruit Distribution"
+              parent="menu_pragati_operations"
+              action="action_pragati_fruit_distribution"
+              sequence="20"/>
+</odoo>
