@@ -767,14 +767,14 @@
                                     </a>
                                     <ul class="dropdown-menu p-2" role="menu">
                                         <t t-if="account_line.move_name">
-                                            <li role="presentation">
-                                                <a role="menuitem" class="ks_view-source dropdown-item" tabindex="-1"
-                                                   action="ks_df_show_move_line"
-                                                   t-att-data-bs-move-id="account_line.move_id">
-                                                    Move Line
-                                                </a>
-                                            </li>
-                                        </t>
+    <li role="presentation">
+        <a role="menuitem" class="ks_view-source dropdown-item" tabindex="-1"
+           action="ks_df_show_move_line"
+           t-att-data-bs-move-id="account_line.move_id">
+            Move Line
+        </a>
+    </li>
+</t>
                                     </ul>
                                 </div>
                             </t>
@@ -910,14 +910,14 @@
                                                 <i class="fa fa-caret-down ms-1"/>
                                             </a>
                                             <ul class="dropdown-menu p-2" role="menu">
-                                                <li t-if="account_line.move_name" role="presentation">
-                                                    <a role="menuitem" class="ks_view-source" tabindex="-1"
-                                                       action="ks_df_show_move_line"
-                                                       t-att-data-bs-move-id="account_line.move_id">
-                                                        Move Line
-                                                    </a>
-                                                </li>
-                                            </ul>
+                                                <li t-if="account_line.move_id" role="presentation">
+        <a role="menuitem" class="ks_view-source" tabindex="-1"
+           action="ks_df_show_move_line"
+           t-att-data-bs-move-id="account_line.move_id">
+            Move Line
+        </a>
+    </li>
+</ul>
                                         </div>
                                     </t>
                                 </td>
