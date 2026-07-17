@@ -32,6 +32,8 @@ import { AlertDialog }     from "@web/core/confirmation_dialog/confirmation_dial
 import { parseDate,
          formatDate }      from "@web/core/l10n/dates";
 import { rpc }             from "@web/core/network/rpc";
+const ksGlExpandStateStore = new Map();
+
 
 // luxon is bundled globally by Odoo 18
 // Safely reference luxon from the window object
@@ -149,6 +151,8 @@ export class ksDynamicReportsWidget extends Component {
         this.ksSetInitObjects(this, this.props.action);
         this.ksStorageKeyOpt(this.props.action);
 
+        // ── Restore GL drill-down state (expanded account + page) ─────────
+        this.ks_gl_expanded_state = {};
         // ── Currency cache (populated in onWillStart) ─────────────────────
         this._currencyCache = {};
 
@@ -176,6 +180,8 @@ onWillStart(async () => {
         onMounted(() => {
             this.ksBindEvents();
             this.ksRenderReport();
+            this.ksLoadGlExpandState();
+            this.ksRestoreGlExpandState();
             this._ksStartOppositeAccountsObserver();
         });
 
@@ -290,6 +296,10 @@ onWillStart(async () => {
      * Persist report options when allowed by ignore_session.
      * Mirrors legacy ksSaveReportInfo().
      */
+    /**
+     * Persist report options when allowed by ignore_session.
+     * Mirrors legacy ksSaveReportInfo().
+     */
     ksSaveReportInfo() {
         if ((this.ignore_session === 'write' || this.ignore_session === 'both') !== true) {
             const key = 'report:' + this.ks_dyn_fin_model + ':' + this.ks_report_id + ':' + this.companyService.currentCompany.id;
@@ -297,6 +307,65 @@ onWillStart(async () => {
         }
     }
 
+    // ── GL drill-down state (expanded account + active page) ──────────────────
+    // Kept in its own sessionStorage key so it never gets clobbered by the
+    // filter round-trip in ksSetDfRepInfo()/ksSetReportInfo(), which replaces
+    // this.ks_df_report_opt wholesale with whatever the server returns.
+
+    /** Build the sessionStorage key for this report + company. */
+/** Resolve the current controller's jsId from the breadcrumb stack. */
+    ksGlExpandStateKey() {
+        const breadcrumbs = (this.env.config && this.env.config.breadcrumbs) ? this.env.config.breadcrumbs : [];
+        const currentCrumb = breadcrumbs.length ? breadcrumbs[breadcrumbs.length - 1] : null;
+        // Fallback only used if breadcrumbs aren't populated yet — never persists across mounts.
+        return (currentCrumb && currentCrumb.jsId) || ('ks_gl_no_jsid:' + this.ks_report_id);
+    }
+
+ksSaveGlExpandState(accountId) {
+        // accountId, when passed, marks that account as the most recently
+        // touched one — this is what restore uses to decide where to scroll.
+        if (accountId !== undefined && accountId !== null) {
+            this.ks_gl_last_active_account = accountId;
+        }
+        ksGlExpandStateStore.set(this.ksGlExpandStateKey(), {
+            expanded:   this.ks_gl_expanded_state || {},
+            lastActive: this.ks_gl_last_active_account || null,
+        });
+    }
+
+    ksLoadGlExpandState() {
+        var stored = ksGlExpandStateStore.get(this.ksGlExpandStateKey());
+        this.ks_gl_expanded_state      = (stored && stored.expanded)   || {};
+        this.ks_gl_last_active_account = (stored && stored.lastActive) || null;
+    }
+
+    /**
+     * Fires when a GL account row is actually collapsed by the user
+     * (Bootstrap's native collapse lifecycle, not our own click handler).
+     * Removes that account from the tracked expand state so restore never
+     * re-opens something the user deliberately closed.
+     */
+ ksOnGlCollapseHidden(event) {
+        var $collapseRow = $(event.currentTarget);
+        var $headerRow   = $collapseRow.prev('tr[data-bs-account-id]');
+        var accountIdStr = $headerRow.attr('data-bs-account-id');
+        if (!accountIdStr) { return; }
+
+        if (Object.prototype.hasOwnProperty.call(this.ks_gl_expanded_state, accountIdStr)) {
+            delete this.ks_gl_expanded_state[accountIdStr];
+            if (String(this.ks_gl_last_active_account) === String(accountIdStr)) {
+                this.ks_gl_last_active_account = null;
+            }
+            this.ksSaveGlExpandState();
+        }
+
+        // The user is done looking at this account — clear the loaded content
+        // (table rows + pagination bar), not just the tracked page number.
+        // Without this, the stale page-3 markup stays in the DOM (just hidden
+        // by Bootstrap's collapse class) and the next expand click inherits
+        // its pagination state instead of starting clean on page 1.
+        $collapseRow.find('td').empty();
+    }
 /**
      * Store all values returned by ks_get_dynamic_fin_info (initial load).
      */
@@ -373,6 +442,9 @@ onWillStart(async () => {
         const $el = $(this.rootRef.el);
 
         $el.on('click',            '.ks_py-mline',       this.ksGetMoveLines.bind(this));
+        // Bootstrap's own collapse events — fires when the user actually closes
+        // an expanded account row (not on expand, which ksGetMoveLines already handles).
+        $el.on('hidden.bs.collapse', 'tr.collapse',        this.ksOnGlCollapseHidden.bind(this));
         $el.on('click',            '.ks_pl-py-mline',    this.ksGetPlMoveLines.bind(this));
         $el.on('click',            '.ks_pr-py-mline',    this.ksGetAgedLinesInfo.bind(this));
         $el.on('click',            '.ks_cj-py-mline',    this.ksGetConsolidateInfo.bind(this));
@@ -1034,8 +1106,12 @@ ksSetExecutiveReportCurrencyConfig() {
                     })
                 );
 
-                // Pure HTML String Builder guarantees the buttons are drawn!
+              // Pure HTML String Builder guarantees the buttons are drawn!
                 self._ksUpdatePageHighlight($td, page_number, Math.ceil(datas[0] / limit), `data-bs-account-id="${account_id}"`);
+
+                // Remember which page of this account is currently active.
+                self.ks_gl_expanded_state[account_id] = page_number;
+                self.ksSaveGlExpandState(account_id);
 
                 // Scroll smoothly back to top of the table
                 $td[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1243,12 +1319,90 @@ ksSetExecutiveReportCurrencyConfig() {
                 );
 
                 // 3. INJECT: Forcefully append the Rigid UI Pagination
-                self._ksUpdatePageHighlight($td, 1, Math.ceil(datas[0] / 100), `data-bs-account-id="${account_id}"`);
+              self._ksUpdatePageHighlight($td, 1, Math.ceil(datas[0] / 100), `data-bs-account-id="${account_id}"`);
+
+                self.ks_gl_expanded_state[account_id] = 1;
+                self.ksSaveGlExpandState(account_id);
             });
         }
     }
 
     /**
+     * Re-expand any GL accounts (and jump to their saved page) that were
+     * open before the user navigated away (e.g. clicked "Move Line" and
+     * returned via the breadcrumb). Called once after the base account
+     * list has been rendered on mount.
+     */
+ksRestoreGlExpandState() {
+        var self = this;
+        if (this.props.action.xml_id !== 'ks_dynamic_financial_report.ks_df_gl_action') { return; }
+
+        var state = this.ks_gl_expanded_state || {};
+        var accountIds = Object.keys(state);
+        if (!accountIds.length) { return; }
+
+        // Object.keys() sorts integer-like keys numerically, NOT by insertion
+        // order — so we can't rely on array order to know which account the
+        // user was on most recently. Use the explicit tracked pointer instead,
+        // falling back to the last entry in the (still-numerically-sorted) list
+        // only if the pointer is missing/stale.
+        var scrollTargetId = (
+            self.ks_gl_last_active_account !== null &&
+            self.ks_gl_last_active_account !== undefined &&
+            Object.prototype.hasOwnProperty.call(state, self.ks_gl_last_active_account)
+        ) ? String(self.ks_gl_last_active_account) : accountIds[accountIds.length - 1];
+
+        accountIds.forEach(function (accountIdStr) {
+            var accountId  = parseInt(accountIdStr, 10);
+            var pageNumber = state[accountIdStr] || 1;
+
+            var $headerRow   = $(self.contentRef.el).find('tr[data-bs-account-id="' + accountId + '"]');
+            var $collapseRow = $headerRow.next('tr');
+            var $td          = $collapseRow.find('td');
+            if (!$td.length) { return; }
+
+            $collapseRow.addClass('show');
+
+            self.ksGetGlLineByPage(pageNumber - 1, accountId).then(function (datas) {
+                (datas[2] || []).forEach(function (k) {
+                    var curr_id = k.company_currency_id || self.env.company.currency_id[0] || false;
+                    var cfg = { currency_id: curr_id, noSymbol: true };
+                    k.debit  = self.ksFormatCurrencySign(k.debit || 0,  cfg, (k.debit || 0)  < 0 ? '-' : '');
+                    k.credit = self.ksFormatCurrencySign(k.credit || 0, cfg, (k.credit || 0) < 0 ? '-' : '');
+                    if (k.balance) {
+                        var bal_sfx = k.balance < 0 ? ' Cr' : ' Dr';
+                        k.balance = self.ksFormatCurrencySign(k.balance, cfg, '') + bal_sfx;
+                    } else {
+                        k.balance = self.ksFormatCurrencySign(k.balance || 0, cfg, '');
+                    }
+                    if (k.initial_balance) {
+                        var init_sfx = k.initial_balance < 0 ? ' Cr' : ' Dr';
+                        k.initial_balance = self.ksFormatCurrencySign(k.initial_balance, cfg, '') + init_sfx;
+                    } else {
+                        k.initial_balance = self.ksFormatCurrencySign(k.initial_balance || 0, cfg, '');
+                    }
+                    if (k.ldate) { k.ldate = formatDate(parseDate(k.ldate)); }
+                });
+
+                $td.find('.ks_py-mline-table-div, .ks-pagination-wrapper, .ks_py-mline-page').remove();
+                $td.append(
+                    renderToString('ks_df_gl_subsection', {
+                        count:                   datas[0],
+                        offset:                  datas[1],
+                        account_data:            datas[2],
+                        ks_enable_ledger_in_bal: self.ks_enable_ledger_in_bal,
+                    })
+                );
+                self._ksUpdatePageHighlight($td, pageNumber, Math.ceil(datas[0] / 100), `data-bs-account-id="${accountId}"`);
+
+                // Only scroll to the account the user was actually last on —
+                // not every restored account.
+                if (accountIdStr === scrollTargetId) {
+                    $td[0].scrollIntoView({ behavior: 'auto', block: 'start' });
+                }
+            });
+        });
+    }    /**
      * Expand a Partner Ledger row.
      */
 /**
