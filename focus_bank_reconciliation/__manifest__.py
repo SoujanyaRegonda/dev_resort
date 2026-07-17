@@ -17,16 +17,21 @@
     'author': 'Your Company Name',
     'website': 'https://www.yourcompany.com',
     'license': 'LGPL-3',
-    'depends': ['base', 'account', 'product','sale'],
+    'depends': ['base', 'account', 'product', 'sale', 'hr'],
     'data': [
         'security/ir.model.access.csv',
+        'security/pdc_security.xml',
+        
+        'data/pdc_payment_data.xml',
 
         # 'views/customer_receipt_view.xml',
         'views/bank_reconciliation_console_view.xml',
         # 'report/bank_reconciliation_report.xml'
         'views/bank_reconciliation_statement_view.xml',
         'views/account_move_view.xml',
+        'views/pdc_payment_view.xml',
         # 'views/account_payment_view.xml',
+        'wizard/pdc_matured_console_view.xml',
         'report/bank_reconciliation_report.xml'
     ],
     'assets': {

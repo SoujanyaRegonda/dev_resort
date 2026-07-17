@@ -1,0 +1,93 @@
+<odoo>
+    <!--  =====================================================================
+             FORM VIEW: Matured PDCs Console
+             A search-then-results dashboard, not a data-entry form: opened
+             with target="inline" so it renders full-page like a real screen
+             rather than a modal dialog.
+             =====================================================================  -->
+    <record id="view_pdc_matured_console_form" model="ir.ui.view">
+        <field name="name">pdc.matured.console.form</field>
+        <field name="model">pdc.matured.console</field>
+        <field name="arch" type="xml">
+            <form string="Matured PDCs Console" create="0" delete="0">
+                <header>
+                    <button name="action_mass_approve_and_post"
+                            type="object"
+                            string="Approve &amp; Post All"
+                            class="btn-primary"
+                            icon="fa-check-circle"
+                            invisible="not pdc_ids"
+                            confirm="This will generate and post a Journal Entry for all loaded PDCs. Continue?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Matured PDCs Console</h1>
+                        <p class="text-muted">Select your date parameters and click "Load PDCs" to fetch Matured
+                            Post-Dated Cheques ready for posting to the General Ledger.
+                        </p>
+                    </div>
+                    <field name="currency_id" invisible="1"/>
+                    <!--  ============================================
+                                             GROUP 1: Configuration / Search Parameters
+                                             ============================================  -->
+                    <group string="Search Parameters" name="config">
+                        <group>
+                            <field name="filter_type" widget="radio"/>
+                            <field name="target_date" string="As on Date" invisible="filter_type != 'as_on_date'"/>
+                            <field name="target_date" string="Specific Date"
+                                   invisible="filter_type != 'specific_date'"/>
+                        </group>
+                    </group>
+
+
+                    <!--  ============================================
+                                             LOAD BUTTON: centered, prominent
+                                             ============================================  -->
+                    <div class="text-center my-4">
+                        <button name="action_load_pdcs" type="object" string="Load PDCs" class="btn-primary btn-lg px-5"
+                                icon="fa-search"/>
+                    </div>
+                    <!--  ============================================
+                                             GROUP 2: Results
+                                             ============================================  -->
+                    <group string="Matured PDCs" name="results" invisible="not pdc_ids">
+                        <field name="pdc_ids" nolabel="1" colspan="2">
+                            <list create="0" delete="0" edit="0" decoration-muted="state != 'matured'">
+                                <field name="name" string="Document No"/>
+                                <field name="date" string="Date"/>
+                                <field name="maturity_date" string="Maturity Date"/>
+                                <field name="cheque_number" string="Cheque Number"/>
+                                <field name="journal_id" string="Bank Journal"/>
+                                <field name="amount" string="Amount" sum="Total"/>
+                                <field name="state" widget="badge" decoration-primary="state == 'matured'"
+                                       decoration-success="state == 'posted'"/>
+                            </list>
+                        </field>
+                    </group>
+                    <div class="alert alert-info text-center" role="alert" invisible="pdc_ids">No PDCs loaded yet. Set
+                        your parameters above and click "Load PDCs".
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!--  =====================================================================
+             WINDOW ACTION
+             target="inline" -> renders as a full dashboard page instead of a
+             popup dialog, and (since this is a TransientModel with no res_id)
+             a fresh, empty console record is created every time it is opened -
+             guaranteeing "no PDCs displayed initially".
+             =====================================================================  -->
+    <record id="action_pdc_matured_console" model="ir.actions.act_window">
+        <field name="name">Matured PDCs</field>
+        <field name="res_model">pdc.matured.console</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="view_id" ref="view_pdc_matured_console_form"/>
+    </record>
+    <!--  =====================================================================
+             MENU
+             =====================================================================  -->
+    <menuitem id="menu_pdc_payment_matured" name="Matured PDCs" action="action_pdc_matured_console"
+              parent="menu_pdc_root" sequence="2"/>
+</odoo>
