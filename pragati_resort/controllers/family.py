@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 from odoo import http, _
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal
@@ -157,3 +158,4 @@ class PragatiCustomerPortal(CustomerPortal):
         if vehicle:
             vehicle.sudo().unlink()
         return request.redirect('/my/resort')
+

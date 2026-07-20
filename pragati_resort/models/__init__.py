@@ -10,3 +10,5 @@ from . import pragati_fruit_reports
 from . import tenant
 from . import family
 from . import room_request
+from . import villa_assignment
+from . import security_patrol

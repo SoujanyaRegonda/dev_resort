@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Sequence Generator Wrapped in noupdate block and company_id set to False -->
-    <data noupdate="1">
+    <data noupdate="0">
         <record id="seq_pragati_room_request" model="ir.sequence">
             <field name="name">Room Request Reference</field>
             <field name="code">pragati.room.request</field>
@@ -11,18 +11,96 @@
         </record>
     </data>
 
+
+    <record id="view_pragati_room_request_kanban" model="ir.ui.view">
+        <field name="name">pragati.room.request.kanban</field>
+        <field name="model">pragati.room.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="room_type"/>
+                <field name="occupancy_type"/>
+                <field name="num_adults"/>
+                <field name="num_children"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="consumed_quota"/>
+                <field name="reservation_number"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click rounded-3 shadow-sm mb-2 border-start border-5 #{record.state.raw_value == 'confirmed' ? 'border-success' : (record.state.raw_value == 'rejected' ? 'border-danger' : 'border-info')} p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="flex-grow-1 pe-2">
+                                    <strong class="fs-5 fw-bold text-dark d-block mb-1">
+                                        <field name="partner_id"/>
+                                    </strong>
+                                    <span class="text-muted small">
+                                        <field name="name"/>
+                                    </span>
+                                </div>
+                                <field name="state" widget="badge" decoration-success="state == 'confirmed'"
+                                       decoration-danger="state == 'rejected'" decoration-info="state == 'draft'"/>
+                            </div>
+                            <div class="text-muted small mb-3">
+                                <span class="d-block mb-1">
+                                    <i class="fa fa-bed text-primary me-1"/>
+                                    <b class="text-capitalize">
+                                        <field name="room_type"/>
+                                    </b>
+                                    <span class="badge text-bg-secondary ms-1">
+                                        <field name="consumed_quota"/>
+                                        Quota Used
+                                    </span>
+                                </span>
+                                <span class="d-block mb-1">
+                                    <i class="fa fa-users text-primary me-1"/>
+                                    <span class="text-capitalize">
+                                        <field name="occupancy_type"/>
+                                    </span>
+                                    · <field name="num_adults"/> Adult(s), <field name="num_children"/> Child(ren)
+                                </span>
+                                <span class="d-block" t-if="record.reservation_number.raw_value">
+                                    <i class="fa fa-key text-primary me-1"/>
+                                    <b><field name="reservation_number"/></b>
+                                </span>
+                            </div>
+                            <div class="border-top pt-2 mt-2 d-flex justify-content-between text-muted small fw-bold">
+                                <span title="Check-In" class="text-success">
+                                    <i class="fa fa-sign-in me-1"/>
+                                    <field name="check_in" widget="date"/>
+                                </span>
+                                <span title="Check-Out" class="text-danger">
+                                    <field name="check_out" widget="date"/>
+                                    <i class="fa fa-sign-out ms-1"/>
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+
     <!-- List View -->
     <record id="view_pragati_room_request_list" model="ir.ui.view">
         <field name="name">pragati.room.request.list</field>
         <field name="model">pragati.room.request</field>
         <field name="arch" type="xml">
-            <list string="Room Requests" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'" decoration-danger="state == 'rejected'">
+            <list string="Room Requests" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'"
+                  decoration-danger="state == 'rejected'">
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="room_type"/>
+                <field name="occupancy_type"/>
+                <field name="num_adults"/>
+                <field name="num_children"/>
                 <field name="check_in"/>
                 <field name="check_out"/>
                 <field name="consumed_quota"/>
+                <field name="reservation_number"/>
                 <field name="state" widget="badge"/>
             </list>
         </field>
@@ -35,8 +113,10 @@
         <field name="arch" type="xml">
             <form string="Room Request">
                 <header>
-                    <button name="action_confirm" string="Confirm Reservation" type="object" class="oe_highlight" invisible="state != 'draft'"/>
-                    <button name="action_reject" string="Reject Request" type="object" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_confirm" string="Confirm Reservation" type="object" class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_reject" string="Reject Request" type="object" class="btn-secondary"
+                            invisible="state != 'draft'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
                 </header>
                 <sheet>
@@ -50,13 +130,17 @@
                         <group string="Owner Information">
                             <field name="partner_id" options="{'no_create': True}"/>
                             <field name="request_year"/>
+                            <field name="check_in"/>
+                            <field name="check_out"/>
                             <field name="company_id" invisible="1"/>
                         </group>
                         <group string="Reservation Details">
                             <field name="room_type"/>
+                            <field name="occupancy_type"/>
+                            <field name="num_adults"/>
+                            <field name="num_children"/>
                             <field name="num_rooms"/>
-                            <field name="check_in"/>
-                            <field name="check_out"/>
+
                         </group>
                     </group>
                     <group string="Quota Calculation">
@@ -66,6 +150,10 @@
                         <group>
                             <field name="consumed_quota" decoration-bf="1" decoration-info="1"/>
                         </group>
+                    </group>
+                    <group string="Team Confirmation">
+                        <field name="reservation_number" placeholder="e.g. RES-2026-00123"
+                               help="Required before confirming. This will be visible to the owner on their portal."/>
                     </group>
                 </sheet>
                 <chatter/>
@@ -77,7 +165,7 @@
     <record id="action_pragati_room_request" model="ir.actions.act_window">
         <field name="name">Complimentary Room Requests</field>
         <field name="res_model">pragati.room.request</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
     </record>
 
     <menuitem id="menu_pragati_room_requests"

@@ -20,3 +20,11 @@ access_pragati_vehicle_portal,pragati.vehicle.portal,model_pragati_vehicle,base.
 
 access_pragati_room_request_user,pragati.room.request.user,model_pragati_room_request,base.group_user,1,1,1,1
 access_pragati_room_request_portal,pragati.room.request.portal,model_pragati_room_request,base.group_portal,1,1,1,0
+
+
+
+access_pragati_villa_assignment_user,pragati.villa.assignment.user,model_pragati_villa_assignment,base.group_user,1,1,1,1
+
+
+access_pragati_security_gate,pragati.security.gate,model_pragati_security_gate,base.group_user,1,1,1,1
+access_pragati_patrol_log,pragati.security.patrol.log,model_pragati_security_patrol_log,base.group_user,1,1,1,1

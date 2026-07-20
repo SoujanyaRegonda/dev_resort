@@ -108,6 +108,13 @@
             <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
         </record>
 
+        <record id="rule_pragati_villa_assignment_company" model="ir.rule">
+            <field name="name">Villa Assignment Multi-Company</field>
+            <field name="model_id" ref="model_pragati_villa_assignment"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+
     </data>
 
 </odoo>

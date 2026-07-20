@@ -57,6 +57,9 @@ class PragatiRoomRequestPortal(CustomerPortal):
             check_in_str = post.get('check_in')
             check_out_str = post.get('check_out')
             num_rooms = int(post.get('num_rooms', 1))
+            occupancy_type = post.get('occupancy_type')
+            num_adults = int(post.get('num_adults', 1) or 1)
+            num_children = int(post.get('num_children', 0) or 0)
 
             # Convert HTML5 datetime-local string to Python Datetime
             check_in = datetime.strptime(check_in_str, '%Y-%m-%dT%H:%M')
@@ -71,11 +74,18 @@ class PragatiRoomRequestPortal(CustomerPortal):
                 error_message = f"Insufficient quota! You requested {requested_quota} night(s), but you only have {balance} complimentary night(s) remaining for {current_year}."
             elif check_in >= check_out:
                 error_message = "Invalid dates: Check-Out time must be after Check-In time."
+            elif not occupancy_type:
+                error_message = "Please select an Occupancy Type."
+            elif num_adults < 1:
+                error_message = "Number of Adults must be at least 1."
             else:
                 # Success! Create Request.
                 request.env['pragati.room.request'].sudo().create({
                     'partner_id': partner.id,
                     'room_type': post.get('room_type'),
+                    'occupancy_type': occupancy_type,
+                    'num_adults': num_adults,
+                    'num_children': num_children,
                     'num_rooms': num_rooms,
                     'check_in': check_in,
                     'check_out': check_out,

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="patrol_scan_template" name="Security Patrol - Gate Scan Interface">
+        <t t-call="web.layout">
+            <t t-set="head">
+                <!-- Load standard Bootstrap and FontAwesome -->
+                <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+                <link rel="stylesheet"
+                      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+
+                <!-- Load high-performance QR Scanner library -->
+                <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+                <style>
+                    html, body {
+                    height: 100%;
+                    margin: 0;
+                    background-color: #14142b;
+                    }
+                </style>
+            </t>
+            <t t-set="title">Security Patrol Scan</t>
+            <div class="container-fluid h-100 d-flex flex-column justify-content-center align-items-center text-white text-center p-3"
+                 style="min-height: 100vh;">
+
+                <div id="scan-container" class="w-100" style="max-width: 500px;">
+                    <h3 class="mb-3 fw-bold text-success"><i class="fa fa-shield me-2"/>Pragati Patrol
+                    </h3>
+                    <!-- FIX 1: Changed text-muted to text-light to make it white and readable -->
+                    <p class="text-light small mb-4">Point your camera at the Gate QR Code. GPS location will be
+                        captured automatically.
+                    </p>
+
+                    <!-- Camera Viewport -->
+                    <div id="reader"
+                         class="bg-dark rounded-4 shadow overflow-hidden border border-3 border-secondary mb-4"
+                         style="min-height: 300px; width: 100%;"></div>
+
+                    <!-- FIX 2: Changed btn-outline-secondary to btn-outline-light so the button is visible! -->
+                    <a href="/web" class="btn btn-outline-light w-100 py-3 rounded-pill fw-bold">Cancel &amp;
+                        Return
+                    </a>
+                </div>
+                
+                <!-- Success Screen (Hidden by Default) -->
+                <div id="success-container" class="w-100 d-none" style="max-width: 500px;">
+                    <div class="bg-success rounded-circle d-inline-flex justify-content-center align-items-center mb-4"
+                         style="width: 100px; height: 100px;">
+                        <i class="fa fa-check text-white" style="font-size: 50px;"/>
+                    </div>
+                    <h2 class="fw-bold mb-2">Patrol Logged!</h2>
+                    <h4 id="res-gate" class="text-warning mb-2"></h4>
+                    <p id="res-time" class="text-muted mb-4"></p>
+                    <a href="/security/patrol/scan" class="btn btn-primary w-100 py-3 rounded-pill fw-bold mb-3">Scan
+                        Another Gate
+                    </a>
+                    <a href="/web" class="btn btn-outline-light w-100 py-3 rounded-pill fw-bold">Return to Dashboard</a>
+                </div>
+            </div>
+
+            <script type="text/javascript">
+                document.addEventListener('DOMContentLoaded', function() {
+                // Make sure the element exists before initializing
+                const readerElement = document.getElementById('reader');
+                if (!readerElement) {
+                console.error("Scanner element not found");
+                return;
+                }
+
+                const html5QrCode = new Html5Qrcode("reader");
+                let isProcessing = false;
+
+                const qrCodeSuccessCallback = (decodedText, decodedResult) => {
+                if (isProcessing) return;
+                isProcessing = true;
+
+                html5QrCode.stop().then((ignore) => {
+                // QR Code scanning is stopped.
+                }).catch((err) => {
+                console.error("Failed to stop scanning.", err);
+                });
+
+                // 1. Get GPS Location
+                if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                (position) => sendDataToOdoo(decodedText, position.coords.latitude, position.coords.longitude),
+                (error) => {
+                alert("GPS is required to log this patrol! Please enable Location Services on your device.");
+                window.location.reload();
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
+                } else {
+                alert("Geolocation is not supported by this browser.");
+                window.location.reload();
+                }
+                };
+
+                const sendDataToOdoo = (token, lat, lng) => {
+                fetch('/security/patrol/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                jsonrpc: "2.0",
+                params: { qr_token: token, lat: lat, lng: lng }
+                })
+                })
+                .then(response => response.json())
+                .then(data => {
+                if (data.result.status === 'success') {
+                document.getElementById('scan-container').classList.add('d-none');
+                document.getElementById('success-container').classList.remove('d-none');
+                document.getElementById('res-gate').innerText = data.result.gate_name;
+                document.getElementById('res-time').innerText = data.result.time;
+                } else {
+                alert(data.result.message);
+                window.location.reload();
+                }
+                })
+                .catch(err => {
+                alert("Network Error. Please try again.");
+                window.location.reload();
+                });
+                }
+
+                // Start Camera (Prefers Back Camera)
+                const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+                html5QrCode.start({ facingMode: "environment" }, config, qrCodeSuccessCallback)
+                .catch((err) => {
+                console.error("Error starting camera:", err);
+                alert("Camera access denied or unavailable. Please ensure you have granted camera permissions.");
+                });
+                });
+            </script>
+        </t>
+    </template>
+
+
+</odoo>

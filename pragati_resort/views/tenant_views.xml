@@ -37,24 +37,43 @@
                 <field name="mobile"/>
                 <field name="email"/>
                 <field name="state"/>
+                <field name="passbook_number"/>
                 <templates>
                     <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click o_kanban_record_has_image_fill">
-                            <div class="o_kanban_image d-none d-md-block">
-                                <field name="photo" widget="image" class="oe_avatar" options="{'size': [64, 64]}"/>
+                        <div t-attf-class="oe_kanban_global_click rounded-3 shadow-sm mb-2 border-start border-5 #{record.state.raw_value == 'submit' ? 'border-success' : 'border-secondary'} p-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="me-3">
+                                    <field name="photo" widget="image" class="oe_avatar rounded-circle shadow-sm"
+                                           style="width: 60px; height: 60px; object-fit: cover;"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="float-end">
+                                        <field name="state" widget="badge" decoration-success="state == 'submit'"
+                                               decoration-muted="state == 'draft'"/>
+                                    </div>
+                                    <strong class="fs-5 fw-bold text-dark d-block mb-1">
+                                        <field name="name"/>
+                                    </strong>
+                                    <span class="text-muted small">
+                                        <i class="fa fa-id-badge text-warning me-1"/>
+                                        Passbook:
+                                        <t t-if="record.passbook_number.raw_value">
+                                            <field name="passbook_number"/>
+                                        </t>
+                                        <t t-else="">N/A</t>
+                                    </span>
+                                </div>
                             </div>
-                            <div class="oe_kanban_details">
-                                <strong class="o_kanban_record_title">
-                                    <field name="name"/>
-                                </strong>
-                                <ul>
-                                    <li>
-                                        <field name="mobile"/>
-                                    </li>
-                                    <li>
-                                        <field name="email"/>
-                                    </li>
-                                </ul>
+                            <div class="border-top pt-2 mt-2 d-flex justify-content-between text-muted small fw-bold">
+                                <span>
+                                    <i class="fa fa-phone text-primary me-1"/>
+                                    <field name="mobile"/>
+                                </span>
+                                <span class="text-truncate" style="max-width: 150px;"
+                                      t-att-title="record.email.raw_value">
+                                    <i class="fa fa-envelope text-danger me-1"/>
+                                    <field name="email"/>
+                                </span>
                             </div>
                         </div>
                     </t>
@@ -62,6 +81,7 @@
             </kanban>
         </field>
     </record>
+
 
     <!-- List View -->
     <record id="view_pragati_tenant_list" model="ir.ui.view">

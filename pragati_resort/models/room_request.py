@@ -1,4 +1,5 @@
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 from datetime import datetime
 
 
@@ -21,6 +22,15 @@ class PragatiRoomRequest(models.Model):
         ('lagoon2', 'Lagoon-2')
     ], string='Room Type', required=True, tracking=True)
 
+    occupancy_type = fields.Selection([
+        ('single', 'Single'),
+        ('double', 'Double'),
+        ('triple', 'Triple'),
+    ], string='Occupancy Type', required=True, tracking=True)
+
+    num_adults = fields.Integer(string='Number of Adults', default=1, required=True, tracking=True)
+    num_children = fields.Integer(string='Number of Children', default=0, tracking=True)
+
     num_rooms = fields.Integer(string='Number of Rooms', default=1, required=True, tracking=True)
     check_in = fields.Datetime(string='Check-In Date & Time', required=True, tracking=True)
     check_out = fields.Datetime(string='Check-Out Date & Time', required=True, tracking=True)
@@ -30,6 +40,10 @@ class PragatiRoomRequest(models.Model):
                                     help="Nights per Room multiplied by Number of Rooms")
 
     request_year = fields.Integer(string='Year', compute='_compute_year', store=True)
+
+    # Filled in by the team once the reservation is actually confirmed on their side.
+    # Shown to the owner on the portal once populated.
+    reservation_number = fields.Char(string='Reservation Number', tracking=True, copy=False)
 
     state = fields.Selection([
         ('draft', 'Requested (Pending)'),
@@ -66,14 +80,21 @@ class PragatiRoomRequest(models.Model):
         return super().create(vals_list)
 
     def action_confirm(self):
+        # The team must enter the Reservation Number before a request can be confirmed,
+        # since that is what the owner will see on their portal.
+        for rec in self:
+            if not rec.reservation_number:
+                raise UserError(_(
+                    "Please enter the Reservation Number before confirming this request."))
         self.write({'state': 'confirmed'})
         for rec in self:
             rec.message_post(
-                body="Room Request has been Confirmed. The owner can now see the reservation on their portal.")
+                body=_(
+                    "Room Request has been Confirmed with Reservation Number <b>%s</b>. "
+                    "The owner can now see the reservation on their portal."
+                ) % rec.reservation_number)
 
     def action_reject(self):
         self.write({'state': 'rejected'})
         for rec in self:
             rec.message_post(body="Room Request has been Rejected. Ensure you contact the owner to reschedule.")
-
-

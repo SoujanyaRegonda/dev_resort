@@ -179,8 +179,12 @@
                     <div class="col-12">
                         <strong>Note: Dear Beloved Customers,</strong>
                         <br/>
-                        GST benefit passed to customers; MRPs unchanged for stock manufactured before
-                        <strong>22nd September 2025</strong>.
+                        After making your cash payment, please ensure that you collect your payment receipt before
+                        leaving.
+                        <!--                        <strong>Note: Dear Beloved Customers,</strong>-->
+                        <!--                        <br/>-->
+                        <!--                        GST benefit passed to customers; MRPs unchanged for stock manufactured befor-->
+                        <!--                        <strong>22nd September 2025</strong>.-->
                     </div>
                 </div>
             </xpath>

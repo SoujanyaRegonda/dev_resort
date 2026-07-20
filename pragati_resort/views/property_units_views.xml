@@ -1,6 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+
+    <record id="view_pragati_venture_kanban" model="ir.ui.view">
+        <field name="name">pragati.venture.kanban</field>
+        <field name="model">pragati.venture</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="dtcp_number"/>
+                <field name="total_area_sqyd"/>
+                <field name="location"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click rounded-3 shadow-sm mb-2 border-start border-5 border-primary p-3">
+
+                            <!-- Header: Venture Name and Code Badge -->
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <strong class="fs-5 fw-bold text-dark text-truncate pe-2">
+                                    <field name="name"/>
+                                </strong>
+                                <span class="badge text-bg-primary shadow-sm">
+                                    <field name="code"/>
+                                </span>
+                            </div>
+
+                            <!-- Body: Location & DTCP Details -->
+                            <div class="text-muted small mb-3">
+                                <span class="d-block mb-1" title="Project Location">
+                                    <i class="fa fa-map-marker text-danger me-1"/>
+                                    <t t-if="record.location.raw_value">
+                                        <field name="location"/>
+                                    </t>
+                                    <t t-else="">Location Pending</t>
+                                </span>
+                                <span class="d-block" title="DTCP / RERA Approval">
+                                    <i class="fa fa-certificate text-success me-1"/>
+                                    <t t-if="record.dtcp_number.raw_value">
+                                        <field name="dtcp_number"/>
+                                    </t>
+                                    <t t-else="">No DTCP / RERA Info</t>
+                                </span>
+                            </div>
+
+                            <!-- Footer: Total Area Stats -->
+                            <div class="border-top pt-2 mt-2 d-flex justify-content-between text-muted small fw-bold">
+                                <span title="Total Venture Area" class="text-secondary">
+                                    <i class="fa fa-pie-chart text-warning me-1"/>
+                                    <t t-if="record.total_area_sqyd.raw_value">
+                                        <field name="total_area_sqyd"/>
+                                        Sq.Yds
+                                    </t>
+                                    <t t-else="">0.00 Sq.Yds</t>
+                                </span>
+                            </div>
+
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
     <!-- VENTURE VIEWS -->
     <record id="view_pragati_venture_list" model="ir.ui.view">
         <field name="name">pragati.venture.list</field>
@@ -57,7 +119,7 @@
     <record id="action_pragati_venture" model="ir.actions.act_window">
         <field name="name">Ventures</field>
         <field name="res_model">pragati.venture</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
     </record>
 
     <!-- SECTOR VIEWS -->
@@ -105,28 +167,71 @@
                 <field name="name"/>
                 <field name="property_type"/>
                 <field name="venture_id"/>
+                <field name="sector_id"/>
+                <field name="plot_area_sqyd"/>
+                <field name="facing"/>
                 <templates>
                     <t t-name="kanban-box">
-                        <div class="oe_kanban_global_click o_kanban_record_has_image_fill">
-                            <div class="oe_kanban_details">
-                                <strong class="o_kanban_record_title">
+                        <div t-attf-class="oe_kanban_global_click rounded-3 shadow-sm mb-2 border-start border-5 #{record.property_type.raw_value == 'plot' ? 'border-success' : 'border-info'} p-3">
+
+                            <!-- Header: Unit ID and Status Badge -->
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <strong class="fs-5 fw-bold text-dark text-truncate pe-2">
                                     <field name="name"/>
                                 </strong>
-                                <div>
-                                    <span class="text-muted">
-                                        <field name="venture_id"/>
-                                    </span>
-                                </div>
-                                <div class="mt-2">
-                                    <field name="property_type" widget="badge"/>
-                                </div>
+                                <field name="property_type" widget="badge" decoration-success="property_type == 'plot'"
+                                       decoration-info="property_type == 'villa'"/>
                             </div>
+
+                            <!-- Body: Location Details -->
+                            <div class="text-muted small mb-3">
+                                <span class="d-block mb-1">
+                                    <i class="fa fa-map-marker text-danger me-1"/>
+                                    <field name="venture_id"/>
+                                </span>
+                                <span class="d-block">
+                                    <i class="fa fa-map text-primary me-1"/>
+                                    <field name="sector_id"/>
+                                </span>
+                            </div>
+
+                            <!-- Footer: Stats -->
+                            <div class="border-top pt-2 mt-2 d-flex justify-content-between text-muted small fw-bold">
+                                <!-- Stats for Plots -->
+                                <t t-if="record.property_type.raw_value == 'plot'">
+                                    <span title="Plot Area" class="text-secondary">
+                                        <i class="fa fa-arrows-alt text-success me-1"/>
+                                        <t t-if="record.plot_area_sqyd.raw_value">
+                                            <field name="plot_area_sqyd"/>
+                                            Sq.Yds
+                                        </t>
+                                        <t t-else="">N/A Area</t>
+                                    </span>
+                                </t>
+                                <!-- Stats for Villas -->
+                                <t t-if="record.property_type.raw_value == 'villa'">
+                                    <span title="Villa Unit" class="text-secondary">
+                                        <i class="fa fa-home text-info me-1"/>
+                                        Premium Villa
+                                    </span>
+                                </t>
+                                <!-- Facing Direction (Shared) -->
+                                <span title="Facing Direction">
+                                    <i class="fa fa-compass text-warning me-1"/>
+                                    <t t-if="record.facing.raw_value">
+                                        <field name="facing"/>
+                                    </t>
+                                    <t t-else="">N/A</t>
+                                </span>
+                            </div>
+
                         </div>
                     </t>
                 </templates>
             </kanban>
         </field>
     </record>
+
 
     <record id="view_pragati_property_list" model="ir.ui.view">
         <field name="name">pragati.property.list</field>
@@ -227,7 +332,7 @@
     <record id="action_pragati_property_plot" model="ir.actions.act_window">
         <field name="name">Plots</field>
         <field name="res_model">pragati.property</field>
-        <field name="view_mode">list,form,kanban</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="view_pragati_property_search"/>
         <!-- Strict Domain Filter & Defaulting Context -->
         <field name="domain">[('property_type', '=', 'plot')]</field>
@@ -238,7 +343,7 @@
     <record id="action_pragati_property_villa" model="ir.actions.act_window">
         <field name="name">Villas</field>
         <field name="res_model">pragati.property</field>
-        <field name="view_mode">list,form,kanban</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="view_pragati_property_search"/>
         <!-- Strict Domain Filter & Defaulting Context -->
         <field name="domain">[('property_type', '=', 'villa')]</field>

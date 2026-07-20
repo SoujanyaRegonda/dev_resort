@@ -23,6 +23,7 @@ This core module handles the specialized real estate and resort infrastructure r
         'views/property_units_views.xml',
         'views/sale_contract_views.xml',
         'views/tenant_views.xml',
+        'views/villa_assignment_views.xml',
         'views/menu.xml',
         'views/pragati_dashboard_views.xml',
         'report/pragati_property_reports.xml',
@@ -34,12 +35,18 @@ This core module handles the specialized real estate and resort infrastructure r
         'templates_views/family_template_views.xml',
         'views/room_request_views.xml',
         'templates_views/portal_room_request_templates.xml',
+        'templates_views/patrol_templates.xml',
+        'views/security_patrol_views.xml',
+        'report/security_gate_report.xml',
 
     ],
 
     'assets': {
         'web.assets_backend': [
+            'pragati_resort/static/src/js/systray_scanner.js',
+            'pragati_resort/static/src/xml/systray_scanner.xml',
             'pragati_resort/static/src/css/menu_hover.css',
+
         ],
     },
 

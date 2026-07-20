@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- NEW: Sequence Generation Engine (noupdate="0" forces it to install) -->
+    <data noupdate="0">
+        <record id="seq_pragati_villa_assignment" model="ir.sequence">
+            <field name="name">Villa Assignment Sequence</field>
+            <field name="code">pragati.villa.assignment</field>
+            <field name="prefix">VA/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+
+    <!-- Search View -->
+    <record id="view_pragati_villa_assignment_search" model="ir.ui.view">
+        <field name="name">pragati.villa.assignment.search</field>
+        <field name="model">pragati.villa.assignment</field>
+        <field name="arch" type="xml">
+            <search string="Search Villa Assignments">
+                <field name="name" string="Reference"/>
+                <field name="partner_id" string="Tenant"/>
+                <field name="property_id" string="Villa"/>
+
+                <filter string="Draft / Planned" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Active Tenants" name="filter_active" domain="[('state', '=', 'active')]"/>
+                <filter string="Vacated / Ended" name="filter_completed" domain="[('state', '=', 'completed')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Tenant" name="group_by_tenant" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Villa" name="group_by_villa" context="{'group_by': 'property_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Premium Kanban View for Villa Assignments -->
+    <record id="view_pragati_villa_assignment_kanban" model="ir.ui.view">
+        <field name="name">pragati.villa.assignment.kanban</field>
+        <field name="model">pragati.villa.assignment</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_mobile" quick_create="false">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="tenancy_start_date"/>
+                <field name="tenancy_end_date"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click rounded-3 shadow-sm mb-2 border-start border-5 #{record.state.raw_value == 'active' ? 'border-success' : (record.state.raw_value == 'completed' ? 'border-warning' : 'border-secondary')} p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="flex-grow-1 pe-2">
+                                    <strong class="fs-5 fw-bold text-dark d-block mb-2">
+                                        <field name="partner_id"/>
+                                    </strong>
+                                    <span class="badge rounded-pill text-bg-primary px-3 py-1 shadow-sm">
+                                        <i class="fa fa-home me-1"/>
+                                        <field name="property_id"/>
+                                    </span>
+                                </div>
+                                <field name="state" widget="badge" decoration-success="state == 'active'"
+                                       decoration-warning="state == 'completed'" decoration-muted="state == 'draft'"/>
+                            </div>
+
+                            <div class="border-top pt-2 mt-2 d-flex justify-content-between text-muted small fw-bold">
+                                <span title="Move-in Date">
+                                    <i class="fa fa-calendar-check-o text-success me-1"/>
+                                    <field name="tenancy_start_date"/>
+                                </span>
+                                <span title="Move-out Date">
+                                    <i class="fa fa-calendar-times-o text-danger me-1"/>
+                                    <t t-if="record.tenancy_end_date.raw_value">
+                                        <field name="tenancy_end_date"/>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="text-success text-uppercase">Ongoing</span>
+                                    </t>
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+
+    <!-- List View -->
+    <record id="view_pragati_villa_assignment_list" model="ir.ui.view">
+        <field name="name">pragati.villa.assignment.list</field>
+        <field name="model">pragati.villa.assignment</field>
+        <field name="arch" type="xml">
+            <list string="Villa Assignments" decoration-info="state == 'draft'" decoration-success="state == 'active'"
+                  decoration-muted="state == 'completed'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="tenancy_start_date"/>
+                <field name="tenancy_end_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_pragati_villa_assignment_form" model="ir.ui.view">
+        <field name="name">pragati.villa.assignment.form</field>
+        <field name="model">pragati.villa.assignment</field>
+        <field name="arch" type="xml">
+            <form string="Villa Assignment">
+                <header>
+                    <button name="action_activate" string="Move In (Activate)" type="object" class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_complete" string="Vacate (Complete)" type="object" class="btn-secondary"
+                            invisible="state != 'active'"/>
+
+                    <!-- NEW: Reset to Draft Button -->
+                    <button name="action_set_draft" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Assignment Reference"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Tenant / Guest Information">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="mobile"/>
+                            <field name="email"/>
+                        </group>
+                        <group string="Villa Allocation">
+                            <field name="property_id" options="{'no_create': True}"/>
+                            <field name="venture_id" readonly="1" force_save="1"/>
+                            <field name="sector_id" readonly="1" force_save="1"/>
+                        </group>
+                    </group>
+                    <group string="Lease / Tenancy Duration">
+                        <group>
+                            <field name="tenancy_start_date"/>
+                        </group>
+                        <group>
+                            <field name="tenancy_end_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Internal Notes" name="notes">
+                            <field name="notes" placeholder="Add any specific requests or details about this lease..."/>
+                            <field name="company_id" invisible="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action & Menu -->
+    <record id="action_pragati_villa_assignment" model="ir.actions.act_window">
+        <field name="name">Villa Assignments</field>
+        <field name="res_model">pragati.villa.assignment</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_pragati_villa_assignment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Villa Assignment!
+            </p>
+            <p>
+                Assign your Villas to long-term tenants, track their lease start dates, and manage active occupants
+                easily.
+            </p>
+        </field>
+    </record>
+
+</odoo>

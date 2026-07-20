@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. THIS IS THE BUTTON: It adds the option to the Action/Print menu -->
+    <record id="action_report_gate_qr_code" model="ir.actions.report">
+        <field name="name">Download QR Code (PDF)</field>
+        <field name="model">pragati.security.gate</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pragati_resort.report_gate_qr</field>
+        <field name="report_file">pragati_resort.report_gate_qr</field>
+        <field name="binding_model_id" ref="model_pragati_security_gate"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- 2. THIS IS THE PDF LAYOUT: It draws the QR Code -->
+    <template id="report_gate_qr">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page text-center" style="font-family: Arial, sans-serif;">
+                        <div style="margin-top: 50px; padding: 30px; border: 2px dashed #000; border-radius: 15px; display: inline-block;">
+                            <h1 style="font-size: 40px; margin-bottom: 5px; color: #198754;">
+                                <t t-esc="o.name"/>
+                            </h1>
+                            <h3 style="color: #6c757d; margin-bottom: 40px;">Security Patrol Checkpoint</h3>
+
+                            <!-- THIS IS THE MAGIC: Odoo's internal barcode generator -->
+                            <img t-att-src="'/report/barcode/?barcode_type=QR&amp;value=%s&amp;width=400&amp;height=400' % o.qr_token"
+                                 style="width: 350px; height: 350px; margin-bottom: 20px;" alt="QR Code"/>
+
+                            <p style="font-size: 16px; color: #888; font-weight: bold;">Point Odoo Patrol Scanner Here
+                            </p>
+                            <p style="font-size: 10px; color: #ccc; font-family: monospace;">
+                                <t t-esc="o.qr_token"/>
+                            </p>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
