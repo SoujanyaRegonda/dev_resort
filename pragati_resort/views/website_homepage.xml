@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Overriding the default Odoo Homepage -->
+    <template id="pragati_luxury_homepage" inherit_id="website.homepage" name="Pragati Luxury Homepage">
+        <xpath expr="//div[@id='wrap']" position="replace">
+            <div id="wrap" class="oe_structure oe_empty">
+
+                <!-- IMPORT ELEGANT FONTS -->
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+                <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+
+                <!-- CUSTOM HOMEPAGE STYLES -->
+                <style>
+                    :root {
+                        --pragati-pine: #234D3D;
+                        --pragati-pine-hover: #1b3d30;
+                        --pragati-gold: #B98A3E;
+                        --pragati-sand: #F7F4EC;
+                        --pragati-dark: #1e293b;
+                        --pragati-text: #475569;
+                    }
+
+                    .font-serif { font-family: 'Playfair Display', serif; }
+                    .font-script { font-family: 'Great Vibes', cursive; font-size: 2.8rem; color: var(--pragati-pine); line-height: 1; }
+                    .font-sans { font-family: 'Inter', sans-serif; }
+
+                    /* Hero Section */
+                    .pragati-hero {
+                        position: relative;
+                        min-height: 85vh;
+                        display: flex;
+                        align-items: center;
+                        overflow: hidden;
+                    }
+                    .pragati-hero-bg {
+                        position: absolute;
+                        inset: 0;
+                        background-image: url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&amp;fit=crop&amp;w=1920&amp;q=80');
+                        background-size: cover;
+                        background-position: center;
+                        z-index: 0;
+                    }
+                    .pragati-hero-overlay {
+                        position: absolute;
+                        inset: 0;
+                        background: linear-gradient(to right, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.7) 45%, rgba(255,255,255,0) 100%);
+                        z-index: 1;
+                    }
+                    .pragati-hero-content {
+                        position: relative;
+                        z-index: 2;
+                        max-width: 600px;
+                        padding: 2rem 0;
+                    }
+                    .pragati-hero-title {
+                        font-size: 4rem;
+                        font-weight: 700;
+                        color: var(--pragati-dark);
+                        line-height: 1.1;
+                        margin-bottom: 1.5rem;
+                        margin-top: 0.5rem;
+                    }
+
+                    /* Buttons */
+                    .btn-pragati-primary {
+                        background-color: var(--pragati-pine);
+                        color: white;
+                        padding: 12px 30px;
+                        border-radius: 4px;
+                        font-weight: 500;
+                        transition: all 0.3s ease;
+                        border: 1px solid var(--pragati-pine);
+                    }
+                    .btn-pragati-primary:hover {
+                        background-color: var(--pragati-pine-hover);
+                        color: white;
+                        transform: translateY(-2px);
+                    }
+                    .btn-pragati-outline {
+                        background-color: transparent;
+                        color: var(--pragati-dark);
+                        padding: 12px 30px;
+                        border-radius: 4px;
+                        font-weight: 500;
+                        border: 1px solid var(--pragati-dark);
+                        transition: all 0.3s ease;
+                    }
+                    .btn-pragati-outline:hover {
+                        background-color: var(--pragati-dark);
+                        color: white;
+                    }
+
+                    /* Features Section */
+                    .pragati-features {
+                        background-color: #FAFAFA;
+                        padding: 5rem 0 8rem 0;
+                        position: relative;
+                    }
+                    /* Subtle Leaf Watermark */
+                    .pragati-features::before, .pragati-features::after {
+                        content: '';
+                        position: absolute;
+                        width: 400px; height: 400px;
+                        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 0C50 0 20 20 20 50C20 80 50 100 50 100C50 100 80 80 80 50C80 20 50 0 50 0Z" fill="rgba(35,77,61,0.03)"/></svg>');
+                        background-repeat: no-repeat;
+                        z-index: 0;
+                        pointer-events: none;
+                    }
+                    .pragati-features::before { top: 0; left: -100px; }
+                    .pragati-features::after { bottom: 0; right: -100px; transform: rotate(180deg); }
+
+                    .feature-card {
+                        background: white;
+                        border-radius: 12px;
+                        overflow: visible;
+                        border: none;
+                        transition: transform 0.3s ease, box-shadow 0.3s ease;
+                        height: 100%;
+                        position: relative;
+                        z-index: 1;
+                    }
+                    .feature-card:hover {
+                        transform: translateY(-5px);
+                        box-shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
+                    }
+                    .feature-img-wrapper {
+                        height: 220px;
+                        overflow: hidden;
+                        border-radius: 12px 12px 0 0;
+                        position: relative;
+                    }
+                    .feature-img {
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                        transition: transform 0.5s ease;
+                    }
+                    .feature-card:hover .feature-img {
+                        transform: scale(1.05);
+                    }
+
+                    /* The floating circle icon */
+                    .feature-icon-badge {
+                        width: 50px;
+                        height: 50px;
+                        background: var(--pragati-pine);
+                        color: white;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 1.2rem;
+                        position: absolute;
+                        bottom: -25px;
+                        left: 20px;
+                        border: 4px solid white;
+                        z-index: 2;
+                        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                    }
+                    .feature-content {
+                        padding: 40px 20px 20px 20px;
+                    }
+                    .feature-title {
+                        font-weight: 700;
+                        color: var(--pragati-dark);
+                        font-size: 1.25rem;
+                        margin-bottom: 10px;
+                    }
+                    .feature-text {
+                        color: var(--pragati-text);
+                        font-size: 0.95rem;
+                        margin-bottom: 20px;
+                        line-height: 1.6;
+                    }
+                    .feature-link {
+                        color: var(--pragati-pine);
+                        font-weight: 600;
+                        text-decoration: none;
+                        font-size: 0.9rem;
+                        display: inline-flex;
+                        align-items: center;
+                    }
+                    .feature-link i {
+                        margin-left: 5px;
+                        transition: margin-left 0.3s ease;
+                    }
+                    .feature-link:hover i {
+                        margin-left: 10px;
+                    }
+
+                    /* Stats Banner */
+                    .stats-banner {
+                        background-color: white;
+                        border-radius: 16px;
+                        padding: 30px 20px;
+                        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.08);
+                        margin-top: -60px; /* Pulls it up over the grey background */
+                        position: relative;
+                        z-index: 10;
+                    }
+                    .stat-item {
+                        display: flex;
+                        align-items: center;
+                        gap: 15px;
+                        padding: 10px;
+                    }
+                    .stat-icon {
+                        font-size: 2.5rem;
+                        color: var(--pragati-pine);
+                    }
+                    .stat-number {
+                        font-size: 1.5rem;
+                        font-weight: 700;
+                        color: var(--pragati-dark);
+                        line-height: 1.2;
+                    }
+                    .stat-label {
+                        font-size: 0.85rem;
+                        color: var(--pragati-text);
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                    }
+                </style>
+
+                <!-- HERO SECTION -->
+                <section class="pragati-hero font-sans">
+                    <div class="pragati-hero-bg"></div>
+                    <div class="pragati-hero-overlay"></div>
+
+                    <div class="container pragati-hero-content">
+                        <div class="font-script mb-2">Escape. Relax. Rejuvenate.</div>
+                        <h1 class="font-serif pragati-hero-title">Premium Resorts &amp; Luxury Villas</h1>
+                        <p class="mb-5 text-muted fs-5" style="max-width: 500px;">
+                            Experience world-class hospitality, serene surroundings, and unforgettable moments at Pragati Resorts.
+                        </p>
+                        <div class="d-flex gap-3">
+                            <a href="/properties" class="btn-pragati-primary">Explore Villas <i class="fa fa-arrow-right ms-2"/></a>
+                            <a href="/amenities" class="btn-pragati-outline">View Amenities</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- EXPERIENCES / CARDS SECTION -->
+                <section class="pragati-features font-sans">
+                    <div class="container text-center mb-5 position-relative z-index-1">
+                        <div class="font-script mb-2 text-muted" style="font-size: 2rem;">Experiences Designed for You</div>
+                        <h2 class="font-serif fw-bold" style="font-size: 2.5rem; color: var(--pragati-dark);">Comfort. Luxury. Memories.</h2>
+                    </div>
+
+                    <div class="container position-relative z-index-1">
+                        <div class="row g-4">
+
+                            <!-- Card 1: Villas -->
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <div class="card feature-card shadow-sm">
+                                    <div class="feature-img-wrapper">
+                                        <img src="https://images.unsplash.com/photo-1613490908578-f111584b42b6?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Luxury Villa"/>
+                                        <div class="feature-icon-badge"><i class="fa fa-bed"/></div>
+                                    </div>
+                                    <div class="feature-content text-start">
+                                        <h4 class="feature-title font-serif">Luxury Villas</h4>
+                                        <p class="feature-text">Spacious villas with private pools, modern amenities and stunning scenic views.</p>
+                                        <a href="#" class="feature-link">Discover Villas <i class="fa fa-arrow-right"/></a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Rooms -->
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <div class="card feature-card shadow-sm">
+                                    <div class="feature-img-wrapper">
+                                        <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Premium Room"/>
+                                        <div class="feature-icon-badge"><i class="fa fa-star"/></div>
+                                    </div>
+                                    <div class="feature-content text-start">
+                                        <h4 class="feature-title font-serif">Premium Rooms</h4>
+                                        <p class="feature-text">Elegant rooms meticulously designed for your ultimate comfort and relaxation.</p>
+                                        <a href="#" class="feature-link">Explore Rooms <i class="fa fa-arrow-right"/></a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 3: Spa -->
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <div class="card feature-card shadow-sm">
+                                    <div class="feature-img-wrapper">
+                                        <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Wellness Spa"/>
+                                        <div class="feature-icon-badge"><i class="fa fa-leaf"/></div>
+                                    </div>
+                                    <div class="feature-content text-start">
+                                        <h4 class="feature-title font-serif">Wellness &amp; Spa</h4>
+                                        <p class="feature-text">Rejuvenate your body and mind with our signature organic spa therapies.</p>
+                                        <a href="#" class="feature-link">Explore Spa <i class="fa fa-arrow-right"/></a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Dining -->
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <div class="card feature-card shadow-sm">
+                                    <div class="feature-img-wrapper">
+                                        <img src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Dining Experience"/>
+                                        <div class="feature-icon-badge"><i class="fa fa-cutlery"/></div>
+                                    </div>
+                                    <div class="feature-content text-start">
+                                        <h4 class="feature-title font-serif">Dining Experiences</h4>
+                                        <p class="feature-text">Savor delicious cuisines crafted by expert chefs with a breathtaking view.</p>
+                                        <a href="#" class="feature-link">View Dining <i class="fa fa-arrow-right"/></a>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FLOATING STATS BANNER -->
+                <section class="container font-sans" style="margin-bottom: 80px;">
+                    <div class="stats-banner">
+                        <div class="row text-center text-md-start">
+
+                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md">
+                                <div class="stat-item">
+                                    <i class="fa fa-tree stat-icon"/>
+                                    <div>
+                                        <div class="stat-number">10+</div>
+                                        <div class="stat-label">Resorts &amp; Villas</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md">
+                                <div class="stat-item">
+                                    <i class="fa fa-smile-o stat-icon"/>
+                                    <div>
+                                        <div class="stat-number">5000+</div>
+                                        <div class="stat-label">Happy Guests</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md mt-3 mt-md-0">
+                                <div class="stat-item">
+                                    <i class="fa fa-trophy stat-icon"/>
+                                    <div>
+                                        <div class="stat-number">25+</div>
+                                        <div class="stat-label">Awards Won</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md mt-3 mt-md-0">
+                                <div class="stat-item">
+                                    <i class="fa fa-headphones stat-icon"/>
+                                    <div>
+                                        <div class="stat-number">24/7</div>
+                                        <div class="stat-label">Guest Support</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-auto flex-grow-1 d-flex justify-content-center mt-3 mt-md-0">
+                                <div class="stat-item">
+                                    <i class="fa fa-star-o stat-icon"/>
+                                    <div>
+                                        <div class="stat-number">4.8/5</div>
+                                        <div class="stat-label">Guest Rating</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </xpath>
+    </template>
+</odoo>
