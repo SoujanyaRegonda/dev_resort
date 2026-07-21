@@ -161,16 +161,16 @@
         </field>
     </record>
 
-    <!-- Action & Menu -->
+<!--     Action & Menu -->
     <record id="action_pragati_room_request" model="ir.actions.act_window">
         <field name="name">Complimentary Room Requests</field>
         <field name="res_model">pragati.room.request</field>
         <field name="view_mode">kanban,list,form</field>
     </record>
 
-    <menuitem id="menu_pragati_room_requests"
-              name="Room Requests"
-              parent="menu_pragati_operations"
-              action="action_pragati_room_request"
-              sequence="5"/>
+<!--    <menuitem id="menu_pragati_room_requests"-->
+<!--              name="Room Requests"-->
+<!--              parent="menu_pragati_operations"-->
+<!--              action="action_pragati_room_request"-->
+<!--              sequence="5"/>-->
 </odoo>
