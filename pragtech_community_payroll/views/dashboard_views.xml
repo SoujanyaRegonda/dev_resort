@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<odoo>
-    <data>
-        <record id="action_hr_payroll_dashboard_menu" model="ir.actions.client">
-            <field name="name">Dashboard</field>
-            <field name="tag">payroll_dashboard</field>
-        </record>
-    </data>
-</odoo>
