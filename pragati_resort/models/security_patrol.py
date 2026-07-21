@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import uuid
 from odoo import models, fields, api, _
 
@@ -16,17 +17,23 @@ class PragatiPatrolLog(models.Model):
     _description = 'Security Patrol Log'
     _order = 'scan_time desc'
 
-    # THIS IS THE FIELD ODOO WAS LOOKING FOR!
     scan_type = fields.Selection([
         ('gate', 'Gate Patrol'),
         ('owner', 'Owner Entry'),
         ('guest', 'Guest/Family Entry')
-    ], string='Scan Type', required=True, readonly=True, default='gate')
+    ], string='Scan Type', required=True, readonly=True)
 
     gate_id = fields.Many2one('pragati.security.gate', string='Patrolled Gate', readonly=True)
-    partner_id = fields.Many2one('res.partner', string='Scanned Person', readonly=True)
-    user_id = fields.Many2one('res.users', string='Scanned By', default=lambda self: self.env.user, required=True,
-                              readonly=True)
+    partner_id = fields.Many2one('res.partner', string='Linked Owner Account', readonly=True)
+
+    # NEW: We need a field to actually store the specific guest!
+    guest_id = fields.Many2one('pragati.family.member', string='Scanned Guest', readonly=True)
+
+    # NEW: Smart Field to display exactly who entered
+    person_entered = fields.Char(string='Person Entered', compute='_compute_person_entered')
+
+    user_id = fields.Many2one('res.users', string='Scanned By (Guard)', default=lambda self: self.env.user,
+                              required=True, readonly=True)
     scan_time = fields.Datetime('Scan Timestamp', default=fields.Datetime.now, required=True, readonly=True)
 
     latitude = fields.Float('Latitude', digits=(10, 7), readonly=True)
@@ -37,6 +44,18 @@ class PragatiPatrolLog(models.Model):
         ('success', 'Verified'),
         ('failed', 'Failed / Invalid')
     ], string="Status", default="success", readonly=True)
+
+    @api.depends('scan_type', 'partner_id', 'guest_id')
+    def _compute_person_entered(self):
+        """ Automatically shows the Owner Name OR the Guest Name based on who scanned """
+        for log in self:
+            if log.scan_type == 'owner' and log.partner_id:
+                log.person_entered = log.partner_id.name
+            elif log.scan_type == 'guest' and log.guest_id:
+                # This will output something like "Vishal (Spouse)"
+                log.person_entered = f"{log.guest_id.name} ({log.guest_id.relation.capitalize()})"
+            else:
+                log.person_entered = ""
 
     @api.depends('latitude', 'longitude')
     def _compute_map_link(self):
@@ -55,7 +74,7 @@ class PragatiPatrolLog(models.Model):
                 'target': 'new',
             }
 
-        
+
 # import uuid
 # from odoo import models, fields, api, _
 #

@@ -4,102 +4,136 @@
     <template id="report_helpdesk_ticket">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
+                <!-- This automatically adds your Standard Company Header and Footer! -->
                 <t t-call="web.external_layout">
-                    <div class="page">
-                        <div style="margin-bottom: 10px;">
-                            <div class="text-center"
-                                 style="font-weight: 400 !important; font-size: 2rem !important;">
+
+                    <!-- MAIN DOCUMENT BODY -->
+                    <div class="page" style="font-family: 'Inter', Helvetica, Arial, sans-serif; color: #1e293b;">
+
+                        <!-- Ticket Title Block -->
+                        <div style="background-color: #0f172a; color: #ffffff; padding: 20px; border-radius: 8px; margin-top: 10px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                            <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 0.5px;">
                                 <t t-esc="o.name"/>
-                                -
+                            </h1>
+                            <h4 style="margin: 8px 0 0 0; font-weight: 500; color: #cbd5e1; font-size: 16px;">
                                 <t t-esc="o.subject"/>
+                            </h4>
+                        </div>
+
+                        <!-- Information Grid -->
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+                            <tr>
+                                <!-- Customer Details -->
+                                <td style="width: 50%; padding: 15px; border: 1px solid #cbd5e1; background-color: #f8fafc; vertical-align: top; border-radius: 8px 0 0 8px;">
+                                    <div style="color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 800; margin-bottom: 5px; letter-spacing: 1px;">
+                                        Customer Information
+                                    </div>
+                                    <div style="font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 5px;">
+                                        <t t-esc="o.customer_id.name"/>
+                                    </div>
+                                    <div style="font-size: 13px;">
+                                        <t t-if="o.customer_id.phone">
+                                            <i class="fa fa-phone" style="width: 15px;"/>
+                                            <t t-esc="o.customer_id.phone"/>
+                                            <br/>
+                                        </t>
+                                        <t t-if="o.customer_id.email">
+                                            <i class="fa fa-envelope" style="width: 15px;"/>
+                                            <t t-esc="o.customer_id.email"/>
+                                        </t>
+                                    </div>
+                                </td>
+                                <!-- Ticket Details -->
+                                <td style="width: 50%; padding: 15px; border: 1px solid #cbd5e1; vertical-align: top; border-radius: 0 8px 8px 0;">
+                                    <div style="color: #64748b; font-size: 11px; text-transform: uppercase; font-weight: 800; margin-bottom: 10px; letter-spacing: 1px;">
+                                        Ticket Properties
+                                    </div>
+                                    <table style="width: 100%; font-size: 14px;">
+                                        <tr>
+                                            <td style="padding-bottom: 8px; width: 40%; color: #475569;">Priority:</td>
+                                            <td style="padding-bottom: 8px; font-weight: 700; color: #0f172a;">
+                                                <t t-esc="o.priority"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding-bottom: 8px; color: #475569;">Product/Service:</td>
+                                            <td style="padding-bottom: 8px; font-weight: 700; color: #0f172a;">
+                                                <span t-esc="', '.join(map(lambda x: x.name, o.product_ids))"/>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Issue Description -->
+                        <div style="margin-bottom: 35px;">
+                            <h4 style="color: #0f172a; font-weight: 800; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 15px; text-transform: uppercase; font-size: 14px; letter-spacing: 1px;">
+                                Issue Description
+                            </h4>
+                            <div style="background-color: #ffffff; border: 1px solid #cbd5e1; padding: 20px; border-radius: 8px; font-size: 14px; line-height: 1.6; min-height: 120px;">
+                                <t t-if="o.description">
+                                    <span t-field="o.description"/>
+                                </t>
+                                <t t-else="">
+                                    <em style="color: #94a3b8;">No detailed description provided by the customer.</em>
+                                </t>
                             </div>
-                            <br/>
-                            <table class="table table-bordered mt32">
-                                <thead>
+                        </div>
+
+                        <!-- The original SUDO Fix is kept here! -->
+                        <t t-set="tasks"
+                           t-value="request.env['project.task'].sudo().search([('ticket_id', '=', o.id)])"/>
+
+                        <!-- Tasks & Timesheets Section -->
+                        <t t-if="tasks">
+                            <h4 style="color: #0f172a; font-weight: 800; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 15px; text-transform: uppercase; font-size: 14px; letter-spacing: 1px;">
+                                Service Tasks &amp; Timesheets
+                            </h4>
+                            <table style="width: 100%; border-collapse: collapse; font-size: 13px; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                <thead style="background-color: #0f172a; color: #ffffff;">
                                     <tr>
-                                        <th class="text-center">
-                                            <span>Customer</span>
+                                        <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: left;">Task
+                                            Name
                                         </th>
-                                        <th class="text-center">
-                                            <span>Description </span>
+                                        <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: left;">Assigned
+                                            Technician
                                         </th>
-                                        <th class="text-center">
-                                            <span>Priority </span>
+                                        <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: left;">Analytic
+                                            Account
                                         </th>
-                                        <th class="text-center">
-                                            <span>Products</span>
+                                        <th style="padding: 12px; border: 1px solid #cbd5e1; text-align: center;">Hours
+                                            Spent
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr class="text-center">
-                                        <td>
-                                            <span t-field="o.customer_id"
-                                                  t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
-                                        </td>
-                                        <td>
-                                            <span t-field="o.description"/>
-                                        </td>
-                                        <td>
-                                            <span t-field="o.priority"/>
-                                        </td>
-                                        <td>
-                                            <span t-field="o.product_ids"/>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <t t-set="tasks"
-                           t-value="request.env['project.task'].search([('ticket_id', '=', o.id)])"/>
-                        <t t-if="tasks">
-                            <div>
-                                <h3 class="text-center">
-                                    <strong>Tasks</strong>
-                                </h3>
-                            </div>
-                            <table class="table table-bordered mt32">
-                                <thead>
-                                    <tr>
-                                        <th class="text-center">
-                                            <span>Task Name</span>
-                                        </th>
-                                        <th class="text-center">
-                                            <span>Analytic Account</span>
-                                        </th>
-                                        <th class="text-center">
-                                            <span>Assigned to</span>
-                                        </th>
-                                        <th class="text-center">
-                                            <span>Total Hours Spend</span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <t t-foreach="tasks" t-as="task">
-                                    <tbody>
-                                        <tr class="text-center">
-                                            <td>
-                                                <span t-field="task.name"/>
+                                    <t t-foreach="tasks" t-as="task">
+                                        <tr t-att-style="'background-color: #f8fafc;' if task_index % 2 == 0 else 'background-color: #ffffff;'">
+                                            <td style="padding: 12px; border: 1px solid #cbd5e1; font-weight: 600;">
+                                                <t t-esc="task.name"/>
                                             </td>
-                                            <td>
-                                                <span t-field="task.analytic_account_id"/>
+                                            <td style="padding: 12px; border: 1px solid #cbd5e1;">
+                                                <span t-esc="', '.join(map(lambda x: x.name, task.user_ids))"/>
                                             </td>
-                                            <td>
-                                                <span t-esc="', '.join(map(lambda x: (x.name), task.user_ids))"/>
+                                            <td style="padding: 12px; border: 1px solid #cbd5e1;">
+                                                <t t-esc="task.analytic_account_id.name"/>
                                             </td>
-                                            <td>
-                                                <span t-field="task.effective_hours"/>
+                                            <td style="padding: 12px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; color: #059669;">
+                                                <t t-esc="task.effective_hours"/>
                                             </td>
                                         </tr>
-                                    </tbody>
-                                </t>
+                                    </t>
+                                </tbody>
                             </table>
                         </t>
+
                     </div>
                 </t>
             </t>
         </t>
     </template>
+
     <!-- Define an action for the Support Ticket report -->
     <record id="report_ticket" model="ir.actions.report">
         <field name="name">Support Ticket</field>
@@ -111,4 +145,5 @@
         <field name="binding_view_types"/>
         <field name="binding_type">report</field>
     </record>
+
 </odoo>

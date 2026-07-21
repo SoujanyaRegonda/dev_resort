@@ -1,9 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Action for Scanner -->
     <record id="action_open_patrol_scanner" model="ir.actions.act_url">
         <field name="name">Open Security Scanner</field>
         <field name="url">/security/patrol/scan</field>
         <field name="target">self</field>
+    </record>
+
+    <!-- ============================================== -->
+    <!-- VIEW 1: GUARD PATROL LOGS (GATES ONLY)         -->
+    <!-- ============================================== -->
+    <record id="view_pragati_patrol_log_gate_list" model="ir.ui.view">
+        <field name="name">pragati.patrol.log.gate.list</field>
+        <field name="model">pragati.security.patrol.log</field>
+        <field name="arch" type="xml">
+            <list string="Guard Patrol Logs" decoration-success="status == 'success'" decoration-danger="status == 'failed'">
+                <field name="scan_time"/>
+                <field name="user_id" widget="many2one_avatar_user" string="Patrolled By (Guard)"/>
+                <field name="gate_id"/>
+                <field name="latitude" optional="hide"/>
+                <field name="longitude" optional="hide"/>
+                <field name="status" widget="badge" decoration-success="status == 'success'"/>
+                <button name="action_open_map" type="object" string="View on Map" icon="fa-map-marker" class="btn-success"/>
+            </list>
+        </field>
     </record>
 
     <!-- ============================================== -->
@@ -16,64 +36,49 @@
             <list string="Entry Logs" decoration-success="status == 'success'" decoration-danger="status == 'failed'">
                 <field name="scan_time"/>
                 <field name="user_id" widget="many2one_avatar_user" string="Scanned By (Guard)"/>
-                <field name="scan_type" widget="badge" decoration-warning="scan_type == 'owner'"
-                       decoration-success="scan_type == 'guest'"/>
-                <field name="partner_id" string="Person Entered"/>
-                <field name="latitude" optional="hide"/>
-                <field name="longitude" optional="hide"/>
-                <field name="status" widget="badge" decoration-success="status == 'success'"/>
-                <button name="action_open_map" type="object" string="View on Map" icon="fa-map-marker"
-                        class="btn-success"/>
-            </list>
-        </field>
-    </record>
+                <field name="scan_type" widget="badge" decoration-warning="scan_type == 'owner'" decoration-success="scan_type == 'guest'"/>
 
-    <!-- ============================================== -->
-    <!-- VIEW 1: GUARD PATROL LOGS (GATES ONLY)         -->
-    <!-- ============================================== -->
-    <record id="view_pragati_patrol_log_gate_list" model="ir.ui.view">
-        <field name="name">pragati.patrol.log.gate.list</field>
-        <field name="model">pragati.security.patrol.log</field>
-        <field name="arch" type="xml">
-            <list string="Guard Patrol Logs" decoration-success="status == 'success'"
-                  decoration-danger="status == 'failed'">
-                <field name="scan_time"/>
-                <field name="user_id" widget="many2one_avatar_user" string="Patrolled By (Guard)"/>
-                <field name="gate_id"/>
-                <field name="latitude" optional="hide"/>
-                <field name="longitude" optional="hide"/>
-                <field name="status" widget="badge" decoration-success="status == 'success'"/>
-                <button name="action_open_map" type="object" string="View on Map" icon="fa-map-marker"
-                        class="btn-success"/>
-            </list>
-        </field>
-    </record>
+                <!-- THIS IS OUR NEW SMART FIELD! -->
+                <field name="person_entered" string="Person Entered" class="fw-bold"/>
 
-    <!-- Updated Patrol Logs View -->
-    <record id="view_pragati_patrol_log_list" model="ir.ui.view">
-        <field name="name">pragati.patrol.log.list</field>
-        <field name="model">pragati.security.patrol.log</field>
-        <field name="arch" type="xml">
-            <list string="Security Logs" decoration-success="status == 'success'"
-                  decoration-danger="status == 'failed'">
-                <field name="scan_time"/>
-                <field name="user_id" widget="many2one_avatar_user" string="Scanned By"/>
-
-                <!-- New Scan Type and conditional columns -->
-                <field name="scan_type" widget="badge"
-                       decoration-info="scan_type == 'gate'"
-                       decoration-warning="scan_type == 'owner'"
-                       decoration-success="scan_type == 'guest'"/>
-
-                <field name="gate_id" optional="show"/>
-                <field name="partner_id" optional="show"/>
+                <!-- Hidden by default, but useful if managers want to see who the guest belongs to -->
+                <field name="partner_id" string="Linked Owner Account" optional="hide"/>
 
                 <field name="latitude" optional="hide"/>
                 <field name="longitude" optional="hide"/>
                 <field name="status" widget="badge" decoration-success="status == 'success'" optional="hide"/>
-                <button name="action_open_map" type="object" string="View on Map" icon="fa-map-marker"
-                        class="btn-success"/>
+                <button name="action_open_map" type="object" string="View on Map" icon="fa-map-marker" class="btn-success"/>
             </list>
+        </field>
+    </record>
+
+    <!-- NEW: Master Form View for all Logs -->
+    <record id="view_pragati_patrol_log_form" model="ir.ui.view">
+        <field name="name">pragati.patrol.log.form</field>
+        <field name="model">pragati.security.patrol.log</field>
+        <field name="arch" type="xml">
+            <form string="Security Log Details">
+                <sheet>
+                    <group>
+                        <group string="Scan Details">
+                            <field name="scan_type" widget="badge"/>
+                            <field name="scan_time"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="status" widget="badge" decoration-success="status == 'success'"/>
+                        </group>
+                        <group string="Location Data">
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                            <field name="map_link" widget="url"/>
+                        </group>
+                    </group>
+                    <group string="Record Specifics">
+                        <field name="gate_id" invisible="scan_type != 'gate'"/>
+                        <field name="person_entered" invisible="scan_type == 'gate'"/>
+                        <field name="partner_id" string="Invited By (Owner Account)" invisible="scan_type == 'gate'"/>
+                    </group>
+                </sheet>
+            </form>
         </field>
     </record>
 
@@ -88,9 +93,7 @@
                 <sheet>
                     <div class="oe_title">
                         <label for="name" string="Gate Name"/>
-                        <h1>
-                            <field name="name"/>
-                        </h1>
+                        <h1><field name="name"/></h1>
                     </div>
                     <group>
                         <field name="qr_token" readonly="1" string="Unique Embed Token (For QR Generator)"/>
@@ -101,17 +104,10 @@
         </field>
     </record>
 
-    <!-- Actions -->
-    <record id="action_pragati_patrol_logs" model="ir.actions.act_window">
-        <field name="name">Security GPS Logs</field>
-        <field name="res_model">pragati.security.patrol.log</field>
-        <field name="view_mode">list,form</field>
-    </record>
-
     <!-- ============================================== -->
     <!-- ACTIONS & DOMAIN FILTERS                       -->
     <!-- ============================================== -->
-    <!-- Action for Guard Patrols (Filters to ONLY show 'gate' scans) -->
+    <!-- Action for Guard Patrols -->
     <record id="action_pragati_patrol_logs_gate" model="ir.actions.act_window">
         <field name="name">Guard Patrol Logs</field>
         <field name="res_model">pragati.security.patrol.log</field>
@@ -120,7 +116,7 @@
         <field name="view_id" ref="view_pragati_patrol_log_gate_list"/>
     </record>
 
-    <!-- Action for Owner/Guest Entries (Filters to ONLY show 'owner' or 'guest' scans) -->
+    <!-- Action for Owner/Guest Entries -->
     <record id="action_pragati_patrol_logs_entry" model="ir.actions.act_window">
         <field name="name">Owner &amp; Guest Entry Logs</field>
         <field name="res_model">pragati.security.patrol.log</field>
@@ -128,30 +124,25 @@
         <field name="domain">[('scan_type', 'in', ['owner', 'guest'])]</field>
         <field name="view_id" ref="view_pragati_patrol_log_entry_list"/>
     </record>
+
     <record id="action_pragati_security_gates" model="ir.actions.act_window">
         <field name="name">Security Gates Setup</field>
         <field name="res_model">pragati.security.gate</field>
         <field name="view_mode">list,form</field>
     </record>
 
-    <!-- MENUS -->
     <!-- ============================================== -->
     <!-- MENUS                                          -->
     <!-- ============================================== -->
-    <menuitem id="menu_pragati_security_root" name="Security &amp; Patrol" parent="menu_pragati_operations"
-              sequence="10"/>
+    <menuitem id="menu_pragati_security_root" name="Security &amp; Patrol" parent="menu_pragati_operations" sequence="10"/>
 
-    <menuitem id="menu_launch_scanner" name="📱 LAUNCH QR SCANNER" parent="menu_pragati_security_root"
-              action="action_open_patrol_scanner" sequence="1"/>
+    <menuitem id="menu_launch_scanner" name="📱 LAUNCH QR SCANNER" parent="menu_pragati_security_root" action="action_open_patrol_scanner" sequence="1"/>
 
     <!-- Two Separate Tracking Menus! -->
-    <menuitem id="menu_patrol_logs_gate" name="Guard Patrol Logs" parent="menu_pragati_security_root"
-              action="action_pragati_patrol_logs_gate" sequence="2"/>
-    <menuitem id="menu_patrol_logs_entry" name="Owner &amp; Guest Entries" parent="menu_pragati_security_root"
-              action="action_pragati_patrol_logs_entry" sequence="3"/>
+    <menuitem id="menu_patrol_logs_gate" name="Guard Patrol Logs" parent="menu_pragati_security_root" action="action_pragati_patrol_logs_gate" sequence="2"/>
+    <menuitem id="menu_patrol_logs_entry" name="Owner &amp; Guest Entries" parent="menu_pragati_security_root" action="action_pragati_patrol_logs_entry" sequence="3"/>
 
-    <menuitem id="menu_security_gates" name="Configure Gates" parent="menu_pragati_security_root"
-              action="action_pragati_security_gates" sequence="4"/>
+    <menuitem id="menu_security_gates" name="Configure Gates" parent="menu_pragati_security_root" action="action_pragati_security_gates" sequence="4"/>
 
 </odoo>
 

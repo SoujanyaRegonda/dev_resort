@@ -2,10 +2,10 @@
 <templates xml:space="preserve">
     <!-- This draws the little QR code icon in the top navigation bar -->
     <t t-name="pragati_resort.PatrolScannerSystray">
-        <div class="o_nav_entry" t-on-click="onClick" role="button" title="Launch Patrol Scanner" tabindex="0" style="cursor: pointer; padding: 0 10px; display: flex; align-items: center;">
+        <div class="o_nav_entry" t-on-click="onClick" role="button" title="Launch Scanner" tabindex="0" style="cursor: pointer; padding: 0 10px; display: flex; align-items: center;">
             <i class="fa fa-qrcode fa-lg text-success" role="img" aria-label="Patrol Scanner"/>
             <!-- Shows the text 'Patrol Scan' next to it on larger screens, hides on tiny phones to save space -->
-            <span class="d-none d-md-inline-block ms-2 fw-bold text-success">Patrol Scan</span>
+            <span class="d-none d-md-inline-block ms-2 fw-bold text-success">Scan</span>
         </div>
     </t>
 </templates>

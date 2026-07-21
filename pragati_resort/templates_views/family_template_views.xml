@@ -277,11 +277,11 @@
                                             <i class="fa fa-whatsapp"/> Share Link
                                         </a>
                                     </div>
-                                    <div class="papp-pass-footer">
-                                        <a t-attf-href="/my/family/edit/{{ member.id }}" class="papp-btn papp-btn-outline papp-btn-sm">Edit</a>
-                                        <a t-attf-href="/my/family/delete/{{ member.id }}" class="papp-btn papp-btn-ghost papp-btn-sm"
-                                           onclick="return confirm('Revoke this pass?');">Delete</a>
-                                    </div>
+<!--                                    <div class="papp-pass-footer">-->
+<!--                                        <a t-attf-href="/my/family/edit/{{ member.id }}" class="papp-btn papp-btn-outline papp-btn-sm">Edit</a>-->
+<!--                                        <a t-attf-href="/my/family/delete/{{ member.id }}" class="papp-btn papp-btn-ghost papp-btn-sm"-->
+<!--                                           onclick="return confirm('Revoke this pass?');">Delete</a>-->
+<!--                                    </div>-->
                                 </div>
                             </t>
                         </div>

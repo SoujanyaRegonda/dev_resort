@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import logging
 from odoo import http
 from odoo.http import request
@@ -18,7 +17,7 @@ class SecurityPatrolController(http.Controller):
         latitude = float(lat) if lat else 0.0
         longitude = float(lng) if lng else 0.0
 
-        # SCENARIO 1: Owner Default QR (Format: OWNER-PartnerID-PropertyID)
+        # SCENARIO 1: Owner Default QR
         if clean_token.startswith("OWNER-"):
             parts = clean_token.split('-')
             if len(parts) >= 2:
@@ -45,7 +44,8 @@ class SecurityPatrolController(http.Controller):
         if guest:
             log = request.env['pragati.security.patrol.log'].sudo().create({
                 'scan_type': 'guest',
-                'partner_id': guest.partner_id.id, # Link back to the main owner account
+                'partner_id': guest.partner_id.id, # Keep the owner link so we know who invited them
+                'guest_id': guest.id,              # NEW: Save the exact guest who entered!
                 'user_id': request.env.user.id,
                 'latitude': latitude,
                 'longitude': longitude,
@@ -79,5 +79,3 @@ class SecurityPatrolController(http.Controller):
         # SCENARIO 4: Failure
         _logger.warning("FAILED SCAN: Token received was '%s'", clean_token)
         return {'status': 'error', 'message': 'SECURITY ALERT: Unrecognized or Fake QR Code!'}
-
-
