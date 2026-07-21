@@ -133,16 +133,16 @@
 
     <!-- ============================================== -->
     <!-- MENUS                                          -->
-    <!-- ============================================== -->
-<!--    <menuitem id="menu_pragati_security_root" name="Security &amp; Patrol" parent="menu_pragati_operations" sequence="10"/>-->
+<!--     ============================================== -->
+    <menuitem id="menu_pragati_security_root" name="Security &amp; Patrol" parent="menu_pragati_operations" sequence="10"/>
 
-<!--    <menuitem id="menu_launch_scanner" name="📱 LAUNCH QR SCANNER" parent="menu_pragati_security_root" action="action_open_patrol_scanner" sequence="1"/>-->
+    <menuitem id="menu_launch_scanner" name="📱 LAUNCH QR SCANNER" parent="menu_pragati_security_root" action="action_open_patrol_scanner" sequence="1"/>
 
-<!--    &lt;!&ndash; Two Separate Tracking Menus! &ndash;&gt;-->
-<!--    <menuitem id="menu_patrol_logs_gate" name="Guard Patrol Logs" parent="menu_pragati_security_root" action="action_pragati_patrol_logs_gate" sequence="2"/>-->
-<!--    <menuitem id="menu_patrol_logs_entry" name="Owner &amp; Guest Entries" parent="menu_pragati_security_root" action="action_pragati_patrol_logs_entry" sequence="3"/>-->
+    <!-- Two Separate Tracking Menus! -->
+    <menuitem id="menu_patrol_logs_gate" name="Guard Patrol Logs" parent="menu_pragati_security_root" action="action_pragati_patrol_logs_gate" sequence="2"/>
+    <menuitem id="menu_patrol_logs_entry" name="Owner &amp; Guest Entries" parent="menu_pragati_security_root" action="action_pragati_patrol_logs_entry" sequence="3"/>
 
-<!--    <menuitem id="menu_security_gates" name="Configure Gates" parent="menu_pragati_security_root" action="action_pragati_security_gates" sequence="4"/>-->
+    <menuitem id="menu_security_gates" name="Configure Gates" parent="menu_pragati_security_root" action="action_pragati_security_gates" sequence="4"/>
 
 </odoo>
 

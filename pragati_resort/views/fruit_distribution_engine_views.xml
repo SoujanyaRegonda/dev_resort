@@ -182,9 +182,9 @@
         </field>
     </record>
 
-<!--    <menuitem id="menu_pragati_fruit_distribution"-->
-<!--              name="Fruit Distribution"-->
-<!--              parent="menu_pragati_operations"-->
-<!--              action="action_pragati_fruit_distribution"-->
-<!--              sequence="20"/>-->
+    <menuitem id="menu_pragati_fruit_distribution"
+              name="Fruit Distribution"
+              parent="menu_pragati_operations"
+              action="action_pragati_fruit_distribution"
+              sequence="20"/>
 </odoo>

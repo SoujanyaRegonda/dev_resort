@@ -168,9 +168,9 @@
         <field name="view_mode">kanban,list,form</field>
     </record>
 
-<!--    <menuitem id="menu_pragati_room_requests"-->
-<!--              name="Room Requests"-->
-<!--              parent="menu_pragati_operations"-->
-<!--              action="action_pragati_room_request"-->
-<!--              sequence="5"/>-->
+    <menuitem id="menu_pragati_room_requests"
+              name="Room Requests"
+              parent="menu_pragati_operations"
+              action="action_pragati_room_request"
+              sequence="5"/>
 </odoo>
