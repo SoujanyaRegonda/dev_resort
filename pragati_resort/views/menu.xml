@@ -1,96 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-        <menuitem id="menu_pragati_operations"
-                  name="Operations"
-                  parent="menu_pragati_root"
-                  sequence="1"/>
+    <menuitem id="menu_pragati_root"
+              name="Pragati Resorts"
+              sequence="1"/>
 
-        <menuitem id="menu_pragati_configuration"
-                  name="Configuration"
-                  parent="menu_pragati_root"
-                  sequence="100"/>
+    <menuitem id="menu_pragati_executive_dashboard"
+              name="Executive Dashboard"
+              parent="menu_pragati_root"
+              action="action_pragati_executive_dashboard_server"
+              sequence="1"/>
 
-        <!-- Operations Menu Items -->
-        <menuitem id="menu_pragati_customer"
-                  name="Owner Details"
-                  parent="menu_pragati_operations"
-                  action="action_pragati_customer"
-                  sequence="1"/>
+    <menuitem id="menu_pragati_operations"
+              name="Operations"
+              parent="menu_pragati_root"
+              sequence="1"/>
 
-        <menuitem id="menu_pragati_tenant"
-                  name="Tenant Details"
-                  parent="menu_pragati_operations"
-                  action="action_pragati_tenant"
-                  sequence="2"/>
+    <menuitem id="menu_pragati_configuration"
+              name="Configuration"
+              parent="menu_pragati_root"
+              sequence="100"/>
 
-        <!-- NEW: Villa Stays / Tenant Assignments -->
-        <menuitem id="menu_pragati_villa_assignment"
-                  name="Villa Stays (Tenants)"
-                  parent="menu_pragati_operations"
-                  action="action_pragati_villa_assignment"
-                  sequence="3"/>
+    <!-- Operations Menu Items -->
+    <menuitem id="menu_pragati_customer"
+              name="Owner Details"
+              parent="menu_pragati_operations"
+              action="action_pragati_customer"
+              sequence="1"/>
 
-        <menuitem id="menu_pragati_sale_contracts_plots"
-                  name="Plot Contracts"
-                  parent="menu_pragati_operations"
-                  action="action_pragati_property_sale_plot"
-                  sequence="3"/>
+    <menuitem id="menu_pragati_tenant"
+              name="Tenant Details"
+              parent="menu_pragati_operations"
+              action="action_pragati_tenant"
+              sequence="2"/>
 
-        <menuitem id="menu_pragati_sale_contracts_villas"
-                  name="Villa Contracts"
-                  parent="menu_pragati_operations"
-                  action="action_pragati_property_sale_villa"
-                  sequence="4"/>
+    <!-- NEW: Villa Stays / Tenant Assignments -->
+    <menuitem id="menu_pragati_villa_assignment"
+              name="Villa Stays (Tenants)"
+              parent="menu_pragati_operations"
+              action="action_pragati_villa_assignment"
+              sequence="3"/>
 
-        <!--     NEW: Portal Data Management Menus -->
-        <menuitem id="menu_pragati_portal_data"
-                  name="Portal &amp; Security Registrations"
-                  parent="menu_pragati_operations"
-                  sequence="5"/>
+    <menuitem id="menu_pragati_sale_contracts_plots"
+              name="Plot Contracts"
+              parent="menu_pragati_operations"
+              action="action_pragati_property_sale_plot"
+              sequence="3"/>
 
-        <menuitem id="menu_pragati_family_member"
-                  name="Family &amp; QR Access"
-                  parent="menu_pragati_portal_data"
-                  action="action_pragati_family_member"
-                  sequence="1"/>
+    <menuitem id="menu_pragati_sale_contracts_villas"
+              name="Villa Contracts"
+              parent="menu_pragati_operations"
+              action="action_pragati_property_sale_villa"
+              sequence="4"/>
 
-        <menuitem id="menu_pragati_pets"
-                  name="Registered Pets"
-                  parent="menu_pragati_portal_data"
-                  action="action_pragati_pet"
-                  sequence="2"/>
+    <!--     NEW: Portal Data Management Menus -->
+    <menuitem id="menu_pragati_portal_data"
+              name="Portal &amp; Security Registrations"
+              parent="menu_pragati_operations"
+              sequence="5"/>
 
-        <menuitem id="menu_pragati_vehicles"
-                  name="Registered Vehicles"
-                  parent="menu_pragati_portal_data"
-                  action="action_pragati_vehicle"
-                  sequence="3"/>
+    <menuitem id="menu_pragati_family_member"
+              name="Family &amp; QR Access"
+              parent="menu_pragati_portal_data"
+              action="action_pragati_family_member"
+              sequence="1"/>
 
-        <!-- Configuration Menu Items -->
-        <menuitem id="menu_config_venture"
-                  name="Ventures"
-                  parent="menu_pragati_configuration"
-                  action="action_pragati_venture"
-                  sequence="10"/>
+    <menuitem id="menu_pragati_pets"
+              name="Registered Pets"
+              parent="menu_pragati_portal_data"
+              action="action_pragati_pet"
+              sequence="2"/>
 
-        <menuitem id="menu_config_sector"
-                  name="Sectors"
-                  parent="menu_pragati_configuration"
-                  action="action_pragati_sector"
-                  sequence="20"/>
+    <menuitem id="menu_pragati_vehicles"
+              name="Registered Vehicles"
+              parent="menu_pragati_portal_data"
+              action="action_pragati_vehicle"
+              sequence="3"/>
 
-        <menuitem id="menu_pragati_property_plots"
-                  name="Plots"
-                  parent="menu_pragati_configuration"
-                  action="action_pragati_property_plot"
-                  sequence="30"/>
+    <!-- Configuration Menu Items -->
+    <menuitem id="menu_config_venture"
+              name="Ventures"
+              parent="menu_pragati_configuration"
+              action="action_pragati_venture"
+              sequence="10"/>
 
-        <menuitem id="menu_pragati_property_villas"
-                  name="Villas"
-                  parent="menu_pragati_configuration"
-                  action="action_pragati_property_villa"
-                  sequence="31"/>
+    <menuitem id="menu_config_sector"
+              name="Sectors"
+              parent="menu_pragati_configuration"
+              action="action_pragati_sector"
+              sequence="20"/>
+
+    <menuitem id="menu_pragati_property_plots"
+              name="Plots"
+              parent="menu_pragati_configuration"
+              action="action_pragati_property_plot"
+              sequence="30"/>
+
+    <menuitem id="menu_pragati_property_villas"
+              name="Villas"
+              parent="menu_pragati_configuration"
+              action="action_pragati_property_villa"
+              sequence="31"/>
 
 
 </odoo>

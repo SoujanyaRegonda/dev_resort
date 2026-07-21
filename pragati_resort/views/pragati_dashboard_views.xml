@@ -686,15 +686,7 @@ action = {
         </field>
     </record>
 
-    <menuitem id="menu_pragati_root"
-              name="Pragati Resorts"
-              sequence="1"/>
 
-    <menuitem id="menu_pragati_executive_dashboard"
-              name="Executive Dashboard"
-              parent="menu_pragati_root"
-              action="action_pragati_executive_dashboard_server"
-              sequence="1"/>
 
 </odoo>
 
