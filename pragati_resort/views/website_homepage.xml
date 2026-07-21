@@ -1,227 +1,302 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Overriding the default Odoo Homepage -->
+    <!-- Safely injecting content into the Homepage -->
     <template id="pragati_luxury_homepage" inherit_id="website.homepage" name="Pragati Luxury Homepage">
-        <xpath expr="//div[@id='wrap']" position="replace">
-            <div id="wrap" class="oe_structure oe_empty">
+        <xpath expr="//div[hasclass('oe_structure')]" position="inside">
 
-                <!-- IMPORT ELEGANT FONTS -->
-                <link rel="preconnect" href="https://fonts.googleapis.com"/>
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
-                <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+            <!-- IMPORT ELEGANT FONTS -->
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+            <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
 
-                <!-- CUSTOM HOMEPAGE STYLES -->
-                <style>
-                    :root {
-                        --pragati-pine: #234D3D;
-                        --pragati-pine-hover: #1b3d30;
-                        --pragati-gold: #B98A3E;
-                        --pragati-sand: #F7F4EC;
-                        --pragati-dark: #1e293b;
-                        --pragati-text: #475569;
-                    }
+            <!-- CUSTOM ULTRA-LUXURY STYLES -->
+            <style>
+                :root {
+                    --pragati-pine: #1b3629; /* Richer, deeper green */
+                    --pragati-pine-light: #254a39;
+                    --pragati-gold: #c5a059; /* Champagne Gold */
+                    --pragati-gold-hover: #d4b26f;
+                    --pragati-cream: #fbfaf6; /* Warm pearl background */
+                    --pragati-dark: #0a110e; /* Almost black-green */
+                    --pragati-text: #4a5550;
+                }
 
-                    .font-serif { font-family: 'Playfair Display', serif; }
-                    .font-script { font-family: 'Great Vibes', cursive; font-size: 2.8rem; color: var(--pragati-pine); line-height: 1; }
-                    .font-sans { font-family: 'Inter', sans-serif; }
+                .font-serif { font-family: 'Playfair Display', serif; }
+                .font-script { font-family: 'Great Vibes', cursive; font-size: 3.2rem; color: var(--pragati-gold); line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+                .font-sans { font-family: 'Inter', sans-serif; }
 
-                    /* Hero Section */
-                    .pragati-hero {
-                        position: relative;
-                        min-height: 85vh;
-                        display: flex;
-                        align-items: center;
-                        overflow: hidden;
-                    }
-                    .pragati-hero-bg {
-                        position: absolute;
-                        inset: 0;
-                        background-image: url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&amp;fit=crop&amp;w=1920&amp;q=80');
-                        background-size: cover;
-                        background-position: center;
-                        z-index: 0;
-                    }
-                    .pragati-hero-overlay {
-                        position: absolute;
-                        inset: 0;
-                        background: linear-gradient(to right, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.7) 45%, rgba(255,255,255,0) 100%);
-                        z-index: 1;
-                    }
-                    .pragati-hero-content {
-                        position: relative;
-                        z-index: 2;
-                        max-width: 600px;
-                        padding: 2rem 0;
-                    }
-                    .pragati-hero-title {
-                        font-size: 4rem;
-                        font-weight: 700;
-                        color: var(--pragati-dark);
-                        line-height: 1.1;
-                        margin-bottom: 1.5rem;
-                        margin-top: 0.5rem;
-                    }
+                /* --- Animations --- */
+                @keyframes kenBurns {
+                    0% { transform: scale(1) translate(0, 0); }
+                    100% { transform: scale(1.08) translate(-1%, -1%); }
+                }
+                @keyframes fadeUp {
+                    0% { opacity: 0; transform: translateY(40px); }
+                    100% { opacity: 1; transform: translateY(0); }
+                }
+                .animate-fade-up { opacity: 0; animation: fadeUp 1.2s cubic-bezier(0.165, 0.84, 0.44, 1) forwards; }
+                .delay-1 { animation-delay: 0.3s; }
+                .delay-2 { animation-delay: 0.6s; }
 
-                    /* Buttons */
-                    .btn-pragati-primary {
-                        background-color: var(--pragati-pine);
-                        color: white;
-                        padding: 12px 30px;
-                        border-radius: 4px;
-                        font-weight: 500;
-                        transition: all 0.3s ease;
-                        border: 1px solid var(--pragati-pine);
-                    }
-                    .btn-pragati-primary:hover {
-                        background-color: var(--pragati-pine-hover);
-                        color: white;
-                        transform: translateY(-2px);
-                    }
-                    .btn-pragati-outline {
-                        background-color: transparent;
-                        color: var(--pragati-dark);
-                        padding: 12px 30px;
-                        border-radius: 4px;
-                        font-weight: 500;
-                        border: 1px solid var(--pragati-dark);
-                        transition: all 0.3s ease;
-                    }
-                    .btn-pragati-outline:hover {
-                        background-color: var(--pragati-dark);
-                        color: white;
-                    }
+                /* --- Hero Section --- */
+                .pragati-hero {
+                    position: relative;
+                    min-height: 90vh;
+                    display: flex;
+                    align-items: center;
+                    overflow: hidden;
+                    margin-top: -15px;
+                }
+                .pragati-hero-bg {
+                    position: absolute;
+                    inset: 0;
+                    background-image: url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&amp;fit=crop&amp;w=1920&amp;q=80');
+                    background-size: cover;
+                    background-position: center;
+                    z-index: 0;
+                    /* The cinematic zoom effect */
+                    animation: kenBurns 25s ease-in-out infinite alternate;
+                }
+                .pragati-hero-overlay {
+                    position: absolute;
+                    inset: 0;
+                    /* Darker gradient to make the gold and white text pop dramatically */
+                    background: linear-gradient(90deg, rgba(10, 17, 14, 0.85) 0%, rgba(10, 17, 14, 0.5) 50%, rgba(10, 17, 14, 0) 100%);
+                    z-index: 1;
+                }
+                .pragati-hero-content {
+                    position: relative;
+                    z-index: 2;
+                    max-width: 700px;
+                    padding: 2rem 0;
+                }
+                .pragati-hero-title {
+                    font-size: 4.5rem;
+                    font-weight: 700;
+                    color: #ffffff;
+                    line-height: 1.1;
+                    margin-bottom: 1.5rem;
+                    margin-top: 0.5rem;
+                    text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                }
 
-                    /* Features Section */
-                    .pragati-features {
-                        background-color: #FAFAFA;
-                        padding: 5rem 0 8rem 0;
-                        position: relative;
-                    }
-                    /* Subtle Leaf Watermark */
-                    .pragati-features::before, .pragati-features::after {
-                        content: '';
-                        position: absolute;
-                        width: 400px; height: 400px;
-                        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 0C50 0 20 20 20 50C20 80 50 100 50 100C50 100 80 80 80 50C80 20 50 0 50 0Z" fill="rgba(35,77,61,0.03)"/></svg>');
-                        background-repeat: no-repeat;
-                        z-index: 0;
-                        pointer-events: none;
-                    }
-                    .pragati-features::before { top: 0; left: -100px; }
-                    .pragati-features::after { bottom: 0; right: -100px; transform: rotate(180deg); }
+                /* --- Luxury Buttons --- */
+                .btn-pragati-primary {
+                    background-color: var(--pragati-gold);
+                    color: white;
+                    padding: 14px 35px;
+                    border-radius: 0px; /* Sharp corners for modern luxury */
+                    font-weight: 600;
+                    letter-spacing: 1px;
+                    text-transform: uppercase;
+                    font-size: 0.85rem;
+                    transition: all 0.4s ease;
+                    border: 1px solid var(--pragati-gold);
+                    text-decoration: none;
+                    display: inline-block;
+                }
+                .btn-pragati-primary:hover {
+                    background-color: transparent;
+                    color: var(--pragati-gold);
+                    text-decoration: none;
+                    box-shadow: 0 10px 20px rgba(197, 160, 89, 0.2);
+                }
+                .btn-pragati-outline {
+                    background-color: transparent;
+                    color: #ffffff;
+                    padding: 14px 35px;
+                    border-radius: 0px;
+                    font-weight: 600;
+                    letter-spacing: 1px;
+                    text-transform: uppercase;
+                    font-size: 0.85rem;
+                    border: 1px solid #ffffff;
+                    transition: all 0.4s ease;
+                    text-decoration: none;
+                    display: inline-block;
+                }
+                .btn-pragati-outline:hover {
+                    background-color: #ffffff;
+                    color: var(--pragati-dark);
+                    text-decoration: none;
+                }
 
-                    .feature-card {
-                        background: white;
-                        border-radius: 12px;
-                        overflow: visible;
-                        border: none;
-                        transition: transform 0.3s ease, box-shadow 0.3s ease;
-                        height: 100%;
-                        position: relative;
-                        z-index: 1;
-                    }
-                    .feature-card:hover {
-                        transform: translateY(-5px);
-                        box-shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
-                    }
-                    .feature-img-wrapper {
-                        height: 220px;
-                        overflow: hidden;
-                        border-radius: 12px 12px 0 0;
-                        position: relative;
-                    }
-                    .feature-img {
-                        width: 100%;
-                        height: 100%;
-                        object-fit: cover;
-                        transition: transform 0.5s ease;
-                    }
-                    .feature-card:hover .feature-img {
-                        transform: scale(1.05);
-                    }
+                /* --- Features Section --- */
+                .pragati-features {
+                    background-color: var(--pragati-cream);
+                    padding: 6rem 0 10rem 0;
+                    position: relative;
+                    overflow: hidden;
+                }
 
-                    /* The floating circle icon */
-                    .feature-icon-badge {
-                        width: 50px;
-                        height: 50px;
-                        background: var(--pragati-pine);
-                        color: white;
-                        border-radius: 50%;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        font-size: 1.2rem;
-                        position: absolute;
-                        bottom: -25px;
-                        left: 20px;
-                        border: 4px solid white;
-                        z-index: 2;
-                        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-                    }
-                    .feature-content {
-                        padding: 40px 20px 20px 20px;
-                    }
-                    .feature-title {
-                        font-weight: 700;
-                        color: var(--pragati-dark);
-                        font-size: 1.25rem;
-                        margin-bottom: 10px;
-                    }
-                    .feature-text {
-                        color: var(--pragati-text);
-                        font-size: 0.95rem;
-                        margin-bottom: 20px;
-                        line-height: 1.6;
-                    }
-                    .feature-link {
-                        color: var(--pragati-pine);
-                        font-weight: 600;
-                        text-decoration: none;
-                        font-size: 0.9rem;
-                        display: inline-flex;
-                        align-items: center;
-                    }
-                    .feature-link i {
-                        margin-left: 5px;
-                        transition: margin-left 0.3s ease;
-                    }
-                    .feature-link:hover i {
-                        margin-left: 10px;
-                    }
+                /* Large elegant watermark */
+                .pragati-features::before {
+                    content: 'PRAGATI';
+                    position: absolute;
+                    top: 50px;
+                    left: -5%;
+                    font-family: 'Playfair Display', serif;
+                    font-size: 15rem;
+                    font-weight: 700;
+                    color: rgba(27, 54, 41, 0.02);
+                    z-index: 0;
+                    pointer-events: none;
+                }
 
-                    /* Stats Banner */
-                    .stats-banner {
-                        background-color: white;
-                        border-radius: 16px;
-                        padding: 30px 20px;
-                        box-shadow: 0 10px 30px -10px rgba(0,0,0,0.08);
-                        margin-top: -60px; /* Pulls it up over the grey background */
-                        position: relative;
-                        z-index: 10;
+                /* --- Card Design --- */
+                .feature-card {
+                    background: white;
+                    border-radius: 0px; /* Sharp corners */
+                    overflow: visible;
+                    border: 1px solid transparent;
+                    transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+                    height: 100%;
+                    position: relative;
+                    z-index: 1;
+                    text-decoration: none;
+                    display: block;
+                    color: inherit;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+                }
+                .feature-card:hover {
+                    transform: translateY(-10px);
+                    box-shadow: 0 30px 60px -15px rgba(27, 54, 41, 0.2);
+                    border-color: rgba(197, 160, 89, 0.3); /* Gold border reveal */
+                    text-decoration: none;
+                    color: inherit;
+                }
+                .feature-img-wrapper {
+                    height: 260px;
+                    overflow: hidden;
+                    position: relative;
+                }
+                .feature-img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    transition: transform 0.8s ease;
+                }
+                .feature-card:hover .feature-img {
+                    transform: scale(1.1);
+                }
+
+                /* Icon inside image corner instead of bottom */
+                .feature-icon-badge {
+                    width: 50px;
+                    height: 50px;
+                    background: var(--pragati-pine);
+                    color: var(--pragati-gold);
+                    border-radius: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 1.3rem;
+                    position: absolute;
+                    top: 0;
+                    right: 0;
+                    z-index: 2;
+                    transition: background-color 0.4s ease, color 0.4s ease;
+                }
+                .feature-card:hover .feature-icon-badge {
+                    background-color: var(--pragati-gold);
+                    color: white;
+                }
+
+                .feature-content {
+                    padding: 35px 30px;
+                    background: white;
+                    position: relative;
+                }
+                /* Thin gold accent line top of content */
+                .feature-content::before {
+                    content: '';
+                    position: absolute;
+                    top: 0; left: 30px; right: 30px;
+                    height: 1px;
+                    background: linear-gradient(90deg, var(--pragati-gold), transparent);
+                }
+
+                .feature-title {
+                    font-weight: 700;
+                    color: var(--pragati-dark);
+                    font-size: 1.4rem;
+                    margin-bottom: 12px;
+                    transition: color 0.3s ease;
+                }
+                .feature-card:hover .feature-title {
+                    color: var(--pragati-gold);
+                }
+                .feature-text {
+                    color: var(--pragati-text);
+                    font-size: 0.95rem;
+                    margin-bottom: 25px;
+                    line-height: 1.7;
+                }
+                .feature-link {
+                    color: var(--pragati-pine);
+                    font-weight: 600;
+                    text-decoration: none;
+                    font-size: 0.85rem;
+                    display: inline-flex;
+                    align-items: center;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    transition: color 0.3s ease;
+                }
+                .feature-link i {
+                    margin-left: 8px;
+                    transition: margin-left 0.3s ease;
+                }
+                .feature-card:hover .feature-link { color: var(--pragati-gold); }
+                .feature-card:hover .feature-link i { margin-left: 15px; }
+
+                /* --- High-Contrast Dark Stats Banner --- */
+                .stats-banner {
+                    background: linear-gradient(135deg, var(--pragati-dark), var(--pragati-pine));
+                    border: 1px solid rgba(197, 160, 89, 0.2);
+                    border-radius: 0px;
+                    padding: 40px 20px;
+                    box-shadow: 0 20px 50px -10px rgba(0,0,0,0.3);
+                    margin-top: -75px;
+                    position: relative;
+                    z-index: 10;
+                }
+                .stat-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 18px;
+                    padding: 10px;
+                }
+                .stat-icon {
+                    font-size: 2.5rem;
+                    color: var(--pragati-gold);
+                    opacity: 0.8;
+                }
+                .stat-number {
+                    font-size: 2rem;
+                    font-weight: 400;
+                    font-family: 'Playfair Display', serif;
+                    color: white;
+                    line-height: 1.1;
+                    margin-bottom: 3px;
+                }
+                .stat-label {
+                    font-size: 0.75rem;
+                    color: var(--pragati-gold);
+                    text-transform: uppercase;
+                    letter-spacing: 1.5px;
+                    font-weight: 600;
+                }
+
+                /* Border separators for stats on desktop */
+                @media (min-width: 768px) {
+                    .border-end-gold {
+                        border-right: 1px solid rgba(197, 160, 89, 0.15);
                     }
-                    .stat-item {
-                        display: flex;
-                        align-items: center;
-                        gap: 15px;
-                        padding: 10px;
-                    }
-                    .stat-icon {
-                        font-size: 2.5rem;
-                        color: var(--pragati-pine);
-                    }
-                    .stat-number {
-                        font-size: 1.5rem;
-                        font-weight: 700;
-                        color: var(--pragati-dark);
-                        line-height: 1.2;
-                    }
-                    .stat-label {
-                        font-size: 0.85rem;
-                        color: var(--pragati-text);
-                        text-transform: uppercase;
-                        letter-spacing: 0.5px;
-                    }
-                </style>
+                }
+            </style>
+
+            <div class="pragati-custom-homepage-wrapper">
 
                 <!-- HERO SECTION -->
                 <section class="pragati-hero font-sans">
@@ -229,14 +304,14 @@
                     <div class="pragati-hero-overlay"></div>
 
                     <div class="container pragati-hero-content">
-                        <div class="font-script mb-2">Escape. Relax. Rejuvenate.</div>
-                        <h1 class="font-serif pragati-hero-title">Premium Resorts &amp; Luxury Villas</h1>
-                        <p class="mb-5 text-muted fs-5" style="max-width: 500px;">
-                            Experience world-class hospitality, serene surroundings, and unforgettable moments at Pragati Resorts.
+                        <div class="font-script mb-2 animate-fade-up">A World of Elegance</div>
+                        <h1 class="font-serif pragati-hero-title animate-fade-up delay-1">Premium Resorts &amp; <br/>Luxury Villas</h1>
+                        <p class="mb-5 fs-5 animate-fade-up delay-2" style="max-width: 550px; color: rgba(255,255,255,0.85); font-weight: 300; line-height: 1.6;">
+                            Immerse yourself in unmatched luxury, pristine nature, and architectural brilliance at Pragati Green Meadows.
                         </p>
-                        <div class="d-flex gap-3">
-                            <a href="/properties" class="btn-pragati-primary">Explore Villas <i class="fa fa-arrow-right ms-2"/></a>
-                            <a href="/amenities" class="btn-pragati-outline">View Amenities</a>
+                        <div class="d-flex gap-3 animate-fade-up delay-2">
+                            <a href="/properties" class="btn-pragati-primary">Explore Portfolio</a>
+                            <a href="/contactus" class="btn-pragati-outline">Contact Concierge</a>
                         </div>
                     </div>
                 </section>
@@ -244,8 +319,9 @@
                 <!-- EXPERIENCES / CARDS SECTION -->
                 <section class="pragati-features font-sans">
                     <div class="container text-center mb-5 position-relative z-index-1">
-                        <div class="font-script mb-2 text-muted" style="font-size: 2rem;">Experiences Designed for You</div>
-                        <h2 class="font-serif fw-bold" style="font-size: 2.5rem; color: var(--pragati-dark);">Comfort. Luxury. Memories.</h2>
+                        <div class="font-script mb-2" style="font-size: 2.2rem; color: var(--pragati-pine);">Curated Experiences</div>
+                        <h2 class="font-serif fw-bold" style="font-size: 3rem; color: var(--pragati-dark);">The Art of Living Well</h2>
+                        <div style="width: 60px; height: 2px; background-color: var(--pragati-gold); margin: 20px auto;"></div>
                     </div>
 
                     <div class="container position-relative z-index-1">
@@ -253,119 +329,109 @@
 
                             <!-- Card 1: Villas -->
                             <div class="col-12 col-md-6 col-lg-3">
-                                <div class="card feature-card shadow-sm">
+                                <a href="/properties" class="card feature-card">
                                     <div class="feature-img-wrapper">
-                                        <img src="https://images.unsplash.com/photo-1613490908578-f111584b42b6?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Luxury Villa"/>
-                                        <div class="feature-icon-badge"><i class="fa fa-bed"/></div>
+                                        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&amp;fit=crop&amp;w=800&amp;q=80" class="feature-img" alt="Luxury Villa"/>
+                                        <div class="feature-icon-badge"><i class="fa fa-home"/></div>
                                     </div>
                                     <div class="feature-content text-start">
-                                        <h4 class="feature-title font-serif">Luxury Villas</h4>
-                                        <p class="feature-text">Spacious villas with private pools, modern amenities and stunning scenic views.</p>
-                                        <a href="#" class="feature-link">Discover Villas <i class="fa fa-arrow-right"/></a>
+                                        <h4 class="feature-title font-serif">Private Villas</h4>
+                                        <p class="feature-text">Masterfully crafted estates featuring private infinity pools, sprawling gardens, and breathtaking panoramic views.</p>
+                                        <span class="feature-link">View Portfolio <i class="fa fa-long-arrow-right"/></span>
                                     </div>
-                                </div>
+                                </a>
                             </div>
 
                             <!-- Card 2: Rooms -->
                             <div class="col-12 col-md-6 col-lg-3">
-                                <div class="card feature-card shadow-sm">
+                                <a href="/contactus" class="card feature-card">
                                     <div class="feature-img-wrapper">
-                                        <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Premium Room"/>
-                                        <div class="feature-icon-badge"><i class="fa fa-star"/></div>
+                                        <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&amp;fit=crop&amp;w=800&amp;q=80" class="feature-img" alt="Premium Room"/>
+                                        <div class="feature-icon-badge"><i class="fa fa-bed"/></div>
                                     </div>
                                     <div class="feature-content text-start">
-                                        <h4 class="feature-title font-serif">Premium Rooms</h4>
-                                        <p class="feature-text">Elegant rooms meticulously designed for your ultimate comfort and relaxation.</p>
-                                        <a href="#" class="feature-link">Explore Rooms <i class="fa fa-arrow-right"/></a>
+                                        <h4 class="feature-title font-serif">Luxury Suites</h4>
+                                        <p class="feature-text">Elegantly appointed suites designed with opulent furnishings and world-class in-room amenities.</p>
+                                        <span class="feature-link">Book a Suite <i class="fa fa-long-arrow-right"/></span>
                                     </div>
-                                </div>
+                                </a>
                             </div>
 
                             <!-- Card 3: Spa -->
                             <div class="col-12 col-md-6 col-lg-3">
-                                <div class="card feature-card shadow-sm">
+                                <a href="/contactus" class="card feature-card">
                                     <div class="feature-img-wrapper">
-                                        <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Wellness Spa"/>
+                                        <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&amp;fit=crop&amp;w=800&amp;q=80" class="feature-img" alt="Wellness Spa"/>
                                         <div class="feature-icon-badge"><i class="fa fa-leaf"/></div>
                                     </div>
                                     <div class="feature-content text-start">
-                                        <h4 class="feature-title font-serif">Wellness &amp; Spa</h4>
-                                        <p class="feature-text">Rejuvenate your body and mind with our signature organic spa therapies.</p>
-                                        <a href="#" class="feature-link">Explore Spa <i class="fa fa-arrow-right"/></a>
+                                        <h4 class="feature-title font-serif">Wellness Sanctuary</h4>
+                                        <p class="feature-text">Restore balance to your body and mind with bespoke therapies in our award-winning organic spa.</p>
+                                        <span class="feature-link">Spa Menu <i class="fa fa-long-arrow-right"/></span>
                                     </div>
-                                </div>
+                                </a>
                             </div>
 
                             <!-- Card 4: Dining -->
                             <div class="col-12 col-md-6 col-lg-3">
-                                <div class="card feature-card shadow-sm">
+                                <a href="/contactus" class="card feature-card">
                                     <div class="feature-img-wrapper">
-                                        <img src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Dining Experience"/>
-                                        <div class="feature-icon-badge"><i class="fa fa-cutlery"/></div>
+                                        <img src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&amp;fit=crop&amp;w=800&amp;q=80" class="feature-img" alt="Dining Experience"/>
+                                        <div class="feature-icon-badge"><i class="fa fa-glass"/></div>
                                     </div>
                                     <div class="feature-content text-start">
-                                        <h4 class="feature-title font-serif">Dining Experiences</h4>
-                                        <p class="feature-text">Savor delicious cuisines crafted by expert chefs with a breathtaking view.</p>
-                                        <a href="#" class="feature-link">View Dining <i class="fa fa-arrow-right"/></a>
+                                        <h4 class="feature-title font-serif">Fine Dining</h4>
+                                        <p class="feature-text">Embark on a culinary journey prepared by Michelin-trained chefs, set against a spectacular evening backdrop.</p>
+                                        <span class="feature-link">Reserve a Table <i class="fa fa-long-arrow-right"/></span>
                                     </div>
-                                </div>
+                                </a>
                             </div>
 
                         </div>
                     </div>
                 </section>
 
-                <!-- FLOATING STATS BANNER -->
-                <section class="container font-sans" style="margin-bottom: 80px;">
+                <!-- DARK MODE FLOATING STATS BANNER -->
+                <section class="container font-sans" style="margin-bottom: 90px;">
                     <div class="stats-banner">
                         <div class="row text-center text-md-start">
 
-                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md">
+                            <div class="col-12 col-sm-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-gold mb-4 mb-md-0">
                                 <div class="stat-item">
-                                    <i class="fa fa-tree stat-icon"/>
+                                    <i class="fa fa-map-o stat-icon"/>
                                     <div>
-                                        <div class="stat-number">10+</div>
-                                        <div class="stat-label">Resorts &amp; Villas</div>
+                                        <div class="stat-number">300+</div>
+                                        <div class="stat-label">Acres of Nature</div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md">
+                            <div class="col-12 col-sm-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-gold mb-4 mb-md-0">
                                 <div class="stat-item">
-                                    <i class="fa fa-smile-o stat-icon"/>
+                                    <i class="fa fa-diamond stat-icon"/>
                                     <div>
                                         <div class="stat-number">5000+</div>
-                                        <div class="stat-label">Happy Guests</div>
+                                        <div class="stat-label">Exclusive Members</div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md mt-3 mt-md-0">
+                            <div class="col-12 col-sm-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-gold mb-4 mb-md-0">
                                 <div class="stat-item">
                                     <i class="fa fa-trophy stat-icon"/>
                                     <div>
                                         <div class="stat-number">25+</div>
-                                        <div class="stat-label">Awards Won</div>
+                                        <div class="stat-label">Global Awards</div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md mt-3 mt-md-0">
+                            <div class="col-12 col-sm-6 col-md-auto flex-grow-1 d-flex justify-content-center">
                                 <div class="stat-item">
-                                    <i class="fa fa-headphones stat-icon"/>
+                                    <i class="fa fa-star stat-icon"/>
                                     <div>
-                                        <div class="stat-number">24/7</div>
-                                        <div class="stat-label">Guest Support</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12 col-md-auto flex-grow-1 d-flex justify-content-center mt-3 mt-md-0">
-                                <div class="stat-item">
-                                    <i class="fa fa-star-o stat-icon"/>
-                                    <div>
-                                        <div class="stat-number">4.8/5</div>
-                                        <div class="stat-label">Guest Rating</div>
+                                        <div class="stat-number">5-Star</div>
+                                        <div class="stat-label">Luxury Standard</div>
                                     </div>
                                 </div>
                             </div>
@@ -374,7 +440,430 @@
                     </div>
                 </section>
 
+                <script>
+                    document.addEventListener("DOMContentLoaded", function() {
+                        var extraContent = document.querySelectorAll('#wrap > section:not(.pragati-hero):not(.pragati-features):not(section.container)');
+                        extraContent.forEach(function(el) {
+                            el.style.display = 'none';
+                        });
+                    });
+                </script>
             </div>
         </xpath>
     </template>
 </odoo>
+<!--<?xml version="1.0" encoding="utf-8"?>-->
+<!--<odoo>-->
+<!--    &lt;!&ndash; Safely injecting content into the Homepage &ndash;&gt;-->
+<!--    <template id="pragati_luxury_homepage" inherit_id="website.homepage" name="Pragati Luxury Homepage">-->
+<!--        <xpath expr="//div[hasclass('oe_structure')]" position="inside">-->
+
+<!--            &lt;!&ndash; IMPORT ELEGANT FONTS &ndash;&gt;-->
+<!--            <link rel="preconnect" href="https://fonts.googleapis.com"/>-->
+<!--            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>-->
+<!--            <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>-->
+
+<!--            &lt;!&ndash; CUSTOM HOMEPAGE STYLES &ndash;&gt;-->
+<!--            <style>-->
+<!--                :root {-->
+<!--                    &#45;&#45;pragati-pine: #234D3D;-->
+<!--                    &#45;&#45;pragati-pine-hover: #1b3d30;-->
+<!--                    &#45;&#45;pragati-gold: #B98A3E;-->
+<!--                    &#45;&#45;pragati-sand: #F7F4EC;-->
+<!--                    &#45;&#45;pragati-dark: #1e293b;-->
+<!--                    &#45;&#45;pragati-text: #475569;-->
+<!--                }-->
+
+<!--                .font-serif { font-family: 'Playfair Display', serif; }-->
+<!--                .font-script { font-family: 'Great Vibes', cursive; font-size: 2.8rem; color: var(&#45;&#45;pragati-pine); line-height: 1; }-->
+<!--                .font-sans { font-family: 'Inter', sans-serif; }-->
+
+<!--                /* Hero Section */-->
+<!--                .pragati-hero {-->
+<!--                    position: relative;-->
+<!--                    min-height: 85vh;-->
+<!--                    display: flex;-->
+<!--                    align-items: center;-->
+<!--                    overflow: hidden;-->
+<!--                    margin-top: -15px; /* Pull up tight to the header */-->
+<!--                }-->
+<!--                .pragati-hero-bg {-->
+<!--                    position: absolute;-->
+<!--                    inset: 0;-->
+<!--                    background-image: url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&amp;fit=crop&amp;w=1920&amp;q=80');-->
+<!--                    background-size: cover;-->
+<!--                    background-position: center;-->
+<!--                    z-index: 0;-->
+<!--                }-->
+<!--                .pragati-hero-overlay {-->
+<!--                    position: absolute;-->
+<!--                    inset: 0;-->
+<!--                    background: linear-gradient(to right, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.7) 45%, rgba(255,255,255,0) 100%);-->
+<!--                    z-index: 1;-->
+<!--                }-->
+<!--                .pragati-hero-content {-->
+<!--                    position: relative;-->
+<!--                    z-index: 2;-->
+<!--                    max-width: 600px;-->
+<!--                    padding: 2rem 0;-->
+<!--                }-->
+<!--                .pragati-hero-title {-->
+<!--                    font-size: 4rem;-->
+<!--                    font-weight: 700;-->
+<!--                    color: var(&#45;&#45;pragati-dark);-->
+<!--                    line-height: 1.1;-->
+<!--                    margin-bottom: 1.5rem;-->
+<!--                    margin-top: 0.5rem;-->
+<!--                }-->
+
+<!--                /* Buttons */-->
+<!--                .btn-pragati-primary {-->
+<!--                    background-color: var(&#45;&#45;pragati-pine);-->
+<!--                    color: white;-->
+<!--                    padding: 12px 30px;-->
+<!--                    border-radius: 4px;-->
+<!--                    font-weight: 500;-->
+<!--                    transition: all 0.3s ease;-->
+<!--                    border: 1px solid var(&#45;&#45;pragati-pine);-->
+<!--                    text-decoration: none;-->
+<!--                }-->
+<!--                .btn-pragati-primary:hover {-->
+<!--                    background-color: var(&#45;&#45;pragati-pine-hover);-->
+<!--                    color: white;-->
+<!--                    transform: translateY(-2px);-->
+<!--                    text-decoration: none;-->
+<!--                    box-shadow: 0 5px 15px rgba(35, 77, 61, 0.3);-->
+<!--                }-->
+<!--                .btn-pragati-outline {-->
+<!--                    background-color: transparent;-->
+<!--                    color: var(&#45;&#45;pragati-dark);-->
+<!--                    padding: 12px 30px;-->
+<!--                    border-radius: 4px;-->
+<!--                    font-weight: 500;-->
+<!--                    border: 1px solid var(&#45;&#45;pragati-dark);-->
+<!--                    transition: all 0.3s ease;-->
+<!--                    text-decoration: none;-->
+<!--                }-->
+<!--                .btn-pragati-outline:hover {-->
+<!--                    background-color: var(&#45;&#45;pragati-dark);-->
+<!--                    color: white;-->
+<!--                    text-decoration: none;-->
+<!--                }-->
+
+<!--                /* Features Section */-->
+<!--                .pragati-features {-->
+<!--                    background-color: #FAFAFA;-->
+<!--                    padding: 5rem 0 8rem 0;-->
+<!--                    position: relative;-->
+<!--                    overflow: hidden; /* Fixes horizontal scroll issue */-->
+<!--                }-->
+<!--                /* Subtle Leaf Watermark */-->
+<!--                .pragati-features::before, .pragati-features::after {-->
+<!--                    content: '';-->
+<!--                    position: absolute;-->
+<!--                    width: 400px; height: 400px;-->
+<!--                    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 0C50 0 20 20 20 50C20 80 50 100 50 100C50 100 80 80 80 50C80 20 50 0 50 0Z" fill="rgba(35,77,61,0.03)"/></svg>');-->
+<!--                    background-repeat: no-repeat;-->
+<!--                    z-index: 0;-->
+<!--                    pointer-events: none;-->
+<!--                }-->
+<!--                .pragati-features::before { top: 0; left: -100px; }-->
+<!--                .pragati-features::after { bottom: 0; right: -100px; transform: rotate(180deg); }-->
+
+<!--                /* Card Design */-->
+<!--                .feature-card {-->
+<!--                    background: white;-->
+<!--                    border-radius: 12px;-->
+<!--                    overflow: visible;-->
+<!--                    border: none;-->
+<!--                    transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);-->
+<!--                    height: 100%;-->
+<!--                    position: relative;-->
+<!--                    z-index: 1;-->
+<!--                    text-decoration: none; /* Make entire card clickable without underlines */-->
+<!--                    display: block; /* Needed for text-decoration to apply correctly to children */-->
+<!--                    color: inherit; /* Prevent link color override on card text */-->
+<!--                }-->
+<!--                .feature-card:hover {-->
+<!--                    transform: translateY(-8px);-->
+<!--                    box-shadow: 0 25px 50px -12px rgba(35, 77, 61, 0.15);-->
+<!--                    text-decoration: none;-->
+<!--                    color: inherit;-->
+<!--                }-->
+<!--                .feature-img-wrapper {-->
+<!--                    height: 240px; /* Slightly taller images */-->
+<!--                    overflow: hidden;-->
+<!--                    border-radius: 12px 12px 0 0;-->
+<!--                    position: relative;-->
+<!--                }-->
+<!--                .feature-img {-->
+<!--                    width: 100%;-->
+<!--                    height: 100%;-->
+<!--                    object-fit: cover;-->
+<!--                    transition: transform 0.7s ease;-->
+<!--                }-->
+<!--                .feature-card:hover .feature-img {-->
+<!--                    transform: scale(1.08); /* More pronounced image zoom */-->
+<!--                }-->
+
+<!--                /* The floating circle icon */-->
+<!--                .feature-icon-badge {-->
+<!--                    width: 55px;-->
+<!--                    height: 55px;-->
+<!--                    background: var(&#45;&#45;pragati-pine);-->
+<!--                    color: white;-->
+<!--                    border-radius: 50%;-->
+<!--                    display: flex;-->
+<!--                    align-items: center;-->
+<!--                    justify-content: center;-->
+<!--                    font-size: 1.3rem;-->
+<!--                    position: absolute;-->
+<!--                    bottom: -27px;-->
+<!--                    left: 25px;-->
+<!--                    border: 4px solid white;-->
+<!--                    z-index: 2;-->
+<!--                    box-shadow: 0 4px 10px rgba(0,0,0,0.1);-->
+<!--                    transition: background-color 0.3s ease, transform 0.3s ease;-->
+<!--                }-->
+<!--                .feature-card:hover .feature-icon-badge {-->
+<!--                    background-color: var(&#45;&#45;pragati-gold); /* Icon turns gold on hover */-->
+<!--                    transform: rotate(10deg);-->
+<!--                }-->
+
+<!--                .feature-content {-->
+<!--                    padding: 45px 25px 25px 25px;-->
+<!--                }-->
+<!--                .feature-title {-->
+<!--                    font-weight: 700;-->
+<!--                    color: var(&#45;&#45;pragati-dark);-->
+<!--                    font-size: 1.35rem;-->
+<!--                    margin-bottom: 12px;-->
+<!--                    transition: color 0.3s ease;-->
+<!--                }-->
+<!--                .feature-card:hover .feature-title {-->
+<!--                    color: var(&#45;&#45;pragati-pine); /* Title turns pine green on hover */-->
+<!--                }-->
+<!--                .feature-text {-->
+<!--                    color: var(&#45;&#45;pragati-text);-->
+<!--                    font-size: 0.95rem;-->
+<!--                    margin-bottom: 25px;-->
+<!--                    line-height: 1.6;-->
+<!--                }-->
+<!--                .feature-link {-->
+<!--                    color: var(&#45;&#45;pragati-gold); /* Changed link color to gold */-->
+<!--                    font-weight: 700;-->
+<!--                    text-decoration: none;-->
+<!--                    font-size: 0.95rem;-->
+<!--                    display: inline-flex;-->
+<!--                    align-items: center;-->
+<!--                    text-transform: uppercase;-->
+<!--                    letter-spacing: 0.5px;-->
+<!--                }-->
+<!--                .feature-link i {-->
+<!--                    margin-left: 8px;-->
+<!--                    transition: margin-left 0.3s ease;-->
+<!--                }-->
+<!--                .feature-card:hover .feature-link i {-->
+<!--                    margin-left: 15px; /* Arrow moves further on hover */-->
+<!--                }-->
+
+<!--                /* Stats Banner */-->
+<!--                .stats-banner {-->
+<!--                    background-color: white;-->
+<!--                    border-radius: 16px;-->
+<!--                    padding: 35px 20px;-->
+<!--                    box-shadow: 0 15px 40px -10px rgba(0,0,0,0.08);-->
+<!--                    margin-top: -65px;-->
+<!--                    position: relative;-->
+<!--                    z-index: 10;-->
+<!--                }-->
+<!--                .stat-item {-->
+<!--                    display: flex;-->
+<!--                    align-items: center;-->
+<!--                    gap: 15px;-->
+<!--                    padding: 10px;-->
+<!--                }-->
+<!--                .stat-icon {-->
+<!--                    font-size: 2.5rem;-->
+<!--                    color: var(&#45;&#45;pragati-gold); /* Changed icons to gold */-->
+<!--                }-->
+<!--                .stat-number {-->
+<!--                    font-size: 1.8rem; /* Slightly larger numbers */-->
+<!--                    font-weight: 700;-->
+<!--                    color: var(&#45;&#45;pragati-dark);-->
+<!--                    line-height: 1.2;-->
+<!--                }-->
+<!--                .stat-label {-->
+<!--                    font-size: 0.85rem;-->
+<!--                    color: var(&#45;&#45;pragati-text);-->
+<!--                    text-transform: uppercase;-->
+<!--                    letter-spacing: 0.5px;-->
+<!--                    font-weight: 600;-->
+<!--                }-->
+<!--            </style>-->
+
+<!--            <div class="pragati-custom-homepage-wrapper">-->
+<!--                &lt;!&ndash; HERO SECTION &ndash;&gt;-->
+<!--                <section class="pragati-hero font-sans">-->
+<!--                    <div class="pragati-hero-bg"></div>-->
+<!--                    <div class="pragati-hero-overlay"></div>-->
+
+<!--                    <div class="container pragati-hero-content">-->
+<!--                        <div class="font-script mb-2">Escape. Relax. Rejuvenate.</div>-->
+<!--                        <h1 class="font-serif pragati-hero-title">Premium Resorts &amp; Luxury Villas</h1>-->
+<!--                        <p class="mb-5 text-muted fs-5" style="max-width: 500px;">-->
+<!--                            Experience world-class hospitality, serene surroundings, and unforgettable moments at Pragati Resorts.-->
+<!--                        </p>-->
+<!--                        <div class="d-flex gap-3">-->
+<!--                            <a href="/properties" class="btn-pragati-primary">Explore Villas <i class="fa fa-arrow-right ms-2"/></a>-->
+<!--                            <a href="/contactus" class="btn-pragati-outline">Contact Us</a>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </section>-->
+
+<!--                &lt;!&ndash; EXPERIENCES / CARDS SECTION &ndash;&gt;-->
+<!--                <section class="pragati-features font-sans">-->
+<!--                    <div class="container text-center mb-5 position-relative z-index-1">-->
+<!--                        <div class="font-script mb-2 text-muted" style="font-size: 2.2rem;">Experiences Designed for You</div>-->
+<!--                        <h2 class="font-serif fw-bold" style="font-size: 2.8rem; color: var(&#45;&#45;pragati-dark);">Comfort. Luxury. Memories.</h2>-->
+<!--                    </div>-->
+
+<!--                    <div class="container position-relative z-index-1">-->
+<!--                        <div class="row g-4">-->
+
+<!--                            &lt;!&ndash; Card 1: Villas (Clickable, links to properties directory) &ndash;&gt;-->
+<!--                            <div class="col-12 col-md-6 col-lg-3">-->
+<!--                                <a href="/properties" class="card feature-card shadow-sm">-->
+<!--                                    <div class="feature-img-wrapper">-->
+<!--                                        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Luxury Villa"/>-->
+<!--                                        <div class="feature-icon-badge"><i class="fa fa-home"/></div>-->
+<!--                                    </div>-->
+<!--                                    <div class="feature-content text-start">-->
+<!--                                        <h4 class="feature-title font-serif">Luxury Villas</h4>-->
+<!--                                        <p class="feature-text">Spacious villas with private pools, modern amenities and stunning scenic views.</p>-->
+<!--                                        <span class="feature-link">Discover Villas <i class="fa fa-long-arrow-right"/></span>-->
+<!--                                    </div>-->
+<!--                                </a>-->
+<!--                            </div>-->
+
+<!--                            &lt;!&ndash; Card 2: Rooms (Clickable, links to accommodations/rooms) &ndash;&gt;-->
+<!--                            <div class="col-12 col-md-6 col-lg-3">-->
+<!--                                &lt;!&ndash; Adjust this URL to point to your actual rooms/accommodation page if you have one, or keep it to /properties for now &ndash;&gt;-->
+<!--                                <a href="/contactus" class="card feature-card shadow-sm">-->
+<!--                                    <div class="feature-img-wrapper">-->
+<!--                                        <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Premium Room"/>-->
+<!--                                        <div class="feature-icon-badge"><i class="fa fa-bed"/></div>-->
+<!--                                    </div>-->
+<!--                                    <div class="feature-content text-start">-->
+<!--                                        <h4 class="feature-title font-serif">Premium Rooms</h4>-->
+<!--                                        <p class="feature-text">Elegant rooms meticulously designed for your ultimate comfort and relaxation.</p>-->
+<!--                                        <span class="feature-link">Explore Rooms <i class="fa fa-long-arrow-right"/></span>-->
+<!--                                    </div>-->
+<!--                                </a>-->
+<!--                            </div>-->
+
+<!--                            &lt;!&ndash; Card 3: Spa (Clickable, links to contact) &ndash;&gt;-->
+<!--                            <div class="col-12 col-md-6 col-lg-3">-->
+<!--                                <a href="/contactus" class="card feature-card shadow-sm">-->
+<!--                                    <div class="feature-img-wrapper">-->
+<!--                                        <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Wellness Spa"/>-->
+<!--                                        <div class="feature-icon-badge"><i class="fa fa-leaf"/></div>-->
+<!--                                    </div>-->
+<!--                                    <div class="feature-content text-start">-->
+<!--                                        <h4 class="feature-title font-serif">Wellness &amp; Spa</h4>-->
+<!--                                        <p class="feature-text">Rejuvenate your body and mind with our signature organic spa therapies.</p>-->
+<!--                                        <span class="feature-link">Explore Spa <i class="fa fa-long-arrow-right"/></span>-->
+<!--                                    </div>-->
+<!--                                </a>-->
+<!--                            </div>-->
+
+<!--                            &lt;!&ndash; Card 4: Dining (Clickable, links to contact) &ndash;&gt;-->
+<!--                            <div class="col-12 col-md-6 col-lg-3">-->
+<!--                                <a href="/contactus" class="card feature-card shadow-sm">-->
+<!--                                    <div class="feature-img-wrapper">-->
+<!--                                        <img src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&amp;fit=crop&amp;w=600&amp;q=80" class="feature-img" alt="Dining Experience"/>-->
+<!--                                        <div class="feature-icon-badge"><i class="fa fa-cutlery"/></div>-->
+<!--                                    </div>-->
+<!--                                    <div class="feature-content text-start">-->
+<!--                                        <h4 class="feature-title font-serif">Dining Experiences</h4>-->
+<!--                                        <p class="feature-text">Savor delicious cuisines crafted by expert chefs with a breathtaking view.</p>-->
+<!--                                        <span class="feature-link">View Dining <i class="fa fa-long-arrow-right"/></span>-->
+<!--                                    </div>-->
+<!--                                </a>-->
+<!--                            </div>-->
+
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </section>-->
+
+<!--                &lt;!&ndash; FLOATING STATS BANNER &ndash;&gt;-->
+<!--                <section class="container font-sans" style="margin-bottom: 80px;">-->
+<!--                    <div class="stats-banner">-->
+<!--                        <div class="row text-center text-md-start">-->
+
+<!--                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md">-->
+<!--                                <div class="stat-item">-->
+<!--                                    <i class="fa fa-tree stat-icon"/>-->
+<!--                                    <div>-->
+<!--                                        <div class="stat-number">300+</div>-->
+<!--                                        <div class="stat-label">Resorts &amp; Villas</div>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+
+<!--                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md">-->
+<!--                                <div class="stat-item">-->
+<!--                                    <i class="fa fa-smile-o stat-icon"/>-->
+<!--                                    <div>-->
+<!--                                        <div class="stat-number">5000+</div>-->
+<!--                                        <div class="stat-label">Happy Guests</div>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+
+<!--                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md mt-3 mt-md-0">-->
+<!--                                <div class="stat-item">-->
+<!--                                    <i class="fa fa-trophy stat-icon"/>-->
+<!--                                    <div>-->
+<!--                                        <div class="stat-number">25+</div>-->
+<!--                                        <div class="stat-label">Awards Won</div>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+
+<!--                            <div class="col-6 col-md-auto flex-grow-1 d-flex justify-content-center border-end-md mt-3 mt-md-0">-->
+<!--                                <div class="stat-item">-->
+<!--                                    <i class="fa fa-headphones stat-icon"/>-->
+<!--                                    <div>-->
+<!--                                        <div class="stat-number">24/7</div>-->
+<!--                                        <div class="stat-label">Guest Support</div>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+
+<!--                            <div class="col-12 col-md-auto flex-grow-1 d-flex justify-content-center mt-3 mt-md-0">-->
+<!--                                <div class="stat-item">-->
+<!--                                    <i class="fa fa-star-o stat-icon"/>-->
+<!--                                    <div>-->
+<!--                                        <div class="stat-number">4.8/5</div>-->
+<!--                                        <div class="stat-label">Guest Rating</div>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </section>-->
+
+<!--                <script>-->
+<!--                    document.addEventListener("DOMContentLoaded", function() {-->
+<!--                        var extraContent = document.querySelectorAll('#wrap > section:not(.pragati-hero):not(.pragati-features):not(section.container)');-->
+<!--                        extraContent.forEach(function(el) {-->
+<!--                            el.style.display = 'none';-->
+<!--                        });-->
+<!--                    });-->
+<!--                </script>-->
+<!--            </div>-->
+<!--        </xpath>-->
+<!--    </template>-->
+<!--</odoo>-->

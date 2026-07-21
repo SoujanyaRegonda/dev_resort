@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="website_property_directory_page" name="Luxury Properties Directory">
+        <!-- We call the standard website layout so your header and footer stay intact -->
+        <t t-call="website.layout">
+            <div id="wrap" class="pragati-luxury-wrap">
+
+                <!-- IMPORT ELEGANT FONTS -->
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+                <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+
+                <!-- CUSTOM LUXURY STYLES -->
+                <style>
+                    :root {
+                        --p-pine: #234D3D;
+                        --p-gold: #B98A3E;
+                        --p-sand: #F7F4EC;
+                        --p-dark: #0f172a;
+                        --p-muted: #64748b;
+                    }
+                    .font-serif { font-family: 'Playfair Display', serif; }
+                    .font-script { font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: var(--p-gold); }
+                    .font-sans { font-family: 'Inter', sans-serif; }
+
+                    body { background-color: #FAFAFA; }
+
+                    /* Hero Banner */
+                    .dir-hero {
+                        position: relative;
+                        padding: 120px 0 80px 0;
+                        background: linear-gradient(135deg, var(--p-pine), #112a20);
+                        color: white;
+                        text-align: center;
+                        overflow: hidden;
+                    }
+                    .dir-hero::after {
+                        content: '';
+                        position: absolute;
+                        inset: 0;
+                        background-image: url('https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&amp;fit=crop&amp;w=1920&amp;q=20');
+                        background-size: cover;
+                        background-position: center;
+                        opacity: 0.15;
+                        mix-blend-mode: overlay;
+                        z-index: 0;
+                    }
+                    .dir-hero-content {
+                        position: relative;
+                        z-index: 2;
+                    }
+                    .dir-hero h1 {
+                        font-size: 3.5rem;
+                        font-weight: 700;
+                        margin-bottom: 1rem;
+                    }
+
+                    /* Filter Bar */
+                    .dir-filters {
+                        display: flex;
+                        justify-content: center;
+                        gap: 15px;
+                        margin: -25px auto 40px auto;
+                        position: relative;
+                        z-index: 10;
+                    }
+                    .filter-btn {
+                        background: white;
+                        color: var(--p-dark);
+                        border: 1px solid #e2e8f0;
+                        padding: 12px 30px;
+                        border-radius: 50px;
+                        font-family: 'Inter', sans-serif;
+                        font-weight: 600;
+                        font-size: 0.95rem;
+                        cursor: pointer;
+                        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+                        transition: all 0.3s ease;
+                    }
+                    .filter-btn.active, .filter-btn:hover {
+                        background: var(--p-pine);
+                        color: white;
+                        border-color: var(--p-pine);
+                        transform: translateY(-2px);
+                        box-shadow: 0 10px 15px -3px rgba(35, 77, 61, 0.3);
+                    }
+
+                    /* Property Grid */
+                    .dir-grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+                        gap: 30px;
+                        padding-bottom: 80px;
+                    }
+
+                    /* Luxury Card */
+                    .prop-card {
+                        background: white;
+                        border-radius: 16px;
+                        overflow: hidden;
+                        border: 1px solid rgba(0,0,0,0.05);
+                        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+                        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+                        position: relative;
+                        opacity: 1;
+                        transform: scale(1);
+                    }
+                    .prop-card.hidden {
+                        display: none;
+                        opacity: 0;
+                        transform: scale(0.95);
+                    }
+                    .prop-card:hover {
+                        transform: translateY(-8px);
+                        box-shadow: 0 25px 50px -12px rgba(35, 77, 61, 0.15);
+                        border-color: rgba(185, 138, 62, 0.3); /* Gold tint border */
+                    }
+
+                    /* Card Image */
+                    .prop-img-wrap {
+                        height: 240px;
+                        overflow: hidden;
+                        position: relative;
+                    }
+                    .prop-img {
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                        transition: transform 0.6s ease;
+                    }
+                    .prop-card:hover .prop-img {
+                        transform: scale(1.08);
+                    }
+                    .prop-badge {
+                        position: absolute;
+                        top: 15px;
+                        left: 15px;
+                        background: rgba(255,255,255,0.95);
+                        color: var(--p-pine);
+                        padding: 6px 12px;
+                        border-radius: 50px;
+                        font-weight: 700;
+                        font-size: 0.75rem;
+                        letter-spacing: 1px;
+                        text-transform: uppercase;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                        z-index: 2;
+                    }
+                    .prop-badge.villa { color: var(--p-gold); background: #112a20; }
+
+                    /* Card Body */
+                    .prop-body {
+                        padding: 25px;
+                    }
+                    .prop-venture {
+                        font-size: 0.8rem;
+                        color: var(--p-gold);
+                        text-transform: uppercase;
+                        letter-spacing: 1px;
+                        font-weight: 700;
+                        margin-bottom: 5px;
+                    }
+                    .prop-title {
+                        font-size: 1.5rem;
+                        color: var(--p-dark);
+                        margin-bottom: 15px;
+                    }
+
+                    /* Meta Grid inside Card */
+                    .prop-meta-grid {
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                        gap: 15px;
+                        margin-bottom: 20px;
+                        padding-bottom: 20px;
+                        border-bottom: 1px solid #f1f5f9;
+                    }
+                    .meta-item {
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                    }
+                    .meta-icon {
+                        color: var(--p-pine);
+                        font-size: 1.1rem;
+                        width: 20px;
+                        text-align: center;
+                    }
+                    .meta-text {
+                        display: flex;
+                        flex-direction: column;
+                    }
+                    .meta-label {
+                        font-size: 0.65rem;
+                        text-transform: uppercase;
+                        color: var(--p-muted);
+                        letter-spacing: 0.5px;
+                        font-weight: 600;
+                    }
+                    .meta-value {
+                        font-size: 0.9rem;
+                        color: var(--p-dark);
+                        font-weight: 600;
+                    }
+
+                    .prop-footer {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                    }
+                    .prop-price {
+                        font-family: 'Playfair Display', serif;
+                        font-size: 1.25rem;
+                        font-weight: 700;
+                        color: var(--p-pine);
+                    }
+                    .prop-action {
+                        color: var(--p-gold);
+                        font-weight: 600;
+                        text-decoration: none;
+                        font-size: 0.9rem;
+                        transition: color 0.2s ease;
+                    }
+                    .prop-action i { transition: margin-left 0.2s ease; margin-left: 5px; }
+                    .prop-card:hover .prop-action { color: var(--p-pine); }
+                    .prop-card:hover .prop-action i { margin-left: 8px; }
+                </style>
+
+                <!-- HERO BANNER -->
+                <section class="dir-hero">
+                    <div class="container dir-hero-content">
+                        <div class="font-script">Discover Your Sanctuary</div>
+                        <h1 class="font-serif">Our Exclusive Properties</h1>
+                        <p class="fs-5 opacity-75 mx-auto" style="max-width: 600px;">
+                            Explore our premium portfolio of luxury villas and prime estate plots available at Pragati Green Meadows.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- FILTER BUTTONS -->
+                <div class="container">
+                    <div class="dir-filters font-sans" id="propertyFilters">
+                        <button class="filter-btn active" data-filter="all">All Properties</button>
+                        <button class="filter-btn" data-filter="villa"><i class="fa fa-home me-1"/> Luxury Villas</button>
+                        <button class="filter-btn" data-filter="plot"><i class="fa fa-map-o me-1"/> Estate Plots</button>
+                    </div>
+                </div>
+
+                <!-- PROPERTY GRID -->
+                <section class="container font-sans">
+                    <div class="dir-grid" id="propertyGrid">
+
+                        <t t-foreach="properties" t-as="prop">
+                            <!-- Card Container with Data-Attribute for Filtering -->
+                            <div t-attf-class="prop-card filter-item {{ prop.property_type }}">
+
+                                <div class="prop-img-wrap">
+                                    <!-- Dynamic Badge -->
+                                    <t t-if="prop.property_type == 'villa'">
+                                        <div class="prop-badge villa"><i class="fa fa-star text-warning me-1"/> Premium Villa</div>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="prop-badge"><i class="fa fa-leaf text-success me-1"/> Prime Land</div>
+                                    </t>
+
+                                    <!-- Elegant Fallback Images based on Type -->
+                                    <t t-if="prop.property_type == 'villa'">
+                                        <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&amp;fit=crop&amp;w=800&amp;q=80" class="prop-img" alt="Villa"/>
+                                    </t>
+                                    <t t-else="">
+                                        <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&amp;fit=crop&amp;w=800&amp;q=80" class="prop-img" alt="Plot"/>
+                                    </t>
+                                </div>
+
+                                <div class="prop-body">
+                                    <div class="prop-venture"><t t-esc="prop.venture_id.name"/></div>
+                                    <h3 class="prop-title font-serif fw-bold">Unit: <t t-esc="prop.name"/></h3>
+
+                                    <div class="prop-meta-grid">
+                                        <div class="meta-item">
+                                            <i class="fa fa-arrows-alt meta-icon"/>
+                                            <div class="meta-text">
+                                                <span class="meta-label">Total Area</span>
+                                                <span class="meta-value">
+                                                    <t t-if="prop.plot_area_sqyd"><t t-esc="prop.plot_area_sqyd"/> Sq.Yds</t>
+                                                    <t t-else="">Custom Size</t>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="meta-item">
+                                            <i class="fa fa-compass meta-icon"/>
+                                            <div class="meta-text">
+                                                <span class="meta-label">Facing</span>
+                                                <span class="meta-value text-capitalize">
+                                                    <t t-if="prop.facing"><t t-esc="dict(prop._fields['facing'].selection).get(prop.facing, '')"/></t>
+                                                    <t t-else="">Prime View</t>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="meta-item">
+                                            <i class="fa fa-map-marker meta-icon"/>
+                                            <div class="meta-text">
+                                                <span class="meta-label">Sector</span>
+                                                <span class="meta-value"><t t-esc="prop.sector_id.name"/></span>
+                                            </div>
+                                        </div>
+                                        <div class="meta-item">
+                                            <i class="fa fa-shield meta-icon"/>
+                                            <div class="meta-text">
+                                                <span class="meta-label">Status</span>
+                                                <span class="meta-value text-success">DTCP Approved</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="prop-footer">
+                                        <div class="prop-price">
+                                            <t t-if="prop.property_type == 'plot' and prop.rate_per_sqyd">
+                                                <span style="font-size: 0.8rem; color: #64748b; font-family: 'Inter', sans-serif;">Starting from</span><br/>
+                                                <span t-esc="prop.rate_per_sqyd" t-options="{'widget': 'monetary', 'display_currency': prop.currency_id}"/> <span style="font-size: 0.9rem;">/ Sq.Yd</span>
+                                            </t>
+                                            <t t-else="">
+                                                Price on Request
+                                            </t>
+                                        </div>
+                                        <a href="/contactus" class="prop-action">Enquire <i class="fa fa-arrow-right"/></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+
+                    </div>
+                </section>
+
+                <!-- JAVASCRIPT FOR INSTANT FILTERING -->
+                <script type="text/javascript">
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const buttons = document.querySelectorAll('#propertyFilters .filter-btn');
+                        const cards = document.querySelectorAll('#propertyGrid .filter-item');
+
+                        buttons.forEach(button => {
+                            button.addEventListener('click', () => {
+                                // Update active button state
+                                buttons.forEach(btn => btn.classList.remove('active'));
+                                button.classList.add('active');
+
+                                // Get filter value
+                                const filterValue = button.getAttribute('data-filter');
+
+                                // Filter cards
+                                cards.forEach(card => {
+                                    if (filterValue === 'all' || card.classList.contains(filterValue)) {
+                                        card.classList.remove('hidden');
+                                        // Slight delay to allow display:block to apply before animating opacity
+                                        setTimeout(() => { card.style.opacity = '1'; card.style.transform = 'scale(1)'; }, 50);
+                                    } else {
+                                        card.style.opacity = '0';
+                                        card.style.transform = 'scale(0.95)';
+                                        // Wait for animation to finish before hiding from layout
+                                        setTimeout(() => { card.classList.add('hidden'); }, 300);
+                                    }
+                                });
+                            });
+                        });
+                    });
+                </script>
+
+            </div>
+        </t>
+    </template>
+
+    <!-- Automatically add a link to this page in the main Website Header Menu -->
+    <record id="menu_properties_website" model="website.menu">
+        <field name="name">Explore Villas &amp; Plots</field>
+        <field name="url">/properties</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">20</field>
+    </record>
+</odoo>
