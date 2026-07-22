@@ -311,7 +311,7 @@
                         </p>
                         <div class="d-flex gap-3 animate-fade-up delay-2">
                             <a href="/properties" class="btn-pragati-primary">Explore Villas</a>
-                            <a href="/contactus" class="btn-pragati-outline">Contact Us</a>
+                            <a href="/web/login" class="btn-pragati-outline">LOGIN</a>
                         </div>
                     </div>
 

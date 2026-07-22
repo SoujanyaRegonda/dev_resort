@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-
     <record id="action_dash_property_plot" model="ir.actions.act_window">
         <field name="name">Plots Overview</field>
         <field name="res_model">pragati.property</field>
@@ -34,626 +33,728 @@
 
     <template id="pragati_dashboard_template" name="Pragati Executive Dashboard">
         <html>
-        <head>
-            <meta charset="utf-8"/>
-            <title>Pragati Resorts | Executive Dashboard</title>
-            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-            <style>
-                :root {
-                    /* Pure white canvas, everywhere. Color lives only in text / icons / borders / glow. */
-                    --bg-page: #ffffff;
-                    --bg-card: #eef2fb;
-                    --bg-card-soft: #e4eafb;
-                    --bg-card-emerald: #e6f7ef;
-                    --bg-card-emerald-soft: #dbf3e6;
-                    --bg-card-amber: #fdf3e2;
-                    --bg-card-amber-soft: #fbead0;
-                    --border-subtle: #e6eaf1;
-                    --border-highlight: #c7d0dd;
+            <head>
+                <meta charset="utf-8"/>
+                <title>Pragati Resorts | Executive Command Center</title>
+                <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+                <style>
+                    :root {
+                    --bg-page: #f4f7fb;
+                    --bg-card: #ffffff;
+                    --border-subtle: #e2e8f0;
+                    --border-highlight: #cbd5e1;
+
+                    /* Executive Color Palette */
                     --emerald: #059669;
-                    --emerald-glow: rgba(5, 150, 105, 0.35);
-                    --sapphire: #2563eb;
-                    --sapphire-glow: rgba(37, 99, 235, 0.35);
+                    --emerald-light: #d1fae5;
+                    --emerald-glow: rgba(5, 150, 105, 0.4);
+
+                    --sapphire: #1d4ed8;
+                    --sapphire-light: #dbeafe;
+                    --sapphire-glow: rgba(29, 78, 216, 0.4);
+
                     --amber: #d97706;
-                    --amber-glow: rgba(217, 119, 6, 0.35);
-                    --rose: #e11d48;
+                    --amber-light: #fef3c7;
+                    --amber-glow: rgba(217, 119, 6, 0.4);
+
+                    --purple: #6d28d9;
+                    --purple-light: #ede9fe;
+                    --purple-glow: rgba(109, 40, 217, 0.4);
+
                     --text-main: #0f172a;
-                    --text-muted: #1e293b;
-                    --ink: #0f172a;
-                    --ink-muted: #1e293b;
-                }
+                    --text-muted: #475569;
+                    }
 
-                * { box-sizing: border-box; }
+                    * { box-sizing: border-box; }
 
-                body {
+                    body {
                     margin: 0;
                     background-color: var(--bg-page);
-                    background-image: radial-gradient(#e9edf3 1.5px, transparent 1.5px);
-                    background-size: 26px 26px;
                     font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
-                    color: var(--ink);
-                    font-weight: 700;
+                    color: var(--text-main);
                     padding: 32px;
                     overflow-x: hidden;
-                }
+                    }
 
-                body, body * {
-                    font-weight: 700 !important;
-                }
+                    .executive-tabs {
+                    display: flex;
+                    gap: 16px;
+                    margin-bottom: 32px;
+                    background: #ffffff;
+                    padding: 8px;
+                    border-radius: 16px;
+                    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+                    width: max-content;
+                    }
 
-                /* Smooth Entrance Animation */
-                @keyframes fadeSlideUp {
-                    from { opacity: 0; transform: translateY(25px); }
+                    .tab-btn {
+                    padding: 12px 24px;
+                    border: none;
+                    background: transparent;
+                    color: var(--text-muted);
+                    font-size: 15px;
+                    font-weight: 700;
+                    border-radius: 12px;
+                    cursor: pointer;
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    }
+
+                    .tab-btn:hover { color: var(--text-main); background: #f1f5f9; }
+
+                    .tab-btn.active {
+                    background: var(--text-main);
+                    color: #ffffff;
+                    box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.3);
+                    transform: translateY(-2px);
+                    }
+
+                    .tab-pane {
+                    display: none;
+                    animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                    }
+                    .tab-pane.active { display: block; }
+
+                    @keyframes fadeSlideUp {
+                    from { opacity: 0; transform: translateY(20px); }
                     to { opacity: 1; transform: translateY(0); }
-                }
+                    }
 
-                .animate-in {
-                    animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-                    opacity: 0;
-                }
-                .delay-1 { animation-delay: 0.1s; }
-                .delay-2 { animation-delay: 0.2s; }
-                .delay-3 { animation-delay: 0.3s; }
-
-                /* Header */
-                .dash-header {
+                    /* Header */
+                    .dash-header {
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
-                    margin-bottom: 32px;
-                }
-                .dash-header .brand-row { display: flex; align-items: center; gap: 14px; }
-                .brand-icon {
-                    width: 46px; height: 46px; border-radius: 14px;
-                    display: flex; align-items: center; justify-content: center;
-                    background: linear-gradient(135deg, var(--sapphire), var(--emerald));
-                    box-shadow: 0 10px 24px -8px rgba(59,130,246,0.55);
-                }
-                .brand-icon svg { width: 24px; height: 24px; color: #fff; }
-                .dash-header h1 {
-                    font-size: 28px;
-                    font-weight: 800;
+                    margin-bottom: 24px;
+                    }
+                    .dash-header h1 {
+                    font-size: 32px;
+                    font-weight: 900;
                     margin: 0 0 4px 0;
-                    letter-spacing: -0.5px;
-                    background: linear-gradient(to right, #0f172a, #475569);
-                    -webkit-background-clip: text;
-                    -webkit-text-fill-color: transparent;
-                }
-                .dash-header span { color: var(--ink-muted); font-size: 14px; }
-                .clock-badge {
+                    letter-spacing: -1px;
+                    color: var(--text-main);
+                    }
+                    .dash-header span { color: var(--text-muted); font-size: 15px; font-weight: 500;}
+                    .clock-badge {
                     background: #ffffff;
-                    padding: 9px 18px;
-                    border-radius: 20px;
-                    border: 1px solid #dbe3ee;
-                    font-size: 13px;
-                    font-weight: 600;
-                    color: var(--ink-muted);
-                    box-shadow: 0 6px 16px -6px rgba(15,23,42,0.15);
-                }
-
-                /* Core Card Styles */
-                .premium-card {
-                    background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-card-soft) 100%);
+                    padding: 10px 20px;
+                    border-radius: 30px;
                     border: 1px solid var(--border-subtle);
-                    border-radius: 20px;
-                    padding: 24px;
-                    box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 12px 28px -14px rgba(15,23,42,0.14);
-                    position: relative;
-                    overflow: hidden;
-                    transform-style: preserve-3d;
-                    will-change: transform;
-                    transition: transform 0.15s ease-out, box-shadow 0.35s ease, border-color 0.35s ease;
-                }
-                .premium-card::after {
-                    content: '';
-                    position: absolute;
-                    top: 0; left: 0; right: 0;
-                    height: 5px;
-                    background: linear-gradient(90deg, var(--sapphire), var(--emerald), var(--amber));
-                    transform: scaleX(0);
-                    transform-origin: left;
-                    transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
-                }
-                .premium-card:hover::after { transform: scaleX(1); }
-                .hover-sapphire::after { background: var(--sapphire); }
-                .hover-emerald::after { background: var(--emerald); }
-                .hover-amber::after { background: var(--amber); }
+                    font-size: 14px;
+                    font-weight: 700;
+                    color: var(--text-main);
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+                    }
 
-                .premium-card.hover-emerald {
-                    background: linear-gradient(180deg, var(--bg-card-emerald) 0%, var(--bg-card-emerald-soft) 100%);
-                }
-                .premium-card.hover-amber {
-                    background: linear-gradient(180deg, var(--bg-card-amber) 0%, var(--bg-card-amber-soft) 100%);
-                }
-
-                .premium-card::before {
-                    content: '';
-                    position: absolute;
-                    inset: 0;
-                    border-radius: inherit;
-                    background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(15,23,42,0.05), transparent 45%);
-                    opacity: 0;
-                    transition: opacity 0.35s ease;
-                    pointer-events: none;
-                }
-                .premium-card:hover::before { opacity: 1; }
-
-                /* Generic lift + shadow for every card, even non-clickable ones */
-                .premium-card:hover {
-                    box-shadow: 0 24px 48px -18px rgba(15,23,42,0.22), 0 8px 18px -8px rgba(15,23,42,0.10);
-                }
-
-                /* Colored glow ring around the icon badge on hover */
-                .kpi-icon-wrap { box-shadow: 0 0 0 0 rgba(0,0,0,0); transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease; }
-                .hover-sapphire:hover .kpi-icon-wrap { box-shadow: 0 0 0 8px var(--sapphire-glow); }
-                .hover-emerald:hover .kpi-icon-wrap { box-shadow: 0 0 0 8px var(--emerald-glow); }
-                .hover-amber:hover .kpi-icon-wrap { box-shadow: 0 0 0 8px var(--amber-glow); }
-
-                .panel-icon { transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease; }
-                .premium-card:hover .panel-icon { box-shadow: 0 0 0 8px rgba(37,99,235,0.14); }
-
-                /* Chips and badges lift slightly on card hover */
-                .kpi-chip { transition: transform 0.3s ease, box-shadow 0.3s ease; }
-                .premium-card:hover .kpi-chip { transform: translateY(-2px); box-shadow: 0 6px 14px -6px rgba(15,23,42,0.25); }
-
-                /* Subtle diagonal shine sweep across the card on hover */
-                .premium-card .shine {
-                    content: '';
-                    position: absolute;
-                    top: 0; left: -60%;
-                    width: 40%; height: 100%;
-                    background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.5) 50%, transparent 100%);
-                    transform: skewX(-20deg);
-                    pointer-events: none;
-                    transition: left 0.75s ease;
-                }
-                .premium-card:hover .shine { left: 140%; }
-
-                .clickable { cursor: pointer; }
-                .clickable:hover {
-                    border-color: var(--border-highlight);
-                    box-shadow: 0 30px 60px -18px rgba(15,23,42,0.28), 0 8px 20px -6px rgba(15,23,42,0.12);
-                    z-index: 10;
-                }
-
-                .clickable.hover-sapphire:hover { border-color: var(--sapphire); box-shadow: 0 30px 60px -14px var(--sapphire-glow); }
-                .clickable.hover-emerald:hover { border-color: var(--emerald); box-shadow: 0 30px 60px -14px var(--emerald-glow); }
-                .clickable.hover-amber:hover { border-color: var(--amber); box-shadow: 0 30px 60px -14px var(--amber-glow); }
-
-                /* ---------- Section 1: KPI Row ---------- */
-                .kpi-row {
+                    .kpi-row {
                     display: grid;
                     grid-template-columns: repeat(4, 1fr);
                     gap: 24px;
                     margin-bottom: 24px;
-                }
-                .kpi-header {
+                    }
+
+                    .premium-card {
+                    background: var(--bg-card);
+                    border: 1px solid var(--border-subtle);
+                    border-radius: 20px;
+                    padding: 24px;
+                    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+                    position: relative;
+                    overflow: hidden;
+                    transform-style: preserve-3d;
+                    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+                    }
+
+                    .premium-card::after {
+                    content: '';
+                    position: absolute;
+                    top: 0; left: 0; right: 0;
+                    height: 6px;
+                    background: linear-gradient(90deg, var(--sapphire), var(--emerald));
+                    transform: scaleX(0);
+                    transform-origin: left;
+                    transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+                    }
+                    .premium-card:hover::after { transform: scaleX(1); }
+
+                    .hover-sapphire::after { background: var(--sapphire); }
+                    .hover-emerald::after { background: var(--emerald); }
+                    .hover-amber::after { background: var(--amber); }
+                    .hover-purple::after { background: var(--purple); }
+
+                    .premium-card:hover {
+                    transform: translateY(-8px) scale(1.02);
+                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+                    border-color: transparent;
+                    }
+
+                    .clickable { cursor: pointer; }
+
+                    /* Inner Card Elements */
+                    .kpi-header {
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
                     margin-bottom: 16px;
-                }
-                .kpi-label {
+                    }
+                    .kpi-label {
                     color: var(--text-muted);
                     font-size: 13px;
-                    font-weight: 600;
+                    font-weight: 700;
                     text-transform: uppercase;
-                    letter-spacing: 0.8px;
-                }
-                .kpi-icon-wrap {
+                    letter-spacing: 1px;
+                    }
+                    .kpi-icon-wrap {
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    width: 48px;
-                    height: 48px;
+                    width: 52px;
+                    height: 52px;
                     border-radius: 14px;
-                    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-                }
-                .premium-card:hover .kpi-icon-wrap { transform: scale(1.25) rotate(-10deg); }
-                .kpi-icon { width: 22px; height: 22px; }
-                .kpi-value {
+                    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+                    }
+                    .premium-card:hover .kpi-icon-wrap { transform: scale(1.15) rotate(10deg); }
+                    .kpi-icon { width: 24px; height: 24px; }
+
+                    .kpi-value {
                     font-size: 38px;
-                    font-weight: 800;
+                    font-weight: 900;
                     line-height: 1;
                     margin-bottom: 8px;
-                    transition: transform 0.3s ease;
-                }
-                .premium-card:hover .kpi-value { transform: scale(1.04); }
-                .kpi-sub { font-size: 13px; color: var(--text-muted); }
-                .kpi-breakdown { display: flex; gap: 8px; margin-top: 12px; }
-                .kpi-chip { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
-                .kpi-chip.c-sapphire { background: rgba(37,99,235,0.10); }
-                .kpi-chip.c-emerald { background: rgba(5,150,105,0.10); }
+                    color: var(--text-main);
+                    }
+                    .kpi-sub { font-size: 14px; color: var(--text-muted); font-weight: 500;}
 
-                .c-sapphire { color: var(--sapphire); }
-                .bg-sapphire-light { background: linear-gradient(135deg, rgba(37,99,235,0.16), rgba(37,99,235,0.06)); border: 1px solid rgba(37,99,235,0.28); }
-                .c-emerald { color: var(--emerald); }
-                .bg-emerald-light { background: linear-gradient(135deg, rgba(5,150,105,0.16), rgba(5,150,105,0.06)); border: 1px solid rgba(5,150,105,0.28); }
-                .c-amber { color: var(--amber); }
-                .bg-amber-light { background: linear-gradient(135deg, rgba(217,119,6,0.16), rgba(217,119,6,0.06)); border: 1px solid rgba(217,119,6,0.28); }
+                    .kpi-breakdown { display: flex; gap: 8px; margin-top: 14px; }
+                    .kpi-chip { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+                    .kpi-chip.c-emerald { background: rgba(5,150,105,0.12); color: var(--emerald); }
+                    .kpi-chip.c-amber { background: rgba(217,119,6,0.12); color: var(--amber); }
+                    .kpi-chip.c-purple { background: rgba(109,40,217,0.12); color: var(--purple); }
 
-                /* ---------- Section 2: Charts Row ---------- */
-                .charts-row {
-                    display: grid;
-                    grid-template-columns: 1fr 1.4fr;
-                    gap: 24px;
-                    margin-bottom: 24px;
-                }
-                .panel-title {
-                    font-size: 16px;
-                    font-weight: 700;
-                    margin: 0 0 20px 0;
+                    /* Colors */
+                    .c-sapphire { color: var(--sapphire); }
+                    .bg-sapphire-light { background: var(--sapphire-light); }
+
+                    .c-emerald { color: var(--emerald); }
+                    .bg-emerald-light { background: var(--emerald-light); }
+
+                    .c-amber { color: var(--amber); }
+                    .bg-amber-light { background: var(--amber-light); }
+
+                    .c-purple { color: var(--purple); }
+                    .bg-purple-light { background: var(--purple-light); }
+
+                    .c-rose { color: #e11d48; }
+                    .bg-rose-light { background: #ffe4e6; }
+
+                    .kpi-breakdown { display: flex; gap: 8px; margin-top: 14px; }
+                    .kpi-chip { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+                    .kpi-chip.c-rose { background: rgba(225,29,72,0.12); color: #e11d48; }
+                    .kpi-chip.c-amber { background: rgba(217,119,6,0.12); color: var(--amber); }
+                    .kpi-chip.c-emerald { background: rgba(5,150,105,0.12); color: var(--emerald); }
+                    .kpi-chip.c-sapphire { background: rgba(29, 78, 216, 0.12); color: var(--sapphire); }
+
+                    .charts-row { display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px; margin-bottom: 24px; }
+                    .ops-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+                    .panel-title {
+                    font-size: 18px;
+                    font-weight: 800;
+                    margin: 0 0 24px 0;
                     color: var(--text-main);
                     display: flex;
                     align-items: center;
-                    gap: 10px;
-                }
-                .panel-icon {
-                    width: 34px; height: 34px; border-radius: 10px;
-                    display: flex; align-items: center; justify-content: center;
-                    flex: none;
-                    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-                }
-                .premium-card:hover .panel-icon { transform: scale(1.2) rotate(-8deg); }
-                .panel-icon svg { width: 18px; height: 18px; }
-                .chart-wrap { position: relative; height: 280px; }
+                    gap: 12px;
+                    }
+                    .chart-wrap { position: relative; height: 300px; width: 100%; }
 
-                /* ---------- Section 3: Operations Row ---------- */
-                .ops-row {
-                    display: grid;
-                    grid-template-columns: 1.3fr 1fr;
-                    gap: 24px;
-                }
-                table.dark-table {
-                    width: 100%;
-                    border-collapse: collapse;
-                    font-size: 14px;
-                }
-                table.dark-table th {
-                    text-align: left;
-                    color: var(--text-muted);
-                    font-weight: 600;
-                    padding: 12px 10px;
-                    border-bottom: 1px solid var(--border-subtle);
-                    text-transform: uppercase;
-                    font-size: 11px;
-                    letter-spacing: 0.5px;
-                }
-                table.dark-table td {
-                    padding: 14px 10px;
-                    border-bottom: 1px solid var(--border-subtle);
-                    font-weight: 500;
-                    transition: color 0.2s ease;
-                }
-                table.dark-table tbody tr { transition: background 0.2s ease; }
-                table.dark-table tbody tr:hover { background: rgba(37,99,235,0.05); }
-                table.dark-table tbody tr:hover td:first-child { color: var(--sapphire); font-weight: 700; }
-                .badge {
-                    display: inline-flex;
-                    align-items: center;
-                    padding: 4px 12px;
-                    border-radius: 20px;
-                    font-size: 11px;
-                    font-weight: 700;
-                    letter-spacing: 0.5px;
-                    text-transform: uppercase;
-                }
-                .badge-registered { background: rgba(5,150,105,0.12); color: var(--emerald); border: 1px solid rgba(5,150,105,0.3); }
-                .badge-draft { background: rgba(217,119,6,0.12); color: var(--amber); border: 1px solid rgba(217,119,6,0.3); }
+                    table.dark-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+                    table.dark-table th {
+                    text-align: left; color: var(--text-muted); font-weight: 700;
+                    padding: 14px 12px; border-bottom: 2px solid var(--border-subtle);
+                    text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px;
+                    }
+                    table.dark-table td { padding: 16px 12px; border-bottom: 1px solid var(--border-subtle);
+                    font-weight: 600; }
+                    table.dark-table tbody tr:hover { background: #f8fafc; cursor: pointer;}
 
-                .pipeline-item {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 8px;
-                    padding: 14px 16px;
-                    margin-bottom: 8px;
-                    background: var(--bg-card-soft);
-                    border: 1px solid var(--border-subtle);
-                    border-left: 3px solid transparent;
-                    border-radius: 12px;
-                    transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
-                }
-                .pipeline-item:hover {
-                    background: #fff8ee;
-                    border-color: var(--amber);
-                    border-left-color: var(--amber);
-                    box-shadow: 0 10px 24px -10px var(--amber-glow);
-                    transform: translateX(6px);
-                }
-                .pipeline-top {
-                    display: flex;
-                    justify-content: space-between;
-                    font-size: 14px;
-                }
-                .pipeline-top .pname { font-weight: 700; color: var(--text-main); }
-                .pipeline-top .psector { color: var(--text-muted); font-size: 12px; }
-                .progress-track {
-                    height: 7px;
-                    width: 100%;
-                    background: #eef1f6;
-                    border-radius: 6px;
-                    overflow: hidden;
-                }
-                .progress-fill {
-                    height: 100%;
-                    background: linear-gradient(90deg, var(--amber), var(--emerald));
-                    border-radius: 6px;
-                }
-                .empty-state { color: var(--text-muted); font-size: 14px; padding: 20px 0; text-align: center; font-style: italic; }
-            </style>
-        </head>
-        <body>
+                    .status-badge {
+                    padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 800; text-transform:
+                    uppercase;
+                    }
+                    .bg-success-soft { background: var(--emerald-light); color: var(--emerald); }
+                    .bg-warning-soft { background: var(--amber-light); color: var(--amber); }
+                </style>
+            </head>
+            <body>
 
-            <div class="dash-header animate-in">
-                <div class="brand-row">
-                    <div class="brand-icon">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                    </div>
+                <div class="dash-header">
                     <div>
-                        <h1>Executive Dashboard</h1>
-                        <span>Pragati Resorts Live Command Center</span>
+                        <h1>Executive Command Center</h1>
+                        <span>Financial &amp; Operational Asset Portfolio</span>
                     </div>
+                    <div class="clock-badge" id="dash-clock">Loading...</div>
                 </div>
-                <div class="clock-badge" id="dash-clock">Loading...</div>
-            </div>
 
-            <div class="kpi-row">
+                <!-- Tab Navigation -->
+                <div class="executive-tabs">
+                    <button class="tab-btn active" onclick="switchTab('overview')">
+                        <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        Global Overview
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('plots')">
+                        <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                        </svg>
+                        Plot Portfolio
+                    </button>
+                    <button class="tab-btn" onclick="switchTab('villas')">
+                        <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        Villa Portfolio
+                    </button>
+                </div>
 
-                <div class="premium-card clickable hover-sapphire animate-in delay-1" onclick="openOdooAction(dashboardData.actions.prop_all)">
-                    <div class="kpi-header">
-                        <span class="kpi-label">Total Assets</span>
-                        <div class="kpi-icon-wrap bg-sapphire-light c-sapphire">
-                            <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                <!-- ========================================== -->
+                <!-- TAB 1: GLOBAL OVERVIEW                     -->
+                <!-- ========================================== -->
+                <div id="tab-overview" class="tab-pane active">
+                    <div class="kpi-row">
+                        <div class="premium-card clickable hover-sapphire"
+                             onclick="openOdooAction(dashboardData.actions.prop_all)">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Total Assets</span>
+                                <div class="kpi-icon-wrap bg-sapphire-light c-sapphire">
+                                    <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value">
+                                <t t-esc="total_properties"/>
+                            </div>
+                            <div class="kpi-sub c-sapphire">Total managed physical units</div>
+                        </div>
+
+                        <div class="premium-card clickable hover-emerald"
+                             onclick="openOdooAction(dashboardData.actions.cust_registered)">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Verified Owners</span>
+                                <div class="kpi-icon-wrap bg-emerald-light c-emerald">
+                                    <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value">
+                                <t t-esc="total_owners"/>
+                            </div>
+                            <div class="kpi-sub c-emerald">Submitted customer profiles</div>
+                        </div>
+
+                        <!-- PLOT INVOICE METRICS -->
+                        <div class="premium-card clickable hover-emerald"
+                             onclick="openOdooAction(dashboardData.actions.sale_plot)">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Plot Invoicing (AMC)</span>
+                                <div class="kpi-icon-wrap bg-emerald-light c-emerald">
+                                    <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value c-emerald">
+                                <t t-esc="currency_symbol"/>
+                                <t t-esc="'{:,.0f}'.format(plot_total_invoiced or 0.0)"/>
+                            </div>
+                            <div class="kpi-sub">Total billed to Active Plots</div>
+                            <div class="kpi-breakdown">
+                                <span class="kpi-chip c-emerald">Paid: <t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(plot_total_paid or 0.0)"/></span>
+                                <span class="kpi-chip c-amber">Due: <t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(plot_total_due or 0.0)"/></span>
+                            </div>
+                        </div>
+
+                        <!-- VILLA INVOICE METRICS -->
+                        <div class="premium-card clickable hover-purple"
+                             onclick="openOdooAction(dashboardData.actions.sale_villa)">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Villa Invoicing (AMC)</span>
+                                <div class="kpi-icon-wrap bg-purple-light c-purple">
+                                    <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value c-purple">
+                                <t t-esc="currency_symbol"/>
+                                <t t-esc="'{:,.0f}'.format(villa_total_invoiced or 0.0)"/>
+                            </div>
+                            <div class="kpi-sub">Total billed to Active Villas</div>
+                            <div class="kpi-breakdown">
+                                <span class="kpi-chip c-purple">Paid: <t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(villa_total_paid or 0.0)"/></span>
+                                <span class="kpi-chip c-amber">Due: <t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(villa_total_due or 0.0)"/></span>
+                            </div>
                         </div>
                     </div>
-                    <div class="kpi-value c-sapphire"><t t-esc="total_properties"/></div>
-                    <div class="kpi-sub">Total managed units</div>
-                    <div class="kpi-breakdown">
-                        <span class="kpi-chip c-sapphire"><t t-esc="plot_count"/> Plots</span>
-                        <span class="kpi-chip c-emerald"><t t-esc="villa_count"/> Villas</span>
-                    </div>
-                </div>
 
-                <div class="premium-card clickable hover-emerald animate-in delay-1" onclick="openOdooAction(dashboardData.actions.cust_registered)">
-                    <div class="kpi-header">
-                        <span class="kpi-label">Registered Owners</span>
-                        <div class="kpi-icon-wrap bg-emerald-light c-emerald">
-                            <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <div class="charts-row">
+                        <div class="premium-card hover-sapphire">
+                            <p class="panel-title">Asset Allocation</p>
+                            <div class="chart-wrap">
+                                <canvas id="overviewDoughnut"/>
+                            </div>
+                        </div>
+                        <div class="premium-card hover-emerald">
+                            <p class="panel-title">Total Collections (Amount Paid)</p>
+                            <div class="chart-wrap">
+                                <canvas id="overviewBar"/>
+                            </div>
                         </div>
                     </div>
-                    <div class="kpi-value c-emerald"><t t-esc="total_owners"/></div>
-                    <div class="kpi-sub">Submitted customer profiles</div>
-                </div>
 
-                <div class="premium-card clickable hover-emerald animate-in delay-2" onclick="openOdooAction(dashboardData.actions.sale_plot)">
-                    <div class="kpi-header">
-                        <span class="kpi-label">Plot Revenue (ARR)</span>
-                        <div class="kpi-icon-wrap bg-emerald-light c-emerald">
-                            <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                        </div>
-                    </div>
-                    <div class="kpi-value c-emerald"><t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(arr_total)"/></div>
-                    <div class="kpi-sub">From active plot contracts</div>
-                </div>
-
-                <div class="premium-card clickable hover-amber animate-in delay-2" onclick="openOdooAction(dashboardData.actions.sale_villa)">
-                    <div class="kpi-header">
-                        <span class="kpi-label">Villa Revenue (MRR)</span>
-                        <div class="kpi-icon-wrap bg-amber-light c-amber">
-                            <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        </div>
-                    </div>
-                    <div class="kpi-value c-amber"><t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(mrr_total)"/></div>
-                    <div class="kpi-sub">From active villa contracts</div>
-                </div>
-            </div>
-
-            <div class="charts-row">
-                <div class="premium-card animate-in delay-3">
-                    <p class="panel-title">
-                        <span class="panel-icon bg-sapphire-light c-sapphire">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
-                        </span>
-                        Asset Distribution
-                    </p>
-                    <div class="chart-wrap">
-                        <canvas id="assetDoughnut"/>
-                    </div>
-                </div>
-                <div class="premium-card animate-in delay-3">
-                    <p class="panel-title">
-                        <span class="panel-icon bg-emerald-light c-emerald">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                        </span>
-                        Revenue Forecast Tracker
-                    </p>
-                    <div class="chart-wrap">
-                        <canvas id="revenueBar"/>
-                    </div>
-                </div>
-            </div>
-
-            <div class="ops-row">
-                <div class="premium-card animate-in delay-3">
-                    <p class="panel-title">
-                        <span class="panel-icon bg-sapphire-light c-sapphire">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 014-4h3m0 0l-3-3m3 3l-3 3M4 7a4 4 0 014-4h.5M4 7v10a2 2 0 002 2h8"></path></svg>
-                        </span>
-                        Recent Registred Owners
-                    </p>
-                    <table class="dark-table">
-                        <thead>
-                            <tr>
-                                <th>Owner Name</th>
-                                <th>Mobile Number</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <t t-foreach="recent_customers" t-as="cust">
+                    <div class="premium-card hover-sapphire">
+                        <p class="panel-title">Latest Owner Registrations</p>
+                        <table class="dark-table">
+                            <thead>
                                 <tr>
-                                    <td><t t-esc="cust.name"/></td>
-                                    <td><t t-esc="cust.mobile or '-'"/></td>
-                                    <td>
-                                        <span t-attf-class="badge badge-#{'registered' if cust.state == 'submit' else 'draft'}">
-                                            <t t-esc="'Submitted' if cust.state == 'submit' else 'Draft'"/>
-                                        </span>
-                                    </td>
+                                    <th>Owner Name</th>
+                                    <th>Mobile Number</th>
+                                    <th>Email Address</th>
+                                    <th>Onboarding Status</th>
                                 </tr>
-                            </t>
-                            <tr t-if="not recent_customers">
-                                <td colspan="3" class="empty-state">No customer registrations yet.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="premium-card animate-in delay-3">
-                    <p class="panel-title">
-                        <span class="panel-icon bg-amber-light c-amber">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                        </span>
-                        Recently Added Units
-                    </p>
-                    <t t-foreach="recent_properties" t-as="prop">
-                        <div class="pipeline-item clickable" t-attf-onclick="openOdooRecord(#{chart_payload_json}.actions.prop_all, 'pragati.property', #{prop.id})">
-                            <div class="pipeline-top">
-                                <span class="pname"><t t-esc="prop.name"/></span>
-                                <span class="psector">
-                                    <t t-esc="'Plot' if prop.property_type == 'plot' else 'Villa'"/> - <t t-esc="prop.sector_id.name or 'No Sector'"/>
-                                </span>
-                            </div>
-                            <div class="progress-track">
-                                <div class="progress-fill" style="width:100%;"/>
-                            </div>
-                        </div>
-                    </t>
-                    <div t-if="not recent_properties" class="empty-state">
-                        No property units have been added yet.
+                            </thead>
+                            <tbody>
+                                <t t-foreach="recent_customers" t-as="cust">
+                                    <tr>
+                                        <td>
+                                            <t t-esc="cust.name"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="cust.mobile or 'N/A'"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="cust.email or 'N/A'"/>
+                                        </td>
+                                        <td>
+                                            <span t-attf-class="status-badge #{'bg-success-soft' if cust.state == 'submit' else 'bg-warning-soft'}">
+                                                <t t-esc="'Verified' if cust.state == 'submit' else 'Draft'"/>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-            </div>
 
-            <script t-raw="'const dashboardData = ' + chart_payload_json + ';'"/>
-            <script>
-                // Format the clock beautifully
-                const updateClock = () => {
+                <!-- ========================================== -->
+                <!-- TAB 2: PLOT PORTFOLIO                      -->
+                <!-- ========================================== -->
+                <div id="tab-plots" class="tab-pane">
+                    <div class="kpi-row">
+                        <div class="premium-card clickable hover-sapphire"
+                             onclick="openOdooAction(dashboardData.actions.prop_plot)">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Total Plots</span>
+                                <div class="kpi-icon-wrap bg-sapphire-light c-sapphire">
+                                    <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value">
+                                <t t-esc="plot_count"/>
+                            </div>
+                            <div class="kpi-sub c-sapphire">Registered Land Units</div>
+                        </div>
+
+                        <!-- FIX: Added "or 0.0" to prevent NoneType crashes -->
+                        <div class="premium-card hover-amber">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Total Plot Area</span>
+                                <div class="kpi-icon-wrap bg-amber-light c-amber">
+                                    <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value">
+                                <t t-esc="'{:,.0f}'.format(total_plot_area or 0.0)"/>
+                            </div>
+                            <div class="kpi-sub c-amber">Square Yards Managed</div>
+                        </div>
+
+                        <div class="premium-card hover-emerald"
+                             onclick="openOdooAction(dashboardData.actions.sale_plot)">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Contract Yield</span>
+                                <div class="kpi-icon-wrap bg-emerald-light c-emerald">
+                                    <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value"><t t-esc="plot_occupancy_rate"/>%
+                            </div>
+                            <div class="kpi-sub c-emerald">
+                                <t t-esc="active_plot_count"/>
+                                Active AMC Contracts
+                            </div>
+                        </div>
+
+                        <!-- NEW: Plot Collections Card showing Paid and Unpaid -->
+                        <div class="premium-card clickable hover-sapphire" onclick="openOdooAction(dashboardData.actions.sale_plot)">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Plot Collections</span>
+                                <div class="kpi-icon-wrap bg-sapphire-light c-sapphire">
+                                    <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value c-sapphire">
+                                <t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(plot_total_paid or 0.0)"/>
+                            </div>
+                            <div class="kpi-sub">Total Amount Paid</div>
+                            <div class="kpi-breakdown">
+                                <span class="kpi-chip c-rose">Due: <t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(plot_total_due or 0.0)"/></span>
+                                <span class="kpi-chip c-emerald">Billed: <t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(plot_total_invoiced or 0.0)"/></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="premium-card hover-sapphire">
+                        <p class="panel-title">Recent Plot Inclusions</p>
+                        <table class="dark-table">
+                            <thead>
+                                <tr>
+                                    <th>Unit ID</th>
+                                    <th>Venture</th>
+                                    <th>Sector</th>
+                                    <th>Area (Sq. Yd)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="recent_plots" t-as="plt">
+                                    <tr>
+                                        <td>
+                                            <strong class="c-sapphire">
+                                                <t t-esc="plt.name"/>
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <t t-esc="plt.venture_id.name"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="plt.sector_id.name"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="plt.plot_area_sqyd"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ========================================== -->
+                <!-- TAB 3: VILLA PORTFOLIO                     -->
+                <!-- ========================================== -->
+                <div id="tab-villas" class="tab-pane">
+                    <div class="kpi-row">
+                        <div class="premium-card clickable hover-purple"
+                             onclick="openOdooAction(dashboardData.actions.prop_villa)">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Total Villas</span>
+                                <div class="kpi-icon-wrap bg-purple-light c-purple">
+                                    <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value">
+                                <t t-esc="villa_count"/>
+                            </div>
+                            <div class="kpi-sub c-purple">Constructed Properties</div>
+                        </div>
+
+                        <div class="premium-card hover-emerald"
+                             onclick="openOdooAction(dashboardData.actions.sale_villa)">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Contract Yield</span>
+                                <div class="kpi-icon-wrap bg-emerald-light c-emerald">
+                                    <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value"><t t-esc="villa_occupancy_rate"/>%
+                            </div>
+                            <div class="kpi-sub c-emerald">
+                                <t t-esc="active_villa_count"/>
+                                Active Monthly Contracts
+                            </div>
+                        </div>
+
+                        <!-- REPLACED: Removed Projected Yield and swapped for actual Villa Collections -->
+                        <div class="premium-card clickable hover-amber" onclick="openOdooAction(dashboardData.actions.sale_villa)">
+                            <div class="kpi-header">
+                                <span class="kpi-label">Villa Collections</span>
+                                <div class="kpi-icon-wrap bg-amber-light c-amber">
+                                    <svg class="kpi-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="kpi-value c-amber">
+                                <t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(villa_total_paid or 0.0)"/>
+                            </div>
+                            <div class="kpi-sub">Total Amount Paid</div>
+                            <div class="kpi-breakdown">
+                                <span class="kpi-chip c-rose">Due: <t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(villa_total_due or 0.0)"/></span>
+                                <span class="kpi-chip c-amber">Billed: <t t-esc="currency_symbol"/><t t-esc="'{:,.0f}'.format(villa_total_invoiced or 0.0)"/></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="premium-card hover-purple">
+                        <p class="panel-title">Recent Villa Inclusions</p>
+                        <table class="dark-table">
+                            <thead>
+                                <tr>
+                                    <th>Unit ID</th>
+                                    <th>Venture</th>
+                                    <th>Sector</th>
+                                    <th>Facing</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="recent_villas" t-as="vil">
+                                    <tr>
+                                        <td>
+                                            <strong class="c-purple">
+                                                <t t-esc="vil.name"/>
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <t t-esc="vil.venture_id.name"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="vil.sector_id.name"/>
+                                        </td>
+                                        <td class="text-capitalize">
+                                            <t t-esc="vil.facing or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- FIX 2: Replaced the deprecated t-raw syntax with a strictly-safe data attribute json parser -->
+                <div id="chartDataContainer" t-att-data-json="chart_payload_json" style="display: none;"/>
+
+                <script>
+                    const chartDataElement = document.getElementById('chartDataContainer');
+                    const dashboardData = JSON.parse(chartDataElement.getAttribute('data-json'));
+
+                    // Live Clock
+                    const updateClock = () => {
                     const now = new Date();
-                    document.getElementById('dash-clock').textContent = now.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' });
-                };
-                updateClock();
-                setInterval(updateClock, 60000);
+                    document.getElementById('dash-clock').textContent = now.toLocaleString('en-US', { weekday: 'short',
+                    month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' });
+                    };
+                    updateClock();
+                    setInterval(updateClock, 60000);
 
-                // ---- 3D "front and back" tilt + cursor glare on every card ----
-                function initTilt() {
-                    const cards = document.querySelectorAll('.premium-card');
-                    cards.forEach((card) => {
-                        card.addEventListener('mousemove', (e) => {
-                            const rect = card.getBoundingClientRect();
-                            const x = e.clientX - rect.left;
-                            const y = e.clientY - rect.top;
-                            const px = (x / rect.width) * 100;
-                            const py = (y / rect.height) * 100;
-                            const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -10;
-                            const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 10;
-                            card.style.setProperty('--mx', px + '%');
-                            card.style.setProperty('--my', py + '%');
-                            card.style.transform =
-                                'perspective(800px) rotateX(' + rotateX + 'deg) rotateY(' + rotateY + 'deg) translateY(-14px) scale(1.035)';
-                        });
-                        card.addEventListener('mouseleave', () => {
-                            card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1)';
-                        });
-                    });
-                }
-                initTilt();
+                    // Tab Switching Logic
+                    function switchTab(tabId) {
+                    document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+                    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
 
-                // Inject a shine sweep element into every card for the hover shimmer effect
-                document.querySelectorAll('.premium-card').forEach((card) => {
-                    const shine = document.createElement('div');
-                    shine.className = 'shine';
-                    card.appendChild(shine);
-                });
+                    document.getElementById('tab-' + tabId).classList.add('active');
+                    event.currentTarget.classList.add('active');
+                    }
 
-                // Simple, Safe URL Router mapping to the exact Backend Actions
-                function openOdooAction(actionId) {
+                    // URL Router
+                    function openOdooAction(actionId) {
                     if (!actionId) return;
                     window.parent.location.href = '/web#action=' + actionId + '&amp;view_type=list';
-                }
+                    }
 
-                function openOdooRecord(actionId, modelName, recordId) {
-                    if (!actionId) return;
-                    window.parent.location.href = '/web#action=' + actionId + '&amp;model=' + modelName + '&amp;view_type=form&amp;id=' + recordId;
-                }
+                    const chartTextColor = '#475569';
+                    const gridColor = '#e2e8f0';
 
-                const chartTextColor = '#0f172a';
-                const gridColor = '#eef1f6'; // border-subtle
-
-                // Doughnut Chart
-                new Chart(document.getElementById('assetDoughnut'), {
+                    // Chart 1: Overview Doughnut
+                    new Chart(document.getElementById('overviewDoughnut'), {
                     type: 'doughnut',
                     data: {
-                        labels: dashboardData.doughnut.labels,
-                        datasets: [{
-                            data: dashboardData.doughnut.data,
-                            backgroundColor: ['#2563eb', '#059669'], // Only Sapphire and Emerald for Plot vs Villa
-                            borderColor: '#ffffff', // Match bg-card
-                            borderWidth: 4,
-                            hoverOffset: 4
-                        }]
+                    labels: dashboardData.overview_doughnut.labels,
+                    datasets: [{
+                    data: dashboardData.overview_doughnut.data,
+                    backgroundColor: ['#1d4ed8', '#6d28d9'], // Sapphire &amp; Purple
+                    borderColor: '#ffffff',
+                    borderWidth: 4,
+                    hoverOffset: 8
+                    }]
                     },
                     options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { position: 'bottom', labels: { color: chartTextColor, boxWidth: 12, padding: 20, font: { family: 'Inter', weight: '700' } } }
-                        },
-                        cutout: '70%',
-                        onClick: (event, elements) => {
-                            if (elements.length > 0) {
-                                const sliceIndex = elements[0].index;
-                                const stateClicked = dashboardData.doughnut.state_keys[sliceIndex];
-                                const actionMap = {
-                                    'plot': dashboardData.actions.prop_plot,
-                                    'villa': dashboardData.actions.prop_villa
-                                };
-                                openOdooAction(actionMap[stateClicked]);
-                            }
-                        }
+                    responsive: true, maintainAspectRatio: false, cutout: '75%',
+                    plugins: { legend: { position: 'bottom', labels: { color: chartTextColor, font: { family: 'Inter',
+                    weight: '700' } } } },
+                    onClick: (event, elements) => {
+                    if (elements.length > 0) {
+                    openOdooAction(elements[0].index === 0 ? dashboardData.actions.prop_plot :
+                    dashboardData.actions.prop_villa);
                     }
-                });
+                    }
+                    }
+                    });
 
-                // Bar Chart
-                new Chart(document.getElementById('revenueBar'), {
+                    // Chart 2: Revenue Bar
+                    new Chart(document.getElementById('overviewBar'), {
                     type: 'bar',
                     data: {
-                        labels: dashboardData.bar.labels,
-                        datasets: [{
-                            data: dashboardData.bar.data,
-                            backgroundColor: ['#059669', '#d97706'],
-                            borderRadius: 6,
-                            maxBarThickness: 60,
-                        }]
+                    labels: dashboardData.overview_bar.labels,
+                    datasets: [{
+                    data: dashboardData.overview_bar.data,
+                    backgroundColor: ['#d97706', '#059669'], // Amber &amp; Emerald
+                    borderRadius: 8,
+                    maxBarThickness: 70,
+                    }]
                     },
                     options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: {
-                            x: { ticks: { color: chartTextColor, font: { family: 'Inter', weight: '700' } }, grid: { display: false } },
-                            y: { ticks: { color: chartTextColor, font: { family: 'Inter', weight: '700' } }, border: { dash: [4, 4] }, grid: { color: gridColor, drawBorder: false } }
-                        },
-                        onClick: (event, elements) => {
-                            if (elements.length > 0) {
-                                const barIndex = elements[0].index;
-                                const actionMap = [dashboardData.actions.prop_plot, dashboardData.actions.prop_villa];
-                                openOdooAction(actionMap[barIndex]);
-                            }
-                        }
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                    x: { ticks: { color: chartTextColor, font: { family: 'Inter', weight: '700' } }, grid: { display:
+                    false } },
+                    y: { ticks: { color: chartTextColor, font: { family: 'Inter', weight: '700' } }, border: { dash: [4,
+                    4] }, grid: { color: gridColor, drawBorder: false } }
                     }
-                });
-            </script>
-        </body>
+                    }
+                    });
+                </script>
+            </body>
         </html>
     </template>
 
@@ -662,7 +763,7 @@
         <field name="model">res.users</field>
         <field name="arch" type="xml">
             <form string="Executive Dashboard" create="0" edit="0" delete="0">
-                <div style="margin: -16px; height: 85vh; width: 100%; overflow: hidden; background-color: #ffffff;">
+                <div style="margin: -16px; height: 85vh; width: 100%; overflow: hidden; background-color: #f4f7fb;">
                     <iframe src="/pragati/dashboard" style="width: 100%; height: 100%; border: none;"/>
                 </div>
             </form>
@@ -685,8 +786,4 @@ action = {
 }
         </field>
     </record>
-
-
-
 </odoo>
-

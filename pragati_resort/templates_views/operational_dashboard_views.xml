@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Master Template for the Operations Dashboard -->
+    <template id="ops_dashboard_template" name="Resort Operations Center">
+        <html>
+        <head>
+            <meta charset="utf-8"/>
+            <title>Pragati | Operations Center</title>
+            <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+            <style>
+                :root {
+                    --bg-page: #f8fafc;
+                    --bg-card: #ffffff;
+                    --border-subtle: #e2e8f0;
+
+                    /* Operational Colors */
+                    --rose: #e11d48;      /* Room Requests */
+                    --rose-light: #ffe4e6;
+                    --emerald: #059669;   /* Fruit / Farm */
+                    --emerald-light: #d1fae5;
+                    --violet: #7c3aed;    /* Tenants */
+                    --violet-light: #ede9fe;
+                    --slate: #475569;     /* Security */
+                    --slate-light: #f1f5f9;
+
+                    --text-main: #0f172a;
+                    --text-muted: #64748b;
+                }
+
+                * { box-sizing: border-box; }
+                body { margin: 0; background-color: var(--bg-page); font-family: 'Inter', sans-serif; padding: 32px; color: var(--text-main); }
+
+                /* Header */
+                .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+                .dash-header h1 { font-size: 28px; font-weight: 800; margin: 0 0 4px 0; color: var(--text-main); }
+                .dash-header span { color: var(--text-muted); font-size: 14px; }
+
+                /* Animations */
+                @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+                .animate-in { animation: fadeSlideUp 0.6s ease forwards; opacity: 0; }
+                .delay-1 { animation-delay: 0.1s; } .delay-2 { animation-delay: 0.2s; } .delay-3 { animation-delay: 0.3s; }
+
+                @keyframes rowFadeIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+                @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(225,29,72,0.35); } 50% { box-shadow: 0 0 0 6px rgba(225,29,72,0); } }
+                @keyframes pulseGlowWarn { 0%, 100% { box-shadow: 0 0 0 0 rgba(217,119,6,0.30); } 50% { box-shadow: 0 0 0 5px rgba(217,119,6,0); } }
+                @keyframes iconPop { from { transform: scale(0.6) rotate(-8deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+
+                /* Premium Cards */
+                .ops-card {
+                    background: var(--bg-card);
+                    border: 1px solid var(--border-subtle);
+                    border-radius: 20px;
+                    padding: 24px;
+                    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+                    transition: all 0.3s ease;
+                    position: relative;
+                    overflow: hidden;
+                }
+                .ops-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+
+                /* Top accent bar + colored hover glow, matching the Executive Dashboard style */
+                .ops-card::before {
+                    content: "";
+                    position: absolute;
+                    top: 0; left: 0; right: 0;
+                    height: 4px;
+                    background: var(--accent-color, transparent);
+                    transform: scaleX(0);
+                    transform-origin: left;
+                    transition: transform 0.4s ease;
+                }
+                .ops-card:hover::before { transform: scaleX(1); }
+
+                .ops-card.acc-rose { --accent-color: var(--rose); }
+                .ops-card.acc-emerald { --accent-color: var(--emerald); }
+                .ops-card.acc-violet { --accent-color: var(--violet); }
+                .ops-card.acc-slate { --accent-color: var(--slate); }
+
+                .ops-card.acc-rose:hover { border-color: var(--rose); box-shadow: 0 20px 25px -5px rgba(225,29,72,0.15); }
+                .ops-card.acc-emerald:hover { border-color: var(--emerald); box-shadow: 0 20px 25px -5px rgba(5,150,105,0.15); }
+                .ops-card.acc-violet:hover { border-color: var(--violet); box-shadow: 0 20px 25px -5px rgba(124,58,237,0.15); }
+                .ops-card.acc-slate:hover { border-color: var(--slate); box-shadow: 0 20px 25px -5px rgba(71,85,105,0.15); }
+
+                /* Icon badge lifts and deepens on card hover */
+                .ops-card:hover .kpi-icon { transform: scale(1.08) rotate(-4deg); }
+                .kpi-icon { transition: transform 0.3s ease; }
+
+                /* Shine sweep on hover */
+                .ops-card::after {
+                    content: "";
+                    position: absolute;
+                    top: 0; left: -75%;
+                    width: 50%; height: 100%;
+                    background: linear-gradient(120deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0) 100%);
+                    transform: skewX(-20deg);
+                    pointer-events: none;
+                    transition: left 0.7s ease;
+                }
+                .ops-card:hover::after { left: 125%; }
+
+                .kpi-icon { animation: iconPop 0.5s ease backwards; animation-delay: 0.4s; }
+                .kpi-value { transition: color 0.3s ease; }
+
+                /* Live-state pulses */
+                .pulse-danger { animation: pulseGlow 2s ease-in-out infinite; }
+                .pulse-warn { animation: pulseGlowWarn 2s ease-in-out infinite; }
+
+                /* Staggered row / list item entrance */
+                tbody tr { animation: rowFadeIn 0.4s ease backwards; }
+                tbody tr:nth-child(1) { animation-delay: 0.05s; }
+                tbody tr:nth-child(2) { animation-delay: 0.12s; }
+                tbody tr:nth-child(3) { animation-delay: 0.19s; }
+                tbody tr:nth-child(4) { animation-delay: 0.26s; }
+                tbody tr:nth-child(5) { animation-delay: 0.33s; }
+
+                .task-item { animation: rowFadeIn 0.4s ease backwards; }
+                .task-item:nth-child(1) { animation-delay: 0.05s; }
+                .task-item:nth-child(2) { animation-delay: 0.12s; }
+                .task-item:nth-child(3) { animation-delay: 0.19s; }
+                .task-item:nth-child(4) { animation-delay: 0.26s; }
+
+                /* Layout Grids */
+                .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 24px; }
+                .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+                .tables-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; }
+
+                /* KPI Elements */
+                .kpi-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+                .kpi-label { font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px;}
+                .kpi-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+                .kpi-icon svg { width: 24px; height: 24px; }
+                .kpi-value { font-size: 36px; font-weight: 800; margin-bottom: 4px; }
+                .kpi-sub { font-size: 13px; font-weight: 500; }
+
+                /* Colors */
+                .c-rose { color: var(--rose); } .bg-rose { background: var(--rose-light); color: var(--rose); }
+                .c-emerald { color: var(--emerald); } .bg-emerald { background: var(--emerald-light); color: var(--emerald); }
+                .c-violet { color: var(--violet); } .bg-violet { background: var(--violet-light); color: var(--violet); }
+                .c-slate { color: var(--slate); } .bg-slate { background: var(--slate-light); color: var(--slate); }
+
+                /* FIX: these were referenced in the markup below but never defined,
+                   so muted/main text colors and the block display were silently no-ops. */
+                .c-text-muted { color: var(--text-muted); }
+                .c-text-main { color: var(--text-main); }
+                .d-block { display: block; }
+
+                /* Panels and Tables */
+                .panel-title { font-size: 16px; font-weight: 700; margin: 0 0 20px 0; display: flex; align-items: center; gap: 10px; }
+                .chart-wrap { position: relative; height: 260px; }
+
+                table { width: 100%; border-collapse: collapse; font-size: 13px; }
+                th { text-align: left; padding: 12px; border-bottom: 2px solid var(--border-subtle); color: var(--text-muted); text-transform: uppercase; font-size: 11px; font-weight: 700;}
+                td { padding: 14px 12px; border-bottom: 1px solid var(--border-subtle); font-weight: 500;}
+                tr:hover td { background: #f8fafc; }
+
+                .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+                .b-warning { background: #fef3c7; color: #d97706; }
+                .b-success { background: #d1fae5; color: #059669; }
+                .b-danger { background: #ffe4e6; color: #e11d48; }
+
+                /* Simple List for Fruits */
+                .task-item { padding: 12px; border: 1px solid var(--border-subtle); border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
+                .task-item:hover { border-color: var(--emerald); background: var(--emerald-light); }
+            </style>
+        </head>
+        <body>
+
+            <div class="dash-header animate-in">
+                <div>
+                    <h1>Resort Operations Center</h1>
+                    <span>Live Tracking: Rooms, Farm Yields, Security &amp; Tenants</span>
+                </div>
+            </div>
+
+            <!-- Top KPI Row -->
+            <div class="kpi-row">
+                <div class="ops-card animate-in delay-1 acc-rose">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Room Requests</span>
+                        <div t-attf-class="kpi-icon bg-rose #{'pulse-danger' if pending_rooms else ''}"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg></div>
+                    </div>
+                    <div class="kpi-value c-rose js-countup" t-att-data-count="pending_rooms">0</div>
+                    <div class="kpi-sub c-text-muted">Pending owner requests</div>
+                </div>
+
+                <div class="ops-card animate-in delay-1 acc-emerald">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Fruit Distributions</span>
+                        <div t-attf-class="kpi-icon bg-emerald #{'pulse-warn' if pending_fruits else ''}"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg></div>
+                    </div>
+                    <div class="kpi-value c-emerald js-countup" t-att-data-count="pending_fruits">0</div>
+                    <div class="kpi-sub c-text-muted">Tasks pending handover</div>
+                </div>
+
+                <div class="ops-card animate-in delay-2 acc-violet">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Active Tenants</span>
+                        <div class="kpi-icon bg-violet"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z"></path></svg></div>
+                    </div>
+                    <div class="kpi-value c-violet js-countup" t-att-data-count="active_tenants">0</div>
+                    <div class="kpi-sub c-text-muted"><t t-esc="portal_stats"/></div>
+                </div>
+
+                <div class="ops-card animate-in delay-2 acc-slate">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Security Scans</span>
+                        <div t-attf-class="kpi-icon bg-slate #{'pulse-danger' if failed_scans else ''}"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg></div>
+                    </div>
+                    <div class="kpi-value c-slate js-countup" t-att-data-count="total_scans">0</div>
+                    <div class="kpi-sub c-text-muted"><t t-esc="failed_scans"/> failed access attempts</div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="ops-card animate-in delay-3 acc-rose">
+                    <h3 class="panel-title c-rose">Room Request Status</h3>
+                    <div class="chart-wrap"><canvas id="roomChart"></canvas></div>
+                </div>
+                <div class="ops-card animate-in delay-3 acc-emerald">
+                    <h3 class="panel-title c-emerald">Fruit Harvest &amp; Handover Progress</h3>
+                    <div class="chart-wrap"><canvas id="fruitChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Tables Row -->
+            <div class="tables-row">
+                <div class="ops-card animate-in delay-3 acc-slate">
+                    <h3 class="panel-title c-slate">Latest Security &amp; Access Logs</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Scan Type</th>
+                                <th>Location / Person</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="recent_security_logs" t-as="log">
+                                <tr>
+                                    <td><t t-esc="log.scan_time"/></td>
+                                    <td class="text-capitalize"><t t-esc="log.scan_type"/></td>
+                                    <td>
+                                        <t t-if="log.scan_type == 'gate'"><t t-esc="log.gate_id.name"/></t>
+                                        <t t-else=""><t t-esc="log.person_entered"/></t>
+                                    </td>
+                                    <td>
+                                        <span t-attf-class="badge #{'b-success' if log.status == 'success' else 'b-danger'}">
+                                            <t t-esc="log.status"/>
+                                        </span>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="ops-card animate-in delay-3 acc-emerald">
+                    <h3 class="panel-title c-emerald">Pending Fruit Deliveries</h3>
+                    <div class="task-list">
+                        <t t-foreach="recent_fruit_tasks" t-as="task">
+                            <div class="task-item">
+                                <div>
+                                    <strong class="c-text-main d-block"><t t-esc="task.partner_id.name"/></strong>
+                                    <span class="c-text-muted" style="font-size:12px;"><t t-esc="task.fruit_details"/> (<t t-esc="task.quantity_kg"/> Kg)</span>
+                                </div>
+                                <span class="badge b-warning"><t t-esc="task.state"/></span>
+                            </div>
+                        </t>
+                        <div t-if="not recent_fruit_tasks" style="padding: 20px; text-align:center; color:#94a3b8; font-style:italic;">
+                            No pending fruit distributions!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Logic -->
+            <script t-raw="'const chartData = ' + chart_payload_json + ';'"></script>
+            <script><![CDATA[
+                // Room Doughnut Chart
+                new Chart(document.getElementById('roomChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: chartData.room_doughnut.labels,
+                        datasets: [{
+                            data: chartData.room_doughnut.data,
+                            backgroundColor: ['#f59e0b', '#10b981', '#ef4444'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, cutout: '75%',
+                        animation: { duration: 1100, easing: 'easeOutQuart' }
+                    }
+                });
+
+                // Fruit Bar Chart
+                new Chart(document.getElementById('fruitChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.fruit_bar.labels,
+                        datasets: [{
+                            data: chartData.fruit_bar.data,
+                            backgroundColor: ['#cbd5e1', '#34d399', '#059669'],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, grid: { borderDash: [4,4] } }, x: { grid: { display: false } } },
+                        animation: { duration: 900, easing: 'easeOutQuart' }
+                    }
+                });
+
+                // Animated count-up for the KPI numbers
+                document.querySelectorAll('.js-countup').forEach(function (el) {
+                    var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+                    var duration = 900;
+                    var startTime = null;
+
+                    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+                    function step(timestamp) {
+                        if (!startTime) startTime = timestamp;
+                        var progress = Math.min((timestamp - startTime) / duration, 1);
+                        var eased = easeOutCubic(progress);
+                        el.textContent = Math.round(eased * target);
+                        if (progress < 1) {
+                            window.requestAnimationFrame(step);
+                        } else {
+                            el.textContent = target;
+                        }
+                    }
+                    window.requestAnimationFrame(step);
+                });
+            ]]></script>
+        </body>
+        </html>
+    </template>
+
+    <!-- UI Action to open the Iframe -->
+    <record id="view_ops_dashboard_embedded_iframe" model="ir.ui.view">
+        <field name="name">pragati.ops.dashboard.iframe</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <form string="Operations Center" create="0" edit="0" delete="0">
+                <div style="margin: -16px; height: 85vh; width: 100%; overflow: hidden; background-color: #f8fafc;">
+                    <iframe src="/pragati/ops_dashboard" style="width: 100%; height: 100%; border: none;"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pragati_ops_dashboard" model="ir.actions.server">
+        <field name="name">Operations Center</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+action = {
+    'type': 'ir.actions.act_window',
+    'name': 'Operations Center',
+    'res_model': 'res.users',
+    'res_id': env.user.id,
+    'view_mode': 'form',
+    'views': [(env.ref('pragati_resort.view_ops_dashboard_embedded_iframe').id, 'form')],
+    'target': 'current',
+}
+]]></field>
+    </record>
+
+    <!-- Menu Item (Place this next to the Executive Dashboard in your menus.xml) -->
+    <menuitem id="menu_pragati_ops_dashboard"
+              name="Operations Center"
+              parent="menu_pragati_root"
+              action="action_pragati_ops_dashboard"
+              sequence="2"/>
+
+</odoo>

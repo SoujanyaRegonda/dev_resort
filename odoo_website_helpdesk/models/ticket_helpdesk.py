@@ -255,38 +255,62 @@ class TicketHelpDesk(models.Model):
         return result
 
     def action_create_invoice(self):
-        """Create Invoice based on the ticket"""
+        """Create Invoice based on the ticket with split hour pricing"""
         tasks = self.env['project.task'].search(
             [('project_id', '=', self.project_id.id),
              ('ticket_id', '=', self.id)]).filtered(
             lambda line: not line.ticket_billed)
+
         if not tasks:
             raise UserError('No Tasks to Bill')
+
         total = sum(x.effective_hours for x in tasks if x.effective_hours > 0)
-        # total = sum(x.effective_hours for x in tasks if
-        #              x.effective_hours > 0 and not x.some_flag)
-        invoice_no = self.env['ir.sequence'].next_by_code(
-            'ticket.invoice')
-        self.env['account.move'].create([
-            {
-                'name': invoice_no,
-                'move_type': 'out_invoice',
-                'partner_id': self.customer_id.id,
-                'ticket_id': self.id,
-                'date': fields.Date.today(),
-                'invoice_date': fields.Date.today(),
-                'invoice_line_ids': [(0, 0,
-                                      {
-                                          'product_id': self.service_product_id.id,
-                                          'name': self.service_product_id.name,
-                                          'quantity': total,
-                                          'product_uom_id': self.service_product_id.uom_id.id,
-                                          'price_unit': self.cost,
-                                          'account_id': self.service_product_id.categ_id.property_account_income_categ_id.id,
-                                      })],
-            }, ])
+
+        invoice_no = self.env['ir.sequence'].next_by_code('ticket.invoice')
+
+        # Build the invoice lines dynamically based on the total hours
+        invoice_lines = []
+        if total > 0:
+            # 1. Calculate the First Hour
+            first_hour_qty = 1.0 if total >= 1.0 else total
+            invoice_lines.append((0, 0, {
+                'product_id': self.service_product_id.id,
+                'name': f"{self.service_product_id.name} (1st Hour Basic Price)",
+                'quantity': first_hour_qty,
+                'product_uom_id': self.service_product_id.uom_id.id,
+                'price_unit': self.service_product_id.lst_price,
+                'account_id': self.service_product_id.categ_id.property_account_income_categ_id.id,
+            }))
+
+            # 2. Calculate Subsequent Hours (if applicable)
+            if total > 1.0:
+                remaining_qty = total - 1.0
+                # Fetch the manually entered amount from the product, default to 0.0 if not set
+                next_hour_amount = self.service_product_id.next_hour_price or 0.0
+
+                invoice_lines.append((0, 0, {
+                    'product_id': self.service_product_id.id,
+                    'name': f"{self.service_product_id.name} (Subsequent Hours)",
+                    'quantity': remaining_qty,
+                    'product_uom_id': self.service_product_id.uom_id.id,
+                    'price_unit': next_hour_amount,
+                    'account_id': self.service_product_id.categ_id.property_account_income_categ_id.id,
+                }))
+
+        # Create the Account Move
+        self.env['account.move'].create([{
+            'name': invoice_no,
+            'move_type': 'out_invoice',
+            'partner_id': self.customer_id.id,
+            'ticket_id': self.id,
+            'date': fields.Date.today(),
+            'invoice_date': fields.Date.today(),
+            'invoice_line_ids': invoice_lines,  # Pass the dynamically created list here
+        }])
+
         for task in tasks:
             task.ticket_billed = True
+
         return {
             'effect': {
                 'fadeout': 'medium',
@@ -294,6 +318,47 @@ class TicketHelpDesk(models.Model):
                 'type': 'rainbow_man',
             }
         }
+
+    # def action_create_invoice(self):
+    #     """Create Invoice based on the ticket"""
+    #     tasks = self.env['project.task'].search(
+    #         [('project_id', '=', self.project_id.id),
+    #          ('ticket_id', '=', self.id)]).filtered(
+    #         lambda line: not line.ticket_billed)
+    #     if not tasks:
+    #         raise UserError('No Tasks to Bill')
+    #     total = sum(x.effective_hours for x in tasks if x.effective_hours > 0)
+    #     # total = sum(x.effective_hours for x in tasks if
+    #     #              x.effective_hours > 0 and not x.some_flag)
+    #     invoice_no = self.env['ir.sequence'].next_by_code(
+    #         'ticket.invoice')
+    #     self.env['account.move'].create([
+    #         {
+    #             'name': invoice_no,
+    #             'move_type': 'out_invoice',
+    #             'partner_id': self.customer_id.id,
+    #             'ticket_id': self.id,
+    #             'date': fields.Date.today(),
+    #             'invoice_date': fields.Date.today(),
+    #             'invoice_line_ids': [(0, 0,
+    #                                   {
+    #                                       'product_id': self.service_product_id.id,
+    #                                       'name': self.service_product_id.name,
+    #                                       'quantity': total,
+    #                                       'product_uom_id': self.service_product_id.uom_id.id,
+    #                                       'price_unit': self.service_product_id.lst_price,
+    #                                       'account_id': self.service_product_id.categ_id.property_account_income_categ_id.id,
+    #                                   })],
+    #         }, ])
+    #     for task in tasks:
+    #         task.ticket_billed = True
+    #     return {
+    #         'effect': {
+    #             'fadeout': 'medium',
+    #             'message': 'Billed Successfully!',
+    #             'type': 'rainbow_man',
+    #         }
+    #     }
 
     def action_create_tasks(self):
         """Task creation"""
@@ -386,3 +451,14 @@ class TicketHelpDesk(models.Model):
                 'default_res_ids': self.ids,
             }
         }
+
+
+from odoo import fields, models
+
+class ProductTemplate(models.Model):
+    _inherit = 'product.template'
+
+    next_hour_price = fields.Float(
+        string="Next Hour Price",
+        help="The price applied for any hours worked after the first hour."
+    )

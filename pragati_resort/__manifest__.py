@@ -40,6 +40,7 @@ This core module handles the specialized real estate and resort infrastructure r
         'report/security_gate_report.xml',
         'views/website_homepage.xml',
         'templates_views/website_properties.xml',
+        'templates_views/operational_dashboard_views.xml',
 
     ],
 
