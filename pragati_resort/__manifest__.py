@@ -48,7 +48,7 @@ This core module handles the specialized real estate and resort infrastructure r
         'web.assets_backend': [
             'pragati_resort/static/src/js/systray_scanner.js',
             'pragati_resort/static/src/xml/systray_scanner.xml',
-            'pragati_resort/static/src/css/menu_hover.css',
+            # 'pragati_resort/static/src/css/menu_hover.css',
 
         ],
     },
