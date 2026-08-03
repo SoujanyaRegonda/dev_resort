@@ -1,3 +1,4 @@
+import uuid
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 
@@ -34,6 +35,9 @@ class PragatiCustomer(models.Model):
     # Allowed Persons (Max 5)
     allowed_person_ids = fields.One2many('pragati.allowed.person', 'customer_id', string='Allowed Persons')
 
+    # Default QR code for this owner, generated once and shown in the portal
+    qr_token = fields.Char(string='Owner QR Token', default=lambda self: str(uuid.uuid4()), readonly=True, copy=False)
+
     # System Links
     partner_id = fields.Many2one('res.partner', string='Linked Contact', readonly=True, tracking=True)
     user_id = fields.Many2one('res.users', string='Linked Portal User', readonly=True, tracking=True)
@@ -55,6 +59,12 @@ class PragatiCustomer(models.Model):
         for record in self:
             if len(record.allowed_person_ids) > 5:
                 raise ValidationError(_("You can only add a maximum of 5 allowed persons."))
+
+    def action_generate_qr(self):
+        """(Re)generates this owner's QR access token. Safe to call again
+        later if the code ever needs to be invalidated/reissued."""
+        for record in self:
+            record.qr_token = str(uuid.uuid4())
 
     def action_submit(self):
         """Creates backend contacts and portal user on Submit"""
@@ -104,8 +114,22 @@ class PragatiAllowedPerson(models.Model):
     name = fields.Char(string='Name', required=True)
     photo = fields.Image(string='Photo', max_width=1024, max_height=1024, required=True)
     relation = fields.Selection([
-        ('family', 'Family Member'),
-        ('tenant', 'Tenant'),
-        ('staff', 'Staff / Maid'),
-        ('other', 'Other')
-    ], string='Relationship', required=True, default='family')
+        ('wife', 'Wife'),
+        ('husband', 'Husband'),
+        ('son', 'Son'),
+        ('daughter', 'Daughter'),
+        ('father', 'Father'),
+        ('mother', 'Mother'),
+        ('brother', 'Brother'),
+        ('sister', 'Sister'),
+        ('friend', 'Friend'),
+        ('other', 'Other'),
+    ], string='Relationship', required=True)
+
+    # Default QR code for this allowed person, generated once and shown in the portal
+    qr_token = fields.Char(string='QR Token', default=lambda self: str(uuid.uuid4()), readonly=True, copy=False)
+
+    def action_generate_qr(self):
+        """(Re)generates this person's QR access token."""
+        for record in self:
+            record.qr_token = str(uuid.uuid4())

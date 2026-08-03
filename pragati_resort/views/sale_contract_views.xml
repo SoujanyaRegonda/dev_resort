@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-
-    <!-- Kanban View for AMC Contracts -->
     <record id="view_pragati_property_sale_kanban" model="ir.ui.view">
         <field name="name">pragati.property.sale.kanban</field>
         <field name="model">pragati.property.sale</field>
@@ -75,16 +73,12 @@
                 <field name="passbook_number" string="Passbook Number"/>
                 <field name="property_id" string="Property Unit"/>
 
-
                 <filter string="Draft Contracts" name="filter_draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Active Contracts" name="filter_active" domain="[('state', '=', 'active')]"/>
 
                 <group expand="0" string="Group By">
                     <filter string="Owner Name" name="group_by_owner" context="{'group_by': 'partner_id'}"/>
                     <filter string="Mobile Number" name="group_by_mobile" context="{'group_by': 'mobile'}"/>
-                    <filter string="Email" name="group_by_email" context="{'group_by': 'email'}"/>
-                    <filter string="Passbook Number" name="group_by_passbook"
-                            context="{'group_by': 'passbook_number'}"/>
                     <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
                 </group>
             </search>
@@ -115,36 +109,26 @@
         <field name="model">pragati.property.sale</field>
         <field name="arch" type="xml">
             <form string="AMC Billing Contract">
-                <!-- IMPORTANT: Pre-load property_type so Odoo UI evaluates it correctly for conditional buttons -->
                 <field name="property_type" invisible="1"/>
-
                 <header>
-                    <!-- Button pointing to the Annual method (ALWAYS VISIBLE for both Plots and Villas) -->
-                    <button name="action_generate_annual_invoice" string="Generate Annual Maintenance Invoice"
-                            type="object"
+                    <!-- UPDATED: Buttons point to Dues instead of Invoices -->
+                    <button name="action_generate_annual_due" string="Generate Annual Due List" type="object"
                             class="oe_highlight"/>
-
-                    <!-- Button pointing to the Monthly method (VISIBLE FOR VILLAS ONLY) -->
-                    <button name="action_generate_monthly_invoice" string="Generate Monthly Maintenance Invoice"
-                            type="object"
-                            class="oe_highlight"
-                            invisible="property_type == 'plot'"/>
-
+                    <button name="action_generate_monthly_due" string="Generate Monthly Due List" type="object"
+                            class="oe_highlight" invisible="property_type == 'plot'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <!-- Smart button tracking ONLY Annual invoices -->
-                        <button name="action_view_annual_invoices" type="object" class="oe_stat_button"
-                                icon="fa-pencil-square-o" invisible="annual_invoice_count == 0">
-                            <field name="annual_invoice_count" widget="statinfo" string="Annual Invoices"/>
+                        <!-- UPDATED: Smart buttons track Dues -->
+                        <button name="action_view_annual_dues" type="object" class="oe_stat_button" icon="fa-list-alt"
+                                invisible="annual_due_count == 0">
+                            <field name="annual_due_count" widget="statinfo" string="Annual Dues"/>
                         </button>
 
-                        <!-- Smart button tracking ONLY Monthly invoices (VILLAS ONLY) -->
-                        <button name="action_view_monthly_invoices" type="object" class="oe_stat_button"
-                                icon="fa-pencil-square-o"
-                                invisible="monthly_invoice_count == 0 or property_type == 'plot'">
-                            <field name="monthly_invoice_count" widget="statinfo" string="Monthly Invoices"/>
+                        <button name="action_view_monthly_dues" type="object" class="oe_stat_button" icon="fa-list-alt"
+                                invisible="monthly_due_count == 0 or property_type == 'plot'">
+                            <field name="monthly_due_count" widget="statinfo" string="Monthly Dues"/>
                         </button>
                     </div>
 
@@ -171,11 +155,9 @@
                     <notebook>
                         <page string="Financial Details" name="financials">
                             <group>
-                                <!-- Show Plot Maintenance for BOTH Plot and Villa -->
                                 <group string="Plot Maintenance (Annual)">
                                     <field name="plot_maintenance_amount" decoration-bf="1" decoration-info="1"/>
                                 </group>
-                                <!-- Show Villa Maintenance ONLY for Villa -->
                                 <group string="Villa Maintenance (Monthly)" invisible="property_type == 'plot'">
                                     <field name="villa_maintenance_amount" decoration-bf="1" decoration-info="1"/>
                                 </group>
@@ -189,24 +171,21 @@
         </field>
     </record>
 
-    <!-- Dedicated Action for PLOT Contracts -->
     <record id="action_pragati_property_sale_plot" model="ir.actions.act_window">
         <field name="name">Plot Contracts</field>
         <field name="res_model">pragati.property.sale</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="view_pragati_property_sale_search"/>
-        <!-- Strict filter to only show contracts where the property is a Plot -->
         <field name="domain">[('property_type', '=', 'plot')]</field>
     </record>
 
-    <!-- Dedicated Action for VILLA Contracts -->
     <record id="action_pragati_property_sale_villa" model="ir.actions.act_window">
         <field name="name">Villa Contracts</field>
         <field name="res_model">pragati.property.sale</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="view_pragati_property_sale_search"/>
-        <!-- Strict filter to only show contracts where the property is a Villa -->
         <field name="domain">[('property_type', '=', 'villa')]</field>
     </record>
+
 
 </odoo>

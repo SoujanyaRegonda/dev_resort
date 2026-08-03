@@ -11,12 +11,7 @@ access_pragati_tenant_user,pragati.tenant.user,model_pragati_tenant,base.group_u
 access_pragati_tenant_allowed_person_user,pragati.tenant.allowed.person.user,model_pragati_tenant_allowed_person,base.group_user,1,1,1,1
 
 
-access_pragati_family_user,pragati.family.member.user,model_pragati_family_member,base.group_user,1,1,1,1
-access_pragati_pet_user,pragati.pet.user,model_pragati_pet,base.group_user,1,1,1,1
-access_pragati_vehicle_user,pragati.vehicle.user,model_pragati_vehicle,base.group_user,1,1,1,1
-access_pragati_family_portal,pragati.family.member.portal,model_pragati_family_member,base.group_portal,1,1,1,1
-access_pragati_pet_portal,pragati.pet.portal,model_pragati_pet,base.group_portal,1,1,1,1
-access_pragati_vehicle_portal,pragati.vehicle.portal,model_pragati_vehicle,base.group_portal,1,1,1,1
+
 
 access_pragati_room_request_user,pragati.room.request.user,model_pragati_room_request,base.group_user,1,1,1,1
 access_pragati_room_request_portal,pragati.room.request.portal,model_pragati_room_request,base.group_portal,1,1,1,0
@@ -28,3 +23,34 @@ access_pragati_villa_assignment_user,pragati.villa.assignment.user,model_pragati
 
 access_pragati_security_gate,pragati.security.gate,model_pragati_security_gate,base.group_user,1,1,1,1
 access_pragati_patrol_log,pragati.security.patrol.log,model_pragati_security_patrol_log,base.group_user,1,1,1,1
+
+
+access_pragati_amc_due_user,pragati.amc.due.user,model_pragati_amc_due,base.group_user,1,1,1,1
+access_pragati_amc_clearance_user,pragati.amc.clearance.user,model_pragati_amc_clearance,base.group_user,1,1,1,1
+access_pragati_payment_wizard_user,pragati.payment_wizard.user,model_pragati_payment_wizard,base.group_user,1,1,1,1
+
+access_pragati_amc_due_portal,pragati.amc.due.portal,model_pragati_amc_due,base.group_portal,1,0,0,0
+access_pragati_amc_clearance_portal,pragati.amc.clearance.portal,model_pragati_amc_clearance,base.group_portal,1,0,0,0
+
+access_pragati_amc_reject_wizard,pragati.amc.reject.wizard,model_pragati_amc_reject_wizard,base.group_user,1,1,1,1
+
+access_pragati_amc_due_payment_batch_user,pragati.amc.due.payment.batch.user,model_pragati_amc_due_payment_batch,base.group_user,1,0,0,0
+
+access_pragati_amc_due_payment_batch_manager,pragati.amc.due.payment.batch.manager,model_pragati_amc_due_payment_batch,base.group_user,1,1,1,1
+
+
+access_pragati_property_request_portal,pragati.property.request.portal,model_pragati_property_request,base.group_portal,1,1,0,0
+access_pragati_property_request_user,pragati.property.request.user,model_pragati_property_request,base.group_user,1,1,1,0
+access_pragati_property_request_reject_wizard,pragati.property.request.reject.wizard,model_pragati_property_request_reject_wizard,base.group_user,1,1,1,1
+
+
+
+access_pragati_security_gate_setup_user,pragati.security.gate.setup.user,model_pragati_security_gate_setup,base.group_user,1,0,0,0
+access_pragati_security_gate_setup_manager,pragati.security.gate.setup.manager,model_pragati_security_gate_setup,base.group_user,1,1,1,1
+
+
+access_pragati_gate_entry_log_user,pragati.gate.entry.log.user,model_pragati_gate_entry_log,base.group_user,1,0,1,0
+access_pragati_gate_entry_log_manager,pragati.gate.entry.log.manager,model_pragati_gate_entry_log,base.group_user,1,1,1,1
+
+
+

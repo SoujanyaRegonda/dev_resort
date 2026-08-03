@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- SEQUENCE -->
+    <record id="seq_pragati_property_request" model="ir.sequence">
+        <field name="name">Property Ownership Request Sequence</field>
+        <field name="code">pragati.property.request</field>
+        <field name="prefix">PREQ/%(year)s/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- LIST VIEW -->
+    <record id="view_pragati_property_request_list" model="ir.ui.view">
+        <field name="name">pragati.property.request.list</field>
+        <field name="model">pragati.property.request</field>
+        <field name="arch" type="xml">
+            <list string="Property Ownership Requests" decoration-success="state == 'approved'"
+                  decoration-info="state == 'new'"
+                  decoration-warning="state in ('waiting_approver1', 'waiting_approver2')"
+                  decoration-danger="state in ('rejected_approver1', 'rejected_approver2')">
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="partner_id"/>
+                <field name="venture_id"/>
+                <field name="property_id"/>
+                <field name="department_id"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-info="state == 'new'"
+                       decoration-warning="state in ('waiting_approver1', 'waiting_approver2')"
+                       decoration-danger="state in ('rejected_approver1', 'rejected_approver2')"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW -->
+    <record id="view_pragati_property_request_search" model="ir.ui.view">
+        <field name="name">pragati.property.request.search</field>
+        <field name="model">pragati.property.request</field>
+        <field name="arch" type="xml">
+            <search string="Search Property Requests">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="venture_id"/>
+                <field name="property_id"/>
+                <field name="department_id"/>
+                <filter string="New" name="filter_new" domain="[('state', '=', 'new')]"/>
+                <filter string="Waiting For Approval" name="filter_waiting"
+                        domain="[('state', 'in', ('waiting_approver1', 'waiting_approver2'))]"/>
+                <filter string="Approved" name="filter_approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Rejected" name="filter_rejected"
+                        domain="[('state', 'in', ('rejected_approver1', 'rejected_approver2'))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Venture" name="group_by_venture" context="{'group_by': 'venture_id'}"/>
+                    <filter string="Department" name="group_by_department" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_pragati_property_request_form" model="ir.ui.view">
+        <field name="name">pragati.property.request.form</field>
+        <field name="model">pragati.property.request</field>
+        <field name="arch" type="xml">
+            <form string="Property Ownership Request">
+                <header>
+                    <button name="action_request_approval" string="Request Approval" type="object" class="btn-warning"
+                            invisible="state not in ('new', 'rejected_approver1', 'rejected_approver2')"/>
+
+                    <!-- Approver 1 - only visible to them, only while waiting on stage 1 -->
+                    <button name="action_approve" string="Approve (Approver 1)" type="object" class="btn-success"
+                            invisible="state != 'waiting_approver1' or uid != approver_1_id"/>
+                    <button name="action_reject_wizard" string="Reject" type="object" class="btn-danger"
+                            invisible="state != 'waiting_approver1' or uid != approver_1_id"/>
+
+                    <!-- Approver 2 - only visible to them, only while waiting on stage 2 -->
+                    <button name="action_approve" string="Approve (Approver 2)" type="object" class="btn-success"
+                            invisible="state != 'waiting_approver2' or uid != approver_2_id"/>
+                    <button name="action_reject_wizard" string="Reject" type="object" class="btn-danger"
+                            invisible="state != 'waiting_approver2' or uid != approver_2_id"/>
+
+                    <button name="action_reset_new" string="Reset to New" type="object"
+                            invisible="state not in ('rejected_approver1', 'rejected_approver2')"/>
+
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="new,waiting_approver1,waiting_approver2,approved"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger text-center mb-4" role="alert"
+                         invisible="state not in ('rejected_approver1', 'rejected_approver2')">
+                        <i class="fa fa-exclamation-triangle me-2 fs-5"/>
+                        <span class="fs-5 fw-bold" invisible="state != 'rejected_approver1'">This Request was Rejected By Approver 1</span>
+                        <span class="fs-5 fw-bold" invisible="state != 'rejected_approver2'">This Request was Rejected By Approver 2</span>
+                        <div class="mt-2 fw-bold text-dark">
+                            Reason:
+                            <field name="reject_reason" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Requesting Customer">
+                            <field name="partner_id" options="{'no_create': True}"
+                                   readonly="state not in ('new', 'rejected_approver1', 'rejected_approver2')"/>
+                            <field name="customer_name"
+                                   readonly="state not in ('new', 'rejected_approver1', 'rejected_approver2')"/>
+                            <field name="customer_email"
+                                   readonly="state not in ('new', 'rejected_approver1', 'rejected_approver2')"/>
+                            <field name="customer_mobile"
+                                   readonly="state not in ('new', 'rejected_approver1', 'rejected_approver2')"/>
+                        </group>
+                        <group string="Property Being Claimed">
+                            <field name="venture_id" options="{'no_create': True}"
+                                   readonly="state not in ('new', 'rejected_approver1', 'rejected_approver2')"/>
+                            <field name="property_id" options="{'no_create': True}"
+                                   readonly="state not in ('new', 'rejected_approver1', 'rejected_approver2')"/>
+                            <field name="property_type" readonly="1"/>
+                            <field name="request_date" readonly="1"/>
+                            <field name="approved_date" readonly="1" invisible="not approved_date"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Supporting Document">
+                            <field name="agreement_filename" invisible="1"/>
+                            <field name="agreement_document" widget="binary" filename="agreement_filename"
+                                   readonly="state not in ('new', 'rejected_approver1', 'rejected_approver2')"/>
+                        </group>
+                        <group string="Approval">
+                            <field name="department_id" options="{'no_create': True}"
+                                   readonly="state not in ('new', 'rejected_approver1', 'rejected_approver2')"/>
+                            <field name="approver_1_id" readonly="1"/>
+                            <field name="approver_2_id" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- REJECT WIZARD FORM -->
+    <record id="view_pragati_property_request_reject_wizard_form" model="ir.ui.view">
+        <field name="name">pragati.property.request.reject.wizard.form</field>
+        <field name="model">pragati.property.request.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reason for Rejection">
+                <group>
+                    <field name="request_id" invisible="1"/>
+                    <field name="reason" placeholder="Explain why this request is being rejected..." nolabel="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_reject" string="Confirm Rejection" type="object" class="btn-danger"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_pragati_property_request" model="ir.actions.act_window">
+        <field name="name">Property Ownership Requests</field>
+        <field name="res_model">pragati.property.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pragati_property_request_search"/>
+    </record>
+
+    <!-- MENU -->
+    <!-- NOTE: placed as a sibling of "AMC Finance & Dues" under the same
+         Operations parent menu used elsewhere (menu_pragati_operations).
+         Adjust the parent/sequence below if you'd rather nest it differently. -->
+    <menuitem id="menu_pragati_property_requests" name="Property Requests" parent="menu_pragati_operations"
+              action="action_pragati_property_request" sequence="4"/>
+
+</odoo>

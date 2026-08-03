@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =========================================================
+         HOME PORTAL MENU ENTRY
+         ========================================================= -->
+    <template id="portal_my_home_menu_guest_entry" name="Portal My Home : Guest Entries" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Guest Entries</t>
+                <t t-set="url" t-value="'/my/guest-entries'"/>
+                <t t-set="placeholder_count" t-value="'guest_entry_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- =========================================================
+         LIST OF MY GUEST PASSES
+         ========================================================= -->
+    <template id="portal_my_guest_entries" name="My Guest Entries">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1100px;">
+                <div class="papp-topbar">
+                    <div>
+                        <a href="/my/home" class="papp-back"><i class="fa fa-arrow-left"/> Portal Home</a>
+                        <h2 class="mb-1">Guest Entries</h2>
+                        <p class="papp-topbar-sub mb-0">Generate a one-time entry pass for your guests. Each QR code works only once.</p>
+                    </div>
+                    <a href="/my/guest-entries/new" class="papp-btn papp-btn-brass"><i class="fa fa-plus"/> New Guest Pass</a>
+                </div>
+
+                <t t-if="not guests">
+                    <div class="papp-empty">
+                        <i class="fa fa-user-plus"/> You haven't created any guest passes yet.
+                        <div class="mt-3"><a href="/my/guest-entries/new" class="papp-btn papp-btn-outline papp-btn-sm">Create Your First Guest Pass</a></div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="papp-grid">
+                        <t t-foreach="guests" t-as="g">
+                            <a t-attf-href="/my/guest-entries/#{g.id}" class="papp-pass text-decoration-none">
+                                <div class="papp-pass-head">
+                                    <div>
+                                        <div class="papp-eyebrow-sm"><t t-esc="g.name"/></div>
+                                        <h4 class="mb-0" style="color:var(--pine); font-size:1.1rem;"><t t-esc="g.guest_name"/></h4>
+                                    </div>
+                                    <span t-attf-class="papp-badge #{'papp-badge-pine' if g.state == 'valid' else 'papp-badge-muted'}">
+                                        <t t-esc="'Valid' if g.state == 'valid' else 'Used'"/>
+                                    </span>
+                                </div>
+                                <div class="papp-pass-body">
+                                    <div class="d-flex flex-column gap-2 pb-2">
+                                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(--mist) !important;">
+                                            <span class="papp-label mb-0">Mobile</span>
+                                            <strong><t t-esc="g.mobile"/></strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="papp-label mb-0">Type</span>
+                                            <strong>
+                                                <t t-if="g.entry_type == 'group'">Group of <t t-esc="g.member_count"/></t>
+                                                <t t-else="">Single Person</t>
+                                            </strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="papp-pass-footer">
+                                    <span class="papp-btn papp-btn-outline w-100">View QR Pass</span>
+                                </div>
+                            </a>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- =========================================================
+         CREATE A NEW GUEST PASS
+         ========================================================= -->
+    <template id="portal_guest_entry_form" name="New Guest Pass">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:700px;">
+                <div class="papp-topbar">
+                    <div>
+                        <a href="/my/guest-entries" class="papp-back"><i class="fa fa-arrow-left"/> Guest Entries</a>
+                        <h2 class="mb-1">New Guest Pass</h2>
+                        <p class="papp-topbar-sub mb-0">This generates a QR code valid for one entry only.</p>
+                    </div>
+                </div>
+
+                <t t-if="error">
+                    <div class="alert alert-danger" role="alert"><t t-esc="error"/></div>
+                </t>
+
+                <form method="post" action="/my/guest-entries/new" enctype="multipart/form-data" class="papp-form-card">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <h6 class="papp-section-title">Guest Photo</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="papp-label d-block mb-1" for="guest-photo">Photo <span class="text-danger">*</span></label>
+                            <input type="file" id="guest-photo" name="photo" class="papp-filter-select w-100"
+                                   accept=".jpg,.jpeg,.png" required="required"/>
+                        </div>
+                    </div>
+
+                    <h6 class="papp-section-title">Guest Details</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="papp-label d-block mb-1" for="guest-name">Name <span class="text-danger">*</span></label>
+                            <input type="text" id="guest-name" name="guest_name" class="papp-filter-select w-100"
+                                   t-att-value="guest_name" required="required"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="papp-label d-block mb-1" for="guest-mobile">Mobile Number <span class="text-danger">*</span></label>
+                            <input type="tel" id="guest-mobile" name="mobile" class="papp-filter-select w-100"
+                                   t-att-value="mobile" required="required"/>
+                        </div>
+                    </div>
+
+                    <h6 class="papp-section-title">Entry Type</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="papp-label d-block mb-1" for="entry-type">Type <span class="text-danger">*</span></label>
+                            <select id="entry-type" name="entry_type" class="papp-filter-select w-100" required="required">
+                                <option value="single" t-att-selected="'selected' if entry_type == 'single' else None">Single Person</option>
+                                <option value="group" t-att-selected="'selected' if entry_type == 'group' else None">Group</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6" id="member-count-wrap" t-att-style="'' if entry_type == 'group' else 'display:none;'">
+                            <label class="papp-label d-block mb-1" for="member-count">Number of People <span class="text-danger">*</span></label>
+                            <input type="number" id="member-count" name="member_count" min="2" class="papp-filter-select w-100"
+                                   t-att-value="member_count" t-att-disabled="None if entry_type == 'group' else 'disabled'"/>
+                        </div>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" class="papp-btn papp-btn-brass px-4 py-2">
+                            <i class="fa fa-qrcode"/> Generate Guest QR
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <script>
+                (function(){
+                    var typeSel = document.getElementById('entry-type');
+                    var wrap = document.getElementById('member-count-wrap');
+                    var input = document.getElementById('member-count');
+                    if (!typeSel || !wrap || !input) return;
+                    function refresh(){
+                        var isGroup = (typeSel.value === 'group');
+                        wrap.style.display = isGroup ? '' : 'none';
+                        // Disabling (not just hiding) the field when it's not
+                        // needed excludes it from both HTML5 constraint
+                        // validation and form submission - a hidden-but-still
+                        // -enabled input with min="2" would otherwise block
+                        // the submit silently since its value stays at 1.
+                        input.disabled = !isGroup;
+                        input.required = isGroup;
+                    }
+                    typeSel.addEventListener('change', refresh);
+                    refresh();
+                })();
+            </script>
+        </t>
+    </template>
+
+    <!-- =========================================================
+         VIEW / DOWNLOAD / SHARE A GUEST PASS
+         ========================================================= -->
+    <template id="portal_guest_entry_detail" name="Guest Pass Detail">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:700px;">
+                <div class="papp-topbar">
+                    <div>
+                        <a href="/my/guest-entries" class="papp-back"><i class="fa fa-arrow-left"/> Guest Entries</a>
+                        <h2 class="mb-1"><t t-esc="guest.guest_name"/></h2>
+                        <p class="papp-topbar-sub mb-0"><t t-esc="guest.name"/></p>
+                    </div>
+                </div>
+
+                <t t-if="guest.state == 'used'">
+                    <div class="alert alert-warning" role="alert">
+                        <strong>This guest pass has already been used</strong> and its QR code is no longer valid
+                        (one-time use only).
+                        <t t-if="guest.used_at">
+                            <br/>Used on <t t-esc="guest.used_at"/>
+                            <t t-if="guest.used_gate_id"> at <t t-esc="guest.used_gate_id.name"/></t>.
+                        </t>
+                    </div>
+                </t>
+
+                <div class="papp-form-card text-center">
+                    <t t-if="guest.state == 'valid'">
+                        <h6 class="papp-section-title text-start">Guest QR Pass</h6>
+                        <img t-attf-src="/report/barcode/QR/#{guest.qr_token}?width=240&amp;height=240"
+                             alt="Guest QR Code" class="mb-3" style="border-radius:12px;"/>
+                        <p class="text-muted small mb-3">This code works for one entry only. Once scanned at a gate, it can't be used again.</p>
+                        <div class="d-flex justify-content-center gap-2 flex-wrap mb-4">
+                            <a t-attf-href="/report/barcode/QR/#{guest.qr_token}?width=600&amp;height=600"
+                               t-attf-download="Guest-Pass-#{guest.guest_name}.png" class="papp-btn papp-btn-outline papp-btn-sm">
+                                <i class="fa fa-download"/> Download
+                            </a>
+                            <a t-att-href="whatsapp_url" target="_blank" class="papp-btn papp-btn-outline papp-btn-sm">
+                                <i class="fa fa-whatsapp"/> Share on WhatsApp
+                            </a>
+                        </div>
+                    </t>
+
+                    <h6 class="papp-section-title text-start">Guest Details</h6>
+                    <div class="d-flex flex-column gap-2 text-start">
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(--mist) !important;">
+                            <span class="papp-label mb-0">Mobile</span>
+                            <strong><t t-esc="guest.mobile"/></strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="papp-label mb-0">Type</span>
+                            <strong>
+                                <t t-if="guest.entry_type == 'group'">Group of <t t-esc="guest.member_count"/></t>
+                                <t t-else="">Single Person</t>
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

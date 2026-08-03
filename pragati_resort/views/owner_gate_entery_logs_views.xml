@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pragati_gate_entry_log_search" model="ir.ui.view">
+        <field name="name">pragati.gate.entry.log.search</field>
+        <field name="model">pragati.gate.entry.log</field>
+        <field name="arch" type="xml">
+            <search string="Search Gate Entry Logs">
+                <field name="visitor_name" string="Visitor Name"/>
+                <field name="gate_id"/>
+                <field name="guard_id"/>
+                <field name="customer_id" string="Owner"/>
+                <filter string="Today" name="filter_today"
+                        domain="[('entry_time', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
+                <filter string="Owner Scans" name="filter_owner_scans" domain="[('allowed_person_id', '=', False)]"/>
+                <filter string="Family / Allowed Person Scans" name="filter_family_scans"
+                        domain="[('allowed_person_id', '!=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Gate" name="group_by_gate" context="{'group_by': 'gate_id'}"/>
+                    <filter string="Guard" name="group_by_guard" context="{'group_by': 'guard_id'}"/>
+                    <filter string="Owner" name="group_by_owner" context="{'group_by': 'customer_id'}"/>
+                    <filter string="Day" name="group_by_day" context="{'group_by': 'entry_time:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_pragati_gate_entry_log_list" model="ir.ui.view">
+        <field name="name">pragati.gate.entry.log.list</field>
+        <field name="model">pragati.gate.entry.log</field>
+        <field name="arch" type="xml">
+            <list string="Gate Entry Logs" default_order="entry_time desc">
+                <field name="entry_time"/>
+                <field name="visitor_name"/>
+                <field name="relation_label" widget="badge"/>
+                <field name="customer_id" string="Owner"/>
+                <field name="gate_id"/>
+                <field name="guard_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pragati_gate_entry_log_form" model="ir.ui.view">
+        <field name="name">pragati.gate.entry.log.form</field>
+        <field name="model">pragati.gate.entry.log</field>
+        <field name="arch" type="xml">
+            <form string="Gate Entry Log">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="visitor_name" string="Visitor Name"/>
+                        <h1><field name="visitor_name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Visit Details">
+                            <field name="relation_label" readonly="1"/>
+                            <field name="customer_id" readonly="1"/>
+                            <field name="allowed_person_id" readonly="1"/>
+                            <field name="entry_time" readonly="1"/>
+                        </group>
+                        <group string="Gate &amp; Guard">
+                            <field name="gate_id" readonly="1"/>
+                            <field name="guard_id" readonly="1"/>
+                            <field name="qr_token" readonly="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pragati_gate_entry_log_kanban" model="ir.ui.view">
+        <field name="name">pragati.gate.entry.log.kanban</field>
+        <field name="model">pragati.gate.entry.log</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="id"/>
+                <field name="visitor_name"/>
+                <field name="relation_label"/>
+                <field name="gate_id"/>
+                <field name="guard_id"/>
+                <field name="entry_time"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click rounded-3 shadow-sm mb-2 border-start border-5 border-success p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <strong class="fs-5 fw-bold text-dark text-truncate pe-2">
+                                    <field name="visitor_name"/>
+                                </strong>
+                                <span class="badge text-bg-secondary">
+                                    <field name="relation_label"/>
+                                </span>
+                            </div>
+                            <div class="text-muted small mb-2">
+                                <span class="d-block mb-1">
+                                    <i class="fa fa-map-marker text-danger me-1"/><field name="gate_id"/>
+                                </span>
+                                <span class="d-block">
+                                    <i class="fa fa-user-shield text-primary me-1"/><field name="guard_id"/>
+                                </span>
+                            </div>
+                            <div class="border-top pt-2 mt-2 text-muted small fw-bold">
+                                <i class="fa fa-clock-o text-warning me-1"/><field name="entry_time"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_pragati_gate_entry_log" model="ir.actions.act_window">
+        <field name="name">Gate Entry Logs</field>
+        <field name="res_model">pragati.gate.entry.log</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_pragati_gate_entry_log_search"/>
+        <field name="context">{'search_default_filter_today': 1}</field>
+    </record>
+
+    <!-- Placed alongside your existing Security Gate Setup menu. Adjust
+         "parent" if your patrol menus live under a different root id. -->
+    <menuitem id="menu_pragati_gate_entry_log" name="Gate Entry Logs"
+              parent="menu_pragati_security_root" action="action_pragati_gate_entry_log" sequence="6"/>
+
+    <!-- Stat button on Security Gate Setup form, linking to that gate's own logs.
+         The entry_log_count field + action_view_entry_logs method are added by
+         models/security_gate_setup_ext.py (a lightweight _inherit, since we
+         don't have your original gate-setup model file to edit directly). -->
+    <record id="view_pragati_security_gate_setup_form_entry_logs" model="ir.ui.view">
+        <field name="name">pragati.security.gate.setup.form.entry.logs</field>
+        <field name="model">pragati.security.gate.setup</field>
+        <field name="inherit_id" ref="view_pragati_security_gate_setup_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button class="oe_stat_button" type="object" name="action_view_entry_logs" icon="fa-sign-in">
+                        <field name="entry_log_count" widget="statinfo" string="Entry Logs"/>
+                    </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

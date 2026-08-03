@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- SEQUENCE -->
+    <record id="seq_pragati_guest_entry" model="ir.sequence">
+        <field name="name">Guest Entry Pass Sequence</field>
+        <field name="code">pragati.guest.entry</field>
+        <field name="prefix">GST/%(year)s/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- LIST VIEW -->
+    <record id="view_pragati_guest_entry_list" model="ir.ui.view">
+        <field name="name">pragati.guest.entry.list</field>
+        <field name="model">pragati.guest.entry</field>
+        <field name="arch" type="xml">
+            <list string="Guest Entry Passes" decoration-muted="state == 'used'">
+                <field name="name"/>
+                <field name="create_date" string="Created"/>
+                <field name="customer_id"/>
+                <field name="guest_name"/>
+                <field name="mobile"/>
+                <field name="entry_type"/>
+                <field name="member_count"/>
+                <field name="used_gate_id" optional="hide"/>
+                <field name="used_by_guard_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'valid'"
+                       decoration-muted="state == 'used'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_pragati_guest_entry_form" model="ir.ui.view">
+        <field name="name">pragati.guest.entry.form</field>
+        <field name="model">pragati.guest.entry</field>
+        <field name="arch" type="xml">
+            <form string="Guest Entry Pass" create="false">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="valid,used"/>
+                </header>
+                <sheet>
+                    <field name="photo" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Guest Details">
+                            <field name="customer_id" readonly="1"/>
+                            <field name="guest_name" readonly="1"/>
+                            <field name="mobile" readonly="1"/>
+                            <field name="entry_type" readonly="1"/>
+                            <field name="member_count" readonly="1"/>
+                            <field name="qr_token" readonly="1"/>
+                        </group>
+                        <group string="Usage" invisible="state != 'used'">
+                            <field name="used_at" readonly="1"/>
+                            <field name="used_gate_id" readonly="1"/>
+                            <field name="used_by_guard_id" readonly="1"/>
+                            <field name="entry_log_id" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW -->
+    <record id="view_pragati_guest_entry_search" model="ir.ui.view">
+        <field name="name">pragati.guest.entry.search</field>
+        <field name="model">pragati.guest.entry</field>
+        <field name="arch" type="xml">
+            <search string="Search Guest Entries">
+                <field name="name"/>
+                <field name="guest_name"/>
+                <field name="mobile"/>
+                <field name="customer_id"/>
+                <filter string="Valid" name="filter_valid" domain="[('state', '=', 'valid')]"/>
+                <filter string="Used" name="filter_used" domain="[('state', '=', 'used')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Owner" name="group_by_owner" context="{'group_by': 'customer_id'}"/>
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Used At Gate" name="group_by_gate" context="{'group_by': 'used_gate_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_pragati_guest_entry" model="ir.actions.act_window">
+        <field name="name">Guest Entry Passes</field>
+        <field name="res_model">pragati.guest.entry</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pragati_guest_entry_search"/>
+        <field name="domain">[]</field>
+    </record>
+
+    <!-- MENU -->
+    <!-- Placed alongside the entry-gate setup menu. create="false" on the
+         form view above is deliberate: guest passes are only ever created
+         from the portal by the owner, staff here can only view/audit them. -->
+    <menuitem id="menu_pragati_guest_entry" name="Guest Entry Passes"
+              parent="menu_pragati_security_root" action="action_pragati_guest_entry" sequence="6"/>
+
+</odoo>

@@ -27,17 +27,39 @@
                 <div id="scan-container" class="w-100" style="max-width: 500px;">
                     <h3 class="mb-3 fw-bold text-success"><i class="fa fa-shield me-2"/>Pragati Patrol &amp; Gate Access
                     </h3>
-                    <!-- FIX 1: Changed text-muted to text-light to make it white and readable -->
-                    <p class="text-light small mb-4">Point your camera at the Gate QR Code. GPS location will be
-                        captured automatically.
+                    <p class="text-light small mb-3">Scan a Gate QR Code to log your patrol round, or an Owner /
+                        Family QR Code to log their entry. GPS location is captured automatically for patrol scans.
                     </p>
+
+                    <!-- Gate selector — only relevant for owner/family entry scans.
+                         Shown whenever the guard is assigned to more than one entry
+                         gate, so the backend knows which gate to log the entry
+                         against. If the guard has exactly one assigned gate it's
+                         used automatically and this is hidden. -->
+                    <t t-if="my_gates and len(my_gates) > 1">
+                        <div class="mb-3 text-start">
+                            <label for="gate-select" class="form-label small text-light mb-1">
+                                Which gate are you stationed at?
+                            </label>
+                            <select id="gate-select" class="form-select">
+                                <t t-foreach="my_gates" t-as="g">
+                                    <option t-att-value="g.id"><t t-esc="g.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                    </t>
+                    <t t-elif="my_gates and len(my_gates) == 1">
+                        <input type="hidden" id="gate-select" t-att-value="my_gates.id"/>
+                    </t>
+                    <t t-else="">
+                        <input type="hidden" id="gate-select" value=""/>
+                    </t>
 
                     <!-- Camera Viewport -->
                     <div id="reader"
                          class="bg-dark rounded-4 shadow overflow-hidden border border-3 border-secondary mb-4"
                          style="min-height: 300px; width: 100%;"></div>
 
-                    <!-- FIX 2: Changed btn-outline-secondary to btn-outline-light so the button is visible! -->
                     <a href="/web" class="btn btn-outline-light w-100 py-3 rounded-pill fw-bold">Cancel &amp;
                         Return
                     </a>
@@ -45,7 +67,11 @@
 
                 <!-- Success Screen (Hidden by Default) -->
                 <div id="success-container" class="w-100 d-none" style="max-width: 500px;">
-                    <div class="bg-success rounded-circle d-inline-flex justify-content-center align-items-center mb-4"
+                    <img id="res-photo" class="rounded-circle shadow d-none mb-3"
+                         style="width: 120px; height: 120px; object-fit: cover; border: 4px solid #fff;"
+                         alt="Visitor Photo"/>
+                    <div id="res-check-icon"
+                         class="bg-success rounded-circle d-inline-flex justify-content-center align-items-center mb-4"
                          style="width: 100px; height: 100px;">
                         <i class="fa fa-check text-white" style="font-size: 50px;"/>
                     </div>
@@ -53,7 +79,7 @@
                     <h4 id="res-gate" class="text-warning mb-2"></h4>
                     <p id="res-time" class="text-muted mb-4"></p>
                     <a href="/security/patrol/scan" class="btn btn-primary w-100 py-3 rounded-pill fw-bold mb-3">Scan
-                        Another Gate
+                        Another
                     </a>
                     <a href="/web" class="btn btn-outline-light w-100 py-3 rounded-pill fw-bold">Return to Dashboard</a>
                 </div>
@@ -71,6 +97,11 @@
                 const html5QrCode = new Html5Qrcode("reader");
                 let isProcessing = false;
 
+                const getSelectedGateId = () => {
+                const el = document.getElementById('gate-select');
+                return el &amp;&amp; el.value ? el.value : null;
+                };
+
                 const qrCodeSuccessCallback = (decodedText, decodedResult) => {
                 if (isProcessing) return;
                 isProcessing = true;
@@ -81,19 +112,17 @@
                 console.error("Failed to stop scanning.", err);
                 });
 
-                // 1. Get GPS Location
+                // 1. Get GPS Location (best-effort — still logs owner/family
+                // scans even if GPS is denied, since only patrol-gate scans
+                // strictly need it)
                 if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
                 (position) => sendDataToOdoo(decodedText, position.coords.latitude, position.coords.longitude),
-                (error) => {
-                alert("GPS is required to log this patrol! Please enable Location Services on your device.");
-                window.location.reload();
-                },
+                (error) => sendDataToOdoo(decodedText, 0, 0),
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
                 );
                 } else {
-                alert("Geolocation is not supported by this browser.");
-                window.location.reload();
+                sendDataToOdoo(decodedText, 0, 0);
                 }
                 };
 
@@ -103,7 +132,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                 jsonrpc: "2.0",
-                params: { qr_token: token, lat: lat, lng: lng }
+                params: { qr_token: token, lat: lat, lng: lng, gate_id: getSelectedGateId() }
                 })
                 })
                 .then(response => response.json())
@@ -113,6 +142,17 @@
                 document.getElementById('success-container').classList.remove('d-none');
                 document.getElementById('res-gate').innerText = data.result.gate_name;
                 document.getElementById('res-time').innerText = data.result.time;
+
+                const photoEl = document.getElementById('res-photo');
+                const checkIconEl = document.getElementById('res-check-icon');
+                if (data.result.photo) {
+                photoEl.src = data.result.photo;
+                photoEl.classList.remove('d-none');
+                checkIconEl.classList.add('d-none');
+                } else {
+                photoEl.classList.add('d-none');
+                checkIconEl.classList.remove('d-none');
+                }
                 } else {
                 alert(data.result.message);
                 window.location.reload();
@@ -136,6 +176,5 @@
             </script>
         </t>
     </template>
-
 
 </odoo>

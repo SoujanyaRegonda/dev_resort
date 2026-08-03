@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =========================================================
+         HOME PORTAL MENU ENTRY
+         ========================================================= -->
+    <template id="portal_my_home_menu_access_qr" name="Portal My Home : My Access QR" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">My Access QR Codes</t>
+                <t t-set="url" t-value="'/my/access-qr'"/>
+                <t t-set="placeholder_count" t-value="'my_qr_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- =========================================================
+         MY ACCESS QR CODES — list page
+         ========================================================= -->
+    <template id="portal_my_access_qr" name="My Access QR Codes">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1100px;">
+                <div class="papp-topbar">
+                    <div>
+                        <a href="/my/home" class="papp-back"><i class="fa fa-arrow-left"/> Portal Home</a>
+                        <h2 class="mb-1">My Access QR Codes</h2>
+                        <p class="papp-topbar-sub mb-0">Show these at the gate for entry. Each person has their own unique code.</p>
+                    </div>
+                </div>
+
+                <t t-if="not owner">
+                    <div class="papp-empty">
+                        <i class="fa fa-qrcode"/> Your Owner Details record hasn't been set up yet, so no QR code is available.
+                        Please contact the resort office.
+                    </div>
+                </t>
+                <t t-else="">
+                    <!-- OWNER'S OWN QR -->
+                    <div class="papp-form-card mb-4 text-center shadow-sm" style="border-radius:16px; padding:28px;">
+                        <h6 class="papp-section-title text-start mb-3">Your Access QR</h6>
+
+                        <img t-attf-src="/my/access-qr/photo?target_model=owner&amp;target_id=#{owner.id}"
+                             alt="Owner Photo" class="rounded-circle shadow-sm mb-3"
+                             style="width:84px; height:84px; object-fit:cover; border:3px solid #fff;"/>
+
+                        <t t-if="owner.qr_token">
+                            <div>
+                                <img t-attf-src="/my/access-qr/image?target_model=owner&amp;target_id=#{owner.id}"
+                                     alt="Owner QR Code" class="mb-3"
+                                     style="width:200px; height:200px; border-radius:12px; border:1px solid #eee; padding:8px; background:#fff;"/>
+                            </div>
+                            <h4 class="mb-1" style="color:var(--pine);"><t t-esc="owner.name"/></h4>
+                            <span class="papp-badge papp-badge-brass d-inline-block mb-3">Owner</span>
+                            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                <a t-attf-href="/my/access-qr/view?target_model=owner&amp;target_id=#{owner.id}"
+                                   class="btn btn-sm btn-outline-secondary">
+                                    <i class="fa fa-eye me-1"/> View QR
+                                </a>
+                                <a t-attf-href="/my/access-qr/download?target_model=owner&amp;target_id=#{owner.id}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="fa fa-download me-1"/> Download QR
+                                </a>
+                                <a t-att-href="qr_share_links.get(owner.id)" target="_blank" rel="noopener"
+                                   class="btn btn-sm btn-success">
+                                    <i class="fa fa-whatsapp me-1"/> Share via WhatsApp
+                                </a>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <h4 class="mb-2" style="color:var(--pine);"><t t-esc="owner.name"/></h4>
+                            <span class="papp-badge papp-badge-brass d-inline-block mb-3">Owner</span>
+                            <div class="papp-empty mb-3">
+                                <i class="fa fa-qrcode"/> QR code not generated yet.
+                            </div>
+                            <form action="/my/access-qr/generate" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="target_model" value="owner"/>
+                                <input type="hidden" name="target_id" t-att-value="owner.id"/>
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-qrcode me-1"/> Generate QR Code
+                                </button>
+                            </form>
+                        </t>
+                    </div>
+
+                    <!-- ALLOWED PERSONS' QR CODES -->
+                    <t t-if="owner.allowed_person_ids">
+                        <h6 class="papp-section-title">Allowed Persons</h6>
+                        <div class="papp-grid">
+                            <t t-foreach="owner.allowed_person_ids" t-as="person">
+                                <div class="papp-pass text-center shadow-sm" style="border-radius:16px;">
+                                    <div class="papp-pass-body pt-4 pb-4">
+
+                                        <img t-attf-src="/my/access-qr/photo?target_model=person&amp;target_id=#{person.id}"
+                                             alt="Person Photo" class="rounded-circle shadow-sm mb-2"
+                                             style="width:64px; height:64px; object-fit:cover; border:3px solid #fff;"/>
+
+                                        <t t-if="person.qr_token">
+                                            <div>
+                                                <img t-attf-src="/my/access-qr/image?target_model=person&amp;target_id=#{person.id}"
+                                                     alt="Allowed Person QR Code" class="mb-2"
+                                                     style="width:150px; height:150px; border-radius:10px; border:1px solid #eee; padding:6px; background:#fff;"/>
+                                            </div>
+                                            <h5 class="mb-1" style="color:var(--pine);"><t t-esc="person.name"/></h5>
+                                            <span class="papp-badge papp-badge-brass d-inline-block mb-3">
+                                                <t t-esc="dict(person._fields['relation'].selection).get(person.relation)"/>
+                                            </span>
+                                            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                                <a t-attf-href="/my/access-qr/view?target_model=person&amp;target_id=#{person.id}"
+                                                   class="btn btn-sm btn-outline-secondary">
+                                                    <i class="fa fa-eye me-1"/> View
+                                                </a>
+                                                <a t-attf-href="/my/access-qr/download?target_model=person&amp;target_id=#{person.id}"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fa fa-download me-1"/> Download
+                                                </a>
+                                                <a t-att-href="qr_share_links.get(person.id)" target="_blank" rel="noopener"
+                                                   class="btn btn-sm btn-success">
+                                                    <i class="fa fa-whatsapp me-1"/> Share
+                                                </a>
+                                            </div>
+                                        </t>
+                                        <t t-else="">
+                                            <h5 class="mb-1" style="color:var(--pine);"><t t-esc="person.name"/></h5>
+                                            <span class="papp-badge papp-badge-brass d-inline-block mb-2">
+                                                <t t-esc="dict(person._fields['relation'].selection).get(person.relation)"/>
+                                            </span>
+                                            <div class="papp-empty mb-2">
+                                                <i class="fa fa-qrcode"/> Not generated yet.
+                                            </div>
+                                            <form action="/my/access-qr/generate" method="post">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <input type="hidden" name="target_model" value="person"/>
+                                                <input type="hidden" name="target_id" t-att-value="person.id"/>
+                                                <button type="submit" class="btn btn-primary btn-sm">
+                                                    <i class="fa fa-qrcode me-1"/> Generate QR Code
+                                                </button>
+                                            </form>
+                                        </t>
+
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="papp-empty">
+                            <i class="fa fa-users"/> No allowed persons have been added to your account yet.
+                        </div>
+                    </t>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- =========================================================
+         SINGLE QR — dedicated full page (for showing at the gate)
+         ========================================================= -->
+    <template id="portal_my_access_qr_single" name="My Access QR Code (Single)">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in d-flex justify-content-center"
+                 style="max-width:600px; margin:0 auto;">
+                <div class="w-100">
+                    <a t-attf-href="/my/access-qr" class="papp-back d-inline-block mb-3">
+                        <i class="fa fa-arrow-left"/> Back to My Access QR Codes
+                    </a>
+
+                    <div class="papp-form-card text-center shadow-sm" style="border-radius:20px; padding:40px 28px;">
+                        <img t-attf-src="/my/access-qr/photo?target_model=#{target_model}&amp;target_id=#{record.id}"
+                             alt="Photo" class="rounded-circle shadow-sm mb-3"
+                             style="width:100px; height:100px; object-fit:cover; border:3px solid #fff;"/>
+
+                        <h3 class="mb-1" style="color:var(--pine);"><t t-esc="record.name"/></h3>
+                        <span class="papp-badge papp-badge-brass d-inline-block mb-4"><t t-esc="label"/></span>
+
+                        <t t-if="record.qr_token">
+                            <div class="mb-4">
+                                <img t-attf-src="/my/access-qr/image?target_model=#{target_model}&amp;target_id=#{record.id}"
+                                     alt="QR Code" style="width:280px; height:280px; border-radius:14px; border:1px solid #eee; padding:12px; background:#fff;"/>
+                            </div>
+                            <p class="papp-topbar-sub mb-4">Show this code at the gate for entry.</p>
+                            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                <a t-attf-href="/my/access-qr/download?target_model=#{target_model}&amp;target_id=#{record.id}"
+                                   class="btn btn-outline-primary">
+                                    <i class="fa fa-download me-1"/> Download QR
+                                </a>
+                                <a t-att-href="share_link" target="_blank" rel="noopener" class="btn btn-success">
+                                    <i class="fa fa-whatsapp me-1"/> Share via WhatsApp
+                                </a>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="papp-empty mb-3">
+                                <i class="fa fa-qrcode"/> QR code not generated yet.
+                            </div>
+                            <form action="/my/access-qr/generate" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="target_model" t-att-value="target_model"/>
+                                <input type="hidden" name="target_id" t-att-value="record.id"/>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-qrcode me-1"/> Generate QR Code
+                                </button>
+                            </form>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

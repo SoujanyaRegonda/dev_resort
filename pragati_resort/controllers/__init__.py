@@ -4,3 +4,6 @@ from . import portal_room_request
 from . import patrol_controller
 from . import website_properties
 from . import operational_dashboard
+from . import property_request_portal
+from. import customer_portal
+from . import guest_entry_portal

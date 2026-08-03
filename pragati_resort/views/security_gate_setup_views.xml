@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- LIST VIEW -->
+    <record id="view_pragati_security_gate_setup_list" model="ir.ui.view">
+        <field name="name">pragati.security.gate.setup.list</field>
+        <field name="model">pragati.security.gate.setup</field>
+        <field name="arch" type="xml">
+            <list string="Security Gate Setup">
+                <field name="name"/>
+                <field name="location" optional="hide"/>
+                <field name="guard_ids" widget="many2many_tags"/>
+                <field name="guard_count" string="Guards"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_pragati_security_gate_setup_form" model="ir.ui.view">
+        <field name="name">pragati.security.gate.setup.form</field>
+        <field name="model">pragati.security.gate.setup</field>
+        <field name="arch" type="xml">
+            <form string="Security Gate Setup">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Gate Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Main Entrance Gate"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Gate Details">
+                            <field name="location"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Assigned Security Guards">
+                            <field name="guard_ids" widget="many2many_tags" nolabel="1" colspan="2"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_pragati_security_gate_setup" model="ir.actions.act_window">
+        <field name="name">Security Gate Setup</field>
+        <field name="res_model">pragati.security.gate.setup</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- MENU -->
+    <!-- Placed alongside the existing patrol menus under Security & Patrol,
+         but as a clearly distinct entry - this is entry/access gate setup,
+         not the patrol scanning system. -->
+    <menuitem id="menu_pragati_security_gate_setup" name="Security Gate Setup"
+              parent="menu_pragati_security_root" action="action_pragati_security_gate_setup" sequence="5"/>
+
+</odoo>

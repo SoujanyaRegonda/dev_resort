@@ -14,7 +14,7 @@ This core module handles the specialized real estate and resort infrastructure r
     """,
     'category': 'Real Estate/Hospitality',
     'author': 'Soujanya / IT Team',
-    'depends': ['base', 'mail', 'sale_management', 'account'],
+    'depends': ['base', 'mail', 'sale_management', 'account', 'hr', 'pragati_custom_module'],
     'data': [
         'security/ir.model.access.csv',
         'security/security_rules.xml',
@@ -31,7 +31,6 @@ This core module handles the specialized real estate and resort infrastructure r
         'report/pragati_contract_reports.xml',
         'views/fruit_distribution_engine_views.xml',
         'report/pragati_fruit_reports.xml',
-        'views/family_views.xml',
         'templates_views/family_template_views.xml',
         'views/room_request_views.xml',
         'templates_views/portal_room_request_templates.xml',
@@ -41,6 +40,15 @@ This core module handles the specialized real estate and resort infrastructure r
         'views/website_homepage.xml',
         'templates_views/website_properties.xml',
         'templates_views/operational_dashboard_views.xml',
+        'views/amc_due_list_views.xml',
+        'report/amc_receipt_report.xml',
+        'views/property_request_views.xml',
+        'templates_views/property_request_views_template.xml',
+        'views/security_gate_setup_views.xml',
+        'templates_views/customer_portal_views.xml',
+        'views/owner_gate_entery_logs_views.xml',
+        'templates_views/guest_entry_templates_views.xml',
+        'views/guest_entry_views.xml',
 
     ],
 
@@ -48,7 +56,7 @@ This core module handles the specialized real estate and resort infrastructure r
         'web.assets_backend': [
             'pragati_resort/static/src/js/systray_scanner.js',
             'pragati_resort/static/src/xml/systray_scanner.xml',
-            # 'pragati_resort/static/src/css/menu_hover.css',
+            'pragati_resort/static/src/css/menu_hover.css',
 
         ],
     },

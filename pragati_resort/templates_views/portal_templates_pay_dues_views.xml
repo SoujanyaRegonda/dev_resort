@@ -1,0 +1,678 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="portal_my_resort" name="My Resort Profile">
+        <t t-call="portal.portal_layout">
+            <!-- MOBILE-FRIENDLY NAV TABS -->
+            <ul class="nav nav-pills flex-column flex-sm-row mb-4 shadow-sm rounded bg-white p-2" id="profileTabs"
+                role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active w-100 text-start text-sm-center font-weight-bold" id="property-tab"
+                            data-bs-toggle="tab" data-bs-target="#property" type="button" role="tab">
+                        <i class="fa fa-home me-2"/>
+                        My Property
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link w-100 text-start text-sm-center font-weight-bold" id="guests-tab"
+                            data-bs-toggle="tab" data-bs-target="#guests" type="button" role="tab">
+                        <i class="fa fa-users me-2"/>
+                        Guest Passes
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link w-100 text-start text-sm-center font-weight-bold" id="pets-tab"
+                            data-bs-toggle="tab" data-bs-target="#pets" type="button" role="tab">
+                        <i class="fa fa-paw me-2"/>
+                        Pets
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link w-100 text-start text-sm-center font-weight-bold" id="vehicles-tab"
+                            data-bs-toggle="tab" data-bs-target="#vehicles" type="button" role="tab">
+                        <i class="fa fa-car me-2"/>
+                        Vehicles
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="profileTabsContent">
+
+                <!-- TAB 1: PROPERTY & OWNER INFO -->
+                <div class="tab-pane fade show active" id="property" role="tabpanel">
+                    <div class="row">
+                        <!-- DEFAULT OWNER QR CARD -->
+                        <div class="col-md-5 mb-4">
+                            <div class="card shadow-sm h-100 border-primary border-top-0 border-end-0 border-bottom-0 border-4">
+                                <div class="card-header bg-white">
+                                    <h4 class="mb-0 text-primary">Owner Access Pass</h4>
+                                </div>
+                                <div class="card-body text-center">
+                                    <div id="qr_owner_default" class="pragati-qr-target d-inline-block mb-3"
+                                         t-att-data-token="owner_qr_token" style="min-height:180px;min-width:180px;"/>
+                                    <h4 class="text-uppercase font-weight-bold">
+                                        <t t-esc="partner.name"/>
+                                    </h4>
+                                    <p class="text-muted mb-0">Scan at Security Gate</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VILLA / PROPERTY DETAILS -->
+                        <div class="col-md-7 mb-4">
+                            <div class="card shadow-sm h-100 border-info border-top-0 border-end-0 border-bottom-0 border-4">
+                                <div class="card-header bg-white">
+                                    <h4 class="mb-0 text-info">Asset Details</h4>
+                                </div>
+                                <div class="card-body">
+                                    <t t-if="property">
+                                        <table class="table table-borderless table-sm fs-5">
+                                            <tr>
+                                                <td class="text-muted w-25">Unit ID:</td>
+                                                <th class="text-dark">
+                                                    <t t-esc="property.name"/>
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Venture:</td>
+                                                <th class="text-dark">
+                                                    <t t-esc="property.venture_id.name"/>
+                                                </th>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Type:</td>
+                                                <th class="text-capitalize text-dark">
+                                                    <t t-esc="property.property_type"/>
+                                                </th>
+                                            </tr>
+                                            <tr t-if="property.property_type == 'plot'">
+                                                <td class="text-muted">Area:</td>
+                                                <th class="text-dark">
+                                                    <t t-esc="property.plot_area_sqyd"/>
+                                                    Sq. Yds
+                                                </th>
+                                            </tr>
+                                        </table>
+
+                                        <!-- NEW: VIEW DUES BUTTON -->
+                                        <hr class="mt-4"/>
+                                        <a href="/my/dues"
+                                           class="btn btn-warning btn-lg shadow-sm w-100 fw-bold text-dark mt-2">
+                                            <i class="fa fa-money me-2"/>
+                                            View Outstanding AMC Dues
+                                        </a>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="alert alert-warning">No active properties linked to your account.
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: FAMILY & GUEST PASSES -->
+                <div class="tab-pane fade" id="guests" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Family &amp; Guest Passes</h4>
+                        <a href="/my/family/create" class="btn btn-primary">
+                            <i class="fa fa-plus me-1"/>
+                            Generate Guest Pass
+                        </a>
+                    </div>
+
+                    <div t-if="not members" class="alert alert-secondary">No guests or family members generated yet.
+                    </div>
+                    <div class="row" t-if="members">
+                        <t t-foreach="members" t-as="member">
+                            <div class="col-12 col-md-6 col-lg-4 mb-4">
+                                <div class="card shadow-sm h-100 border-success border-top-0 border-end-0 border-bottom-0 border-4">
+                                    <div class="card-body text-center">
+                                        <div t-att-id="'qr_container_%s' % member.id"
+                                             class="pragati-qr-target d-inline-block mb-3"
+                                             t-att-data-token="member.qr_token"
+                                             style="min-height:150px;min-width:150px;"/>
+
+                                        <h4 class="card-title text-capitalize text-dark font-weight-bold mb-1">
+                                            <t t-esc="member.name"/>
+                                        </h4>
+                                        <h6 class="text-success text-uppercase mb-3">
+                                            <t t-esc="member.relation"/>
+                                        </h6>
+                                        <p class="mb-3 text-muted">
+                                            <strong>Mobile:</strong>
+                                            <t t-esc="member.mobile or 'N/A'"/>
+                                        </p>
+
+                                        <div class="d-flex gap-2 mb-3">
+                                            <a t-attf-href="https://wa.me/?text=Hello%20{{ member.name.replace(' ', '%20') if member.name else 'Guest' }},%20here%20is%20your%20Pragati%20Resort%20Gate%20Pass.%20Click%20the%20link%20below%20to%20view%20your%20QR%20Code:%0A%0A{{ request.httprequest.host_url }}report/barcode/?barcode_type=QR%26value={{ member.qr_token }}%26width=300%26height=300"
+                                               target="_blank" class="btn btn-success flex-fill">
+                                                <i class="fa fa-whatsapp fs-5"/>
+                                                Share Link
+                                            </a>
+                                        </div>
+
+                                        <div class="border-top pt-3 d-flex gap-2">
+                                            <a t-attf-href="/my/family/edit/{{ member.id }}"
+                                               class="btn btn-sm btn-outline-secondary flex-fill">Edit
+                                            </a>
+                                            <a t-attf-href="/my/family/delete/{{ member.id }}"
+                                               class="btn btn-sm btn-outline-danger flex-fill"
+                                               onclick="return confirm('Revoke this pass?');">Delete
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- TAB 3: PETS -->
+                <div class="tab-pane fade" id="pets" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Registered Pets</h4>
+                        <a href="/my/pets/create" class="btn btn-primary">
+                            <i class="fa fa-plus me-1"/>
+                            Register Pet
+                        </a>
+                    </div>
+                    <div class="row" t-if="pets">
+                        <t t-foreach="pets" t-as="pet">
+                            <div class="col-12 col-md-6 col-lg-4 mb-4">
+                                <div class="card shadow-sm h-100 border-start border-4 border-warning">
+                                    <div class="card-body">
+                                        <h4 class="card-title text-dark mb-1">
+                                            <t t-esc="pet.name"/>
+                                        </h4>
+                                        <h6 class="text-warning text-uppercase mb-3">
+                                            <t t-esc="pet.pet_type"/>
+                                        </h6>
+                                        <p class="mb-1">
+                                            <strong>Breed:</strong>
+                                            <t t-esc="pet.breed or 'N/A'"/>
+                                        </p>
+                                        <p class="mb-4">
+                                            <strong>Color:</strong>
+                                            <t t-esc="pet.color or 'N/A'"/>
+                                        </p>
+
+                                        <div class="border-top pt-3 d-flex gap-2">
+                                            <a t-attf-href="/my/pets/edit/{{ pet.id }}"
+                                               class="btn btn-sm btn-outline-secondary flex-fill">Edit
+                                            </a>
+                                            <a t-attf-href="/my/pets/delete/{{ pet.id }}"
+                                               class="btn btn-sm btn-outline-danger flex-fill"
+                                               onclick="return confirm('Remove pet?');">Delete
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- TAB 4: VEHICLES -->
+                <div class="tab-pane fade" id="vehicles" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="mb-0">Registered Vehicles</h4>
+                        <a href="/my/vehicles/create" class="btn btn-primary">
+                            <i class="fa fa-plus me-1"/>
+                            Add Vehicle
+                        </a>
+                    </div>
+                    <div class="row" t-if="vehicles">
+                        <t t-foreach="vehicles" t-as="veh">
+                            <div class="col-12 col-md-6 col-lg-4 mb-4">
+                                <div class="card shadow-sm h-100 border-start border-4 border-dark">
+                                    <div class="card-body">
+                                        <h4 class="card-title text-dark font-weight-bold mb-1"
+                                            style="letter-spacing: 1px;">
+                                            <t t-esc="veh.plate_number"/>
+                                        </h4>
+                                        <h6 class="text-muted text-uppercase mb-3">
+                                            <t t-esc="veh.vehicle_type"/>
+                                        </h6>
+                                        <p class="mb-1">
+                                            <strong>Make:</strong>
+                                            <t t-esc="veh.make or 'N/A'"/>
+                                        </p>
+                                        <p class="mb-1">
+                                            <strong>Model:</strong>
+                                            <t t-esc="veh.model or 'N/A'"/>
+                                        </p>
+                                        <p class="mb-4">
+                                            <strong>Color:</strong>
+                                            <t t-esc="veh.color or 'N/A'"/>
+                                        </p>
+
+                                        <div class="border-top pt-3 d-flex gap-2">
+                                            <a t-attf-href="/my/vehicles/edit/{{ veh.id }}"
+                                               class="btn btn-sm btn-outline-secondary flex-fill">Edit
+                                            </a>
+                                            <a t-attf-href="/my/vehicles/delete/{{ veh.id }}"
+                                               class="btn btn-sm btn-outline-danger flex-fill"
+                                               onclick="return confirm('Remove vehicle?');">Delete
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- QR Code Rendering Engine -->
+            <script type="text/javascript">
+                (function () {
+                function renderQRCodes() {
+                if (typeof QRCode === 'undefined') {
+                setTimeout(renderQRCodes, 200);
+                return;
+                }
+                document.querySelectorAll('.pragati-qr-target').forEach(function (el) {
+                if (el.dataset.rendered === '1') { return; }
+                var token = el.getAttribute('data-token');
+                if (el.offsetWidth > 0 || el.offsetHeight > 0) {
+                new QRCode(el, {
+                text: token,
+                width: 170,
+                height: 170,
+                correctLevel: QRCode.CorrectLevel.M
+                });
+                el.dataset.rendered = '1';
+                }
+                });
+                }
+
+                if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', renderQRCodes);
+                } else {
+                renderQRCodes();
+                }
+
+                var triggerTabList = [].slice.call(document.querySelectorAll('#profileTabs button'))
+                triggerTabList.forEach(function (tabEl) {
+                tabEl.addEventListener('shown.bs.tab', function (event) {
+                renderQRCodes();
+                })
+                });
+                })();
+            </script>
+        </t>
+    </template>
+
+    <!-- ============================================== -->
+    <!-- 2. AMC DUE LIST SCREENS                        -->
+    <!-- ============================================== -->
+
+    <!-- A. List of all Dues -->
+    <template id="portal_my_dues_list" name="My AMC Dues">
+        <t t-call="portal.portal_layout">
+            <div class="container mt-4 mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Outstanding AMC Dues</h2>
+                    <a href="/my/resort" class="btn btn-secondary">Back to Profile</a>
+                </div>
+
+                <t t-if="not dues">
+                    <div class="alert alert-success text-center py-5">
+                        <h4>
+                            <i class="fa fa-check-circle me-2"/>
+                            You're all caught up!
+                        </h4>
+                        <p class="mb-0">There are currently no outstanding AMC dues for your properties.</p>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="table-responsive bg-white shadow-sm rounded">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Property Unit</th>
+                                    <th>Due Date</th>
+                                    <th class="text-end">Billed Amount</th>
+                                    <th class="text-end">Remaining Due</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="dues" t-as="due">
+                                    <tr>
+                                        <td class="align-middle">
+                                            <a t-attf-href="/my/dues/#{due.id}" class="fw-bold">
+                                                <t t-esc="due.name"/>
+                                            </a>
+                                        </td>
+                                        <td class="align-middle">
+                                            <t t-esc="due.property_id.name"/>
+                                        </td>
+                                        <td class="align-middle">
+                                            <t t-esc="due.due_date" t-options='{"widget": "date"}'/>
+                                        </td>
+                                        <td class="align-middle text-end">
+                                            <span t-esc="due.amount_total"
+                                                  t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                        </td>
+                                        <td class="align-middle text-end fw-bold text-danger">
+                                            <span t-esc="due.amount_residual"
+                                                  t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                        </td>
+                                        <td class="align-middle text-center">
+                                            <span t-attf-class="badge #{'bg-danger' if due.state == 'pending' else 'bg-warning text-dark' if due.state == 'partial' else 'bg-success'}">
+                                                <t t-esc="dict(due._fields['state'].selection).get(due.state)"/>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- B. Single Due Breakdown & Payment Screen -->
+    <template id="portal_my_due_detail" name="AMC Due Details">
+        <t t-call="portal.portal_layout">
+            <div class="container mt-4 mb-5">
+                <div class="alert alert-success d-flex align-items-center" role="alert" t-if="pay_status == 'success'">
+                    <i class="fa fa-check-circle fs-4 me-2"/>
+                    <div>Payment received successfully! Your official receipt is available below.</div>
+                </div>
+                <div class="alert alert-danger d-flex align-items-center" role="alert" t-if="pay_status == 'error'">
+                    <i class="fa fa-exclamation-triangle fs-4 me-2"/>
+                    <div>
+                        We couldn't process your payment.
+                        <t t-if="pay_error">(<t t-esc="pay_error"/>)
+                        </t>
+                        Please try again or contact the resort office.
+                    </div>
+                </div>
+                <div class="row">
+                    <!-- Left Column: Due Information -->
+                    <div class="col-md-8 mb-4">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                                <h3 class="mb-0">Due Overview:
+                                    <span class="text-primary">
+                                        <t t-esc="due.name"/>
+                                    </span>
+                                </h3>
+                                <span t-attf-class="badge fs-6 #{'bg-danger' if due.state == 'pending' else 'bg-warning text-dark' if due.state == 'partial' else 'bg-success'}">
+                                    <t t-esc="dict(due._fields['state'].selection).get(due.state)"/>
+                                </span>
+                            </div>
+                            <div class="card-body fs-5">
+                                <div class="row mb-3">
+                                    <div class="col-sm-4 text-muted">Property Unit:</div>
+                                    <div class="col-sm-8 fw-bold">
+                                        <t t-esc="due.property_id.name"/>
+                                        (<t t-esc="due.property_type" class="text-capitalize"/>)
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-sm-4 text-muted">Due Date:</div>
+                                    <div class="col-sm-8">
+                                        <t t-esc="due.due_date" t-options='{"widget": "date"}'/>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4"/>
+
+                                <div class="row mb-2">
+                                    <div class="col-sm-6 text-muted">Total Billed:</div>
+                                    <div class="col-sm-6 text-end">
+                                        <span t-esc="due.amount_total"
+                                              t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                    </div>
+                                </div>
+                                <div class="row mb-2 text-success" t-if="due.amount_discount_approved > 0">
+                                    <div class="col-sm-6">Management Discount:</div>
+                                    <div class="col-sm-6 text-end">-
+                                        <span t-esc="due.amount_discount_approved"
+                                              t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                    </div>
+                                </div>
+                                <div class="row mb-2 text-primary" t-if="due.amount_paid > 0">
+                                    <div class="col-sm-6">Amount Already Paid:</div>
+                                    <div class="col-sm-6 text-end">-
+                                        <span t-esc="due.amount_paid"
+                                              t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-4 pt-3 border-top border-2">
+                                    <div class="col-sm-6 fw-bold fs-4">Remaining Due:</div>
+                                    <div class="col-sm-6 text-end fw-bold fs-3 text-danger">
+                                        <span t-esc="due.amount_residual"
+                                              t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Payment & Receipts -->
+                    <div class="col-md-4 mb-4">
+                        <!-- Secure Online Payment Checkout Block -->
+                        <div class="card shadow-sm border-0 mb-4" t-if="due.amount_residual > 0">
+                            <div class="card-body text-center p-4 bg-warning bg-opacity-10 rounded">
+                                <h4 class="mb-2 fw-bold text-dark">Online Payment</h4>
+                                <p class="text-muted small mb-4">Clear your remaining balance instantly via our secure
+                                    gateway (UPI/Cards).
+                                </p>
+
+                                <a t-attf-href="/my/dues/pay/{{ due.id }}"
+                                   class="btn btn-warning btn-lg w-100 fw-bold shadow text-dark border-0 py-3"
+                                   onclick="return confirm('Note for Demo: In production, clicking this will redirect the customer to the Razorpay/Paytm checkout screen. Proceed with demo payment?');">
+                                    <i class="fa fa-lock me-2"/>
+                                    Pay via Razorpay (<t t-esc="due.amount_residual"
+                                                         t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                    )
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Official Receipts Block -->
+                        <div class="card shadow-sm border-0" t-if="payments">
+                            <div class="card-header bg-success text-white fw-bold py-3">
+                                <i class="fa fa-check-circle me-2"/>
+                                Official Receipts
+                            </div>
+                            <ul class="list-group list-group-flush">
+                                <t t-foreach="payments" t-as="pay">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                        <div>
+                                            <strong class="d-block text-dark">
+                                                <span t-esc="pay.amount"
+                                                      t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                            </strong>
+                                            <small class="text-muted">
+                                                <t t-esc="pay.date" t-options='{"widget": "date"}'/>
+                                            </small>
+                                        </div>
+                                        <a t-attf-href="/my/dues/receipt/{{ pay.id }}"
+                                           class="btn btn-sm btn-outline-success rounded-pill px-3">
+                                            <i class="fa fa-download me-1"/>
+                                            Download
+                                        </a>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================== -->
+    <!-- 3. FORMS: Family, Pets, Vehicles               -->
+    <!-- ============================================== -->
+    <template id="portal_my_family_form" name="Generate Guest Pass">
+        <t t-call="portal.portal_layout">
+            <div class="container mt-4">
+                <h3>
+                    <t t-esc="'Edit Pass' if member else 'Generate Guest Pass / Family Member'"/>
+                </h3>
+                <form t-attf-action="/my/family/{{ 'edit/' + str(member.id) if member else 'create' }}" method="post"
+                      class="mt-4 card p-4 shadow-sm">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" name="name" class="form-control" required="1"
+                                   t-att-value="member.name if member else ''"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Pass Type (Relation) *</label>
+                            <select name="relation" class="form-select" required="1">
+                                <option value="other" t-att-selected="member and member.relation == 'other'">Visiting
+                                    Guest / Staff
+                                </option>
+                                <option value="spouse" t-att-selected="member and member.relation == 'spouse'">Spouse
+                                </option>
+                                <option value="child" t-att-selected="member and member.relation == 'child'">Child
+                                </option>
+                                <option value="parent" t-att-selected="member and member.relation == 'parent'">Parent
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="tel" name="mobile" class="form-control" placeholder="Required for WhatsApp"
+                                   t-att-value="member.mobile if member else ''"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Blood Group (Optional)</label>
+                            <input type="text" name="blood_group" class="form-control"
+                                   t-att-value="member.blood_group if member else ''"/>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary">
+                            <t t-esc="'Save Changes' if member else 'Generate Pass'"/>
+                        </button>
+                        <a href="/my/resort" class="btn btn-secondary ms-2">Back to Profile</a>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_my_pets_form" name="Add/Edit Pet">
+        <t t-call="portal.portal_layout">
+            <div class="container mt-4">
+                <h3>
+                    <t t-esc="'Edit Pet Details' if pet else 'Register New Pet'"/>
+                </h3>
+                <form t-attf-action="/my/pets/{{ 'edit/' + str(pet.id) if pet else 'create' }}" method="post"
+                      class="mt-4 card p-4 shadow-sm">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label">Pet Name *</label>
+                            <input type="text" name="name" class="form-control" required="1"
+                                   t-att-value="pet.name if pet else ''"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Pet Type *</label>
+                            <select name="pet_type" class="form-select" required="1">
+                                <option value="dog" t-att-selected="pet and pet.pet_type == 'dog'">Dog</option>
+                                <option value="cat" t-att-selected="pet and pet.pet_type == 'cat'">Cat</option>
+                                <option value="bird" t-att-selected="pet and pet.pet_type == 'bird'">Bird</option>
+                                <option value="other" t-att-selected="pet and pet.pet_type == 'other'">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label">Breed</label>
+                            <input type="text" name="breed" class="form-control"
+                                   t-att-value="pet.breed if pet else ''"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Color / Markings</label>
+                            <input type="text" name="color" class="form-control"
+                                   t-att-value="pet.color if pet else ''"/>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary">
+                            <t t-esc="'Save Changes' if pet else 'Register Pet'"/>
+                        </button>
+                        <a href="/my/resort" class="btn btn-secondary ms-2">Back to Profile</a>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_my_vehicles_form" name="Add/Edit Vehicle">
+        <t t-call="portal.portal_layout">
+            <div class="container mt-4">
+                <h3>
+                    <t t-esc="'Edit Vehicle Details' if vehicle else 'Register New Vehicle'"/>
+                </h3>
+                <form t-attf-action="/my/vehicles/{{ 'edit/' + str(vehicle.id) if vehicle else 'create' }}"
+                      method="post" class="mt-4 card p-4 shadow-sm">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label">Registration Number (Plate) *</label>
+                            <input type="text" name="plate_number" class="form-control text-uppercase" required="1"
+                                   placeholder="e.g. TS09 XY 1234"
+                                   t-att-value="vehicle.plate_number if vehicle else ''"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Vehicle Type *</label>
+                            <select name="vehicle_type" class="form-select" required="1">
+                                <option value="car" t-att-selected="vehicle and vehicle.vehicle_type == 'car'">Car /
+                                    4-Wheeler
+                                </option>
+                                <option value="bike" t-att-selected="vehicle and vehicle.vehicle_type == 'bike'">Bike /
+                                    2-Wheeler
+                                </option>
+                                <option value="other" t-att-selected="vehicle and vehicle.vehicle_type == 'other'">
+                                    Other
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <label class="form-label">Make / Brand</label>
+                            <input type="text" name="make" class="form-control" placeholder="e.g. Honda"
+                                   t-att-value="vehicle.make if vehicle else ''"/>
+                        </div>
+                        <div class="col-md-4 mb-3 mb-md-0">
+                            <label class="form-label">Model</label>
+                            <input type="text" name="model" class="form-control" placeholder="e.g. City"
+                                   t-att-value="vehicle.model if vehicle else ''"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Color</label>
+                            <input type="text" name="color" class="form-control"
+                                   t-att-value="vehicle.color if vehicle else ''"/>
+                        </div>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary">
+                            <t t-esc="'Save Changes' if vehicle else 'Register Vehicle'"/>
+                        </button>
+                        <a href="/my/resort" class="btn btn-secondary ms-2">Back to Profile</a>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>

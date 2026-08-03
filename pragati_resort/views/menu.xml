@@ -5,11 +5,11 @@
               name="Pragati Resorts"
               sequence="1"/>
 
-    <menuitem id="menu_pragati_executive_dashboard"
-              name="Executive Dashboard"
-              parent="menu_pragati_root"
-              action="action_pragati_executive_dashboard_server"
-              sequence="1"/>
+<!--    <menuitem id="menu_pragati_executive_dashboard"-->
+<!--              name="Executive Dashboard"-->
+<!--              parent="menu_pragati_root"-->
+<!--              action="action_pragati_executive_dashboard_server"-->
+<!--              sequence="1"/>-->
 
     <menuitem id="menu_pragati_operations"
               name="Operations"
@@ -59,25 +59,9 @@
                   parent="menu_pragati_operations"
                   sequence="5"/>
 
-        <menuitem id="menu_pragati_family_member"
-                  name="Family &amp; QR Access"
-                  parent="menu_pragati_portal_data"
-                  action="action_pragati_family_member"
-                  sequence="1"/>
+<!--
 
-        <menuitem id="menu_pragati_pets"
-                  name="Registered Pets"
-                  parent="menu_pragati_portal_data"
-                  action="action_pragati_pet"
-                  sequence="2"/>
-
-        <menuitem id="menu_pragati_vehicles"
-                  name="Registered Vehicles"
-                  parent="menu_pragati_portal_data"
-                  action="action_pragati_vehicle"
-                  sequence="3"/>
-
-        <!-- Configuration Menu Items -->
+<!-         Configuration Menu Items -->
         <menuitem id="menu_config_venture"
                   name="Ventures"
                   parent="menu_pragati_configuration"

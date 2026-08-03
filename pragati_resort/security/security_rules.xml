@@ -76,24 +76,6 @@
         </record>
 
 
-        <record id="rule_pragati_family_company" model="ir.rule">
-            <field name="name">Pragati Family Multi-Company</field>
-            <field name="model_id" ref="model_pragati_family_member"/>
-            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
-            <field name="global" eval="True"/>
-        </record>
-        <record id="rule_pragati_pet_company" model="ir.rule">
-            <field name="name">Pragati Pet Multi-Company</field>
-            <field name="model_id" ref="model_pragati_pet"/>
-            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
-            <field name="global" eval="True"/>
-        </record>
-        <record id="rule_pragati_vehicle_company" model="ir.rule">
-            <field name="name">Pragati Vehicle Multi-Company</field>
-            <field name="model_id" ref="model_pragati_vehicle"/>
-            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
-            <field name="global" eval="True"/>
-        </record>
 
         <record id="rule_pragati_room_request_company" model="ir.rule">
             <field name="name">Room Request Multi-Company</field>
@@ -113,6 +95,27 @@
             <field name="model_id" ref="model_pragati_villa_assignment"/>
             <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
+        </record>
+        <record id="rule_pragati_amc_due_company" model="ir.rule">
+            <field name="name">AMC Due List Multi-Company</field>
+            <field name="model_id" ref="model_pragati_amc_due"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <field name="global" eval="True"/>
+        </record>
+
+
+        <record id="rule_pragati_gate_entry_log_own_gate" model="ir.rule">
+            <field name="name">Gate Entry Log: guard sees only their assigned gates</field>
+            <field name="model_id" ref="model_pragati_gate_entry_log"/>
+            <field name="domain_force">[('gate_id.guard_ids', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="rule_pragati_gate_entry_log_full_access" model="ir.rule">
+            <field name="name">Gate Entry Log: full access for administrators</field>
+            <field name="model_id" ref="model_pragati_gate_entry_log"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('base.group_system'))]"/>
         </record>
 
     </data>

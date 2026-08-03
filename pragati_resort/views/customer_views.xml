@@ -104,6 +104,8 @@
                 <header>
                     <button name="action_submit" string="Submit Details" type="object" class="oe_highlight"
                             invisible="state == 'submit'"/>
+                    <button name="action_generate_qr" string="Regenerate QR Code" type="object"
+                            confirm="This will invalidate the owner's current QR code and issue a new one. Continue?"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,submit"/>
                 </header>
                 <sheet>
@@ -183,7 +185,11 @@
                                         <group>
                                             <field name="name"/>
                                             <field name="relation"/>
+                                            <field name="qr_token" readonly="1"/>
                                         </group>
+                                        <button name="action_generate_qr" string="Regenerate QR Code" type="object"
+                                                class="btn-secondary" invisible="not id"
+                                                confirm="This will invalidate this person's current QR code and issue a new one. Continue?"/>
                                     </sheet>
                                 </form>
                             </field>
@@ -193,6 +199,7 @@
                             <group>
                                 <field name="partner_id"/>
                                 <field name="user_id"/>
+                                <field name="qr_token" readonly="1"/>
                             </group>
                         </page>
                     </notebook>

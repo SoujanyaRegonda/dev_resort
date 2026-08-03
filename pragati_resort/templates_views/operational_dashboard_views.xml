@@ -232,8 +232,8 @@
                         <thead>
                             <tr>
                                 <th>Timestamp</th>
-                                <th>Scan Type</th>
-                                <th>Location / Person</th>
+                                <th>Guard</th>
+                                <th>Gate</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -241,11 +241,8 @@
                             <t t-foreach="recent_security_logs" t-as="log">
                                 <tr>
                                     <td><t t-esc="log.scan_time"/></td>
-                                    <td class="text-capitalize"><t t-esc="log.scan_type"/></td>
-                                    <td>
-                                        <t t-if="log.scan_type == 'gate'"><t t-esc="log.gate_id.name"/></t>
-                                        <t t-else=""><t t-esc="log.person_entered"/></t>
-                                    </td>
+                                    <td><t t-esc="log.user_id.name"/></td>
+                                    <td><t t-esc="log.gate_id.name"/></td>
                                     <td>
                                         <span t-attf-class="badge #{'b-success' if log.status == 'success' else 'b-danger'}">
                                             <t t-esc="log.status"/>
