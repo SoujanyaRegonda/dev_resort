@@ -45,25 +45,68 @@ class PragatiFruitDistribution(models.Model):
 
     @api.onchange('partner_id')
     def _onchange_partner_id(self):
-        """Auto-fetches the mobile, email, and related property unit from the AMC Contracts."""
-        if self.partner_id:
-            # 1. Auto-Fetch Owner Contact Info
-            owner = self.env['pragati.customer'].search([('partner_id', '=', self.partner_id.id)], limit=1)
-            if owner:
-                self.mobile = owner.mobile
-                self.email = owner.email
-            else:
-                self.mobile = self.partner_id.mobile or self.partner_id.phone
-                self.email = self.partner_id.email
+        """Auto-fetches the mobile/email for the owner, and restricts the
+        Property Unit dropdown to only the properties that have been fully
+        APPROVED for this owner (pragati.property.request, state == 'approved') -
+        the same gate used across the rest of the portal."""
+        if not self.partner_id:
+            self.mobile = False
+            self.email = False
+            self.property_id = False
+            return {'domain': {'property_id': []}}
 
-            # 2. Auto-Fetch the Property Unit from the AMC Contract
-            # We search for any contract where this owner is the registered partner
-            contract = self.env['pragati.property.sale'].search([('partner_id', '=', self.partner_id.id)], limit=1)
-            if contract and contract.property_id:
-                self.property_id = contract.property_id.id
-            else:
-                # Clear it if no contract is found so the user doesn't get wrong data
-                self.property_id = False
+        # 1. Auto-Fetch Owner Contact Info
+        owner = self.env['pragati.customer'].search([('partner_id', '=', self.partner_id.id)], limit=1)
+        if owner:
+            self.mobile = owner.mobile
+            self.email = owner.email
+        else:
+            self.mobile = self.partner_id.mobile or self.partner_id.phone
+            self.email = self.partner_id.email
+
+        # 2. Fetch this owner's fully-approved properties (Plots AND Villas -
+        # the Villa ones stay selectable but get flagged, see the note below).
+        approved_requests = self.env['pragati.property.request'].search([
+            ('partner_id', '=', self.partner_id.id),
+            ('state', '=', 'approved'),
+        ])
+        approved_property_ids = approved_requests.mapped('property_id').ids
+
+        if not approved_property_ids:
+            self.property_id = False
+            return {
+                'domain': {'property_id': [('id', '=', 0)]},
+                'warning': {
+                    'title': _("No Approved Properties"),
+                    'message': _(
+                        "%s doesn't have any approved properties linked to their account yet."
+                    ) % (self.partner_id.name or 'This owner'),
+                },
+            }
+
+        # If the currently-selected property no longer belongs to this owner's
+        # approved list, clear it (or auto-select the only match there is).
+        if self.property_id.id not in approved_property_ids:
+            self.property_id = approved_property_ids[0] if len(approved_property_ids) == 1 else False
+
+        return {'domain': {'property_id': [('id', 'in', approved_property_ids)]}}
+
+    @api.onchange('property_id')
+    def _onchange_property_id_plot_only_note(self):
+        """Fruit Distribution is meant for Plots only. Villas stay selectable
+        (in case staff genuinely need to record one), but we surface a clear
+        note so it isn't picked by mistake."""
+        if self.property_id and self.property_type == 'villa':
+            return {
+                'warning': {
+                    'title': _("Plots Only"),
+                    'message': _(
+                        "Fruit Distribution is meant for Plot owners only. "
+                        "\"%s\" is a Villa - please double-check this is intentional "
+                        "before proceeding."
+                    ) % (self.property_id.name or ''),
+                }
+            }
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -84,3 +127,5 @@ class PragatiFruitDistribution(models.Model):
                 'type': 'rainbow_man',
             }
         }
+
+

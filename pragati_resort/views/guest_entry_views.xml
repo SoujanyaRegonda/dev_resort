@@ -103,6 +103,6 @@
          form view above is deliberate: guest passes are only ever created
          from the portal by the owner, staff here can only view/audit them. -->
     <menuitem id="menu_pragati_guest_entry" name="Guest Entry Passes"
-              parent="menu_pragati_security_root" action="action_pragati_guest_entry" sequence="6"/>
+              parent="menu_pragati_domestic_helper_root" action="action_pragati_guest_entry" sequence="6"/>
 
 </odoo>

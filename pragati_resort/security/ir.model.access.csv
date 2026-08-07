@@ -53,4 +53,17 @@ access_pragati_gate_entry_log_user,pragati.gate.entry.log.user,model_pragati_gat
 access_pragati_gate_entry_log_manager,pragati.gate.entry.log.manager,model_pragati_gate_entry_log,base.group_user,1,1,1,1
 
 
+access_pragati_domestic_helper_user,pragati.domestic.helper.user,model_pragati_domestic_helper,base.group_user,1,1,1,0
+access_pragati_domestic_helper_manager,pragati.domestic.helper.manager,model_pragati_domestic_helper,base.group_user,1,1,1,1
+access_pragati_domestic_helper_reject_wizard,pragati.domestic.helper.reject.wizard,model_pragati_domestic_helper_reject_wizard,base.group_user,1,1,1,1
 
+
+access_pragati_customer_document_user,pragati.customer.document.user,model_pragati_customer_document,base.group_user,1,1,1,1
+
+
+
+
+access_pragati_plot_image_request_portal,pragati.plot.image.request.portal,model_pragati_plot_image_request,base.group_portal,1,0,1,0
+access_pragati_plot_image_request_user,pragati.plot.image.request.user,model_pragati_plot_image_request,base.group_user,1,1,1,1
+access_pragati_plot_image_request_line_portal,pragati.plot.image.request.line.portal,model_pragati_plot_image_request_line,base.group_portal,1,0,0,0
+access_pragati_plot_image_request_line_user,pragati.plot.image.request.line.user,model_pragati_plot_image_request_line,base.group_user,1,1,1,1

@@ -4,7 +4,22 @@
         <record id="seq_pragati_property_sale" model="ir.sequence">
             <field name="name">Property Contract Sequence</field>
             <field name="code">pragati.property.sale</field>
-            <field name="prefix">PC/%(year)s/</field> <field name="padding">4</field> <field name="company_id" eval="False"/>
+            <field name="prefix">PC/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Fixed department for domestic helper / driver approvals. Staff add
+        approvers to it via the existing Departments menu (same
+        pragati.department model used by Property Requests) — nothing
+        further to configure here at install time. -->
+
+        <record id="seq_pragati_domestic_helper" model="ir.sequence">
+            <field name="name">Domestic Helper Request</field>
+            <field name="code">pragati.domestic.helper</field>
+            <field name="prefix">DH/%(year)s/</field>
+            <field name="padding">6</field>
+            <field name="company_id" eval="False"/>
         </record>
     </data>
 </odoo>

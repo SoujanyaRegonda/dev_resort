@@ -34,6 +34,8 @@ class PragatiCustomer(models.Model):
 
     # Allowed Persons (Max 5)
     allowed_person_ids = fields.One2many('pragati.allowed.person', 'customer_id', string='Allowed Persons')
+    document_ids = fields.One2many('pragati.customer.document', 'customer_id', string='Documents')
+    document_count = fields.Integer(string='Documents', compute='_compute_document_count')
 
     # Default QR code for this owner, generated once and shown in the portal
     qr_token = fields.Char(string='Owner QR Token', default=lambda self: str(uuid.uuid4()), readonly=True, copy=False)
@@ -47,6 +49,11 @@ class PragatiCustomer(models.Model):
         ('submit', 'Submitted')
     ], string='Status', default='draft', tracking=True)
 
+    _sql_constraints = [
+        ('qr_token_uniq', 'unique(qr_token)',
+         'This QR token is already assigned to another owner! Please regenerate it.'),
+    ]
+
     @api.onchange('is_same_address', 'permanent_address')
     def _onchange_address(self):
         if self.is_same_address:
@@ -59,6 +66,17 @@ class PragatiCustomer(models.Model):
         for record in self:
             if len(record.allowed_person_ids) > 5:
                 raise ValidationError(_("You can only add a maximum of 5 allowed persons."))
+
+    def _compute_document_count(self):
+        for record in self:
+            record.document_count = len(record.document_ids)
+
+    def action_view_documents(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('pragati_resort.action_pragati_customer_document')
+        action['domain'] = [('customer_id', '=', self.id)]
+        action['context'] = {'default_customer_id': self.id}
+        return action
 
     def action_generate_qr(self):
         """(Re)generates this owner's QR access token. Safe to call again
@@ -129,7 +147,52 @@ class PragatiAllowedPerson(models.Model):
     # Default QR code for this allowed person, generated once and shown in the portal
     qr_token = fields.Char(string='QR Token', default=lambda self: str(uuid.uuid4()), readonly=True, copy=False)
 
+    _sql_constraints = [
+        ('qr_token_uniq', 'unique(qr_token)',
+         'This QR token is already assigned to another allowed person! Please regenerate it.'),
+    ]
+
     def action_generate_qr(self):
         """(Re)generates this person's QR access token."""
         for record in self:
             record.qr_token = str(uuid.uuid4())
+
+
+
+
+
+
+class PragatiCustomerDocument(models.Model):
+    _name = 'pragati.customer.document'
+    _description = 'Owner Document'
+    _order = 'upload_date desc, id desc'
+
+    customer_id = fields.Many2one('pragati.customer', string='Owner', required=True, ondelete='cascade', index=True)
+
+    name = fields.Char(string='Document Name', required=True)
+    document_type = fields.Selection([
+        ('id_proof', 'ID Proof'),
+        ('agreement', 'Agreement'),
+        ('noc', 'NOC'),
+        ('other', 'Other'),
+    ], string='Document Type', default='other', required=True)
+
+    document = fields.Binary(string='File', required=True, attachment=True)
+    document_filename = fields.Char(string='Filename')
+    upload_date = fields.Date(string='Upload Date', default=fields.Date.context_today)
+
+    file_icon = fields.Char(string='File Icon', compute='_compute_file_icon')
+
+    def _compute_file_icon(self):
+        for doc in self:
+            ext = (doc.document_filename or '').lower().rsplit('.', 1)[-1] if doc.document_filename else ''
+            if ext == 'pdf':
+                doc.file_icon = 'fa-file-pdf-o'
+            elif ext in ('jpg', 'jpeg', 'png', 'gif'):
+                doc.file_icon = 'fa-file-image-o'
+            elif ext in ('doc', 'docx'):
+                doc.file_icon = 'fa-file-word-o'
+            elif ext in ('xls', 'xlsx'):
+                doc.file_icon = 'fa-file-excel-o'
+            else:
+                doc.file_icon = 'fa-file-o'

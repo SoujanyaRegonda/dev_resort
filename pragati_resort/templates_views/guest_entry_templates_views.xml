@@ -203,11 +203,11 @@
                 <div class="papp-form-card text-center">
                     <t t-if="guest.state == 'valid'">
                         <h6 class="papp-section-title text-start">Guest QR Pass</h6>
-                        <img t-attf-src="/report/barcode/QR/#{guest.qr_token}?width=240&amp;height=240"
+                        <img t-attf-src="/pragati/qr/#{guest.qr_token}?width=240"
                              alt="Guest QR Code" class="mb-3" style="border-radius:12px;"/>
                         <p class="text-muted small mb-3">This code works for one entry only. Once scanned at a gate, it can't be used again.</p>
                         <div class="d-flex justify-content-center gap-2 flex-wrap mb-4">
-                            <a t-attf-href="/report/barcode/QR/#{guest.qr_token}?width=600&amp;height=600"
+                            <a t-attf-href="/pragati/qr/#{guest.qr_token}?width=600"
                                t-attf-download="Guest-Pass-#{guest.guest_name}.png" class="papp-btn papp-btn-outline papp-btn-sm">
                                 <i class="fa fa-download"/> Download
                             </a>

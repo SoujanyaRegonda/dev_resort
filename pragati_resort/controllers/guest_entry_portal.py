@@ -1,5 +1,8 @@
 import base64
+import io
 from urllib.parse import quote
+
+from PIL import Image, UnidentifiedImageError
 
 from odoo import http, _
 from odoo.http import request
@@ -59,16 +62,37 @@ class PragatiGuestEntryPortal(CustomerPortal):
             elif entry_type == 'group' and member_count < 2:
                 error = _("A Group entry needs at least 2 people. Choose Single Person for one visitor.")
             else:
-                vals = {
-                    'customer_id': owner.id,
-                    'guest_name': guest_name,
-                    'mobile': mobile,
-                    'entry_type': entry_type,
-                    'member_count': 1 if entry_type == 'single' else member_count,
-                    'photo': base64.b64encode(photo_file.read()),
-                }
-                new_guest = request.env['pragati.guest.entry'].sudo().create(vals)
-                return request.redirect(f'/my/guest-entries/{new_guest.id}')
+                # Validate and normalize the photo ourselves first. Odoo's
+                # Image field raises a hard, unhandled UserError deep in the
+                # ORM if it can't decode whatever bytes it's given - by
+                # opening it with Pillow here, a bad/corrupted/unsupported
+                # file gets a clear, friendly message on the form instead of
+                # a 500 error page, and a good-but-unusual file (odd color
+                # profile, etc.) gets normalized into a clean PNG that Odoo
+                # will always accept.
+                raw_bytes = photo_file.read()
+                clean_photo_b64 = None
+                try:
+                    img = Image.open(io.BytesIO(raw_bytes))
+                    img.verify()
+                    img = Image.open(io.BytesIO(raw_bytes)).convert('RGB')
+                    buf = io.BytesIO()
+                    img.save(buf, format='PNG')
+                    clean_photo_b64 = base64.b64encode(buf.getvalue())
+                except (UnidentifiedImageError, OSError):
+                    error = _("That photo couldn't be read as a valid image. Please upload a JPG or PNG file.")
+
+                if clean_photo_b64:
+                    vals = {
+                        'customer_id': owner.id,
+                        'guest_name': guest_name,
+                        'mobile': mobile,
+                        'entry_type': entry_type,
+                        'member_count': 1 if entry_type == 'single' else member_count,
+                        'photo': clean_photo_b64,
+                    }
+                    new_guest = request.env['pragati.guest.entry'].sudo().create(vals)
+                    return request.redirect(f'/my/guest-entries/{new_guest.id}')
 
         return request.render('pragati_resort.portal_guest_entry_form', {
             'page_name': 'guest_entries',
@@ -94,7 +118,7 @@ class PragatiGuestEntryPortal(CustomerPortal):
         whatsapp_url = False
         if guest.state == 'valid':
             base_url = request.httprequest.url_root.rstrip('/')
-            img_url = f"{base_url}/report/barcode/QR/{guest.qr_token}?width=400&height=400"
+            img_url = f"{base_url}/pragati/qr/{guest.qr_token}?width=400"
             whatsapp_url = f"https://wa.me/?text={quote(f'Guest Pass for {guest.guest_name}: ' + img_url)}"
 
         return request.render('pragati_resort.portal_guest_entry_detail', {

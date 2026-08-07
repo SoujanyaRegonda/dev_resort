@@ -1,18 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <record id="view_pragati_amc_due_payment_batch_list" model="ir.ui.view">
-        <field name="name">pragati.amc.due.payment.batch.list</field>
-        <field name="model">pragati.amc.due.payment.batch</field>
-        <field name="arch" type="xml">
-            <list string="Due Payment Batches" decoration-muted="consumed == True">
-                <field name="reference"/>
-                <field name="partner_id"/>
-                <field name="due_ids" widget="many2many_tags"/>
-                <field name="consumed" widget="boolean_toggle"/>
-            </list>
+    <record id="mail_template_amc_due_reminder" model="mail.template">
+        <field name="name">AMC Due - Payment Reminder</field>
+        <field name="model_id" ref="model_pragati_amc_due"/>
+        <field name="subject">Action Required: Pending AMC Due ({{ object.name }})</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+            <div style="font-family: Arial, Helvetica, sans-serif; max-width:600px; margin:0 auto; background:#FBF9F3; padding:24px; border-radius:10px; border:1px solid #DCD5C4;">
+                <div style="background:#234D3D; padding:20px 24px; border-radius:8px 8px 0 0;">
+                    <span style="color:#B98A3E; font-size:12px; letter-spacing:1px; text-transform:uppercase;">Pragati Resort</span>
+                    <h2 style="color:#ffffff; margin:6px 0 0 0; font-size:20px;">AMC Due Payment Reminder</h2>
+                </div>
+                <div style="background:#ffffff; padding:24px; border-radius:0 0 8px 8px;">
+                    <p style="font-size:15px; color:#16241F;">Dear <span t-out="object.partner_id.name"/>,</p>
+                    <p style="font-size:14px; color:#16241F; line-height:1.6;">
+                        This is a gentle reminder that your Annual Maintenance Charge (AMC) due is currently
+                        pending for your property. Please find the details below:
+                    </p>
+                    <table style="width:100%; border-collapse:collapse; margin:16px 0;">
+                        <tr>
+                            <td style="padding:8px 0; color:#8A8171; font-size:13px;">Due Reference</td>
+                            <td style="padding:8px 0; text-align:right; font-weight:bold; color:#16241F;" t-out="object.name"/>
+                        </tr>
+                        <tr style="border-top:1px solid #DCD5C4;">
+                            <td style="padding:8px 0; color:#8A8171; font-size:13px;">Property Unit</td>
+                            <td style="padding:8px 0; text-align:right; font-weight:bold; color:#16241F;" t-out="object.property_id.name"/>
+                        </tr>
+                        <tr style="border-top:1px solid #DCD5C4;">
+                            <td style="padding:8px 0; color:#8A8171; font-size:13px;">Due Date</td>
+                            <td style="padding:8px 0; text-align:right; font-weight:bold; color:#16241F;" t-out="format_date(object.due_date)"/>
+                        </tr>
+                        <tr style="border-top:2px solid #234D3D;">
+                            <td style="padding:12px 0 0 0; color:#B5563C; font-size:14px; font-weight:bold;">Amount Due</td>
+                            <td style="padding:12px 0 0 0; text-align:right; font-weight:bold; color:#B5563C; font-size:18px;" t-out="format_amount(object.amount_residual, object.currency_id)"/>
+                        </tr>
+                    </table>
+                    <p style="font-size:14px; color:#16241F;">Please arrange to clear this balance at your earliest convenience.</p>
+                    <p style="font-size:14px; color:#16241F; margin-top:24px;">
+                        Thank you,<br/>
+                        <strong>Pragati Green Meadows Management</strong>
+                    </p>
+                </div>
+            </div>
         </field>
     </record>
+
+
 
     <record id="view_pragati_amc_due_payment_batch_form" model="ir.ui.view">
         <field name="name">pragati.amc.due.payment.batch.form</field>

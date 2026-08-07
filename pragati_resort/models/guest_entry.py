@@ -105,3 +105,5 @@ class PragatiGateEntryLogGuestExt(models.Model):
     guest_id = fields.Many2one('pragati.guest.entry', string='Guest Entry', index=True,
                                 help="Set whenever a one-time Guest Entry QR was scanned, instead of the "
                                      "owner's or an allowed person's QR.")
+
+    domestic_helper_id = fields.Many2one('pragati.domestic.helper', string='Domestic Helper', index=True)

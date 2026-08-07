@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =========================================================
+         SHARED EXTRA STYLES FOR THIS FEATURE
+         (kept local to this file since it's a self-contained new
+         feature - layers on top of pragati_resort.portal_pragati_app_assets)
+         ========================================================= -->
+    <template id="plot_image_request_assets" name="Live Plot Image Request - Extra Styles">
+        <style>
+            .lpr-stepper{ display:flex; align-items:center; gap:0; margin:1.5rem 0 2rem 0; }
+            .lpr-step{ display:flex; flex-direction:column; align-items:center; flex:1; position:relative; }
+            .lpr-step-dot{ width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+                background:#fff; border:2px solid var(--mist); color:var(--mist); font-weight:700; font-size:.85rem; z-index:2; transition:all .25s ease;}
+            .lpr-step-label{ margin-top:.5rem; font-size:.78rem; font-weight:600; color:var(--mist); text-align:center; letter-spacing:.02em;}
+            .lpr-step-line{ position:absolute; top:17px; left:50%; width:100%; height:2px; background:var(--mist); z-index:1;}
+            .lpr-step:last-child .lpr-step-line{ display:none;}
+            .lpr-step.is-active .lpr-step-dot, .lpr-step.is-done .lpr-step-dot{ background:var(--pine); border-color:var(--pine); color:#fff;}
+            .lpr-step.is-active .lpr-step-label, .lpr-step.is-done .lpr-step-label{ color:var(--pine);}
+            .lpr-step.is-done .lpr-step-line{ background:var(--pine);}
+
+            .lpr-pick-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:.85rem; margin-bottom:1.5rem;}
+            .lpr-pick-card{ position:relative; background:#fff; border:2px solid var(--mist); border-radius:14px; padding:1rem 1.1rem;
+                cursor:pointer; transition:all .18s ease;}
+            .lpr-pick-card:hover{ border-color:var(--pine-light); box-shadow:0 8px 20px -14px rgba(35,77,61,.5);}
+            .lpr-pick-card.is-selected{ border-color:var(--pine); background:rgba(35,77,61,.05); box-shadow:0 10px 24px -16px rgba(35,77,61,.55);}
+            .lpr-pick-card input{ position:absolute; opacity:0; pointer-events:none;}
+            .lpr-pick-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.5rem;}
+            .lpr-pick-name{ font-weight:700; color:var(--ink); font-size:.98rem;}
+            .lpr-pick-venture{ font-size:.78rem; color:#8A8171; margin-top:.15rem;}
+            .lpr-villa-warning{ display:none; align-items:flex-start; gap:.6rem; background:#FDF2E9; border:1px solid rgba(181,86,60,.35);
+                color:#8A4A32; border-radius:12px; padding:.9rem 1rem; font-size:.87rem; line-height:1.5; margin-bottom:1.25rem;}
+            .lpr-villa-warning.is-visible{ display:flex;}
+
+            .lpr-gallery{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem;}
+            .lpr-photo{ position:relative; border-radius:14px; overflow:hidden; cursor:zoom-in; background:#000;
+                box-shadow:0 10px 24px -16px rgba(22,36,31,.5); aspect-ratio:4/3;}
+            .lpr-photo img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .35s ease;}
+            .lpr-photo:hover img{ transform:scale(1.06);}
+            .lpr-photo-caption{ position:absolute; left:0; right:0; bottom:0; padding:.6rem .8rem;
+                background:linear-gradient(0deg, rgba(0,0,0,.75), transparent); color:#fff; font-size:.8rem; font-weight:600;}
+
+            .lpr-lightbox{ position:fixed; inset:0; background:rgba(10,14,12,.92); z-index:2000; display:none;
+                align-items:center; justify-content:center; padding:2rem;}
+            .lpr-lightbox.is-open{ display:flex;}
+            .lpr-lightbox img{ max-width:92vw; max-height:82vh; border-radius:10px; box-shadow:0 30px 60px -20px rgba(0,0,0,.7);}
+            .lpr-lightbox-caption{ position:absolute; bottom:2.2rem; left:0; right:0; text-align:center; color:#fff; font-size:.95rem;}
+            .lpr-lightbox-close{ position:absolute; top:1.5rem; right:1.8rem; color:#fff; font-size:1.8rem; cursor:pointer; opacity:.85;}
+            .lpr-lightbox-close:hover{ opacity:1;}
+
+            @media (max-width: 576px){
+                .lpr-step-label{ font-size:.68rem;}
+                .lpr-pick-grid{ grid-template-columns:1fr;}
+                .lpr-gallery{ grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+            }
+        </style>
+    </template>
+
+    <!-- =========================================================
+         HOME PORTAL MENU ENTRY
+         ========================================================= -->
+    <template id="portal_my_home_menu_plot_images" name="Portal My Home : Live Plot Images" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Live Plot Images</t>
+                <t t-set="url" t-value="'/my/plot-images'"/>
+                <t t-set="placeholder_count" t-value="'plot_image_request_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- =========================================================
+         LIST OF MY REQUESTS
+         ========================================================= -->
+    <template id="portal_my_plot_image_requests" name="My Live Plot Image Requests">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.plot_image_request_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1100px;">
+                <div class="papp-topbar" style="background:linear-gradient(135deg, #1e293b, #234D3D) !important;">
+                    <div>
+                        <a href="/my/home" class="papp-back"><i class="fa fa-arrow-left"/> Portal Home</a>
+                        <h2 class="mb-1 text-white">Live Plot Images</h2>
+                        <p class="papp-topbar-sub mb-0">Request current, on-site photos of your plot, taken by our team.</p>
+                    </div>
+                    <a href="/my/plot-images/new" class="papp-btn papp-btn-brass"><i class="fa fa-camera"/> New Request</a>
+                </div>
+
+                <t t-if="not requests">
+                    <div class="papp-empty">
+                        <i class="fa fa-image"/> You haven't requested any live plot images yet.
+                        <div class="mt-3"><a href="/my/plot-images/new" class="papp-btn papp-btn-outline papp-btn-sm">Request Your First Update</a></div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="papp-grid">
+                        <t t-foreach="requests" t-as="r">
+                            <a t-attf-href="/my/plot-images/#{r.id}" class="papp-pass text-decoration-none">
+                                <div class="papp-pass-head">
+                                    <div>
+                                        <div class="papp-eyebrow-sm"><t t-esc="r.name"/></div>
+                                        <h4 class="mb-0" style="color:var(--pine); font-size:1.1rem;"><t t-esc="r.property_id.name"/></h4>
+                                    </div>
+                                    <span t-attf-class="papp-badge #{
+                                        r.state == 'completed' and 'papp-badge-pine' or
+                                        r.state == 'in_progress' and 'papp-badge-brass' or 'papp-badge-muted'
+                                    }">
+                                        <t t-esc="dict(r._fields['state'].selection).get(r.state)"/>
+                                    </span>
+                                </div>
+                                <div class="papp-pass-body">
+                                    <div class="d-flex flex-column gap-2 pb-2">
+                                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(--mist) !important;">
+                                            <span class="papp-label mb-0">Venture</span>
+                                            <strong><t t-esc="r.venture_id.name"/></strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="papp-label mb-0">Photos</span>
+                                            <strong><t t-esc="r.image_count"/></strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="papp-pass-footer">
+                                    <span class="papp-btn papp-btn-outline w-100">
+                                        <t t-if="r.state == 'completed'">View Photos</t>
+                                        <t t-else="">View Status</t>
+                                    </span>
+                                </div>
+                            </a>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- =========================================================
+         NEW REQUEST FORM
+         ========================================================= -->
+    <template id="portal_plot_image_request_form" name="New Live Plot Image Request">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.plot_image_request_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:800px;">
+                <div class="papp-topbar" style="background:linear-gradient(135deg, #1e293b, #234D3D) !important;">
+                    <div>
+                        <a href="/my/plot-images" class="papp-back"><i class="fa fa-arrow-left"/> Live Plot Images</a>
+                        <h2 class="mb-1 text-white">Request Live Plot Images</h2>
+                        <p class="papp-topbar-sub mb-0">Choose one of your approved Plot properties below.</p>
+                    </div>
+                </div>
+
+                <t t-if="error">
+                    <div class="alert alert-danger" role="alert"><t t-esc="error"/></div>
+                </t>
+
+                <t t-if="approved_properties">
+                    <form method="post" action="/my/plot-images/new" class="papp-form-card" id="lpr-form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="property_request_id" id="lpr-selected-id" t-att-value="selected_property_request"/>
+
+                        <h6 class="papp-section-title">Select Your Property</h6>
+                        <div class="lpr-pick-grid">
+                            <t t-foreach="approved_properties" t-as="p">
+                                <label t-attf-class="lpr-pick-card #{'is-selected' if str(p.id) == selected_property_request else ''}"
+                                       t-att-data-type="p.property_type">
+                                    <input type="radio" name="_property_radio" t-att-value="p.id"
+                                           t-att-checked="'checked' if str(p.id) == selected_property_request else None"/>
+                                    <div class="lpr-pick-top">
+                                        <div>
+                                            <div class="lpr-pick-name"><t t-esc="p.property_id.name"/></div>
+                                            <div class="lpr-pick-venture"><t t-esc="p.venture_id.name"/></div>
+                                        </div>
+                                        <span t-attf-class="papp-badge #{'papp-badge-pine' if p.property_type == 'plot' else 'papp-badge-muted'}">
+                                            <t t-esc="property_type_labels.get(p.property_type)"/>
+                                        </span>
+                                    </div>
+                                </label>
+                            </t>
+                        </div>
+
+                        <div class="lpr-villa-warning" id="lpr-villa-warning">
+                            <i class="fa fa-exclamation-triangle mt-1"/>
+                            <div>
+                                <strong>This is a Villa property.</strong><br/>
+                                Live Plot Images requests are only available for Plot properties. Please select one of your
+                                Plot properties above to continue.
+                            </div>
+                        </div>
+
+                        <h6 class="papp-section-title">Anything Specific? (Optional)</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <textarea name="customer_notes" rows="3" class="papp-filter-select w-100"
+                                          placeholder="e.g. Please capture the boundary wall and north-east corner"><t t-esc="customer_notes"/></textarea>
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <button type="submit" class="papp-btn papp-btn-brass px-4 py-2" id="lpr-submit-btn">
+                                <i class="fa fa-paper-plane"/> Submit Request
+                            </button>
+                        </div>
+                    </form>
+                </t>
+
+                <script>
+                    (function(){
+                        var cards = document.querySelectorAll('.lpr-pick-card');
+                        var hiddenInput = document.getElementById('lpr-selected-id');
+                        var warning = document.getElementById('lpr-villa-warning');
+                        var submitBtn = document.getElementById('lpr-submit-btn');
+                        if (!cards.length) return;
+
+                        function refresh(){
+                            var selected = document.querySelector('.lpr-pick-card input[type="radio"]:checked');
+                            cards.forEach(function(c){ c.classList.remove('is-selected'); });
+                            if (!selected) { warning.classList.remove('is-visible'); return; }
+
+                            var card = selected.closest('.lpr-pick-card');
+                            card.classList.add('is-selected');
+                            hiddenInput.value = selected.value;
+
+                            var isVilla = card.getAttribute('data-type') !== 'plot';
+                            warning.classList.toggle('is-visible', isVilla);
+                            if (submitBtn) submitBtn.disabled = isVilla;
+                        }
+
+                        cards.forEach(function(card){
+                            card.addEventListener('click', function(){
+                                var radio = card.querySelector('input[type="radio"]');
+                                radio.checked = true;
+                                refresh();
+                            });
+                        });
+                        refresh();
+                    })();
+                </script>
+            </div>
+        </t>
+    </template>
+
+    <!-- =========================================================
+         STATUS / GALLERY
+         ========================================================= -->
+    <template id="portal_plot_image_request_detail" name="Live Plot Image Request Detail">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.plot_image_request_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1100px;">
+                <div class="papp-topbar" style="background:linear-gradient(135deg, #1e293b, #234D3D) !important;">
+                    <div>
+                        <a href="/my/plot-images" class="papp-back"><i class="fa fa-arrow-left"/> Live Plot Images</a>
+                        <h2 class="mb-1 text-white"><t t-esc="req.property_id.name"/></h2>
+                        <p class="papp-topbar-sub mb-0"><t t-esc="req.name"/> · <t t-esc="req.venture_id.name"/></p>
+                    </div>
+                </div>
+
+                <!-- STATUS STEPPER -->
+                <div class="lpr-stepper">
+                    <div t-attf-class="lpr-step #{'is-done' if req.state in ('in_progress', 'completed') else (req.state == 'new' and 'is-active' or '')}">
+                        <div class="lpr-step-line"/>
+                        <div class="lpr-step-dot"><i class="fa fa-check" invisible="state == 'new'"/><t t-if="req.state == 'new'">1</t></div>
+                        <div class="lpr-step-label">Requested</div>
+                    </div>
+                    <div t-attf-class="lpr-step #{req.state == 'completed' and 'is-done' or (req.state == 'in_progress' and 'is-active' or '')}">
+                        <div class="lpr-step-line"/>
+                        <div class="lpr-step-dot"><i class="fa fa-check" invisible="state != 'completed'"/><t t-if="req.state != 'completed'">2</t></div>
+                        <div class="lpr-step-label">Our Team Is On It</div>
+                    </div>
+                    <div t-attf-class="lpr-step #{req.state == 'completed' and 'is-done is-active' or ''}">
+                        <div class="lpr-step-dot"><i class="fa fa-check" invisible="state != 'completed'"/><t t-if="req.state != 'completed'">3</t></div>
+                        <div class="lpr-step-label">Images Ready</div>
+                    </div>
+                </div>
+
+                <t t-if="req.state != 'completed'">
+                    <div class="papp-empty">
+                        <i class="fa fa-camera"/>
+                        <t t-if="req.state == 'new'">We've received your request and will get our team out to your plot shortly.</t>
+                        <t t-else="">Our team is currently on-site capturing your plot's live images. Check back soon.</t>
+                    </div>
+                </t>
+
+                <t t-if="req.state == 'completed' and req.image_ids">
+                    <h6 class="papp-section-title">Live Plot Images
+                        <span class="text-muted fw-normal" style="text-transform:none; letter-spacing:0;">
+                            (<t t-esc="len(req.image_ids)"/> photo<t t-if="len(req.image_ids) != 1">s</t>)
+                        </span>
+                    </h6>
+                    <div class="lpr-gallery mb-4">
+                        <t t-foreach="req.image_ids" t-as="img">
+                            <div class="lpr-photo" t-att-data-caption="img.caption or ''" t-att-data-date="img.upload_date or ''">
+                                <img t-attf-src="data:image/png;base64,#{img.image.decode() if isinstance(img.image, bytes) else img.image}" alt="Live Plot Image"/>
+                                <t t-if="img.caption">
+                                    <div class="lpr-photo-caption"><t t-esc="img.caption"/></div>
+                                </t>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+
+                <t t-if="req.customer_notes">
+                    <div class="papp-form-card">
+                        <h6 class="papp-section-title">Your Notes</h6>
+                        <p class="mb-0"><t t-esc="req.customer_notes"/></p>
+                    </div>
+                </t>
+            </div>
+
+            <!-- LIGHTBOX -->
+            <div class="lpr-lightbox" id="lpr-lightbox">
+                <span class="lpr-lightbox-close" id="lpr-lightbox-close">&#215;</span>
+                <img id="lpr-lightbox-img" src="" alt="Live Plot Image - Full Size"/>
+                <div class="lpr-lightbox-caption" id="lpr-lightbox-caption"/>
+            </div>
+
+            <script>
+                (function(){
+                    var lightbox = document.getElementById('lpr-lightbox');
+                    var lightboxImg = document.getElementById('lpr-lightbox-img');
+                    var lightboxCaption = document.getElementById('lpr-lightbox-caption');
+                    var closeBtn = document.getElementById('lpr-lightbox-close');
+                    if (!lightbox) return;
+
+                    document.querySelectorAll('.lpr-photo').forEach(function(photo){
+                        photo.addEventListener('click', function(){
+                            var img = photo.querySelector('img');
+                            lightboxImg.src = img.src;
+                            var caption = photo.getAttribute('data-caption') || '';
+                            var date = photo.getAttribute('data-date') || '';
+                            lightboxCaption.textContent = [caption, date].filter(Boolean).join(' · ');
+                            lightbox.classList.add('is-open');
+                        });
+                    });
+                    function closeLightbox(){ lightbox.classList.remove('is-open'); lightboxImg.src=''; }
+                    closeBtn.addEventListener('click', closeLightbox);
+                    lightbox.addEventListener('click', function(e){ if (e.target === lightbox) closeLightbox(); });
+                    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeLightbox(); });
+                })();
+            </script>
+        </t>
+    </template>
+
+</odoo>

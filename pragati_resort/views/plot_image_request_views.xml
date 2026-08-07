@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- SEQUENCE -->
+    <record id="seq_pragati_plot_image_request" model="ir.sequence">
+        <field name="name">Live Plot Image Request Sequence</field>
+        <field name="code">pragati.plot.image.request</field>
+        <field name="prefix">LPR/%(year)s/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- LIST VIEW -->
+    <record id="view_pragati_plot_image_request_list" model="ir.ui.view">
+        <field name="name">pragati.plot.image.request.list</field>
+        <field name="model">pragati.plot.image.request</field>
+        <field name="arch" type="xml">
+            <list string="Live Plot Image Requests" decoration-success="state == 'completed'"
+                  decoration-info="state == 'new'" decoration-warning="state == 'in_progress'">
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="customer_id"/>
+                <field name="property_id"/>
+                <field name="venture_id"/>
+                <field name="image_count" string="Images"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'completed'"
+                       decoration-info="state == 'new'"
+                       decoration-warning="state == 'in_progress'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW -->
+    <record id="view_pragati_plot_image_request_search" model="ir.ui.view">
+        <field name="name">pragati.plot.image.request.search</field>
+        <field name="model">pragati.plot.image.request</field>
+        <field name="arch" type="xml">
+            <search string="Search Live Plot Image Requests">
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="property_id"/>
+                <field name="venture_id"/>
+                <filter string="New" name="filter_new" domain="[('state', '=', 'new')]"/>
+                <filter string="In Progress" name="filter_in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Completed" name="filter_completed" domain="[('state', '=', 'completed')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Venture" name="group_by_venture" context="{'group_by': 'venture_id'}"/>
+                    <filter string="Owner" name="group_by_owner" context="{'group_by': 'customer_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_pragati_plot_image_request_form" model="ir.ui.view">
+        <field name="name">pragati.plot.image.request.form</field>
+        <field name="model">pragati.plot.image.request</field>
+        <field name="arch" type="xml">
+            <form string="Live Plot Image Request">
+                <header>
+                    <button name="action_mark_in_progress" string="Start Working On It" type="object" class="btn-warning"
+                            invisible="state != 'new'"/>
+                    <button name="action_mark_completed" string="Mark Completed &amp; Notify Owner" type="object" class="btn-success"
+                            invisible="state == 'completed'"/>
+                    <button name="action_reset_new" string="Reset to New" type="object"
+                            invisible="state != 'completed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,in_progress,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Requested By">
+                            <field name="customer_id" options="{'no_create': True}"/>
+                            <field name="request_date" readonly="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group string="Property (Approved Only)">
+                            <field name="property_request_id" options="{'no_create': True}"/>
+                            <field name="property_id" readonly="1"/>
+                            <field name="venture_id" readonly="1"/>
+                            <field name="property_type" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="customer_notes" readonly="1"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Live Plot Images" name="images">
+                            <field name="image_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="image" widget="image" options="{'size': [64, 64]}"/>
+                                    <field name="caption" placeholder="e.g. Boundary wall - North side"/>
+                                    <field name="upload_date"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_pragati_plot_image_request" model="ir.actions.act_window">
+        <field name="name">Live Plot Image Requests</field>
+        <field name="res_model">pragati.plot.image.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pragati_plot_image_request_search"/>
+        <field name="context">{'search_default_filter_new': 1}</field>
+    </record>
+
+    <!-- MENU -->
+    <!-- Placed as a sibling of "Property Requests" under the same Operations
+         parent menu used elsewhere (menu_pragati_operations). -->
+    <menuitem id="menu_pragati_plot_image_request" name="Live Plot Image Requests" parent="menu_pragati_domestic_helper_root"
+              action="action_pragati_plot_image_request" sequence="5"/>
+
+</odoo>

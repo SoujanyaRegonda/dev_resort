@@ -49,6 +49,10 @@ This core module handles the specialized real estate and resort infrastructure r
         'views/owner_gate_entery_logs_views.xml',
         'templates_views/guest_entry_templates_views.xml',
         'views/guest_entry_views.xml',
+        'views/domastic_helper_views.xml',
+        'templates_views/domastic_helper_temlate_views.xml',
+        'views/plot_image_request_views.xml',
+        'templates_views/plot image_request_templates_views.xml',
 
     ],
 

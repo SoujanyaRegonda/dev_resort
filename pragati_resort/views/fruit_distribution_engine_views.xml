@@ -135,13 +135,23 @@
                         </group>
 
                         <group string="Plot / Asset Mapping">
-                            <field name="property_id" options="{'no_create': True}"/>
+                            <field name="property_id" options="{'no_create': True}"
+                                   placeholder="Select an Owner first to see their approved properties"/>
                             <field name="venture_id" readonly="1" force_save="1"/>
                             <field name="sector_id" readonly="1" force_save="1"/>
                             <field name="property_type" widget="badge" readonly="1" force_save="1"/>
                             <field name="company_id" invisible="1"/>
                         </group>
                     </group>
+
+                    <div class="alert alert-warning d-flex align-items-start gap-2 mt-2" role="alert"
+                         invisible="property_type != 'villa'">
+                        <i class="fa fa-exclamation-triangle mt-1"/>
+                        <span>
+                            <strong>Plots Only:</strong> Fruit Distribution is meant for Plot owners.
+                            The selected property is a Villa - please confirm this is intentional before proceeding.
+                        </span>
+                    </div>
 
                     <notebook>
                         <page string="Harvest &amp; Yield Information" name="harvest_info">
@@ -188,3 +198,5 @@
               action="action_pragati_fruit_distribution"
               sequence="20"/>
 </odoo>
+
+

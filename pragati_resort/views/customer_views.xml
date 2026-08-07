@@ -53,7 +53,7 @@
                                         <field name="name"/>
                                     </strong>
                                     <span class="text-muted small">
-                                        <i class="fa fa-id-badge text-warning me-1"/>
+                                        <i class="fa fa-id-badge text-warning me-1" title="Passbook Number"/>
                                         Passbook:
                                         <t t-if="record.passbook_number.raw_value">
                                             <field name="passbook_number"/>
@@ -64,12 +64,12 @@
                             </div>
                             <div class="border-top pt-2 mt-2 d-flex justify-content-between text-muted small fw-bold">
                                 <span>
-                                    <i class="fa fa-phone text-primary me-1"/>
+                                    <i class="fa fa-phone text-primary me-1" title="Phone"/>
                                     <field name="mobile"/>
                                 </span>
                                 <span class="text-truncate" style="max-width: 150px;"
                                       t-att-title="record.email.raw_value">
-                                    <i class="fa fa-envelope text-danger me-1"/>
+                                    <i class="fa fa-envelope text-danger me-1" title="Email"/>
                                     <field name="email"/>
                                 </span>
                             </div>
@@ -79,7 +79,6 @@
             </kanban>
         </field>
     </record>
-
 
     <record id="view_pragati_customer_list" model="ir.ui.view">
         <field name="name">pragati.customer.list</field>
@@ -109,6 +108,11 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,submit"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_documents" type="object" class="oe_stat_button" icon="fa-folder-open">
+                            <field name="document_count" widget="statinfo" string="Documents"/>
+                        </button>
+                    </div>
                     <field name="photo" widget="image" class="oe_avatar"/>
                     <div class="oe_title">
                         <label for="name" string="Owner Full Name"/>
@@ -207,6 +211,85 @@
                 <chatter/>
             </form>
         </field>
+    </record>
+
+    <record id="view_pragati_customer_document_kanban" model="ir.ui.view">
+        <field name="name">pragati.customer.document.kanban</field>
+        <field name="model">pragati.customer.document</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="document_type"/>
+                <field name="document_filename"/>
+                <field name="upload_date"/>
+                <field name="file_icon"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click rounded-3 shadow-sm mb-2 border-start border-5 p-3 #{
+                            record.document_type.raw_value == 'id_proof' ? 'border-primary' :
+                            record.document_type.raw_value == 'agreement' ? 'border-success' :
+                            record.document_type.raw_value == 'noc' ? 'border-warning' : 'border-secondary'
+                        }">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="me-3 d-flex align-items-center justify-content-center rounded-circle bg-light"
+                                     style="width: 48px; height: 48px; flex-shrink: 0;">
+                                    <i t-attf-class="fa #{record.file_icon.raw_value} fa-lg #{
+                                        record.document_type.raw_value == 'id_proof' ? 'text-primary' :
+                                        record.document_type.raw_value == 'agreement' ? 'text-success' :
+                                        record.document_type.raw_value == 'noc' ? 'text-warning' : 'text-secondary'
+                                    }" title="File Type Icon"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <strong class="fs-6 fw-bold text-dark d-block text-truncate"
+                                            style="max-width: 180px;">
+                                        <field name="name"/>
+                                    </strong>
+                                    <field name="document_type" widget="badge"/>
+                                </div>
+                            </div>
+                            <div class="border-top pt-2 mt-2 d-flex justify-content-between align-items-center text-muted small">
+                                <span>
+                                    <i class="fa fa-calendar me-1" title="Upload Date"/><field name="upload_date"/>
+                                </span>
+                                <a t-attf-href="/web/content/pragati.customer.document/#{record.id.raw_value}/document/#{record.document_filename.raw_value}?download=true"
+                                   class="btn btn-sm btn-outline-primary" role="button" title="Download">
+                                    <i class="fa fa-download" title="Download Icon"/>
+                                </a>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_pragati_customer_document_form" model="ir.ui.view">
+        <field name="name">pragati.customer.document.form</field>
+        <field name="model">pragati.customer.document</field>
+        <field name="arch" type="xml">
+            <form string="Owner Document">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Document Name"/>
+                        <h1><field name="name" placeholder="e.g. ID Proof, Sale Agreement"/></h1>
+                    </div>
+                    <group>
+                        <field name="customer_id" invisible="1"/>
+                        <field name="document_type"/>
+                        <field name="upload_date"/>
+                        <field name="document" filename="document_filename"/>
+                        <field name="document_filename" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pragati_customer_document" model="ir.actions.act_window">
+        <field name="name">Owner Documents</field>
+        <field name="res_model">pragati.customer.document</field>
+        <field name="view_mode">kanban,form</field>
     </record>
 
     <record id="action_pragati_customer" model="ir.actions.act_window">

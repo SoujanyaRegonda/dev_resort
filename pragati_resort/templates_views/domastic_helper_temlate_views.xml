@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =========================================================
+         HOME PORTAL MENU ENTRY
+         ========================================================= -->
+    <template id="portal_my_home_menu_domestic_helpers" name="Portal My Home : Domestic Helpers"
+              inherit_id="portal.portal_my_home">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Domestic Helpers &amp; Drivers</t>
+                <t t-set="url" t-value="'/my/domestic-helpers'"/>
+                <t t-set="placeholder_count" t-value="'my_domestic_helper_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- =========================================================
+         LIST
+         ========================================================= -->
+    <template id="portal_domestic_helper_list" name="My Domestic Helpers">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1100px;">
+                <div class="papp-topbar d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <a href="/my/home" class="papp-back"><i class="fa fa-arrow-left"/> Portal Home</a>
+                        <h2 class="mb-1">Domestic Helpers &amp; Drivers</h2>
+                        <p class="papp-topbar-sub mb-0">Request gate access passes for your maids, cooks, drivers
+                            and other household staff.</p>
+                    </div>
+                    <a href="/my/domestic-helpers/new" class="btn btn-primary">
+                        <i class="fa fa-plus me-1"/> New Request
+                    </a>
+                </div>
+
+                <t t-if="not helpers">
+                    <div class="papp-empty">
+                        <i class="fa fa-users"/> You haven't requested any domestic helper passes yet.
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="papp-grid mt-3">
+                        <t t-foreach="helpers" t-as="helper">
+                            <a t-attf-href="/my/domestic-helpers/#{helper.id}" class="text-decoration-none">
+                                <div class="papp-pass shadow-sm" style="border-radius:16px;">
+                                    <div class="papp-pass-body p-3 text-center">
+                                        <img t-attf-src="/my/domestic-helpers/#{helper.id}/photo"
+                                             alt="Helper Photo" class="rounded-circle shadow-sm mb-2"
+                                             style="width:64px; height:64px; object-fit:cover; border:3px solid #fff;"/>
+                                        <h5 class="mb-1" style="color:var(--pine);"><t t-esc="helper.helper_name"/></h5>
+                                        <span class="papp-badge papp-badge-brass d-inline-block mb-2">
+                                            <t t-esc="dict(helper._fields['helper_type'].selection).get(helper.helper_type)"/>
+                                        </span>
+                                        <div>
+                                            <span t-attf-class="badge #{
+                                                helper.state == 'active' and 'text-bg-success' or
+                                                helper.state == 'approved' and 'text-bg-info' or
+                                                helper.state in ('rejected_approver1', 'rejected_approver2') and 'text-bg-danger' or
+                                                helper.state == 'deactivated' and 'text-bg-secondary' or
+                                                helper.state == 'draft' and 'text-bg-light' or
+                                                'text-bg-warning'
+                                            }">
+                                                <t t-if="helper.state == 'waiting_approver1'">Waiting For Approver 1</t>
+                                                <t t-elif="helper.state == 'waiting_approver2'">Waiting For Approver 2</t>
+                                                <t t-else=""><t t-esc="dict(helper._fields['state'].selection).get(helper.state)"/></t>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- =========================================================
+         NEW REQUEST FORM
+         ========================================================= -->
+    <template id="portal_domestic_helper_form" name="New Domestic Helper Request">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:700px; margin:0 auto;">
+                <a href="/my/domestic-helpers" class="papp-back d-inline-block mb-3">
+                    <i class="fa fa-arrow-left"/> Back to Domestic Helpers
+                </a>
+
+                <div class="papp-form-card shadow-sm" style="border-radius:16px; padding:28px;">
+                    <h4 class="mb-1">New Domestic Helper / Driver Request</h4>
+                    <p class="papp-topbar-sub mb-4">This request will be reviewed by the CSD Department before a QR
+                        pass can be issued.</p>
+
+                    <t t-if="error">
+                        <div class="alert alert-danger"><t t-esc="error"/></div>
+                    </t>
+
+                    <form action="/my/domestic-helpers/new" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" name="helper_name" class="form-control" required="required"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Role *</label>
+                                <select name="helper_type" class="form-select" required="required">
+                                    <option value="maid">Maid</option>
+                                    <option value="cook">Cook</option>
+                                    <option value="driver">Driver</option>
+                                    <option value="gardener">Gardener</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Mobile Number *</label>
+                                <input type="tel" name="mobile" class="form-control" required="required"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Photo *</label>
+                                <input type="file" name="photo" class="form-control" accept="image/*"
+                                       required="required"/>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">ID Proof Type *</label>
+                                <select name="id_proof_type" class="form-select" required="required">
+                                    <option value="aadhaar">Aadhaar Card</option>
+                                    <option value="voter_id">Voter ID</option>
+                                    <option value="driving_license">Driving License</option>
+                                    <option value="pan">PAN Card</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">ID Proof Number *</label>
+                                <input type="text" name="id_proof_number" class="form-control" required="required"/>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">ID Proof Document (optional)</label>
+                                <input type="file" name="id_proof_document" class="form-control"
+                                       accept="image/*,.pdf"/>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fa fa-paper-plane me-1"/> Submit Request
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- =========================================================
+         DETAIL / STATUS / QR PASS PAGE
+         ========================================================= -->
+    <template id="portal_domestic_helper_detail" name="Domestic Helper Request Detail">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in d-flex justify-content-center"
+                 style="max-width:600px; margin:0 auto;">
+                <div class="w-100">
+                    <a href="/my/domestic-helpers" class="papp-back d-inline-block mb-3">
+                        <i class="fa fa-arrow-left"/> Back to Domestic Helpers
+                    </a>
+
+                    <div class="papp-form-card text-center shadow-sm" style="border-radius:20px; padding:36px 28px;">
+                        <img t-attf-src="/my/domestic-helpers/#{helper.id}/photo"
+                             alt="Helper Photo" class="rounded-circle shadow-sm mb-3"
+                             style="width:100px; height:100px; object-fit:cover; border:3px solid #fff;"/>
+
+                        <h3 class="mb-1" style="color:var(--pine);"><t t-esc="helper.helper_name"/></h3>
+                        <span class="papp-badge papp-badge-brass d-inline-block mb-3">
+                            <t t-esc="dict(helper._fields['helper_type'].selection).get(helper.helper_type)"/>
+                        </span>
+
+                        <!-- DRAFT: submitted, waiting for our team to route it -->
+                        <t t-if="helper.state == 'draft'">
+                            <div class="papp-empty mb-2">
+                                <i class="fa fa-clock-o"/> Your request has been received. Our team will review it
+                                and route it for approval shortly.
+                            </div>
+                        </t>
+
+                        <!-- IN APPROVAL -->
+                        <t t-if="helper.state in ('waiting_approver1', 'waiting_approver2')">
+                            <div class="papp-empty mb-2">
+                                <i class="fa fa-clock-o"/>
+                                <t t-if="helper.state == 'waiting_approver1'">Waiting on Approver 1.</t>
+                                <t t-else="">Waiting on Approver 2.</t>
+                            </div>
+                        </t>
+
+                        <!-- REJECTED -->
+                        <t t-if="helper.state in ('rejected_approver1', 'rejected_approver2')">
+                            <div class="alert alert-danger">
+                                <i class="fa fa-times-circle me-1"/> This request was rejected.
+                                <t t-if="helper.reject_reason"> Reason: <t t-esc="helper.reject_reason"/></t>
+                            </div>
+                            <a href="/my/domestic-helpers/new" class="btn btn-outline-primary">
+                                <i class="fa fa-plus me-1"/> Submit New Request
+                            </a>
+                        </t>
+
+                        <!-- APPROVED — READY TO GENERATE -->
+                        <t t-if="helper.state == 'approved'">
+                            <div class="alert alert-success">
+                                <i class="fa fa-check-circle me-1"/> Approved! You can now generate this helper's
+                                access QR code.
+                            </div>
+                            <form t-attf-action="/my/domestic-helpers/#{helper.id}/generate" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-qrcode me-1"/> Generate QR Code
+                                </button>
+                            </form>
+                        </t>
+
+                        <!-- ACTIVE — SHOW QR + ACTIONS -->
+                        <t t-if="helper.state == 'active'">
+                            <div class="mb-3">
+                                <img t-attf-src="/my/domestic-helpers/#{helper.id}/image"
+                                     alt="QR Code" style="width:220px; height:220px; border-radius:12px;
+                                     border:1px solid #eee; padding:8px; background:#fff;"/>
+                            </div>
+                            <p class="papp-topbar-sub mb-3">This pass has no expiry — it stays valid until you
+                                deactivate it below.</p>
+                            <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+                                <a t-attf-href="/my/domestic-helpers/#{helper.id}/download"
+                                   class="btn btn-outline-primary">
+                                    <i class="fa fa-download me-1"/> Download QR
+                                </a>
+                                <a t-att-href="share_link" target="_blank" rel="noopener" class="btn btn-success">
+                                    <i class="fa fa-whatsapp me-1"/> Share via WhatsApp
+                                </a>
+                            </div>
+                            <form t-attf-action="/my/domestic-helpers/#{helper.id}/deactivate" method="post"
+                                  onsubmit="return confirm('Deactivate this helper\'s pass? This cannot be undone — you\'ll need to submit a new request if this staff member returns.');">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="fa fa-ban me-1"/> Deactivate Pass
+                                </button>
+                            </form>
+                        </t>
+
+                        <!-- DEACTIVATED -->
+                        <t t-if="helper.state == 'deactivated'">
+                            <div class="alert alert-secondary">
+                                <i class="fa fa-ban me-1"/> This pass was deactivated
+                                <t t-if="helper.deactivated_date"> on <t t-esc="helper.deactivated_date"/></t>.
+                                It can no longer be used at the gate.
+                            </div>
+                            <a href="/my/domestic-helpers/new" class="btn btn-outline-primary">
+                                <i class="fa fa-plus me-1"/> Submit New Request
+                            </a>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

@@ -77,7 +77,13 @@
                     </div>
                     <h2 class="fw-bold mb-2">Entry recorded successfully!</h2>
                     <h4 id="res-gate" class="text-warning mb-2"></h4>
-                    <p id="res-time" class="text-muted mb-4"></p>
+                    <p id="res-time" class="text-muted mb-3"></p>
+
+                    <div id="res-due-alert" class="alert alert-warning text-dark d-none text-start mb-3"
+                         style="border-radius: 12px;">
+                        <i class="fa fa-exclamation-triangle me-2"/><span id="res-due-alert-text"></span>
+                    </div>
+
                     <a href="/security/patrol/scan" class="btn btn-primary w-100 py-3 rounded-pill fw-bold mb-3">Scan
                         Another
                     </a>
@@ -153,6 +159,14 @@
                 photoEl.classList.add('d-none');
                 checkIconEl.classList.remove('d-none');
                 }
+                const dueAlertEl = document.getElementById('res-due-alert');
+                const dueAlertTextEl = document.getElementById('res-due-alert-text');
+                if (data.result.due_alert) {
+                dueAlertTextEl.innerText = data.result.due_alert;
+                dueAlertEl.classList.remove('d-none');
+                } else {
+                dueAlertEl.classList.add('d-none');
+                }
                 } else {
                 alert(data.result.message);
                 window.location.reload();
@@ -178,3 +192,5 @@
     </template>
 
 </odoo>
+
+

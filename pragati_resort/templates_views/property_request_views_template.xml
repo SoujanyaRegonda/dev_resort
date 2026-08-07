@@ -12,7 +12,7 @@
                 <div class="papp-topbar">
                     <div>
                         <div class="papp-eyebrow">Pragati Resort</div>
-                        <h2 class="mb-1">Property Ownership Request</h2>
+                        <h2 class="mb-1"><i class="fa fa-home me-2" aria-hidden="true"/>Property Ownership Request</h2>
                         <p class="papp-topbar-sub mb-0">
                             Already submitted one? <a href="/property-request/track" style="color:#fff; text-decoration:underline;">Check its status here</a>.
                         </p>
@@ -20,13 +20,13 @@
                 </div>
 
                 <t t-if="error">
-                    <div class="alert alert-danger" role="alert"><t t-esc="error"/></div>
+                    <div class="alert alert-danger" role="alert"><i class="fa fa-exclamation-triangle me-2" aria-hidden="true"/><t t-esc="error"/></div>
                 </t>
 
                 <form method="post" action="/property-request" enctype="multipart/form-data" class="papp-form-card">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
 
-                    <h6 class="papp-section-title">Property Details</h6>
+                    <h6 class="papp-section-title"><i class="fa fa-map-marker me-1" aria-hidden="true"/> Property Details</h6>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="papp-label d-block mb-1" for="req-venture">Venture <span class="text-danger">*</span></label>
@@ -47,14 +47,14 @@
                                     <option t-att-value="p.id" t-att-data-venture="p.venture_id.id"
                                             t-att-selected="'selected' if str(p.id) == selected_property else None"
                                             style="display:none;">
-                                        <t t-esc="p.name"/> (<t t-esc="dict(p._fields['property_type'].selection).get(p.property_type)"/>)
+                                        <t t-esc="p.name"/> (<t t-esc="dict(p.fields_get(['property_type'])['property_type']['selection']).get(p.property_type)"/>)
                                     </option>
                                 </t>
                             </select>
                         </div>
                     </div>
 
-                    <h6 class="papp-section-title">Your Details</h6>
+                    <h6 class="papp-section-title"><i class="fa fa-user me-1" aria-hidden="true"/> Your Details</h6>
                     <div class="row g-3 mb-4">
                         <div class="col-md-4">
                             <label class="papp-label d-block mb-1" for="req-name">Full Name <span class="text-danger">*</span></label>
@@ -73,18 +73,19 @@
                         </div>
                     </div>
 
-                    <h6 class="papp-section-title">Agreement Document</h6>
+                    <h6 class="papp-section-title"><i class="fa fa-file-text-o me-1" aria-hidden="true"/> Agreement Document</h6>
                     <div class="row g-3 mb-4">
                         <div class="col-12">
                             <label class="papp-label d-block mb-1" for="req-doc">Upload Agreement Copy (PDF/Image) <span class="text-danger">*</span></label>
                             <input type="file" id="req-doc" name="agreement_document" class="papp-filter-select w-100"
                                    accept=".pdf,.jpg,.jpeg,.png" required="required"/>
+                            <small class="papp-label d-block mt-1" style="text-transform:none; letter-spacing:0;">Accepted formats: PDF, JPG, PNG</small>
                         </div>
                     </div>
 
                     <div class="text-end">
                         <button type="submit" class="papp-btn papp-btn-brass px-4 py-2">
-                            <i class="fa fa-paper-plane"/> Submit Request
+                            <i class="fa fa-paper-plane me-1" aria-hidden="true"/> Submit Request
                         </button>
                     </div>
                 </form>
@@ -138,35 +139,39 @@
                         req.state in ('rejected_approver1', 'rejected_approver2') and 'papp-badge-clay' or
                         req.state == 'new' and 'papp-badge-muted' or 'papp-badge-brass'
                     }">
-                        <t t-esc="dict(req._fields['state'].selection).get(req.state)"/>
+                        <t t-esc="dict(req.fields_get(['state'])['state']['selection']).get(req.state)"/>
                     </span>
                 </div>
 
                 <t t-if="req.state == 'new'">
-                    <div class="alert alert-info" role="alert">
-                        Your request has been received and is awaiting review by our team. Save this page's link (or your Reference Number and Email) to check back later.
+                    <div class="alert alert-info d-flex align-items-start gap-2" role="alert">
+                        <i class="fa fa-info-circle mt-1" aria-hidden="true"/>
+                        <span>Your request has been received and is awaiting review by our team. Save this page's link (or your Reference Number and Email) to check back later.</span>
                     </div>
                 </t>
                 <t t-if="req.state in ('waiting_approver1', 'waiting_approver2')">
-                    <div class="alert alert-warning" role="alert">
-                        Your request is currently in the approval process.
+                    <div class="alert alert-warning d-flex align-items-start gap-2" role="alert">
+                        <i class="fa fa-clock-o mt-1" aria-hidden="true"/>
+                        <span>Your request is currently in the approval process.</span>
                     </div>
                 </t>
                 <t t-if="req.state in ('rejected_approver1', 'rejected_approver2')">
-                    <div class="alert alert-danger" role="alert">
-                        <strong>This request was rejected.</strong>
-                        <t t-if="req.reject_reason"> Reason: <t t-esc="req.reject_reason"/></t>
+                    <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+                        <i class="fa fa-times-circle mt-1" aria-hidden="true"/>
+                        <span><strong>This request was rejected.</strong>
+                        <t t-if="req.reject_reason"> Reason: <t t-esc="req.reject_reason"/></t></span>
                     </div>
                 </t>
                 <t t-if="req.state == 'approved'">
-                    <div class="alert alert-success" role="alert">
-                        <strong>Great news - this request has been fully approved!</strong>
-                        Our team will be in touch shortly to set up your account access.
+                    <div class="alert alert-success d-flex align-items-start gap-2" role="alert">
+                        <i class="fa fa-check-circle mt-1" aria-hidden="true"/>
+                        <span><strong>Great news - this request has been fully approved!</strong>
+                        Our team will be in touch shortly to set up your account access.</span>
                     </div>
                 </t>
 
                 <div class="papp-form-card">
-                    <h6 class="papp-section-title">Property</h6>
+                    <h6 class="papp-section-title"><i class="fa fa-map-marker me-1" aria-hidden="true"/> Property</h6>
                     <div class="d-flex flex-column gap-2 mb-4">
                         <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(--mist) !important;">
                             <span class="papp-label mb-0">Venture</span>
@@ -178,7 +183,7 @@
                         </div>
                     </div>
 
-                    <h6 class="papp-section-title">Your Details</h6>
+                    <h6 class="papp-section-title"><i class="fa fa-user me-1" aria-hidden="true"/> Your Details</h6>
                     <div class="d-flex flex-column gap-2">
                         <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(--mist) !important;">
                             <span class="papp-label mb-0">Name</span>
@@ -209,13 +214,13 @@
                 <div class="papp-topbar">
                     <div>
                         <div class="papp-eyebrow">Pragati Resort</div>
-                        <h2 class="mb-1">Find My Request</h2>
+                        <h2 class="mb-1"><i class="fa fa-search me-2" aria-hidden="true"/>Find My Request</h2>
                         <p class="papp-topbar-sub mb-0">Enter the email and reference number you submitted with.</p>
                     </div>
                 </div>
 
                 <t t-if="error">
-                    <div class="alert alert-danger" role="alert"><t t-esc="error"/></div>
+                    <div class="alert alert-danger" role="alert"><i class="fa fa-exclamation-triangle me-2" aria-hidden="true"/><t t-esc="error"/></div>
                 </t>
 
                 <form method="post" action="/property-request/track" class="papp-form-card">
@@ -233,7 +238,7 @@
                     </div>
                     <div class="text-end mt-4">
                         <button type="submit" class="papp-btn papp-btn-brass px-4 py-2">
-                            <i class="fa fa-search"/> Find My Request
+                            <i class="fa fa-search me-1" aria-hidden="true"/> Find My Request
                         </button>
                     </div>
                 </form>
@@ -287,7 +292,7 @@
                 <div class="papp-topbar">
                     <div>
                         <a href="/my/home" class="papp-back"><i class="fa fa-arrow-left"/> Portal Home</a>
-                        <h2 class="mb-1">Property Ownership Requests</h2>
+                        <h2 class="mb-1"><i class="fa fa-file-text-o me-2" aria-hidden="true"/>Property Ownership Requests</h2>
                         <p class="papp-topbar-sub mb-0">Request approval to link a property to your account, and track its status here.</p>
                     </div>
                     <a href="/property-request" class="papp-btn papp-btn-brass"><i class="fa fa-plus"/> New Request</a>
@@ -313,7 +318,7 @@
                                         r.state in ('rejected_approver1', 'rejected_approver2') and 'papp-badge-clay' or
                                         r.state == 'new' and 'papp-badge-muted' or 'papp-badge-brass'
                                     }">
-                                        <t t-esc="dict(r._fields['state'].selection).get(r.state)"/>
+                                        <t t-esc="dict(r.fields_get(['state'])['state']['selection']).get(r.state)"/>
                                     </span>
                                 </div>
                                 <div class="papp-pass-body">
@@ -359,24 +364,26 @@
                         req.state in ('rejected_approver1', 'rejected_approver2') and 'papp-badge-clay' or
                         req.state == 'new' and 'papp-badge-muted' or 'papp-badge-brass'
                     }">
-                        <t t-esc="dict(req._fields['state'].selection).get(req.state)"/>
+                        <t t-esc="dict(req.fields_get(['state'])['state']['selection']).get(req.state)"/>
                     </span>
                 </div>
 
                 <t t-if="req.state in ('rejected_approver1', 'rejected_approver2')">
-                    <div class="alert alert-danger" role="alert">
-                        <strong>This request was rejected.</strong>
-                        <t t-if="req.reject_reason"> Reason: <t t-esc="req.reject_reason"/></t>
+                    <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+                        <i class="fa fa-times-circle mt-1" aria-hidden="true"/>
+                        <span><strong>This request was rejected.</strong>
+                        <t t-if="req.reject_reason"> Reason: <t t-esc="req.reject_reason"/></t></span>
                     </div>
                 </t>
                 <t t-if="req.state == 'approved'">
-                    <div class="alert alert-success" role="alert">
-                        <strong>Great news - this request has been fully approved!</strong>
+                    <div class="alert alert-success d-flex align-items-start gap-2" role="alert">
+                        <i class="fa fa-check-circle mt-1" aria-hidden="true"/>
+                        <span><strong>Great news - this request has been fully approved!</strong></span>
                     </div>
                 </t>
 
                 <div class="papp-form-card">
-                    <h6 class="papp-section-title">Property</h6>
+                    <h6 class="papp-section-title"><i class="fa fa-map-marker me-1" aria-hidden="true"/> Property</h6>
                     <div class="d-flex flex-column gap-2 mb-4">
                         <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(--mist) !important;">
                             <span class="papp-label mb-0">Venture</span>
@@ -388,7 +395,7 @@
                         </div>
                     </div>
 
-                    <h6 class="papp-section-title">Your Details</h6>
+                    <h6 class="papp-section-title"><i class="fa fa-user me-1" aria-hidden="true"/> Your Details</h6>
                     <div class="d-flex flex-column gap-2">
                         <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(--mist) !important;">
                             <span class="papp-label mb-0">Name</span>
@@ -422,14 +429,14 @@
                 <div class="papp-topbar">
                     <div>
                         <a href="/my/home" class="papp-back"><i class="fa fa-arrow-left"/> Portal Home</a>
-                        <h2 class="mb-1">My Properties</h2>
+                        <h2 class="mb-1"><i class="fa fa-building me-2" aria-hidden="true"/>My Properties</h2>
                         <p class="papp-topbar-sub mb-0">Properties approved and linked to your account.</p>
                     </div>
                 </div>
 
                 <!-- YOUR DETAILS -->
                 <div class="papp-form-card mb-4">
-                    <h6 class="papp-section-title">Your Details</h6>
+                    <h6 class="papp-section-title"><i class="fa fa-user me-1" aria-hidden="true"/> Your Details</h6>
                     <div class="row g-3">
                         <div class="col-md-4">
                             <span class="papp-label d-block mb-1">Name</span>
@@ -465,7 +472,7 @@
                                         <h4 class="mb-0 papp-mono" style="color:var(--pine); font-size:1.1rem;"><t t-esc="r.property_id.name"/></h4>
                                     </div>
                                     <span class="papp-badge papp-badge-pine">
-                                        <t t-esc="dict(r.property_id._fields['property_type'].selection).get(r.property_id.property_type)"/>
+                                        <t t-esc="dict(r.property_id.fields_get(['property_type'])['property_type']['selection']).get(r.property_id.property_type)"/>
                                     </span>
                                 </div>
                                 <div class="papp-pass-body">

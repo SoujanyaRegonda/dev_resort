@@ -7,3 +7,6 @@ from . import operational_dashboard
 from . import property_request_portal
 from. import customer_portal
 from . import guest_entry_portal
+from . import qr_guest_image_controller
+from . import domastic_portal
+from . import portal_image_request
