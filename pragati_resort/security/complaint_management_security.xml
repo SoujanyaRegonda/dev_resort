@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Portal owners only ever see / edit their OWN complaints -->
+    <record id="rule_pragati_property_complaint_portal_own" model="ir.rule">
+        <field name="name">Complaint: Portal user sees only own complaints</field>
+        <field name="model_id" ref="model_pragati_property_complaint"/>
+        <field name="domain_force">[('partner_id', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- Internal staff see everything (default: no domain restriction) -->
+    <record id="rule_pragati_property_complaint_internal_all" model="ir.rule">
+        <field name="name">Complaint: Internal users see all complaints</field>
+        <field name="model_id" ref="model_pragati_property_complaint"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- Portal owners only see photos attached to their own complaints -->
+    <record id="rule_pragati_complaint_image_portal_own" model="ir.rule">
+        <field name="name">Complaint Photo: Portal user sees only own complaint's photos</field>
+        <field name="model_id" ref="model_pragati_complaint_image"/>
+        <field name="domain_force">[('complaint_id.partner_id', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <!-- NOTE: no rule for complaint billing here anymore - billing now goes
+         through the EXISTING pragati.amc.due model/rules, not a separate
+         complaint due model. -->
+
+</odoo>

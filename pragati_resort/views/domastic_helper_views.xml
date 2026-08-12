@@ -194,7 +194,7 @@
          you'd rather nest it there instead. -->
     <menuitem id="menu_pragati_domestic_helper_root" name="Domestic Helpers" sequence="25" parent="menu_pragati_root"/>
 
-    <menuitem id="menu_pragati_domestic_helper_requests" name="Requests"
+    <menuitem id="menu_pragati_domestic_helper_requests" name="Domestic Requests"
               parent="menu_pragati_domestic_helper_root"
               action="action_pragati_domestic_helper" sequence="10"/>
 

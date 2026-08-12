@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =========================================================
+         EXCEL EXPORT - adds "Export to Excel" to the gear/Actions
+         menu on the AMC Dues list view.
+         ========================================================= -->
+    <record id="action_server_export_amc_dues_excel" model="ir.actions.server">
+        <field name="name">Export to Excel</field>
+        <field name="model_id" ref="model_pragati_amc_due"/>
+        <field name="binding_model_id" ref="model_pragati_amc_due"/>
+        <field name="binding_type">action</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_export_dues_excel()</field>
+    </record>
+
+    <!-- =========================================================
+         PDF REPORT - adds "AMC Dues Collection Report" to the
+         Print menu on the AMC Dues list/form view.
+         ========================================================= -->
+    <record id="action_report_amc_dues_collection" model="ir.actions.report">
+        <field name="name">AMC Dues Collection Report</field>
+        <field name="model">pragati.amc.due</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pragati_resort.report_amc_dues_collection_document</field>
+        <field name="report_file">pragati_resort.report_amc_dues_collection_document</field>
+        <field name="print_report_name">'AMC Dues Report - %s' % (context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y'))</field>
+        <field name="binding_model_id" ref="model_pragati_amc_due"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_amc_dues_collection_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h2 style="color:#234D3D; margin-bottom:2px;">AMC Dues Collection Report</h2>
+                            <span style="color:#8A8171; font-size:11px;">
+                                Generated on <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d %b %Y, %I:%M %p')"/>
+                                &#8226; <span t-esc="len(docs)"/> record(s)
+                            </span>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm" style="font-size:11px; border-collapse:collapse; width:100%;">
+                        <thead>
+                            <tr style="background-color:#234D3D; color:#ffffff;">
+                                <th style="padding:6px 8px;">Due Ref.</th>
+                                <th style="padding:6px 8px;">Customer</th>
+                                <th style="padding:6px 8px;">Property</th>
+                                <th style="padding:6px 8px;">Due Date</th>
+                                <th style="padding:6px 8px;" class="text-end">Total</th>
+                                <th style="padding:6px 8px;" class="text-end">Paid</th>
+                                <th style="padding:6px 8px;" class="text-end">Remaining</th>
+                                <th style="padding:6px 8px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="docs" t-as="due">
+                                <tr t-att-style="'background-color:#F5F3EC;' if due_index % 2 else ''">
+                                    <td style="padding:5px 8px; border-bottom:1px solid #DCD5C4;"><span t-field="due.name"/></td>
+                                    <td style="padding:5px 8px; border-bottom:1px solid #DCD5C4;"><span t-field="due.partner_id.name"/></td>
+                                    <td style="padding:5px 8px; border-bottom:1px solid #DCD5C4;"><span t-field="due.property_id.name"/></td>
+                                    <td style="padding:5px 8px; border-bottom:1px solid #DCD5C4;"><span t-field="due.due_date"/></td>
+                                    <td style="padding:5px 8px; border-bottom:1px solid #DCD5C4;" class="text-end">
+                                        <span t-field="due.amount_total" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                    </td>
+                                    <td style="padding:5px 8px; border-bottom:1px solid #DCD5C4;" class="text-end">
+                                        <span t-field="due.amount_paid" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                    </td>
+                                    <td style="padding:5px 8px; border-bottom:1px solid #DCD5C4;" class="text-end">
+                                        <span t-field="due.amount_residual" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                    </td>
+                                    <td style="padding:5px 8px; border-bottom:1px solid #DCD5C4;">
+                                        <span t-esc="dict(due._fields['state'].selection).get(due.state)"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr style="font-weight:bold; background-color:#F5F3EC; border-top:2px solid #234D3D;">
+                                <td style="padding:6px 8px;" colspan="4">Total</td>
+                                <td style="padding:6px 8px;" class="text-end">
+                                    <span t-esc="sum(docs.mapped('amount_total'))"
+                                          t-options="{'widget': 'monetary', 'display_currency': docs[:1].currency_id}"/>
+                                </td>
+                                <td style="padding:6px 8px;" class="text-end">
+                                    <span t-esc="sum(docs.mapped('amount_paid'))"
+                                          t-options="{'widget': 'monetary', 'display_currency': docs[:1].currency_id}"/>
+                                </td>
+                                <td style="padding:6px 8px;" class="text-end">
+                                    <span t-esc="sum(docs.mapped('amount_residual'))"
+                                          t-options="{'widget': 'monetary', 'display_currency': docs[:1].currency_id}"/>
+                                </td>
+                                <td style="padding:6px 8px;"/>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

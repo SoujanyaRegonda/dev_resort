@@ -486,7 +486,7 @@
         <field name="context">{'default_clearance_type': 'discount'}</field>
     </record>
 
-    <menuitem id="menu_pragati_amc_finance" name="AMC Finance &amp; Dues" parent="menu_pragati_operations"
+    <menuitem id="menu_pragati_amc_finance" name="AMC Finance &amp; Dues" parent="menu_pragati_root"
               sequence="6"/>
     <menuitem id="menu_direct_payments" name="Direct Payments" parent="menu_pragati_amc_finance"
               action="action_pragati_direct_payment" sequence="1"/>

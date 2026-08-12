@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- SEQUENCES -->
+    <record id="seq_pragati_property_complaint" model="ir.sequence">
+        <field name="name">Property Complaint Sequence</field>
+        <field name="code">pragati.property.complaint</field>
+        <field name="prefix">COMP/%(year)s/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- =====================================================
+         COMPLAINT CATEGORY (MASTER)
+         ===================================================== -->
+    <record id="view_pragati_complaint_category_list" model="ir.ui.view">
+        <field name="name">pragati.complaint.category.list</field>
+        <field name="model">pragati.complaint.category</field>
+        <field name="arch" type="xml">
+            <list string="Complaint Categories">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="unit"/>
+                <field name="rate_first_hour"/>
+                <field name="rate_second_hour"/>
+                <field name="tax_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pragati_complaint_category_form" model="ir.ui.view">
+        <field name="name">pragati.complaint.category.form</field>
+        <field name="model">pragati.complaint.category</field>
+        <field name="arch" type="xml">
+            <form string="Complaint Category">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Complaint / Service Type"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Pricing">
+                            <field name="unit"/>
+                            <field name="rate_first_hour"/>
+                            <field name="rate_second_hour"/>
+                            <field name="tax_id" options="{'no_create': True}"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Other">
+                            <field name="code"/>
+                            <field name="team_ids" widget="many2many_tags"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Pricing / Instructions">
+                        <field name="pricing_note" nolabel="1"
+                               placeholder="Use this for non-hourly / tiered pricing (e.g. Housekeeping, Gardening, Ambulance)..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pragati_complaint_category" model="ir.actions.act_window">
+        <field name="name">Complaint Categories</field>
+        <field name="res_model">pragati.complaint.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- =====================================================
+         SERVICE TEAM (MASTER)
+         ===================================================== -->
+    <record id="view_pragati_service_team_list" model="ir.ui.view">
+        <field name="name">pragati.service.team.list</field>
+        <field name="model">pragati.service.team</field>
+        <field name="arch" type="xml">
+            <list string="Service Teams">
+                <field name="name"/>
+                <field name="leader_id"/>
+                <field name="member_ids" widget="many2many_tags"/>
+                <field name="complaint_count" string="Open Complaints"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pragati_service_team_form" model="ir.ui.view">
+        <field name="name">pragati.service.team.form</field>
+        <field name="model">pragati.service.team</field>
+        <field name="arch" type="xml">
+            <form string="Service Team">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_complaints" type="object" class="oe_stat_button" icon="fa-wrench">
+                            <field name="complaint_count" widget="statinfo" string="Open Complaints"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Team Name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <field name="leader_id"/>
+                        <field name="member_ids" widget="many2many_tags"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pragati_service_team" model="ir.actions.act_window">
+        <field name="name">Service Teams</field>
+        <field name="res_model">pragati.service.team</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- =====================================================
+         COMPLAINT / SERVICE REQUEST
+         ===================================================== -->
+    <record id="view_pragati_property_complaint_list" model="ir.ui.view">
+        <field name="name">pragati.property.complaint.list</field>
+        <field name="model">pragati.property.complaint</field>
+        <field name="arch" type="xml">
+            <list string="Complaints" decoration-info="state == 'new'"
+                  decoration-warning="state in ('assigned', 'in_progress')"
+                  decoration-success="state == 'done'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date_reported"/>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="complaint_category_id"/>
+                <field name="team_id"/>
+                <field name="member_id"/>
+                <field name="feedback_rating" widget="priority" string="Rating" optional="show"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'new'"
+                       decoration-warning="state in ('assigned', 'in_progress')"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pragati_property_complaint_kanban" model="ir.ui.view">
+        <field name="name">pragati.property.complaint.kanban</field>
+        <field name="model">pragati.property.complaint</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="subject"/>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="team_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_card oe_kanban_global_click p-2">
+                            <strong><field name="name"/></strong>
+                            <div><field name="subject"/></div>
+                            <div class="text-muted">
+                                <field name="partner_id"/> - <field name="property_id"/>
+                            </div>
+                            <div invisible="not team_id">
+                                <span class="badge text-bg-secondary"><field name="team_id"/></span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_pragati_property_complaint_search" model="ir.ui.view">
+        <field name="name">pragati.property.complaint.search</field>
+        <field name="model">pragati.property.complaint</field>
+        <field name="arch" type="xml">
+            <search string="Search Complaints">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="property_id"/>
+                <field name="complaint_category_id"/>
+                <field name="team_id"/>
+                <field name="member_id"/>
+                <filter string="New" name="filter_new" domain="[('state', '=', 'new')]"/>
+                <filter string="Assigned" name="filter_assigned" domain="[('state', '=', 'assigned')]"/>
+                <filter string="In Progress" name="filter_in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Done" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <filter string="Cancelled" name="filter_cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Team" name="group_by_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Complaint Type" name="group_by_category" context="{'group_by': 'complaint_category_id'}"/>
+                    <filter string="Venture" name="group_by_venture" context="{'group_by': 'venture_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_pragati_property_complaint_form" model="ir.ui.view">
+        <field name="name">pragati.property.complaint.form</field>
+        <field name="model">pragati.property.complaint</field>
+        <field name="arch" type="xml">
+            <form string="Complaint">
+                <header>
+                    <button name="action_assign" string="Assign" type="object" class="btn-primary"
+                            invisible="state != 'new'"/>
+                    <button name="action_start_progress" string="Start Progress" type="object" class="btn-primary"
+                            invisible="state != 'assigned'"/>
+                    <button name="action_mark_done" string="Mark Done" type="object" class="btn-success"
+                            invisible="state not in ('assigned', 'in_progress')"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('done', 'cancelled')" confirm="Cancel this complaint?"/>
+                    <button name="action_reopen" string="Reopen" type="object"
+                            invisible="state != 'cancelled'"/>
+                    <button name="action_create_due_list" string="Create Due List" type="object"
+                            class="btn-primary" invisible="state != 'done' or due_id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,assigned,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_due" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="not due_id">
+                            <field name="amount_total" widget="statinfo" string="Due Amount"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Owner &amp; Property">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="allowed_property_ids" invisible="1"/>
+                            <field name="property_id" options="{'no_create': True}"/>
+                            <field name="venture_id" readonly="1"/>
+                            <field name="sector_id" readonly="1"/>
+                            <field name="plot_area_sqyd" readonly="1"/>
+                        </group>
+                        <group string="Complaint">
+                            <field name="complaint_category_id" options="{'no_create': True}"/>
+                            <field name="subject"/>
+                            <field name="date_reported"/>
+                        </group>
+                    </group>
+                    <group string="Owner Feedback">
+                        <field name="feedback_rating" widget="priority" readonly="1"/>
+                        <field name="feedback_comments" readonly="1" placeholder="No feedback from the owner yet."/>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1"/>
+                    </group>
+                    <group string="Photos of the Issue">
+                        <field name="image_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="name"/>
+                                <field name="image" widget="image" options="{'size': [60, 60]}"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group>
+                        <group string="Assignment">
+                            <field name="team_id" options="{'no_create': True}"/>
+                            <field name="team_member_ids" invisible="1"/>
+                            <field name="member_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Work Done &amp; Billing">
+                            <field name="hours_spent"/>
+                            <field name="rate_first_hour"/>
+                            <field name="rate_second_hour"/>
+                            <field name="tax_id" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_untaxed"/>
+                            <field name="amount_tax"/>
+                            <field name="amount_total"/>
+                        </group>
+                    </group>
+                    <group invisible="state != 'cancelled'">
+                        <field name="cancel_reason" readonly="1"/>
+                    </group>
+                    <field name="company_id" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pragati_property_complaint" model="ir.actions.act_window">
+        <field name="name">Complaints</field>
+        <field name="res_model">pragati.property.complaint</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_pragati_property_complaint_search"/>
+    </record>
+
+    <!-- =====================================================
+         MENUS - placed alongside the existing AMC Finance menu
+         ===================================================== -->
+    <menuitem id="menu_pragati_complaints_root" name="Complaints" parent="menu_pragati_domestic_helper_root"
+              action="action_pragati_property_complaint" sequence="5"/>
+    <menuitem id="menu_pragati_service_team" name="Service Teams" parent="menu_pragati_domestic_helper_root"
+              action="action_pragati_service_team" sequence="1"/>
+    <menuitem id="menu_pragati_complaint_category" name="Complaint Categories" parent="menu_pragati_domestic_helper_root"
+              action="action_pragati_complaint_category" sequence="2"/>
+
+</odoo>

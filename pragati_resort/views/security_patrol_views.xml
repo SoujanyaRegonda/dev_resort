@@ -94,7 +94,7 @@
     <!-- ============================================== -->
     <!-- MENUS                                          -->
 <!--     ============================================== -->
-    <menuitem id="menu_pragati_security_root" name="Security &amp; Patrol" parent="menu_pragati_operations" sequence="10"/>
+    <menuitem id="menu_pragati_security_root" name="Security &amp; Patrol" parent="menu_pragati_root" sequence="10"/>
 
     <menuitem id="menu_launch_scanner" name="📱 LAUNCH QR SCANNER" parent="menu_pragati_security_root" action="action_open_patrol_scanner" sequence="1"/>
 

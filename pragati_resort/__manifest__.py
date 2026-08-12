@@ -14,7 +14,7 @@ This core module handles the specialized real estate and resort infrastructure r
     """,
     'category': 'Real Estate/Hospitality',
     'author': 'Soujanya / IT Team',
-    'depends': ['base', 'mail', 'sale_management', 'account', 'hr', 'pragati_custom_module'],
+    'depends': ['base', 'portal', 'mail', 'sale_management', 'account', 'hr', 'pragati_custom_module', 'website', 'rating'],
     'data': [
         'security/ir.model.access.csv',
         'security/security_rules.xml',
@@ -53,6 +53,12 @@ This core module handles the specialized real estate and resort infrastructure r
         'templates_views/domastic_helper_temlate_views.xml',
         'views/plot_image_request_views.xml',
         'templates_views/plot image_request_templates_views.xml',
+        'views/report_amc_views.xml',
+
+        'security/complaint_management_security.xml',
+        'data/complaint_management_data.xml',
+        'views/complaint_management_views.xml',
+        'templates_views/complaint_portal_template.xml',
 
     ],
 

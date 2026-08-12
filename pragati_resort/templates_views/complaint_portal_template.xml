@@ -1,0 +1,586 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         BREADCRUMB CRASH FIX (not related to complaint styling) -
+         portal.portal_breadcrumbs is SHARED across every portal page on
+         the site. Its Sales/RFQ entry reads a global 'order' variable;
+         on this install something upstream (header/cart widget) leaves a
+         stray non-record value bound to that same name, which crashes
+         this <li> whenever the RFQ check falls through to it. Since we
+         don't own wherever that leak originates, we neutralise it only
+         for our own pages (page_name in complaint/complaint_new) - Sales'
+         own pages are completely untouched.
+         ============================================================ -->
+    <template id="portal_breadcrumbs_complaint_fix" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//ol" position="before">
+            <t t-if="page_name in ('complaint', 'complaint_new')">
+                <t t-set="order" t-value="False"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- ============================================================
+         SHARED DESIGN SYSTEM - one reusable <style> block, t-called at
+         the top of every complaint portal page so the look stays
+         consistent and only needs to be tuned in one place.
+         ============================================================ -->
+    <template id="complaint_portal_style" name="Complaint Portal - Shared Style">
+        <style>
+            :root{
+            --pgr-primary:#0b5e59;
+            --pgr-primary-dark:#08423f;
+            --pgr-accent:#caa15d;
+            --pgr-bg:#f6f5f1;
+            --pgr-card-radius:16px;
+            --pgr-shadow:0 6px 24px rgba(11,94,89,0.08);
+            --pgr-shadow-hover:0 10px 32px rgba(11,94,89,0.14);
+            }
+            .pgr-hero{
+            background:linear-gradient(120deg,var(--pgr-primary) 0%,var(--pgr-primary-dark) 100%);
+            border-radius:var(--pgr-card-radius);
+            color:#fff;
+            padding:2.25rem 2rem;
+            margin-bottom:1.75rem;
+            position:relative;
+            overflow:hidden;
+            }
+            .pgr-hero::after{
+            content:"";
+            position:absolute;
+            right:-40px;
+            top:-40px;
+            width:180px;
+            height:180px;
+            border-radius:50%;
+            background:rgba(255,255,255,0.06);
+            }
+            .pgr-hero .pgr-hero-icon{
+            width:56px;height:56px;border-radius:14px;
+            background:rgba(255,255,255,0.15);
+            display:inline-flex;align-items:center;justify-content:center;
+            font-size:1.5rem;color:#fff;margin-bottom:.75rem;
+            }
+            .pgr-hero h1{font-weight:700;margin-bottom:.25rem;font-size:1.8rem;}
+            .pgr-hero p{opacity:.85;margin-bottom:0;max-width:640px;}
+            .pgr-card{
+            background:#fff;
+            border-radius:var(--pgr-card-radius);
+            box-shadow:var(--pgr-shadow);
+            border:1px solid rgba(11,94,89,0.06);
+            padding:1.5rem;
+            margin-bottom:1.25rem;
+            transition:box-shadow .2s ease, transform .2s ease;
+            }
+            a.pgr-card:hover{box-shadow:var(--pgr-shadow-hover);transform:translateY(-2px);text-decoration:none;color:inherit;}
+            .pgr-btn-primary{
+            background:linear-gradient(120deg,var(--pgr-primary) 0%,var(--pgr-primary-dark) 100%);
+            border:none;color:#fff;font-weight:600;
+            padding:.65rem 1.4rem;border-radius:10px;
+            box-shadow:0 4px 14px rgba(11,94,89,0.25);
+            }
+            .pgr-btn-primary:hover{color:#fff;filter:brightness(1.08);}
+            .pgr-icon-badge{
+            width:46px;height:46px;min-width:46px;border-radius:12px;
+            background:rgba(11,94,89,0.08);
+            color:var(--pgr-primary);
+            display:inline-flex;align-items:center;justify-content:center;
+            font-size:1.2rem;
+            }
+            .pgr-icon-badge.pgr-icon-lg{width:64px;height:64px;font-size:1.6rem;border-radius:16px;}
+            .pgr-status-pill{
+            display:inline-flex;align-items:center;gap:.4rem;
+            padding:.3rem .8rem;border-radius:999px;font-weight:600;font-size:.8rem;
+            }
+            .pgr-status-new{background:#e7f1fb;color:#2568b0;}
+            .pgr-status-progress{background:#fdf1de;color:#b3771a;}
+            .pgr-status-done{background:#e4f6ec;color:#1f8b4c;}
+            .pgr-status-cancelled{background:#f1f1f1;color:#6c6c6c;}
+
+            .pgr-stepper{display:flex;list-style:none;padding:0;margin:1.5rem 0;}
+            .pgr-step{flex:1;text-align:center;position:relative;}
+            .pgr-step:not(:first-child)::before{
+            content:"";position:absolute;top:19px;left:-50%;width:100%;height:3px;
+            background:#e2e2e2;z-index:0;
+            }
+            .pgr-step.pgr-step-done:not(:first-child)::before{background:var(--pgr-primary);}
+            .pgr-step-circle{
+            width:40px;height:40px;border-radius:50%;background:#f0f0f0;color:#a3a3a3;
+            display:flex;align-items:center;justify-content:center;margin:0 auto .5rem auto;
+            position:relative;z-index:1;font-size:1rem;border:3px solid #fff;
+            }
+            .pgr-step.pgr-step-done .pgr-step-circle{background:var(--pgr-primary);color:#fff;}
+            .pgr-step.pgr-step-current .pgr-step-circle{background:var(--pgr-accent);color:#fff;
+            box-shadow:0 0 0 4px rgba(202,161,93,0.25);}
+            .pgr-step-label{font-size:.8rem;font-weight:600;color:#7a7a7a;}
+            .pgr-step.pgr-step-done .pgr-step-label,
+            .pgr-step.pgr-step-current .pgr-step-label{color:var(--pgr-primary-dark);}
+
+            .pgr-photo-grid{display:flex;flex-wrap:wrap;gap:.75rem;}
+            .pgr-photo-grid img{
+            width:130px;height:130px;object-fit:cover;border-radius:12px;
+            box-shadow:0 2px 10px rgba(0,0,0,0.12);transition:transform .15s ease;
+            }
+            .pgr-photo-grid img:hover{transform:scale(1.04);}
+
+            .pgr-empty{
+            text-align:center;padding:3.5rem 1rem;color:#8a8a8a;
+            }
+            .pgr-empty .pgr-icon-badge{margin:0 auto 1rem auto;}
+
+            .pgr-star-input{
+            display:inline-flex;flex-direction:row-reverse;font-size:2.1rem;
+            }
+            .pgr-star-input input{display:none;}
+            .pgr-star-input label{
+            color:#dcdcdc;cursor:pointer;padding:0 .1rem;transition:color .15s ease;
+            }
+            .pgr-star-input input:checked ~ label,
+            .pgr-star-input label:hover,
+            .pgr-star-input label:hover ~ label{color:var(--pgr-accent);}
+
+            .pgr-star-display i{color:var(--pgr-accent);}
+            .pgr-star-display i.pgr-star-empty{color:#e2e2e2;}
+
+            .pgr-doc-row{
+            display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;
+            border-radius:14px;transition:background .15s ease;
+            }
+            .pgr-doc-row:hover{background:var(--pgr-bg);}
+            .pgr-billing-card{
+            background:linear-gradient(120deg,#fff 0%,#fbf9f4 100%);
+            border:1px solid rgba(202,161,93,0.3);
+            }
+            .pgr-form-card label{font-weight:600;color:var(--pgr-primary-dark);}
+        </style>
+    </template>
+
+    <!-- ============================================================
+         HOME PAGE ENTRY
+         ============================================================ -->
+    <template id="portal_my_home_complaint" name="Portal My Home: Complaints" inherit_id="portal.portal_my_home"
+              priority="20">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Complaints</t>
+                <t t-set="url" t-value="'/my/complaints'"/>
+                <t t-set="placeholder_count" t-value="'complaint_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- ============================================================
+         LIST
+         ============================================================ -->
+    <template id="portal_my_complaints" name="My Complaints">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="pragati_resort.complaint_portal_style"/>
+
+            <div class="pgr-hero d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <div class="pgr-hero-icon">
+                        <i class="fa fa-life-ring"/>
+                    </div>
+                    <h1>My Complaints</h1>
+                    <p>Raise, track and follow up on service requests for your property - from first report
+                        to the team closing it out.
+                    </p>
+                </div>
+                <a href="/my/complaints/new" class="pgr-btn-primary text-decoration-none">
+                    <i class="fa fa-plus me-2"/>Raise a New Complaint
+                </a>
+            </div>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Complaints</t>
+            </t>
+
+            <t t-if="not complaints">
+                <div class="pgr-card pgr-empty">
+                    <div class="pgr-icon-badge pgr-icon-lg">
+                        <i class="fa fa-clipboard"/>
+                    </div>
+                    <h5>No complaints yet</h5>
+                    <p class="mb-3">When something needs attention at your property, raise it here and
+                        track it right through to completion.
+                    </p>
+                    <a href="/my/complaints/new" class="pgr-btn-primary text-decoration-none">
+                        <i class="fa fa-plus me-2"/>Raise Your First Complaint
+                    </a>
+                </div>
+            </t>
+
+            <t t-if="complaints">
+                <div class="row row-cols-1 g-3">
+                    <t t-foreach="complaints" t-as="complaint">
+                        <div class="col">
+                            <a t-attf-href="/my/complaints/#{complaint.id}"
+                               class="pgr-card d-flex align-items-center gap-3 text-decoration-none">
+                                <div class="pgr-icon-badge pgr-icon-lg">
+                                    <i t-attf-class="fa #{category_icons.get(complaint.complaint_category_id.id, 'fa-clipboard')}"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                        <div>
+                                            <div class="fw-bold text-dark">
+                                                <t t-esc="complaint.subject"/>
+                                            </div>
+                                            <div class="text-muted small">
+                                                <t t-esc="complaint.name"/>
+                                                ·
+                                                <t t-esc="complaint.complaint_category_id.name"/>
+                                                ·
+                                                <span t-field="complaint.date_reported"/>
+                                            </div>
+                                            <div class="text-muted small">
+                                                <i class="fa fa-map-marker me-1"/>
+                                                <t t-esc="complaint.property_id.name"/>
+                                            </div>
+                                        </div>
+                                        <span t-attf-class="pgr-status-pill #{'pgr-status-done' if complaint.state == 'done' else 'pgr-status-cancelled' if complaint.state == 'cancelled' else 'pgr-status-progress' if complaint.state in ('assigned','in_progress') else 'pgr-status-new'}">
+                                            <i t-attf-class="fa #{'fa-check-circle' if complaint.state == 'done' else 'fa-times-circle' if complaint.state == 'cancelled' else 'fa-clock-o' if complaint.state in ('assigned','in_progress') else 'fa-paper-plane'}"/>
+                                            <t t-esc="dict(complaint._fields['state'].selection).get(complaint.state)"/>
+                                        </span>
+                                    </div>
+                                    <t t-if="complaint.feedback_rating">
+                                        <div class="pgr-star-display mt-2">
+                                            <t t-foreach="range(5)" t-as="i">
+                                                <i t-attf-class="fa fa-star#{'' if i &lt; int(complaint.feedback_rating) else '-o pgr-star-empty'}"/>
+                                            </t>
+                                        </div>
+                                    </t>
+                                </div>
+                            </a>
+                        </div>
+                    </t>
+                </div>
+                <div class="mt-3">
+                    <t t-call="portal.pager"/>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         NEW COMPLAINT FORM
+         ============================================================ -->
+    <template id="portal_complaint_new_form" name="Raise a New Complaint">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.complaint_portal_style"/>
+
+            <div class="pgr-hero">
+                <div class="pgr-hero-icon">
+                    <i class="fa fa-bullhorn"/>
+                </div>
+                <h1>Raise a New Complaint</h1>
+                <p>Tell us what's wrong and where - our team will pick it up, assign the right people,
+                    and keep you posted every step of the way.
+                </p>
+            </div>
+
+            <div class="pgr-card pgr-form-card" style="max-width:720px;">
+                <form action="/my/complaints/new/submit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="property_id">
+                            <i class="fa fa-map-marker me-1 text-muted"/>
+                            Property
+                        </label>
+                        <select name="property_id" id="property_id" class="form-select form-select-lg"
+                                required="required">
+                            <option value="">-- Select your property --</option>
+                            <t t-foreach="properties" t-as="prop">
+                                <option t-att-value="prop.id">
+                                    <t t-esc="prop.name"/>
+                                    -
+                                    <t t-esc="prop.venture_id.name"/>
+                                    <t t-if="prop.sector_id">/
+                                        <t t-esc="prop.sector_id.name"/>
+                                    </t>
+                                    (
+                                    <t t-esc="prop.plot_area_sqyd"/>
+                                    Sq. Yds)
+                                </option>
+                            </t>
+                        </select>
+                        <t t-if="not properties">
+                            <div class="form-text text-danger">
+                                <i class="fa fa-exclamation-circle me-1"/>
+                                No approved property found under your account. Please contact the office
+                                if you believe this is incorrect.
+                            </div>
+                        </t>
+                        <t t-if="error and error.get('property_id')">
+                            <div class="form-text text-danger">
+                                <t t-esc="error['property_id']"/>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="complaint_category_id">
+                            <i class="fa fa-th-large me-1 text-muted"/>
+                            Complaint Type
+                        </label>
+                        <select name="complaint_category_id" id="complaint_category_id"
+                                class="form-select form-select-lg" required="required">
+                            <option value="">-- Select complaint type --</option>
+                            <t t-foreach="categories" t-as="cat">
+                                <option t-att-value="cat.id">
+                                    <t t-esc="cat.name"/>
+                                </option>
+                            </t>
+                        </select>
+                        <t t-if="error and error.get('complaint_category_id')">
+                            <div class="form-text text-danger">
+                                <t t-esc="error['complaint_category_id']"/>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="subject">
+                            <i class="fa fa-pencil me-1 text-muted"/>
+                            Subject
+                        </label>
+                        <input type="text" name="subject" id="subject" class="form-control form-control-lg"
+                               placeholder="E.g. No power in the kitchen" required="required"/>
+                        <t t-if="error and error.get('subject')">
+                            <div class="form-text text-danger">
+                                <t t-esc="error['subject']"/>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="description">
+                            <i class="fa fa-align-left me-1 text-muted"/>
+                            Description
+                        </label>
+                        <textarea name="description" id="description" class="form-control" rows="5"
+                                  placeholder="Describe the issue in detail..." required="required"/>
+                        <t t-if="error and error.get('description')">
+                            <div class="form-text text-danger">
+                                <t t-esc="error['description']"/>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="images">
+                            <i class="fa fa-camera me-1 text-muted"/>
+                            Photos of the Issue (optional)
+                        </label>
+                        <input type="file" name="images" id="images" class="form-control" multiple="multiple"
+                               accept="image/*"/>
+                        <div class="form-text">A photo helps the team diagnose the issue faster - e.g. the
+                            fault, leak, or damage itself.
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-2 border-top">
+                        <a href="/my/complaints" class="text-muted text-decoration-none">
+                            <i class="fa fa-arrow-left me-1"/>
+                            Cancel
+                        </a>
+                        <button type="submit" class="pgr-btn-primary">
+                            Submit Complaint
+                            <i class="fa fa-arrow-right ms-2"/>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         DETAIL / TIMELINE / FEEDBACK
+         ============================================================ -->
+    <template id="portal_complaint_page" name="Complaint">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.complaint_portal_style"/>
+
+            <div class="pgr-hero d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="pgr-hero-icon mb-0">
+                        <i t-attf-class="fa #{category_icon}"/>
+                    </div>
+                    <div>
+                        <h1 class="mb-0">
+                            <t t-esc="complaint.subject"/>
+                        </h1>
+                        <p class="mb-0">
+                            <t t-esc="complaint.name"/>
+                            ·
+                            <t t-esc="complaint.complaint_category_id.name"/>
+                        </p>
+                    </div>
+                </div>
+                <span t-attf-class="pgr-status-pill fs-6 #{'pgr-status-done' if complaint.state == 'done' else 'pgr-status-cancelled' if complaint.state == 'cancelled' else 'pgr-status-progress' if complaint.state in ('assigned','in_progress') else 'pgr-status-new'}"
+                      style="background:rgba(255,255,255,0.15);color:#fff;">
+                    <i t-attf-class="fa #{'fa-check-circle' if complaint.state == 'done' else 'fa-times-circle' if complaint.state == 'cancelled' else 'fa-clock-o' if complaint.state in ('assigned','in_progress') else 'fa-paper-plane'}"/>
+                    <t t-esc="dict(complaint._fields['state'].selection).get(complaint.state)"/>
+                </span>
+            </div>
+
+            <!-- STAGE TIMELINE -->
+            <t t-if="complaint.state != 'cancelled'">
+                <t t-set="order" t-value="['new','assigned','in_progress','done']"/>
+                <t t-set="cur_index" t-value="order.index(complaint.state)"/>
+                <ul class="pgr-stepper">
+                    <t t-foreach="[('new','Submitted','fa-paper-plane'),('assigned','Assigned','fa-users'),('in_progress','In Progress','fa-wrench'),('done','Done','fa-check')]"
+                       t-as="step">
+                        <t t-set="step_index" t-value="order.index(step[0])"/>
+                        <li t-attf-class="pgr-step #{'pgr-step-done' if step_index &lt; cur_index or complaint.state == 'done' and step_index &lt;= cur_index else 'pgr-step-current' if step_index == cur_index else ''}">
+                            <div class="pgr-step-circle">
+                                <i t-attf-class="fa #{step[2]}"/>
+                            </div>
+                            <div class="pgr-step-label">
+                                <t t-esc="step[1]"/>
+                            </div>
+                        </li>
+                    </t>
+                </ul>
+            </t>
+            <t t-if="complaint.state == 'cancelled'">
+                <div class="pgr-card d-flex align-items-center gap-3" style="border-color:rgba(0,0,0,0.08);">
+                    <div class="pgr-icon-badge" style="background:#f1f1f1;color:#6c6c6c;">
+                        <i class="fa fa-times"/>
+                    </div>
+                    <div>This complaint was cancelled.</div>
+                </div>
+            </t>
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <div class="pgr-card">
+                        <h5 class="mb-3"><i class="fa fa-info-circle me-2 text-muted"/>Complaint Details
+                        </h5>
+                        <div class="pgr-doc-row">
+                            <div class="pgr-icon-badge">
+                                <i class="fa fa-map-marker"/>
+                            </div>
+                            <div>
+                                <div class="text-muted small">Property</div>
+                                <div class="fw-semibold">
+                                    <t t-esc="complaint.property_id.name"/>
+                                    -
+                                    <t t-esc="complaint.venture_id.name"/>
+                                    <t t-if="complaint.sector_id">/
+                                        <t t-esc="complaint.sector_id.name"/>
+                                    </t>
+                                    (
+                                    <t t-esc="complaint.plot_area_sqyd"/>
+                                    Sq. Yds)
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pgr-doc-row">
+                            <div class="pgr-icon-badge">
+                                <i class="fa fa-calendar"/>
+                            </div>
+                            <div>
+                                <div class="text-muted small">Date Reported</div>
+                                <div class="fw-semibold">
+                                    <span t-field="complaint.date_reported"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pgr-doc-row" t-if="complaint.team_id">
+                            <div class="pgr-icon-badge">
+                                <i class="fa fa-users"/>
+                            </div>
+                            <div>
+                                <div class="text-muted small">Assigned Team</div>
+                                <div class="fw-semibold">
+                                    <t t-esc="complaint.team_id.name"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr/>
+                        <h6 class="text-muted"><i class="fa fa-align-left me-2"/>Description
+                        </h6>
+                        <p t-esc="complaint.description"/>
+
+                        <t t-if="complaint.image_ids">
+                            <h6 class="text-muted mt-3"><i class="fa fa-camera me-2"/>Photos
+                            </h6>
+                            <div class="pgr-photo-grid">
+                                <t t-foreach="complaint.image_ids" t-as="img">
+                                    <img t-attf-src="/web/image/pragati.complaint.image/#{img.id}/image"/>
+                                </t>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <t t-if="complaint.state == 'done'">
+                        <div class="pgr-card pgr-billing-card">
+                            <h6 class="mb-3"><i class="fa fa-receipt me-2 text-muted"/>Billing Summary
+                            </h6>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Hours Spent</span>
+                                <span class="fw-semibold">
+                                    <t t-esc="complaint.hours_spent"/>
+                                </span>
+                            </div>
+                            <hr/>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Total</span>
+                                <span class="fw-bold fs-5" style="color:var(--pgr-primary-dark);">
+                                    <span t-field="complaint.amount_total"
+                                          t-options="{'widget': 'monetary', 'display_currency': complaint.currency_id}"/>
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+
+            <!-- FEEDBACK -->
+            <t t-if="complaint.state == 'done'">
+                <div class="pgr-card">
+                    <t t-if="complaint.feedback_rating">
+                        <h5 class="mb-3"><i class="fa fa-comment-o me-2 text-muted"/>Your Feedback
+                        </h5>
+                        <div class="pgr-star-display mb-2">
+                            <t t-foreach="range(5)" t-as="i">
+                                <i t-attf-class="fa fa-star#{'' if i &lt; int(complaint.feedback_rating) else '-o pgr-star-empty'} fs-3"/>
+                            </t>
+                        </div>
+                        <p t-if="complaint.feedback_comments" t-esc="complaint.feedback_comments"
+                           class="text-muted mb-0"/>
+                    </t>
+                    <t t-else="">
+                        <h5 class="mb-1"><i class="fa fa-star-o me-2 text-muted"/>How was the service?
+                        </h5>
+                        <p class="text-muted mb-3">Your feedback helps us keep the team accountable.</p>
+                        <form t-attf-action="/my/complaints/#{complaint.id}/feedback" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="mb-3 pgr-star-input">
+                                <t t-foreach="[5,4,3,2,1]" t-as="star">
+                                    <input type="radio" name="rating" t-att-id="'star_%s' % star" t-att-value="star"/>
+                                    <label t-att-for="'star_%s' % star">
+                                        <i class="fa fa-star"/>
+                                    </label>
+                                </t>
+                            </div>
+                            <div class="mb-3" style="max-width:520px;">
+                                <textarea name="comment" class="form-control" rows="3"
+                                          placeholder="Add a comment (optional)..."/>
+                            </div>
+                            <button type="submit" class="pgr-btn-primary">Submit Feedback</button>
+                        </form>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

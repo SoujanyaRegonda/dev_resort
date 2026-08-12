@@ -19,3 +19,4 @@ from . import owner_gate_entry_log
 from . import guest_entry
 from . import domastic_helper
 from . import plot_image_request
+from . import complaint_management

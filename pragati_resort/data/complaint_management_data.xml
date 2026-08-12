@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!--
+        Seeded 1:1 from the "Complaints Menu" tab of the Villa Data /
+        Complaints sheet you shared. tax_id is left EMPTY on every row -
+        open each category and pick your 18% GST sale tax where the sheet
+        says "GST", leave it blank where it says "No GST". Rows with
+        tiered / non-hourly pricing keep the full breakdown in the
+        Pricing / Instructions note since it can't be reduced to a single
+        rate x hours formula.
+    -->
+
+    <record id="complaint_category_electrical" model="pragati.complaint.category">
+        <field name="name">Electrical Repair</field>
+        <field name="sequence">10</field>
+        <field name="unit">1 HOUR</field>
+        <field name="rate_first_hour">509</field>
+        <field name="rate_second_hour">254</field>
+    </record>
+
+    <record id="complaint_category_carpenter" model="pragati.complaint.category">
+        <field name="name">Carpenter Charges</field>
+        <field name="sequence">20</field>
+        <field name="unit">1 HOUR</field>
+        <field name="rate_first_hour">509</field>
+        <field name="rate_second_hour">254</field>
+    </record>
+
+    <record id="complaint_category_plumbing" model="pragati.complaint.category">
+        <field name="name">Plumbing Charges</field>
+        <field name="sequence">30</field>
+        <field name="unit">1 HOUR</field>
+        <field name="rate_first_hour">509</field>
+        <field name="rate_second_hour">254</field>
+    </record>
+
+    <record id="complaint_category_jcb" model="pragati.complaint.category">
+        <field name="name">JCB</field>
+        <field name="sequence">40</field>
+        <field name="unit">1 HOUR</field>
+        <field name="rate_first_hour">1017</field>
+        <field name="rate_second_hour">1017</field>
+    </record>
+
+    <record id="complaint_category_nmr" model="pragati.complaint.category">
+        <field name="name">NMR</field>
+        <field name="sequence">50</field>
+        <field name="unit">1 Person</field>
+        <field name="rate_first_hour">763</field>
+        <field name="rate_second_hour">424</field>
+        <field name="pricing_note">2nd Hour figure (424) is actually a HALF-DAY rate, not per-hour - confirm with the team before billing beyond the first call-out.</field>
+    </record>
+
+    <record id="complaint_category_tanker_water" model="pragati.complaint.category">
+        <field name="name">Tanker Water Charges</field>
+        <field name="sequence">60</field>
+        <field name="unit">1</field>
+        <field name="rate_first_hour">500</field>
+    </record>
+
+    <record id="complaint_category_maintenance_fee" model="pragati.complaint.category">
+        <field name="name">Maintenance Fee</field>
+        <field name="sequence">70</field>
+        <field name="unit">Per Sq. Yard (Size of Plot)</field>
+        <field name="rate_first_hour">2</field>
+        <field name="pricing_note">Billed per sq. yard of plot size, not per hour. This duplicates the Plot Annual Maintenance already auto-computed on the Property record - use this category only for ad-hoc/manual maintenance billing outside the AMC cycle.</field>
+    </record>
+
+    <record id="complaint_category_milk" model="pragati.complaint.category">
+        <field name="name">Milk Charges</field>
+        <field name="sequence">80</field>
+        <field name="unit">1</field>
+        <field name="rate_first_hour">110</field>
+    </record>
+
+    <record id="complaint_category_mb_water" model="pragati.complaint.category">
+        <field name="name">M B Water Charges</field>
+        <field name="sequence">90</field>
+        <field name="unit">1 Liter</field>
+        <field name="rate_first_hour">0.05</field>
+    </record>
+
+    <record id="complaint_category_food_bill" model="pragati.complaint.category">
+        <field name="name">Food Bill</field>
+        <field name="sequence">100</field>
+        <field name="pricing_note">Billed as per actual bill - no fixed rate.</field>
+    </record>
+
+    <record id="complaint_category_cow_dung" model="pragati.complaint.category">
+        <field name="name">Cow Dung</field>
+        <field name="sequence">110</field>
+        <field name="unit">1 KG</field>
+        <field name="rate_first_hour">20</field>
+    </record>
+
+    <record id="complaint_category_debris" model="pragati.complaint.category">
+        <field name="name">Lifting of Debris &amp; Transportation</field>
+        <field name="sequence">120</field>
+        <field name="unit">1 Tractor</field>
+        <field name="rate_first_hour">848</field>
+    </record>
+
+    <record id="complaint_category_organic_manure" model="pragati.complaint.category">
+        <field name="name">Organic Manure</field>
+        <field name="sequence">130</field>
+        <field name="unit">1 Tractor</field>
+        <field name="rate_first_hour">3814</field>
+        <field name="pricing_note">Also available as a 15 KG bag at Rs. 200/- for smaller quantities.</field>
+    </record>
+
+    <record id="complaint_category_soil" model="pragati.complaint.category">
+        <field name="name">Red / Black Soil</field>
+        <field name="sequence">140</field>
+        <field name="unit">1 Tractor</field>
+        <field name="rate_first_hour">3814</field>
+    </record>
+
+    <record id="complaint_category_tree_pruning" model="pragati.complaint.category">
+        <field name="name">Trees Pruning &amp; Cutting</field>
+        <field name="sequence">150</field>
+        <field name="unit">As Per Work</field>
+        <field name="pricing_note">Quote as per the scope of work at site.</field>
+    </record>
+
+    <record id="complaint_category_other_service" model="pragati.complaint.category">
+        <field name="name">Other Service Charges</field>
+        <field name="sequence">160</field>
+        <field name="unit">As Per Work</field>
+        <field name="pricing_note">Catch-all for anything not covered by the other categories - quote as per work.</field>
+    </record>
+
+    <record id="complaint_category_tsspdcl" model="pragati.complaint.category">
+        <field name="name">TSSPDCL</field>
+        <field name="sequence">170</field>
+        <field name="pricing_note">Electricity board related charges - billed as per actuals.</field>
+    </record>
+
+    <record id="complaint_category_articulture" model="pragati.complaint.category">
+        <field name="name">Articulture</field>
+        <field name="sequence">180</field>
+        <field name="unit">As Per Work</field>
+        <field name="pricing_note">Quote as per the scope of work at site.</field>
+    </record>
+
+    <record id="complaint_category_gardening" model="pragati.complaint.category">
+        <field name="name">Gardening Charges</field>
+        <field name="sequence">190</field>
+        <field name="unit">As Per Work</field>
+        <field name="pricing_note">For 1000 Sq. Yard plots: Rs. 3,500. For 500 Sq. Yard plots: Rs. 2,500.</field>
+    </record>
+
+    <record id="complaint_category_housekeeping" model="pragati.complaint.category">
+        <field name="name">Housekeeping</field>
+        <field name="sequence">200</field>
+        <field name="unit">As Per Work</field>
+        <field name="pricing_note">General cleaning: Rs. 1,500 + taxes (4 hrs, 9AM-1PM, 1 attendant).
+Deep cleaning: 2BHK Rs. 5,099 + taxes / 3BHK Rs. 7,650 + taxes / 4BHK Rs. 10,200 + taxes (7 hrs: 9AM-1PM &amp; 2PM-5PM, 1 attendant).
+Weekly (thrice a week): Rs. 15,000/- (12 days/month, 9AM-1PM, general cleaning).
+Monthly service: Rs. 25,000/- (26 days/month, 9AM-1PM, general cleaning).</field>
+    </record>
+
+    <record id="complaint_category_ambulance" model="pragati.complaint.category">
+        <field name="name">Ambulance Charges</field>
+        <field name="sequence">210</field>
+        <field name="rate_first_hour">1500</field>
+        <field name="pricing_note">Rs. 1,500/- within 10 KM. Above 10 KM: Rs. 18/- per additional KM.</field>
+    </record>
+
+</odoo>

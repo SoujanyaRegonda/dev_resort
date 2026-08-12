@@ -124,7 +124,10 @@ class PragatiDomesticHelperPortal(CustomerPortal):
             'id_proof_document': id_proof_b64 or False,
             'id_proof_filename': id_proof_filename or False,
         })
-        helper.action_submit()
+
+        # REMOVED: helper.action_submit()
+        # The record will now correctly stay in the 'draft' state so backend
+        # staff can set the department before submitting it to approvers.
 
         return request.redirect(f'/my/domestic-helpers/{helper.id}')
 

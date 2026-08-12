@@ -369,10 +369,10 @@ action = {
     </record>
 
     <!-- Menu Item (Place this next to the Executive Dashboard in your menus.xml) -->
-    <menuitem id="menu_pragati_ops_dashboard"
-              name="Operations Center"
-              parent="menu_pragati_root"
-              action="action_pragati_ops_dashboard"
-              sequence="2"/>
+<!--    <menuitem id="menu_pragati_ops_dashboard"-->
+<!--              name="Operations Center"-->
+<!--              parent="menu_pragati_root"-->
+<!--              action="action_pragati_ops_dashboard"-->
+<!--              sequence="2"/>-->
 
 </odoo>

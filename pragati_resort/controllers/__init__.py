@@ -10,3 +10,5 @@ from . import guest_entry_portal
 from . import qr_guest_image_controller
 from . import domastic_portal
 from . import portal_image_request
+from . import amc_report_controller
+from . import complaint_portal
