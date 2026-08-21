@@ -42,8 +42,8 @@ This core module handles the specialized real estate and resort infrastructure r
         'templates_views/operational_dashboard_views.xml',
         'views/amc_due_list_views.xml',
         'report/amc_receipt_report.xml',
-        'views/property_request_views.xml',
-        'templates_views/property_request_views_template.xml',
+
+        'templates_views/my_properties_views.xml',
         'views/security_gate_setup_views.xml',
         'templates_views/customer_portal_views.xml',
         'views/owner_gate_entery_logs_views.xml',
@@ -59,6 +59,11 @@ This core module handles the specialized real estate and resort infrastructure r
         'data/complaint_management_data.xml',
         'views/complaint_management_views.xml',
         'templates_views/complaint_portal_template.xml',
+
+        'views/property_tranafer_views.xml',
+        'templates_views/amc_ledger_interactive_views.xml',
+        'templates_views/paperformat_amc_owner_statement_views.xml',
+        'views/amc_due_schedule_views.xml',
 
     ],
 

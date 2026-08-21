@@ -79,8 +79,8 @@
                             <field name="request_date" readonly="1"/>
                             <field name="company_id" invisible="1"/>
                         </group>
-                        <group string="Property (Approved Only)">
-                            <field name="property_request_id" options="{'no_create': True}"/>
+                        <group string="Property (Plot AMC Contract)">
+                            <field name="contract_id" options="{'no_create': True}"/>
                             <field name="property_id" readonly="1"/>
                             <field name="venture_id" readonly="1"/>
                             <field name="property_type" readonly="1"/>

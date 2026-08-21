@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- SEQUENCE -->
+    <record id="seq_pragati_amc_due_schedule" model="ir.sequence">
+        <field name="name">AMC Due Schedule</field>
+        <field name="code">pragati.amc.due.schedule</field>
+        <field name="prefix">SCH/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- ================= SEARCH ================= -->
+    <record id="view_pragati_amc_due_schedule_search" model="ir.ui.view">
+        <field name="name">pragati.amc.due.schedule.search</field>
+        <field name="model">pragati.amc.due.schedule</field>
+        <field name="arch" type="xml">
+            <search string="Search Schedules">
+                <field name="name" string="Reference"/>
+                <field name="owner_type"/>
+                <field name="schedule_date"/>
+                <filter string="Plot Owners" name="filter_plot" domain="[('owner_type', '=', 'plot')]"/>
+                <filter string="Villa Owners" name="filter_villa" domain="[('owner_type', '=', 'villa')]"/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Scheduled (Pending Generation)" name="filter_scheduled"
+                        domain="[('state', '=', 'scheduled')]"/>
+                <filter string="Generated" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <filter string="Cancelled" name="filter_cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Owners" name="group_by_owner_type" context="{'group_by': 'owner_type'}"/>
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Schedule Date" name="group_by_date" context="{'group_by': 'schedule_date'}"/>
+                    <filter string="Company" name="group_by_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= LIST ================= -->
+    <record id="view_pragati_amc_due_schedule_list" model="ir.ui.view">
+        <field name="name">pragati.amc.due.schedule.list</field>
+        <field name="model">pragati.amc.due.schedule</field>
+        <field name="arch" type="xml">
+            <list string="AMC Due Schedules">
+                <field name="name"/>
+                <field name="owner_type" widget="badge"
+                       decoration-success="owner_type == 'plot'" decoration-info="owner_type == 'villa'"/>
+                <field name="billing_period" optional="show"/>
+                <field name="schedule_date"/>
+                <field name="contract_count" optional="show"/>
+                <field name="due_count" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'scheduled'"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= FORM ================= -->
+    <record id="view_pragati_amc_due_schedule_form" model="ir.ui.view">
+        <field name="name">pragati.amc.due.schedule.form</field>
+        <field name="model">pragati.amc.due.schedule</field>
+        <field name="arch" type="xml">
+            <form string="AMC Due Schedule">
+                <header>
+                    <button name="action_schedule" string="Schedule" type="object"
+                            class="oe_highlight" invisible="state not in ('draft',)"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state not in ('draft', 'scheduled')"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,scheduled,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_dues" type="object" class="oe_stat_button" icon="fa-list-alt"
+                                invisible="due_count == 0">
+                            <field name="due_count" widget="statinfo" string="Due Lists"/>
+                        </button>
+                    </div>
+
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                        <i class="fa fa-info-circle me-1"/>
+                        Choosing <strong>Plot Owners</strong> or <strong>Villa Owners</strong> generates
+                        a due list for <strong>every</strong> contract of that type in the system - no
+                        need to pick individual owners or contracts. If the Schedule Date is today (or
+                        earlier), Due Lists are generated the moment you click <strong>Schedule</strong>.
+                        If it's a future date, they'll be generated automatically on that date.
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Owners">
+                            <field name="owner_type" widget="radio" options="{'horizontal': true}"
+                                   readonly="state not in ('draft',)"/>
+                            <field name="billing_period" force_save="1"/>
+                            <field name="contract_count"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group string="Timing">
+                            <field name="schedule_date" readonly="state not in ('draft',)"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= ACTION ================= -->
+    <record id="action_pragati_amc_due_schedule" model="ir.actions.act_window">
+        <field name="name">Schedule Due Generation</field>
+        <field name="res_model">pragati.amc.due.schedule</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pragati_amc_due_schedule_search"/>
+        <field name="context">{'search_default_filter_scheduled': 1}</field>
+    </record>
+
+    <menuitem id="menu_amc_due_schedule" name="Schedule Due Generation" parent="menu_pragati_amc_finance"
+              action="action_pragati_amc_due_schedule" sequence="0"/>
+
+    <!-- ================= CRON ================= -->
+    <record id="ir_cron_amc_process_due_schedules" model="ir.cron">
+        <field name="name">AMC: Process Scheduled Due Generation</field>
+        <field name="model_id" ref="model_pragati_amc_due_schedule"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_process_due_schedules()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+    </record>
+
+</odoo>

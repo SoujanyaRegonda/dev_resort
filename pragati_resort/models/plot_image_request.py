@@ -20,20 +20,21 @@ class PragatiPlotImageRequest(models.Model):
 
     customer_id = fields.Many2one('pragati.customer', string='Owner', required=True, index=True, tracking=True)
 
-    # Links to the customer's APPROVED ownership record (pragati.property.request,
-    # state == 'approved') rather than directly to pragati.property - this is
-    # what guarantees only properties actually approved for this owner can
-    # ever be selected here.
-    property_request_id = fields.Many2one(
-        'pragati.property.request', string='Approved Property', required=True, tracking=True,
-        domain="[('state', '=', 'approved')]",
-        help="Only this owner's fully-approved properties can be selected.")
+    # Links directly to the owner's AMC Billing Contract (pragati.property.sale)
+    # rather than a separate approval record - if a contract exists on the
+    # owner's name, the property is theirs, full stop. Domain restricts
+    # selection to Plot contracts only, since Live Plot Images don't apply
+    # to Villas.
+    contract_id = fields.Many2one(
+        'pragati.property.sale', string='Property (AMC Contract)', required=True, tracking=True,
+        domain="[('property_type', '=', 'plot')]",
+        help="Only this owner's Plot AMC Contracts can be selected.")
 
-    property_id = fields.Many2one(related='property_request_id.property_id', string='Property Unit',
+    property_id = fields.Many2one(related='contract_id.property_id', string='Property Unit',
                                    store=True, readonly=True)
-    property_type = fields.Selection(related='property_request_id.property_type', string='Property Type',
+    property_type = fields.Selection(related='contract_id.property_type', string='Property Type',
                                       store=True, readonly=True)
-    venture_id = fields.Many2one(related='property_request_id.venture_id', string='Venture',
+    venture_id = fields.Many2one(related='contract_id.venture_id', string='Venture',
                                   store=True, readonly=True)
 
     customer_notes = fields.Text(string='What would you like us to capture?',
@@ -56,10 +57,10 @@ class PragatiPlotImageRequest(models.Model):
         for rec in self:
             rec.image_count = len(rec.image_ids)
 
-    @api.constrains('property_request_id')
+    @api.constrains('contract_id')
     def _check_property_is_plot(self):
         for rec in self:
-            if rec.property_request_id and rec.property_type != 'plot':
+            if rec.contract_id and rec.property_type != 'plot':
                 raise UserError(_(
                     "Live Plot Images can only be requested for a Plot property. "
                     "The property you selected (%s) is a Villa."

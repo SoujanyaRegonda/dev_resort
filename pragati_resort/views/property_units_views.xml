@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+
+    <!-- ================= VENTURE SEARCH ================= -->
+    <record id="view_pragati_venture_search" model="ir.ui.view">
+        <field name="name">pragati.venture.search</field>
+        <field name="model">pragati.venture</field>
+        <field name="arch" type="xml">
+            <search string="Search Ventures">
+                <field name="name" string="Venture Name"/>
+                <field name="code" string="Venture Code"/>
+                <field name="location" string="Location"/>
+                <field name="dtcp_number" string="DTCP / RERA No."/>
+                <field name="company_id" string="Company" groups="base.group_multi_company"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Location" name="group_by_location" context="{'group_by': 'location'}"/>
+                    <filter string="Company" name="group_by_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
     <record id="view_pragati_venture_kanban" model="ir.ui.view">
         <field name="name">pragati.venture.kanban</field>
         <field name="model">pragati.venture</field>
@@ -55,9 +77,10 @@
             <list string="Ventures">
                 <field name="name"/>
                 <field name="code"/>
-                <field name="dtcp_number"/>
-                <field name="total_area_sqyd"/>
-                <field name="location"/>
+                <field name="dtcp_number" optional="show"/>
+                <field name="total_area_sqyd" optional="show"/>
+                <field name="location" optional="show"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
             </list>
         </field>
     </record>
@@ -102,6 +125,22 @@
         <field name="name">Ventures</field>
         <field name="res_model">pragati.venture</field>
         <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_pragati_venture_search"/>
+    </record>
+
+    <!-- ================= SECTOR SEARCH ================= -->
+    <record id="view_pragati_sector_search" model="ir.ui.view">
+        <field name="name">pragati.sector.search</field>
+        <field name="model">pragati.sector</field>
+        <field name="arch" type="xml">
+            <search string="Search Sectors">
+                <field name="name" string="Sector Name"/>
+                <field name="venture_id" string="Venture"/>
+                <group expand="0" string="Group By">
+                    <filter string="Venture" name="group_by_venture" context="{'group_by': 'venture_id'}"/>
+                </group>
+            </search>
+        </field>
     </record>
 
     <record id="view_pragati_sector_list" model="ir.ui.view">
@@ -119,19 +158,52 @@
         <field name="name">Sectors</field>
         <field name="res_model">pragati.sector</field>
         <field name="view_mode">list</field>
+        <field name="search_view_id" ref="view_pragati_sector_search"/>
     </record>
 
+    <!-- ================= PROPERTY (PLOT / VILLA) SEARCH ================= -->
+    <!-- Every field on the model is exposed here so front-desk staff can
+         find a unit by whatever detail the customer happens to remember:
+         venture, sector, plot/unit number, boundary text, facing,
+         dimensions, area, rate, or applicable tax. -->
     <record id="view_pragati_property_search" model="ir.ui.view">
         <field name="name">pragati.property.search</field>
         <field name="model">pragati.property</field>
         <field name="arch" type="xml">
             <search string="Search Properties">
-                <field name="name" string="Unit ID"/>
+                <field name="name" string="Unit ID / Plot No."/>
                 <field name="venture_id" string="Venture"/>
                 <field name="sector_id" string="Sector"/>
+                <field name="property_type" string="Property Type"/>
+                <field name="facing" string="Facing"/>
+                <field name="boundary_east" string="Any Boundary"
+                       filter_domain="['|', '|', '|',
+                                       ('boundary_east', 'ilike', self),
+                                       ('boundary_west', 'ilike', self),
+                                       ('boundary_north', 'ilike', self),
+                                       ('boundary_south', 'ilike', self)]"/>
+                <field name="plot_area_sqyd" string="Plot Area (Sq.Yd)"/>
+                <field name="rate_per_sqyd" string="Rate / Sq.Yd"/>
+                <field name="tax_id" string="Applicable Tax (GST)"/>
+                <field name="company_id" string="Company" groups="base.group_multi_company"/>
+
+                <separator/>
+                <filter string="Plots" name="filter_plot" domain="[('property_type', '=', 'plot')]"/>
+                <filter string="Villas" name="filter_villa" domain="[('property_type', '=', 'villa')]"/>
+                <separator/>
+                <filter string="Facing North" name="filter_north" domain="[('facing', '=', 'north')]"/>
+                <filter string="Facing South" name="filter_south" domain="[('facing', '=', 'south')]"/>
+                <filter string="Facing East" name="filter_east" domain="[('facing', '=', 'east')]"/>
+                <filter string="Facing West" name="filter_west" domain="[('facing', '=', 'west')]"/>
+
                 <group expand="0" string="Group By">
                     <filter string="Venture" name="group_by_venture" context="{'group_by': 'venture_id'}"/>
                     <filter string="Sector" name="group_by_sector" context="{'group_by': 'sector_id'}"/>
+                    <filter string="Property Type" name="group_by_property_type" context="{'group_by': 'property_type'}"/>
+                    <filter string="Facing" name="group_by_facing" context="{'group_by': 'facing'}"/>
+                    <filter string="Applicable Tax" name="group_by_tax" context="{'group_by': 'tax_id'}"/>
+                    <filter string="Company" name="group_by_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
                 </group>
             </search>
         </field>
@@ -200,7 +272,10 @@
                 <field name="sector_id"/>
                 <field name="property_type" widget="badge" column_invisible="1"/>
                 <field name="plot_area_sqyd" optional="show"/>
+                <field name="rate_per_sqyd" optional="hide"/>
                 <field name="facing" optional="show"/>
+                <field name="tax_id" optional="hide"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
             </list>
         </field>
     </record>
@@ -230,7 +305,6 @@
                     <notebook>
                         <page string="Maintenance &amp; Billing Details" name="billing_details">
                             <group>
-                                <!-- THIS IS THE NEW TAX FIELD -->
                                 <group string="Applicable Tax (GST)">
                                     <field name="tax_id" options="{'no_create': True}"/>
                                 </group>
@@ -301,359 +375,5 @@
         <field name="domain">[('property_type', '=', 'villa')]</field>
         <field name="context">{'default_property_type': 'villa', 'search_default_group_by_venture': 1}</field>
     </record>
+
 </odoo>
-
-
-<!--<?xml version="1.0" encoding="utf-8"?>-->
-<!--<odoo>-->
-
-
-<!--    <record id="view_pragati_venture_kanban" model="ir.ui.view">-->
-<!--        <field name="name">pragati.venture.kanban</field>-->
-<!--        <field name="model">pragati.venture</field>-->
-<!--        <field name="arch" type="xml">-->
-<!--            <kanban class="o_kanban_mobile">-->
-<!--                <field name="id"/>-->
-<!--                <field name="name"/>-->
-<!--                <field name="code"/>-->
-<!--                <field name="dtcp_number"/>-->
-<!--                <field name="total_area_sqyd"/>-->
-<!--                <field name="location"/>-->
-<!--                <templates>-->
-<!--                    <t t-name="kanban-box">-->
-<!--                        <div class="oe_kanban_global_click rounded-3 shadow-sm mb-2 border-start border-5 border-primary p-3">-->
-
-<!--                            &lt;!&ndash; Header: Venture Name and Code Badge &ndash;&gt;-->
-<!--                            <div class="d-flex justify-content-between align-items-start mb-2">-->
-<!--                                <strong class="fs-5 fw-bold text-dark text-truncate pe-2">-->
-<!--                                    <field name="name"/>-->
-<!--                                </strong>-->
-<!--                                <span class="badge text-bg-primary shadow-sm">-->
-<!--                                    <field name="code"/>-->
-<!--                                </span>-->
-<!--                            </div>-->
-
-<!--                            &lt;!&ndash; Body: Location & DTCP Details &ndash;&gt;-->
-<!--                            <div class="text-muted small mb-3">-->
-<!--                                <span class="d-block mb-1" title="Project Location">-->
-<!--                                    <i class="fa fa-map-marker text-danger me-1"/>-->
-<!--                                    <t t-if="record.location.raw_value">-->
-<!--                                        <field name="location"/>-->
-<!--                                    </t>-->
-<!--                                    <t t-else="">Location Pending</t>-->
-<!--                                </span>-->
-<!--                                <span class="d-block" title="DTCP / RERA Approval">-->
-<!--                                    <i class="fa fa-certificate text-success me-1"/>-->
-<!--                                    <t t-if="record.dtcp_number.raw_value">-->
-<!--                                        <field name="dtcp_number"/>-->
-<!--                                    </t>-->
-<!--                                    <t t-else="">No DTCP / RERA Info</t>-->
-<!--                                </span>-->
-<!--                            </div>-->
-
-<!--                            &lt;!&ndash; Footer: Total Area Stats &ndash;&gt;-->
-<!--                            <div class="border-top pt-2 mt-2 d-flex justify-content-between text-muted small fw-bold">-->
-<!--                                <span title="Total Venture Area" class="text-secondary">-->
-<!--                                    <i class="fa fa-pie-chart text-warning me-1"/>-->
-<!--                                    <t t-if="record.total_area_sqyd.raw_value">-->
-<!--                                        <field name="total_area_sqyd"/>-->
-<!--                                        Sq.Yds-->
-<!--                                    </t>-->
-<!--                                    <t t-else="">0.00 Sq.Yds</t>-->
-<!--                                </span>-->
-<!--                            </div>-->
-
-<!--                        </div>-->
-<!--                    </t>-->
-<!--                </templates>-->
-<!--            </kanban>-->
-<!--        </field>-->
-<!--    </record>-->
-<!--    &lt;!&ndash; VENTURE VIEWS &ndash;&gt;-->
-<!--    <record id="view_pragati_venture_list" model="ir.ui.view">-->
-<!--        <field name="name">pragati.venture.list</field>-->
-<!--        <field name="model">pragati.venture</field>-->
-<!--        <field name="arch" type="xml">-->
-<!--            <list string="Ventures">-->
-<!--                <field name="name"/>-->
-<!--                <field name="code"/>-->
-<!--                <field name="dtcp_number"/>-->
-<!--                <field name="total_area_sqyd"/>-->
-<!--                <field name="location"/>-->
-<!--            </list>-->
-<!--        </field>-->
-<!--    </record>-->
-
-<!--    <record id="view_pragati_venture_form" model="ir.ui.view">-->
-<!--        <field name="name">pragati.venture.form</field>-->
-<!--        <field name="model">pragati.venture</field>-->
-<!--        <field name="arch" type="xml">-->
-<!--            <form string="Venture Details">-->
-<!--                <sheet>-->
-<!--                    <div class="oe_title">-->
-<!--                        <label for="name" string="Venture Name"/>-->
-<!--                        <h1>-->
-<!--                            <field name="name" placeholder="e.g. Pragati Green Meadows"/>-->
-<!--                        </h1>-->
-<!--                    </div>-->
-<!--                    <group>-->
-<!--                        <group>-->
-<!--                            <field name="code"/>-->
-<!--                            <field name="dtcp_number"/>-->
-<!--                            <field name="company_id" invisible="1"/>-->
-<!--                        </group>-->
-<!--                        <group>-->
-<!--                            <field name="total_area_sqyd" force_save="1"/>-->
-<!--                            <field name="location"/>-->
-<!--                        </group>-->
-<!--                    </group>-->
-<!--                    <notebook>-->
-<!--                        <page string="Sectors" name="sectors">-->
-<!--                            <field name="sector_ids">-->
-<!--                                <list editable="bottom">-->
-<!--                                    <field name="name"/>-->
-<!--                                </list>-->
-<!--                            </field>-->
-<!--                        </page>-->
-<!--                    </notebook>-->
-<!--                </sheet>-->
-<!--                <chatter/>-->
-<!--            </form>-->
-<!--        </field>-->
-<!--    </record>-->
-
-<!--    <record id="action_pragati_venture" model="ir.actions.act_window">-->
-<!--        <field name="name">Ventures</field>-->
-<!--        <field name="res_model">pragati.venture</field>-->
-<!--        <field name="view_mode">kanban,list,form</field>-->
-<!--    </record>-->
-
-<!--    &lt;!&ndash; SECTOR VIEWS &ndash;&gt;-->
-<!--    <record id="view_pragati_sector_list" model="ir.ui.view">-->
-<!--        <field name="name">pragati.sector.list</field>-->
-<!--        <field name="model">pragati.sector</field>-->
-<!--        <field name="arch" type="xml">-->
-<!--            <list string="Sectors" editable="bottom">-->
-<!--                <field name="name"/>-->
-<!--                <field name="venture_id"/>-->
-<!--            </list>-->
-<!--        </field>-->
-<!--    </record>-->
-
-<!--    <record id="action_pragati_sector" model="ir.actions.act_window">-->
-<!--        <field name="name">Sectors</field>-->
-<!--        <field name="res_model">pragati.sector</field>-->
-<!--        <field name="view_mode">list</field>-->
-<!--    </record>-->
-
-<!--    &lt;!&ndash; PROPERTY VIEWS (Shared by both Plots and Villas) &ndash;&gt;-->
-<!--    <record id="view_pragati_property_search" model="ir.ui.view">-->
-<!--        <field name="name">pragati.property.search</field>-->
-<!--        <field name="model">pragati.property</field>-->
-<!--        <field name="arch" type="xml">-->
-<!--            <search string="Search Properties">-->
-<!--                <field name="name" string="Unit ID"/>-->
-<!--                <field name="venture_id" string="Venture"/>-->
-<!--                <field name="sector_id" string="Sector"/>-->
-
-<!--                <group expand="0" string="Group By">-->
-<!--                    <filter string="Venture" name="group_by_venture" context="{'group_by': 'venture_id'}"/>-->
-<!--                    <filter string="Sector" name="group_by_sector" context="{'group_by': 'sector_id'}"/>-->
-<!--                </group>-->
-<!--            </search>-->
-<!--        </field>-->
-<!--    </record>-->
-
-<!--    <record id="view_pragati_property_kanban" model="ir.ui.view">-->
-<!--        <field name="name">pragati.property.kanban</field>-->
-<!--        <field name="model">pragati.property</field>-->
-<!--        <field name="arch" type="xml">-->
-<!--            <kanban class="o_kanban_mobile">-->
-<!--                <field name="id"/>-->
-<!--                <field name="name"/>-->
-<!--                <field name="property_type"/>-->
-<!--                <field name="venture_id"/>-->
-<!--                <field name="sector_id"/>-->
-<!--                <field name="plot_area_sqyd"/>-->
-<!--                <field name="facing"/>-->
-<!--                <templates>-->
-<!--                    <t t-name="kanban-box">-->
-<!--                        <div t-attf-class="oe_kanban_global_click rounded-3 shadow-sm mb-2 border-start border-5 #{record.property_type.raw_value == 'plot' ? 'border-success' : 'border-info'} p-3">-->
-
-<!--                            &lt;!&ndash; Header: Unit ID and Status Badge &ndash;&gt;-->
-<!--                            <div class="d-flex justify-content-between align-items-start mb-2">-->
-<!--                                <strong class="fs-5 fw-bold text-dark text-truncate pe-2">-->
-<!--                                    <field name="name"/>-->
-<!--                                </strong>-->
-<!--                                <field name="property_type" widget="badge" decoration-success="property_type == 'plot'"-->
-<!--                                       decoration-info="property_type == 'villa'"/>-->
-<!--                            </div>-->
-
-<!--                            &lt;!&ndash; Body: Location Details &ndash;&gt;-->
-<!--                            <div class="text-muted small mb-3">-->
-<!--                                <span class="d-block mb-1">-->
-<!--                                    <i class="fa fa-map-marker text-danger me-1"/>-->
-<!--                                    <field name="venture_id"/>-->
-<!--                                </span>-->
-<!--                                <span class="d-block">-->
-<!--                                    <i class="fa fa-map text-primary me-1"/>-->
-<!--                                    <field name="sector_id"/>-->
-<!--                                </span>-->
-<!--                            </div>-->
-
-<!--                            &lt;!&ndash; Footer: Stats &ndash;&gt;-->
-<!--                            <div class="border-top pt-2 mt-2 d-flex justify-content-between text-muted small fw-bold">-->
-<!--                                &lt;!&ndash; Stats for Plots &ndash;&gt;-->
-<!--                                <t t-if="record.property_type.raw_value == 'plot'">-->
-<!--                                    <span title="Plot Area" class="text-secondary">-->
-<!--                                        <i class="fa fa-arrows-alt text-success me-1"/>-->
-<!--                                        <t t-if="record.plot_area_sqyd.raw_value">-->
-<!--                                            <field name="plot_area_sqyd"/>-->
-<!--                                            Sq.Yds-->
-<!--                                        </t>-->
-<!--                                        <t t-else="">N/A Area</t>-->
-<!--                                    </span>-->
-<!--                                </t>-->
-<!--                                &lt;!&ndash; Stats for Villas &ndash;&gt;-->
-<!--                                <t t-if="record.property_type.raw_value == 'villa'">-->
-<!--                                    <span title="Villa Unit" class="text-secondary">-->
-<!--                                        <i class="fa fa-home text-info me-1"/>-->
-<!--                                        Premium Villa-->
-<!--                                    </span>-->
-<!--                                </t>-->
-<!--                                &lt;!&ndash; Facing Direction (Shared) &ndash;&gt;-->
-<!--                                <span title="Facing Direction">-->
-<!--                                    <i class="fa fa-compass text-warning me-1"/>-->
-<!--                                    <t t-if="record.facing.raw_value">-->
-<!--                                        <field name="facing"/>-->
-<!--                                    </t>-->
-<!--                                    <t t-else="">N/A</t>-->
-<!--                                </span>-->
-<!--                            </div>-->
-
-<!--                        </div>-->
-<!--                    </t>-->
-<!--                </templates>-->
-<!--            </kanban>-->
-<!--        </field>-->
-<!--    </record>-->
-
-
-<!--    <record id="view_pragati_property_list" model="ir.ui.view">-->
-<!--        <field name="name">pragati.property.list</field>-->
-<!--        <field name="model">pragati.property</field>-->
-<!--        <field name="arch" type="xml">-->
-<!--            <list string="Properties">-->
-<!--                <field name="name"/>-->
-<!--                <field name="venture_id"/>-->
-<!--                <field name="sector_id"/>-->
-<!--                <field name="property_type" widget="badge"-->
-<!--                       column_invisible="1"/> &lt;!&ndash; Hidden since menus are separate &ndash;&gt;-->
-<!--                <field name="plot_area_sqyd" optional="show"/>-->
-<!--                <field name="facing" optional="show"/>-->
-<!--            </list>-->
-<!--        </field>-->
-<!--    </record>-->
-
-<!--    <record id="view_pragati_property_form" model="ir.ui.view">-->
-<!--        <field name="name">pragati.property.form</field>-->
-<!--        <field name="model">pragati.property</field>-->
-<!--        <field name="arch" type="xml">-->
-<!--            <form string="Property Unit Details">-->
-<!--                <sheet>-->
-<!--                    <div class="oe_title">-->
-<!--                        <label for="name" string="Unit ID"/>-->
-<!--                        <h1>-->
-<!--                            <field name="name" placeholder="e.g. Plot-101"/>-->
-<!--                        </h1>-->
-<!--                    </div>-->
-<!--                    <group>-->
-<!--                        <group string="Location Mapping">-->
-<!--                            <field name="venture_id" options="{'no_create': True}"/>-->
-<!--                            <field name="sector_id" options="{'no_create': True}"/>-->
-<!--                            <field name="company_id" invisible="1"/>-->
-<!--                        </group>-->
-<!--                        <group string="Asset Characteristics">-->
-<!--                            &lt;!&ndash; Type can be changed at any time; saving will move the record to the correct menu! &ndash;&gt;-->
-<!--                            <field name="property_type" widget="radio" options="{'horizontal': true}"/>-->
-<!--                            <field name="facing"/>-->
-<!--                        </group>-->
-<!--                    </group>-->
-
-<!--                    <notebook>-->
-
-<!--                        <page string="Maintenance &amp; Billing Details" name="billing_details">-->
-<!--                            <group>-->
-<!--                                <group string="Plot AMC Calculation">-->
-<!--                                    <field name="plot_area_sqyd"/>-->
-<!--                                    <field name="rate_per_sqyd"/>-->
-<!--                                    <field name="plot_annual_maintenance" decoration-bf="1" decoration-success="1"/>-->
-<!--                                </group>-->
-
-<!--                                <group string="Villa Fixed AMC" invisible="property_type == 'plot'">-->
-<!--                                    <field name="villa_monthly_maintenance" decoration-bf="1" decoration-success="1"/>-->
-<!--                                </group>-->
-
-<!--                                <field name="currency_id" invisible="1"/>-->
-<!--                            </group>-->
-<!--                        </page>-->
-
-<!--                        &lt;!&ndash; NEW: Plot Information exactly matching the legacy layout &ndash;&gt;-->
-<!--                        <page string="Property Information" name="plot_info">-->
-<!--                            <group string="Boundaries / Dimensions">-->
-<!--                                <group>-->
-<!--                                    <label for="boundary_east" string="East"/>-->
-<!--                                    <div class="o_row">-->
-<!--                                        <field name="boundary_east" placeholder="e.g. 33 FT ROAD"/>-->
-<!--                                        <field name="dimension_east" placeholder="0.00"/>-->
-<!--                                    </div>-->
-<!--                                    <label for="boundary_west" string="West"/>-->
-<!--                                    <div class="o_row">-->
-<!--                                        <field name="boundary_west" placeholder="e.g. AGFL NO 130"/>-->
-<!--                                        <field name="dimension_west" placeholder="0.00"/>-->
-<!--                                    </div>-->
-<!--                                </group>-->
-<!--                                <group>-->
-<!--                                    <label for="boundary_north" string="North"/>-->
-<!--                                    <div class="o_row">-->
-<!--                                        <field name="boundary_north" placeholder="e.g. 35 FT ROAD"/>-->
-<!--                                        <field name="dimension_north" placeholder="0.00"/>-->
-<!--                                    </div>-->
-<!--                                    <label for="boundary_south" string="South"/>-->
-<!--                                    <div class="o_row">-->
-<!--                                        <field name="boundary_south" placeholder="e.g. AGFL NO 131"/>-->
-<!--                                        <field name="dimension_south" placeholder="0.00"/>-->
-<!--                                    </div>-->
-<!--                                </group>-->
-<!--                            </group>-->
-<!--                        </page>-->
-<!--                    </notebook>-->
-<!--                </sheet>-->
-<!--                <chatter/>-->
-<!--            </form>-->
-<!--        </field>-->
-<!--    </record>-->
-
-<!--    &lt;!&ndash; NEW: Dedicated Action for PLOTS &ndash;&gt;-->
-<!--    <record id="action_pragati_property_plot" model="ir.actions.act_window">-->
-<!--        <field name="name">Plots</field>-->
-<!--        <field name="res_model">pragati.property</field>-->
-<!--        <field name="view_mode">kanban,list,form</field>-->
-<!--        <field name="search_view_id" ref="view_pragati_property_search"/>-->
-<!--        &lt;!&ndash; Strict Domain Filter & Defaulting Context &ndash;&gt;-->
-<!--        <field name="domain">[('property_type', '=', 'plot')]</field>-->
-<!--        <field name="context">{'default_property_type': 'plot', 'search_default_group_by_venture': 1}</field>-->
-<!--    </record>-->
-
-<!--    &lt;!&ndash; NEW: Dedicated Action for VILLAS &ndash;&gt;-->
-<!--    <record id="action_pragati_property_villa" model="ir.actions.act_window">-->
-<!--        <field name="name">Villas</field>-->
-<!--        <field name="res_model">pragati.property</field>-->
-<!--        <field name="view_mode">kanban,list,form</field>-->
-<!--        <field name="search_view_id" ref="view_pragati_property_search"/>-->
-<!--        &lt;!&ndash; Strict Domain Filter & Defaulting Context &ndash;&gt;-->
-<!--        <field name="domain">[('property_type', '=', 'villa')]</field>-->
-<!--        <field name="context">{'default_property_type': 'villa', 'search_default_group_by_venture': 1}</field>-->
-<!--    </record>-->
-
-<!--</odoo>-->

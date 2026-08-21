@@ -61,6 +61,12 @@
         </field>
     </record>
 
+    <!-- ================= AMC CONTRACT SEARCH ================= -->
+    <!-- The most important search view for front-desk staff: a customer
+         paying an old AMC bill usually only remembers ONE of these -
+         their own name, the plot/unit number, the venture, the sector,
+         the scheme, or the name of a family member who lives there - so
+         every one of those is searchable here. -->
     <record id="view_pragati_property_sale_search" model="ir.ui.view">
         <field name="name">pragati.property.sale.search</field>
         <field name="model">pragati.property.sale</field>
@@ -71,15 +77,34 @@
                 <field name="mobile" string="Primary Mobile Number"/>
                 <field name="email" string="Primary Email"/>
                 <field name="passbook_number" string="Passbook Number"/>
-                <field name="property_id" string="Property Unit"/>
+                <field name="property_id" string="Property Unit / Plot No."/>
+                <field name="venture_id" string="Venture"/>
+                <field name="sector_id" string="Sector"/>
+                <field name="property_type" string="Property Type"/>
+                <field name="scheme" string="Scheme"/>
+                <field name="registration_no" string="Registration No."/>
+                <field name="registration_at" string="Registration At"/>
+                <field name="allowed_persons_names" string="Family / Allowed Person Name"/>
+                <field name="company_id" string="Company" groups="base.group_multi_company"/>
 
+                <separator/>
                 <filter string="Draft Contracts" name="filter_draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Active Contracts" name="filter_active" domain="[('state', '=', 'active')]"/>
+                <separator/>
+                <filter string="Plots" name="filter_plot" domain="[('property_type', '=', 'plot')]"/>
+                <filter string="Villas" name="filter_villa" domain="[('property_type', '=', 'villa')]"/>
 
                 <group expand="0" string="Group By">
                     <filter string="Owner Name" name="group_by_owner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Venture" name="group_by_venture" context="{'group_by': 'venture_id'}"/>
+                    <filter string="Sector" name="group_by_sector" context="{'group_by': 'sector_id'}"/>
+                    <filter string="Property Type" name="group_by_property_type"
+                            context="{'group_by': 'property_type'}"/>
+                    <filter string="Scheme" name="group_by_scheme" context="{'group_by': 'scheme'}"/>
                     <filter string="Mobile Number" name="group_by_mobile" context="{'group_by': 'mobile'}"/>
                     <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Company" name="group_by_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
                 </group>
             </search>
         </field>
@@ -95,7 +120,11 @@
                 <field name="mobile" optional="show"/>
                 <field name="passbook_number" optional="hide"/>
                 <field name="property_id"/>
+                <field name="venture_id" optional="show"/>
+                <field name="sector_id" optional="hide"/>
                 <field name="property_type" widget="badge" column_invisible="1"/>
+                <field name="scheme" optional="hide"/>
+                <field name="allowed_persons_names" optional="hide" string="Allowed Persons"/>
                 <field name="plot_maintenance_amount" optional="show"/>
                 <field name="villa_maintenance_amount" optional="show"/>
                 <field name="state" widget="badge" decoration-info="state == 'draft'"
@@ -111,6 +140,8 @@
             <form string="AMC Billing Contract">
                 <field name="property_type" invisible="1"/>
                 <header>
+                    <!-- Add this inside the <header> tag of view_pragati_property_sale_form -->
+
                     <!-- UPDATED: Buttons point to Dues instead of Invoices -->
                     <button name="action_generate_annual_due" string="Generate Annual Due List" type="object"
                             class="oe_highlight"/>
@@ -148,9 +179,22 @@
                         <group string="Asset Mapping">
                             <field name="property_id" options="{'no_create': True}"/>
                             <field name="venture_id" readonly="1" force_save="1"/>
+                            <field name="sector_id" readonly="1" force_save="1"/>
                             <field name="property_type" widget="badge"/>
                             <field name="company_id" invisible="1"/>
                         </group>
+                    </group>
+                    <group string="Owner Registration Reference" invisible="not owner_customer_id">
+                        <group>
+                            <field name="scheme" readonly="1" force_save="1"/>
+                            <field name="registration_no" readonly="1" force_save="1"/>
+                        </group>
+                        <group>
+                            <field name="registration_at" readonly="1" force_save="1"/>
+                            <field name="allowed_persons_names" readonly="1" force_save="1"
+                                   string="Family / Allowed Persons"/>
+                        </group>
+                        <field name="owner_customer_id" invisible="1"/>
                     </group>
                     <notebook>
                         <page string="Financial Details" name="financials">

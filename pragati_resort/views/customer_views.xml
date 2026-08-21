@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- ================= OWNER (CUSTOMER) SEARCH ================= -->
+    <!-- Every identifying detail is searchable here, including a family /
+         allowed-person's name, since a customer calling to pay an old AMC
+         bill very often only remembers a family member's name rather than
+         their own registered details. -->
     <record id="view_pragati_customer_search" model="ir.ui.view">
         <field name="name">pragati.customer.search</field>
         <field name="model">pragati.customer</field>
@@ -8,18 +13,35 @@
                 <field name="name" string="Owner Name"/>
                 <field name="mobile" string="Primary Mobile Number"/>
                 <field name="email" string="Primary Email"/>
+                <field name="alternate_email" string="Alternate Email"/>
                 <field name="passbook_number" string="Passbook Number"/>
+                <field name="scheme" string="Scheme"/>
+                <field name="registration_no" string="Registration No."/>
+                <field name="registration_at" string="Registration At"/>
+                <field name="registration_date" string="Registration Date"/>
+                <field name="emergency_name_1" string="Secondary Contact Name"/>
+                <field name="emergency_number_1" string="Secondary Contact Number"/>
+                <field name="emergency_name_2" string="Tertiary Contact Name"/>
+                <field name="emergency_number_2" string="Tertiary Contact Number"/>
+                <field name="allowed_person_ids" string="Allowed Person Name"
+                       filter_domain="[('allowed_person_ids.name', 'ilike', self)]"/>
+                <field name="permanent_address" string="Permanent Address"/>
+                <field name="temporary_address" string="Temporary Address"/>
+                <field name="company_id" string="Company" groups="base.group_multi_company"/>
 
+                <separator/>
                 <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Submitted" name="filter_submit" domain="[('state', '=', 'submit')]"/>
 
                 <group expand="0" string="Group By">
-                    <filter string="Owner Name" name="group_by_name" context="{'group_by': 'name'}"/>
-                    <filter string="Mobile Number" name="group_by_mobile" context="{'group_by': 'mobile'}"/>
-                    <filter string="Email" name="group_by_email" context="{'group_by': 'email'}"/>
-                    <filter string="Passbook Number" name="group_by_passbook"
-                            context="{'group_by': 'passbook_number'}"/>
                     <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Scheme" name="group_by_scheme" context="{'group_by': 'scheme'}"/>
+                    <filter string="Registration At" name="group_by_registration_at"
+                            context="{'group_by': 'registration_at'}"/>
+                    <filter string="Registration Date" name="group_by_registration_date"
+                            context="{'group_by': 'registration_date'}"/>
+                    <filter string="Company" name="group_by_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
                 </group>
             </search>
         </field>
@@ -89,6 +111,11 @@
                 <field name="mobile"/>
                 <field name="email"/>
                 <field name="passbook_number"/>
+                <field name="scheme" optional="show"/>
+                <field name="registration_no" optional="hide"/>
+                <field name="registration_date" optional="hide"/>
+                <field name="registration_at" optional="hide"/>
+                <field name="allowed_persons_names" optional="hide" string="Allowed Persons"/>
                 <field name="state" widget="badge" decoration-info="state == 'draft'"
                        decoration-success="state == 'submit'"/>
             </list>
@@ -109,6 +136,9 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
+                        <button name="action_view_contracts" type="object" class="oe_stat_button" icon="fa-home">
+                            <field name="contract_count" widget="statinfo" string="Properties"/>
+                        </button>
                         <button name="action_view_documents" type="object" class="oe_stat_button" icon="fa-folder-open">
                             <field name="document_count" widget="statinfo" string="Documents"/>
                         </button>
@@ -138,6 +168,16 @@
                                 <field name="emergency_name_2" placeholder="Name (Optional)"/>
                                 <field name="emergency_number_2" placeholder="Number (Optional)"/>
                             </div>
+                        </group>
+                    </group>
+                    <group string="Registration / Scheme Details">
+                        <group>
+                            <field name="scheme" placeholder="e.g. Pragati Green Meadows Scheme"/>
+                            <field name="registration_no" placeholder="e.g. 1234/2024"/>
+                        </group>
+                        <group>
+                            <field name="registration_date"/>
+                            <field name="registration_at" placeholder="e.g. SRO Shankarpally"/>
                         </group>
                     </group>
                     <notebook>
@@ -250,7 +290,8 @@
                             </div>
                             <div class="border-top pt-2 mt-2 d-flex justify-content-between align-items-center text-muted small">
                                 <span>
-                                    <i class="fa fa-calendar me-1" title="Upload Date"/><field name="upload_date"/>
+                                    <i class="fa fa-calendar me-1" title="Upload Date"/>
+                                    <field name="upload_date"/>
                                 </span>
                                 <a t-attf-href="/web/content/pragati.customer.document/#{record.id.raw_value}/document/#{record.document_filename.raw_value}?download=true"
                                    class="btn btn-sm btn-outline-primary" role="button" title="Download">
@@ -272,7 +313,9 @@
                 <sheet>
                     <div class="oe_title">
                         <label for="name" string="Document Name"/>
-                        <h1><field name="name" placeholder="e.g. ID Proof, Sale Agreement"/></h1>
+                        <h1>
+                            <field name="name" placeholder="e.g. ID Proof, Sale Agreement"/>
+                        </h1>
                     </div>
                     <group>
                         <field name="customer_id" invisible="1"/>
@@ -298,4 +341,39 @@
         <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="view_pragati_customer_search"/>
     </record>
+
+    <!-- ================================================================ -->
+    <!-- PLOT OWNERS / VILLA OWNERS - split menus (Phase 1)               -->
+    <!-- Same pragati.customer record, filtered by the property_type of   -->
+    <!-- their linked AMC contract(s). An owner holding BOTH a plot and a -->
+    <!-- villa contract will appear under both menus - no duplication.    -->
+    <!-- ================================================================ -->
+    <record id="action_pragati_customer_plot_owner" model="ir.actions.act_window">
+        <field name="name">Plot Owners</field>
+        <field name="res_model">pragati.customer</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_pragati_customer_search"/>
+        <field name="domain">[('contract_ids.property_type', '=', 'plot')]</field>
+        <field name="context">{}</field>
+    </record>
+
+    <record id="action_pragati_customer_villa_owner" model="ir.actions.act_window">
+        <field name="name">Villa Owners</field>
+        <field name="res_model">pragati.customer</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_pragati_customer_search"/>
+        <field name="domain">[('contract_ids.property_type', '=', 'villa')]</field>
+        <field name="context">{}</field>
+    </record>
+
+    <!-- NOTE: parent="menu_pragati_root" matches the root menu already used
+         by AMC Finance & Dues in amc_due_list_views.xml. If "Owner Details"
+         already has its own menuitem in a file that wasn't shared with me,
+         you may want to point it at menu_pragati_owners_root too (or remove
+         it) so owners aren't listed under two different top-level menus. -->
+    <menuitem id="menu_pragati_owners_root" name="Owners" parent="menu_pragati_root" sequence="2"/>
+    <menuitem id="menu_pragati_plot_owners" name="Plot Owners" parent="menu_pragati_owners_root"
+              action="action_pragati_customer_plot_owner" sequence="1"/>
+    <menuitem id="menu_pragati_villa_owners" name="Villa Owners" parent="menu_pragati_owners_root"
+              action="action_pragati_customer_villa_owner" sequence="2"/>
 </odoo>

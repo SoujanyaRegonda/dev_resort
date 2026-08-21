@@ -39,10 +39,6 @@ access_pragati_amc_due_payment_batch_user,pragati.amc.due.payment.batch.user,mod
 access_pragati_amc_due_payment_batch_manager,pragati.amc.due.payment.batch.manager,model_pragati_amc_due_payment_batch,base.group_user,1,1,1,1
 
 
-access_pragati_property_request_portal,pragati.property.request.portal,model_pragati_property_request,base.group_portal,1,1,0,0
-access_pragati_property_request_user,pragati.property.request.user,model_pragati_property_request,base.group_user,1,1,1,0
-access_pragati_property_request_reject_wizard,pragati.property.request.reject.wizard,model_pragati_property_request_reject_wizard,base.group_user,1,1,1,1
-
 
 
 access_pragati_security_gate_setup_user,pragati.security.gate.setup.user,model_pragati_security_gate_setup,base.group_user,1,0,0,0
@@ -83,9 +79,13 @@ access_pragati_complaint_category_portal,pragati.complaint.category.portal,model
 
 
 
+access_pragati_property_transfer_user,pragati.property.transfer.user,model_pragati_property_transfer,base.group_user,1,1,1,1
+access_pragati_property_transfer_document_user,pragati.property.transfer.document.user,model_pragati_property_transfer_document,base.group_user,1,1,1,1
+access_pragati_property_transfer_reject_wizard_user,pragati.property.transfer.reject.wizard.user,model_pragati_property_transfer_reject_wizard,base.group_user,1,1,1,1
 
 
 
+access_pragati_amc_due_schedule,pragati.amc.due.schedule,model_pragati_amc_due_schedule,base.group_user,1,1,1,1
 
 
 

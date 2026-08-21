@@ -27,6 +27,17 @@ class PragatiCustomer(models.Model):
     # Identification
     passbook_number = fields.Char(string='Passbook Number', required=True, tracking=True)
 
+    # Registration / Scheme Details (used by staff to locate an owner even
+    # when they only recall the scheme name or registration reference)
+    scheme = fields.Char(string='Scheme', tracking=True)
+    registration_no = fields.Char(string='Registration No.', tracking=True)
+    registration_date = fields.Date(string='Registration Date', tracking=True)
+    registration_at = fields.Char(
+        string='Registration At', tracking=True,
+        help="Sub-Registrar Office / place where the sale document was registered.",
+    )
+    date_of_joining = fields.Date(string='Date of Joining (DOJ)', tracking=True)
+
     # Addresses
     permanent_address = fields.Text(string='Permanent Address', required=True)
     is_same_address = fields.Boolean(string='Temporary Address is same as Permanent', default=False)
@@ -37,8 +48,25 @@ class PragatiCustomer(models.Model):
     document_ids = fields.One2many('pragati.customer.document', 'customer_id', string='Documents')
     document_count = fields.Integer(string='Documents', compute='_compute_document_count')
 
+    # Denormalized, stored & searchable list of allowed-person names, so
+    # staff (and the AMC Contract search below) can find an owner just by
+    # typing a family member's name - front-desk callers very often only
+    # remember who they are, not the venture/sector/plot.
+    allowed_persons_names = fields.Char(
+        string='Allowed Persons (Names)', compute='_compute_allowed_persons_names',
+        store=True, help="Auto-generated from the Allowed Persons tab, used for search.",
+    )
+
     # Default QR code for this owner, generated once and shown in the portal
     qr_token = fields.Char(string='Owner QR Token', default=lambda self: str(uuid.uuid4()), readonly=True, copy=False)
+
+    # All AMC Contracts (pragati.property.sale) linked to this owner, keyed
+    # off the contract's own owner_customer_id (already computed & stored
+    # there from partner_id). This is what lets a single owner record show
+    # up under BOTH the "Plot Owners" and "Villa Owners" menus below when
+    # they hold a contract of each type - there is still only one owner
+    # record; only the menu's domain differs.
+    contract_ids = fields.One2many('pragati.property.sale', 'owner_customer_id', string='AMC Contracts')
 
     # System Links
     partner_id = fields.Many2one('res.partner', string='Linked Contact', readonly=True, tracking=True)
@@ -53,6 +81,39 @@ class PragatiCustomer(models.Model):
         ('qr_token_uniq', 'unique(qr_token)',
          'This QR token is already assigned to another owner! Please regenerate it.'),
     ]
+
+    # -------------------------------------------------------------
+    # Linked Properties / AMC Contracts & Smart Button Logic
+    # -------------------------------------------------------------
+    contract_count = fields.Integer(
+        string='Properties / Contracts',
+        compute='_compute_contract_count'
+    )
+
+    def _compute_contract_count(self):
+        contract_obj = self.env['pragati.property.sale']
+        for record in self:
+            # Matches either by linked partner_id or direct owner_customer_id
+            domain = ['|', ('owner_customer_id', '=', record.id),
+                      ('partner_id', '=', record.partner_id.id)] if record.partner_id else [
+                ('owner_customer_id', '=', record.id)]
+            record.contract_count = contract_obj.search_count(domain)
+
+    def action_view_contracts(self):
+        self.ensure_one()
+        domain = ['|', ('owner_customer_id', '=', self.id),
+                  ('partner_id', '=', self.partner_id.id)] if self.partner_id else [('owner_customer_id', '=', self.id)]
+        return {
+            'name': _('Linked Properties & Contracts'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'pragati.property.sale',
+            'view_mode': 'kanban,list,form',
+            'domain': domain,
+            'context': {
+                'default_partner_id': self.partner_id.id if self.partner_id else False,
+                'default_owner_customer_id': self.id,
+            },
+        }
 
     @api.onchange('is_same_address', 'permanent_address')
     def _onchange_address(self):
@@ -70,6 +131,11 @@ class PragatiCustomer(models.Model):
     def _compute_document_count(self):
         for record in self:
             record.document_count = len(record.document_ids)
+
+    @api.depends('allowed_person_ids.name')
+    def _compute_allowed_persons_names(self):
+        for record in self:
+            record.allowed_persons_names = ', '.join(record.allowed_person_ids.mapped('name'))
 
     def action_view_documents(self):
         self.ensure_one()

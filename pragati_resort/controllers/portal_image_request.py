@@ -16,14 +16,16 @@ class PragatiPlotImageRequestPortal(CustomerPortal):
         partner = request.env.user.partner_id
         return request.env['pragati.customer'].sudo().search([('partner_id', '=', partner.id)], limit=1)
 
-    def _get_approved_properties(self, owner):
-        """Only this owner's fully-approved property ownership requests -
-        the exact same gate used by the 'My Properties' page."""
+    def _get_plot_contracts(self, owner):
+        """This owner's AMC Contracts for Plot properties - the exact same
+        gate used by the 'My Properties' page. A property is the owner's
+        the moment a contract exists on their name; no separate approval
+        step is needed."""
         if not owner:
-            return request.env['pragati.property.request']
-        return request.env['pragati.property.request'].sudo().search([
+            return request.env['pragati.property.sale']
+        return request.env['pragati.property.sale'].sudo().search([
             ('partner_id', '=', owner.partner_id.id),
-            ('state', '=', 'approved'),
+            ('property_type', '=', 'plot'),
         ], order='id desc')
 
     # =========================================================
@@ -32,12 +34,27 @@ class PragatiPlotImageRequestPortal(CustomerPortal):
     @http.route(['/my/plot-images'], type='http', auth='user', website=True)
     def portal_my_plot_image_requests(self, **kw):
         owner = self._get_owner_for_current_user()
-        requests = request.env['pragati.plot.image.request'].sudo().search(
-            [('customer_id', '=', owner.id)], order='id desc') if owner else request.env['pragati.plot.image.request']
+        Request = request.env['pragati.plot.image.request']
+        requests = Request.sudo().search(
+            [('customer_id', '=', owner.id)], order='id desc') if owner else Request
+
+        new_count = len(requests.filtered(lambda r: r.state == 'new'))
+        in_progress_count = len(requests.filtered(lambda r: r.state == 'in_progress'))
+        completed_count = len(requests.filtered(lambda r: r.state == 'completed'))
+
+        # Resolved here, not in QWeb, the same safe way as elsewhere in this
+        # module - `dict(field.selection)` breaks for related Selection
+        # fields since `.selection` can be a resolver function rather than
+        # a plain list; `_description_selection(env)` handles both cases.
+        state_labels = dict(Request._fields['state']._description_selection(request.env))
 
         return request.render('pragati_resort.portal_my_plot_image_requests', {
             'owner': owner,
             'requests': requests,
+            'new_count': new_count,
+            'in_progress_count': in_progress_count,
+            'completed_count': completed_count,
+            'state_labels': state_labels,
             'page_name': 'plot_images',
         })
 
@@ -47,41 +64,41 @@ class PragatiPlotImageRequestPortal(CustomerPortal):
     @http.route(['/my/plot-images/new'], type='http', auth='user', website=True, methods=['GET', 'POST'])
     def portal_plot_image_request_create(self, **post):
         owner = self._get_owner_for_current_user()
-        approved_properties = self._get_approved_properties(owner)
+        plot_contracts = self._get_plot_contracts(owner)
         error = None
 
         if not owner:
             error = _("Your Owner Details record hasn't been set up yet. Please contact the resort office.")
-        elif not approved_properties:
-            error = _("You don't have any approved properties yet, so a live image request can't be submitted.")
+        elif not plot_contracts:
+            error = _("You don't have any Plot AMC Contracts yet, so a live image request can't be submitted.")
         elif request.httprequest.method == 'POST':
-            property_request_id = post.get('property_request_id')
+            contract_id = post.get('contract_id')
             customer_notes = (post.get('customer_notes') or '').strip()
 
-            selected = approved_properties.filtered(lambda r: str(r.id) == property_request_id)
+            selected = plot_contracts.filtered(lambda r: str(r.id) == contract_id)
             if not selected:
-                error = _("Please select one of your approved properties.")
+                error = _("Please select one of your Plot properties.")
             elif selected.property_type != 'plot':
                 error = _("Live Plot Images can only be requested for a Plot property. "
                            "\"%s\" is a Villa - please select a Plot instead.") % (selected.property_id.name or '')
             else:
                 new_request = request.env['pragati.plot.image.request'].sudo().create({
                     'customer_id': owner.id,
-                    'property_request_id': selected.id,
+                    'contract_id': selected.id,
                     'customer_notes': customer_notes,
                 })
                 return request.redirect(f'/my/plot-images/{new_request.id}')
 
         property_type_labels = dict(
-            request.env['pragati.property.request']._fields['property_type']._description_selection(request.env)
+            request.env['pragati.property.sale']._fields['property_type']._description_selection(request.env)
         )
 
         return request.render('pragati_resort.portal_plot_image_request_form', {
             'page_name': 'plot_images',
-            'approved_properties': approved_properties,
+            'plot_contracts': plot_contracts,
             'property_type_labels': property_type_labels,
             'error': error,
-            'selected_property_request': post.get('property_request_id'),
+            'selected_contract': post.get('contract_id'),
             'customer_notes': post.get('customer_notes') or '',
         })
 

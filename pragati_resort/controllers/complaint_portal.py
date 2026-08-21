@@ -55,13 +55,12 @@ class ComplaintCustomerPortal(CustomerPortal):
         return values
 
     def _get_owner_properties(self):
-        """Properties this portal user has an APPROVED ownership request for."""
+        """Properties this portal user has an AMC contract created for."""
         partner = request.env.user.partner_id
-        requests = request.env['pragati.property.request'].sudo().search([
+        contracts = request.env['pragati.property.sale'].sudo().search([
             ('partner_id', '=', partner.id),
-            ('state', '=', 'approved'),
         ])
-        return requests.mapped('property_id')
+        return contracts.mapped('property_id')
 
     def _complaint_get_page_view_values(self, complaint, access_token, **kwargs):
         values = {

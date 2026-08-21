@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- SEQUENCE -->
+    <record id="seq_pragati_property_transfer" model="ir.sequence">
+        <field name="name">Property Transfer Sequence</field>
+        <field name="code">pragati.property.transfer</field>
+        <field name="prefix">TRF/%(year)s/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- =====================================================
+         LIST
+         ===================================================== -->
+    <record id="view_pragati_property_transfer_list" model="ir.ui.view">
+        <field name="name">pragati.property.transfer.list</field>
+        <field name="model">pragati.property.transfer</field>
+        <field name="arch" type="xml">
+            <list string="Property Ownership Transfers" decoration-muted="state in ('rejected_approver1', 'rejected_approver2')"
+                  decoration-success="state == 'transferred'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="property_id"/>
+                <field name="old_partner_id"/>
+                <field name="new_owner_name"/>
+                <field name="department_id"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'transferred'"
+                       decoration-muted="state in ('rejected_approver1', 'rejected_approver2')"
+                       decoration-warning="state in ('waiting_approver1', 'waiting_approver2')"
+                       decoration-info="state in ('draft', 'approved')"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- =====================================================
+         SEARCH
+         ===================================================== -->
+    <record id="view_pragati_property_transfer_search" model="ir.ui.view">
+        <field name="name">pragati.property.transfer.search</field>
+        <field name="model">pragati.property.transfer</field>
+        <field name="arch" type="xml">
+            <search string="Search Property Transfers">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="old_partner_id"/>
+                <field name="new_owner_name"/>
+                <field name="department_id"/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Pending Approval" name="filter_pending"
+                        domain="[('state', 'in', ('waiting_approver1', 'waiting_approver2'))]"/>
+                <filter string="Approved" name="filter_approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Transferred" name="filter_transferred" domain="[('state', '=', 'transferred')]"/>
+                <filter string="Rejected" name="filter_rejected"
+                        domain="[('state', 'in', ('rejected_approver1', 'rejected_approver2'))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Department" name="group_by_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Venture" name="group_by_venture" context="{'group_by': 'venture_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- =====================================================
+         FORM
+         ===================================================== -->
+    <record id="view_pragati_property_transfer_form" model="ir.ui.view">
+        <field name="name">pragati.property.transfer.form</field>
+        <field name="model">pragati.property.transfer</field>
+        <field name="arch" type="xml">
+            <form string="Property Ownership Transfer">
+                <header>
+                    <button name="action_request_approval" string="Request Approval" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            invisible="state not in ('waiting_approver1', 'waiting_approver2')"/>
+                    <button name="action_reject_wizard" string="Reject" type="object"
+                            invisible="state not in ('waiting_approver1', 'waiting_approver2')"/>
+                    <button name="action_complete_transfer" string="Complete Transfer" type="object"
+                            class="btn-success" invisible="state != 'approved'"
+                            confirm="This creates the new owner's portal account and a new contract on this property. Continue?"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ('rejected_approver1', 'rejected_approver2')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,waiting_approver1,waiting_approver2,approved,transferred"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Reference"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Property Being Transferred">
+                            <field name="property_id" options="{'no_create': True}"/>
+                            <field name="venture_id" readonly="1"/>
+                            <field name="sector_id" readonly="1"/>
+                            <field name="plot_area_sqyd" readonly="1"/>
+                            <field name="request_date"/>
+                        </group>
+                        <group string="Current Owner">
+                            <field name="old_partner_id" readonly="1"/>
+                            <field name="old_contract_id" readonly="1"/>
+                            <field name="transfer_reason"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="New Owner Details" name="new_owner">
+                            <group>
+                                <group>
+                                    <field name="new_owner_photo" widget="image" class="oe_avatar"/>
+                                    <field name="new_owner_name"/>
+                                    <field name="new_owner_mobile"/>
+                                    <field name="new_owner_email"/>
+                                    <field name="new_owner_alternate_email"/>
+                                    <field name="new_owner_passbook_number"/>
+                                </group>
+                                <group string="Emergency Contacts">
+                                    <field name="new_owner_emergency_name_1"/>
+                                    <field name="new_owner_emergency_number_1"/>
+                                    <field name="new_owner_emergency_name_2"/>
+                                    <field name="new_owner_emergency_number_2"/>
+                                </group>
+                            </group>
+                            <group string="Address">
+                                <field name="new_owner_permanent_address"/>
+                                <field name="new_owner_is_same_address"/>
+                                <field name="new_owner_temporary_address"
+                                       invisible="new_owner_is_same_address"/>
+                            </group>
+                        </page>
+                        <page string="Supporting Documents" name="documents">
+                            <field name="document_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="document_type"/>
+                                    <field name="document" filename="document_filename"/>
+                                    <field name="document_filename" invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="transfer_notes"/>
+                        </page>
+                    </notebook>
+
+                    <group invisible="state not in ('rejected_approver1', 'rejected_approver2')">
+                        <field name="reject_reason" readonly="1"/>
+                    </group>
+
+                    <group string="Transfer Result" invisible="state != 'transferred'">
+                        <field name="transfer_date" readonly="1"/>
+                        <field name="new_customer_id" readonly="1"/>
+                        <field name="new_partner_id" readonly="1"/>
+                        <field name="new_contract_id" readonly="1"/>
+                    </group>
+
+                    <group string="Approval">
+                        <field name="department_id" readonly="state != 'draft'"/>
+                        <field name="approver_1_id" readonly="1"/>
+                        <field name="approver_2_id" readonly="1"/>
+                    </group>
+
+                    <field name="company_id" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- =====================================================
+         WIZARD FORM
+         ===================================================== -->
+    <record id="view_pragati_property_transfer_reject_wizard_form" model="ir.ui.view">
+        <field name="name">pragati.property.transfer.reject.wizard.form</field>
+        <field name="model">pragati.property.transfer.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reason for Rejection">
+                <group>
+                    <field name="transfer_id" invisible="1"/>
+                    <field name="reason" nolabel="1" placeholder="Explain why this transfer is being rejected..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm_reject" string="Confirm Rejection" type="object"
+                            class="btn-danger"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- =====================================================
+         ACTION + MENU
+         ===================================================== -->
+    <record id="action_pragati_property_transfer" model="ir.actions.act_window">
+        <field name="name">Property Ownership Transfers</field>
+        <field name="res_model">pragati.property.transfer</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pragati_property_transfer_search"/>
+    </record>
+
+    <menuitem id="menu_pragati_property_transfer" name="Ownership Transfers" parent="menu_pragati_domestic_helper_root"
+              action="action_pragati_property_transfer" sequence="6"/>
+
+</odoo>

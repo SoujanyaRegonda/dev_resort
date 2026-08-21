@@ -16,6 +16,11 @@ class PragatiAmcDue(models.Model):
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
     contract_id = fields.Many2one('pragati.property.sale', string='AMC Contract', required=True, ondelete='cascade')
+    schedule_id = fields.Many2one(
+        'pragati.amc.due.schedule', string='Generated Via Schedule', readonly=True, copy=False,
+        help="Set automatically when this due was created by the Schedule Due Generation "
+             "screen, rather than manually via the contract's 'Generate ... Due List' button.",
+    )
     partner_id = fields.Many2one('res.partner', related='contract_id.partner_id', string='Customer', store=True)
     property_id = fields.Many2one('pragati.property', related='contract_id.property_id', string='Property Unit',
                                   store=True)
@@ -28,6 +33,11 @@ class PragatiAmcDue(models.Model):
     ], string="Billing Period", required=True)
 
     due_date = fields.Date(string='Due Date', default=fields.Date.context_today, required=True)
+    book_type = fields.Char(string='Book Type', default='CTC')
+    receipt_no = fields.Char(string='BRS Receipt No.')
+    prev_receipt_no = fields.Char(string='Prv. Receipt No.')
+    cheque_details = fields.Char(string='Cheque Details')
+    clear_date = fields.Date(string='Clear Date')
     currency_id = fields.Many2one('res.currency', related='contract_id.currency_id')
 
     # CORE FINANCIALS
@@ -35,6 +45,8 @@ class PragatiAmcDue(models.Model):
 
     tax_id = fields.Many2one('account.tax', related='property_id.tax_id', string='Applicable Taxes')
     amount_tax = fields.Monetary(string='GST Amount', compute='_compute_native_tax', store=True)
+    amount_sgst = fields.Monetary(string='SGST Amount', compute='_compute_native_tax', store=True)
+    amount_cgst = fields.Monetary(string='CGST Amount', compute='_compute_native_tax', store=True)
     amount_total = fields.Monetary(string='Total Billed (Inc. Tax)', compute='_compute_native_tax', store=True,
                                    tracking=True)
 
@@ -65,8 +77,15 @@ class PragatiAmcDue(models.Model):
                                                partner=due.partner_id)
                 due.amount_tax = sum(t.get('amount', 0.0) for t in taxes.get('taxes', []))
                 due.amount_total = taxes.get('total_included', due.amount_untaxed)
+
+                # 2. ADD SPLIT LOGIC
+                # In standard Indian accounting, GST is split 50/50 between SGST and CGST
+                due.amount_sgst = due.amount_tax / 2
+                due.amount_cgst = due.amount_tax / 2
             else:
                 due.amount_tax = 0.0
+                due.amount_sgst = 0.0
+                due.amount_cgst = 0.0
                 due.amount_total = due.amount_untaxed
 
     @api.depends('amount_total', 'amount_paid', 'amount_discount_approved')
@@ -143,6 +162,43 @@ class PragatiAmcDue(models.Model):
             "context": ctx,
         }
 
+    # =========================================================
+    # AUTOMATIC REMINDER EMAILS (task 11)
+    # =========================================================
+    def _send_due_reminder_email_auto(self):
+        """Sends the SAME template as the manual 'Send Email' button above,
+        but directly - no compose wizard, since this runs unattended from
+        the cron and nobody's there to review/send it. Customers with no
+        email on file are skipped rather than raising, so one missing
+        address can't stop the rest of the batch."""
+        self.ensure_one()
+        if not self.partner_id.email:
+            return False
+
+        template = self.env.ref(
+            "pragati_resort.mail_template_amc_due_reminder",
+            raise_if_not_found=False
+        )
+        if not template:
+            return False
+
+        template.sudo().send_mail(self.id, force_send=True)
+        return True
+
+    @api.model
+    def _cron_send_pending_due_reminders(self):
+        """Daily/weekly cron entry point - reminds every customer who has
+        an outstanding due (Pending or Partially Paid) without staff having
+        to open and send each one by hand. How often customers actually
+        get reminded is controlled by this cron's own scheduled interval
+        (e.g. weekly), not by anything in this method."""
+        dues = self.search([('state', 'in', ('pending', 'partial'))])
+        for due in dues:
+            try:
+                due._send_due_reminder_email_auto()
+            except Exception:
+                continue
+
     def action_send_due_whatsapp(self):
         self.ensure_one()
         if not self.partner_id.mobile and not self.partner_id.phone:
@@ -211,6 +267,8 @@ class PragatiAmcClearance(models.Model):
 
     total_untaxed = fields.Monetary(string="Total Base", compute='_compute_totals', store=True)
     total_tax = fields.Monetary(string="Total GST", compute='_compute_totals', store=True)
+    total_sgst = fields.Monetary(string="Total SGST", compute='_compute_totals', store=True)
+    total_cgst = fields.Monetary(string="Total CGST", compute='_compute_totals', store=True)
     total_due = fields.Monetary(string="Total Outstanding", compute='_compute_totals', store=True)
 
     discount_amount = fields.Monetary(string="Discount Amount", tracking=True)
@@ -237,6 +295,18 @@ class PragatiAmcClearance(models.Model):
 
     # Replace the old invoice_id with this new Many2many field
     invoice_ids = fields.Many2many('account.move', string="Generated Invoices", copy=False)
+
+    # Cross-reference: mirrors the linked invoice(s)' own number so the
+    # receipt (this record) can print "Invoice No: ..." without the report
+    # template having to reach across the relation itself. Recomputes
+    # automatically if invoice_ids changes, so it also backfills correctly
+    # for invoices that were generated before this field existed.
+    invoice_number = fields.Char(string="Invoice Number", compute='_compute_invoice_number', store=True)
+
+    @api.depends('invoice_ids', 'invoice_ids.name')
+    def _compute_invoice_number(self):
+        for rec in self:
+            rec.invoice_number = ", ".join(rec.invoice_ids.mapped('name')) if rec.invoice_ids else False
 
     state = fields.Selection([
         ('draft', 'Draft'),
@@ -379,50 +449,54 @@ class PragatiAmcClearance(models.Model):
                 return candidate
         return naive  # extremely rare fallback; at most a paisa off
 
+
     def action_generate_invoice(self):
         self.ensure_one()
         if self.state != 'paid':
             raise UserError("You can only generate an invoice after the payment is registered.")
 
         invoice_lines = []
-        due_lines_total_incl = 0.0
 
-        # 1. ONE LINE PER DUE - exactly matching the "Loaded Due Lists" row
-        # count. Priced at what THIS clearance actually accounted for on
-        # that due: cash applied + discount applied + whatever's still
-        # left. This naturally equals the due's full clean amount the
-        # first time it's fully processed (direct payment OR discount
-        # voucher), and correctly equals just the remaining slice when
-        # finishing off a due left over from an earlier, separate
-        # clearance.
+        # ONE LINE PER DUE ONLY - matches the "Loaded Due Lists" row count
+        # exactly. No separate discount line anymore - the discount goes
+        # into the invoice's own existing Global Discount field instead
+        # (below), so it never adds an extra line here.
+
         for due in self.due_ids:
-            target_incl = due.last_payment_applied + due.amount_discount_approved + due.amount_residual
+            target_incl = due.last_payment_applied + due.amount_residual
             due_base = self._base_for_target(due.tax_id, due.currency_id, due.partner_id, target_incl)
-            due_lines_total_incl += target_incl
             due_date_str = due.due_date.strftime('%d/%m/%Y') if due.due_date else ''
+
+            # Show the FULL due amount and the discount portion right in the
+            # line description, so this reads exactly like the Loaded Due Lists
+            # row - even though the actual billed price (below) is the correct
+            # net figure, guaranteeing an exact total with zero rounding risk.
+            line_name = f"AMC Due: {due.name} - {due.property_id.name} (Due Date: {due_date_str})"
+            line_name += f" | Full Amount: {due.currency_id.symbol}{due.amount_total:,.2f}"
+            if due.amount_discount_approved > 0:
+                line_name += f" | Discount: {due.currency_id.symbol}{due.amount_discount_approved:,.2f}"
+                line_name += f" | Net Billed: {due.currency_id.symbol}{target_incl:,.2f}"
+
             invoice_lines.append((0, 0, {
-                'name': f"AMC Due: {due.name} - {due.property_id.name} (Due Date: {due_date_str})",
+                'name': line_name,
                 'quantity': 1,
                 'price_unit': due_base,
                 'tax_ids': [(6, 0, due.tax_id.ids)] if due.tax_id else False,
             }))
+        # for due in self.due_ids:
+        #     target_incl = due.last_payment_applied + due.amount_residual
+        #     due_base = self._base_for_target(due.tax_id, due.currency_id, due.partner_id, target_incl)
+        #     due_date_str = due.due_date.strftime('%d/%m/%Y') if due.due_date else ''
+        #     invoice_lines.append((0, 0, {
+        #         'name': f"AMC Due: {due.name} - {due.property_id.name} (Due Date: {due_date_str})",
+        #         'quantity': 1,
+        #         'price_unit': due_base,
+        #         'tax_ids': [(6, 0, due.tax_id.ids)] if due.tax_id else False,
+        #     }))
 
-        # 2. Discount line (if applicable) - sized so the invoice's grand
-        # total lands EXACTLY on this voucher's own Net Payable Amount (the
-        # same figure already shown on this screen), regardless of how the
-        # due lines above rounded individually.
-        tax = self.due_ids.mapped('tax_id')[:1]
-        if self.discount_amount > 0:
-            discount_target_incl = self.net_payable - due_lines_total_incl
-            discount_base = self._base_for_target(tax, self.currency_id, self.partner_id, discount_target_incl)
-            invoice_lines.append((0, 0, {
-                'name': "Management Discount Applied",
-                'quantity': 1,
-                'price_unit': discount_base,
-                'tax_ids': [(6, 0, tax.ids)] if tax else False,
-            }))
-
-        # 3. Payment Summary note - unchanged.
+        # Payment Summary note - unchanged, but now leads with the two
+        # cross-reference numbers so anyone reading the printed invoice can
+        # find the matching receipt (and vice versa) without opening Odoo.
         summary_bits = [f"Total Outstanding: {self.currency_id.symbol}{self.total_due:,.2f}"]
         if self.discount_amount > 0:
             summary_bits.append(f"Discount Applied: {self.currency_id.symbol}{self.discount_amount:,.2f}")
@@ -447,20 +521,39 @@ class PragatiAmcClearance(models.Model):
             f"<table style='width:320px;'>{narration_rows}</table>"
         )
 
-        # 4. Create the Invoice.
+        # Our own sequence, not the journal's default one, so we control the
+        # exact format (adds the month alongside the year/running number
+        # the journal sequence already gave us). Setting 'name' explicitly
+        # at create time means account.move's own numbering logic leaves it
+        # alone when the invoice is posted below.
+        invoice_number = self.env['ir.sequence'].sudo().next_by_code('pragati.amc.invoice')
+        if not invoice_number:
+            raise UserError(_(
+                "The AMC Invoice sequence (code: pragati.amc.invoice) is not configured. "
+                "Please contact your administrator."
+            ))
+
         invoice = self.env['account.move'].sudo().create({
             'move_type': 'out_invoice',
             'partner_id': self.partner_id.id,
             'currency_id': self.currency_id.id,
             'invoice_line_ids': invoice_lines,
+            'name': invoice_number,
             'ref': self.name,
             'narration': narration,
+            # Our OWN field (defined below) - just displays the discount
+            # given, doesn't need to trigger any hidden computation.
+            'discount_amount_given': self.discount_amount,
+            # Explicit cross-reference field so the receipt number is
+            # readable on the invoice under its own label, independent of
+            # whatever the generic "Customer Reference" (ref) field is
+            # used for elsewhere.
+            'pragati_receipt_number': self.name,
         })
 
-        # 5. Post it
+
         invoice.action_post()
 
-        # 6. Reconcile the ACTUAL registered payment against this invoice.
         if self.payment_id:
             inv_receivable = invoice.line_ids.filtered(
                 lambda l: l.account_id.account_type in ('asset_receivable', 'receivable')
@@ -471,7 +564,6 @@ class PragatiAmcClearance(models.Model):
             if inv_receivable and pay_receivable:
                 (inv_receivable + pay_receivable).reconcile()
 
-        # 7. Save to history and open
         self.invoice_ids = [(4, invoice.id)]
         return self.action_view_invoice()
 
@@ -541,7 +633,7 @@ class PragatiAmcClearance(models.Model):
                 rec.net_payable = rec.total_due - rec.discount_amount
 
     @api.depends('due_ids', 'due_ids.amount_residual', 'due_ids.amount_untaxed', 'due_ids.amount_tax',
-                 'discount_amount')
+                 'due_ids.amount_sgst', 'due_ids.amount_cgst', 'discount_amount')
     def _compute_totals(self):
         for rec in self:
             if rec.state == 'paid':
@@ -553,6 +645,8 @@ class PragatiAmcClearance(models.Model):
 
             rec.total_untaxed = sum(rec.due_ids.mapped('amount_untaxed'))
             rec.total_tax = sum(rec.due_ids.mapped('amount_tax'))
+            rec.total_sgst = sum(rec.due_ids.mapped('amount_sgst'))
+            rec.total_cgst = sum(rec.due_ids.mapped('amount_cgst'))
             total = sum(rec.due_ids.mapped('amount_residual'))
             rec.total_due = total
 
@@ -855,3 +949,22 @@ class PaymentTransaction(models.Model):
                     # Mark consumed either way so a retried/duplicate webhook
                     # for the same reference can't double-process it.
                     batch.consumed = True
+
+
+
+
+class PragatiAccountMoveDiscountField(models.Model):
+    _inherit = 'account.move'
+
+    discount_amount_given = fields.Monetary(
+        string="Discount Amount Given",
+        help="The discount amount from the Discount Voucher this invoice was generated from, "
+             "shown here for reference - same figure as 'Discount Amount' on that voucher.",
+    )
+
+    pragati_receipt_number = fields.Char(
+        string="Receipt Number",
+        copy=False,
+        help="The AMC payment receipt (pragati.amc.clearance reference) this invoice was "
+             "generated from, so the two documents can always be cross-referenced.",
+    )

@@ -12,125 +12,200 @@
 
     <template id="portal_pragati_app_assets" name="Pragati App Shell Assets">
         <link rel="preconnect" href="https://fonts.googleapis.com"/>
-        <link rel="stylesheet"
-              href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap"/>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap"/>
         <style>
-            .papp-shell{
-                --ink:#16241F; --canvas:#F7F4EC; --pine:#234D3D; --pine-light:#2F6552;
-                --brass:#B98A3E; --brass-light:#D4A855; --clay:#B5563C; --mist:#DCD5C4; --paper:#FFFFFF;
-                font-family:'Inter',sans-serif; color:var(--ink);
+            .papp-shell {
+                --ink: #1c1c1c; --surface: #f8f9fa; --primary: #e23744;
+                --primary-hover: #cb202d; --text-muted: #696969; --border: #eeeeee; --paper: #ffffff;
+                font-family: 'Inter', sans-serif; color: var(--ink); background-color: var(--surface);
+                min-height: 100vh;
             }
-            .papp-shell h1,.papp-shell h2,.papp-shell h3,.papp-shell h4,.papp-shell .papp-display{
-                font-family:'Fraunces',serif; font-weight:600; letter-spacing:-0.01em;
+
+            /* Modern Topbar */
+            .papp-topbar {
+                display: flex; align-items: center; justify-content: space-between; gap: 1.25rem;
+                background: var(--paper); color: var(--ink); border-radius: 16px;
+                padding: 1.5rem 1.5rem; margin-bottom: 1.5rem;
+                box-shadow: 0 2px 12px rgba(0,0,0,0.03); flex-wrap: wrap;
             }
-            .papp-mono{ font-family:'IBM Plex Mono',monospace; letter-spacing:.03em; }
-
-            .papp-topbar{ display:flex; align-items:center; justify-content:space-between; gap:1.25rem;
-                background:linear-gradient(135deg,var(--pine),var(--pine-light)); color:#fff; border-radius:22px;
-                padding:1.6rem 1.6rem; margin-bottom:1.35rem; position:relative; overflow:hidden;
-                box-shadow:0 16px 34px -18px rgba(35,77,61,.7); flex-wrap:wrap; }
-            .papp-topbar::after{ content:""; position:absolute; inset:0; pointer-events:none;
-                background:radial-gradient(160px 160px at 95% -15%, rgba(185,138,62,.4), transparent 70%); }
-            .papp-eyebrow{ text-transform:uppercase; letter-spacing:.14em; font-size:.7rem; color:#CFE0D5; margin-bottom:.3rem; font-weight:600;}
-            .papp-back{ display:inline-flex; align-items:center; gap:.4rem; color:#EAF3EC; text-decoration:none; font-size:.85rem; font-weight:600; opacity:.9; margin-bottom:.85rem;}
-            .papp-back:hover{ color:#fff; opacity:1; text-decoration:none;}
-            .papp-topbar-sub{ color:#DCEAE0; font-size:.92rem; max-width:32rem;}
-
-            .papp-btn{ border:none; border-radius:999px; padding:.75rem 1.4rem; font-weight:600; font-size:.9rem;
-                display:inline-flex; align-items:center; justify-content:center; gap:.5rem; cursor:pointer;
-                transition:transform .15s ease, box-shadow .15s ease, background .15s ease; text-decoration:none; }
-            .papp-btn:active{ transform:scale(.96); }
-            .papp-btn-brass{ background:var(--brass); color:#25190A; box-shadow:0 10px 20px -10px rgba(185,138,62,.8);}
-            .papp-btn-brass:hover{ background:var(--brass-light); color:#25190A; text-decoration:none;}
-            .papp-btn-outline{ background:#fff; color:var(--pine); border:1.5px solid var(--mist);}
-            .papp-btn-outline:hover{ border-color:var(--pine); color:var(--pine); text-decoration:none;}
-            .papp-btn-ghost{ background:transparent; color:var(--clay); border:1.5px solid rgba(181,86,60,.35);}
-            .papp-btn-ghost:hover{ background:rgba(181,86,60,.08); color:var(--clay); text-decoration:none;}
-
-            .papp-pass{ background:var(--paper); border:1px solid var(--mist); border-radius:18px; overflow:hidden;
-                box-shadow:0 1px 2px rgba(22,36,31,.05), 0 12px 26px -18px rgba(22,36,31,.4);
-                transition:transform .15s ease, box-shadow .15s ease; height:100%; }
-            .papp-pass:hover{ transform:translateY(-3px); box-shadow:0 18px 32px -16px rgba(22,36,31,.42);}
-            .papp-pass-head{ padding:1.1rem 1.25rem; display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem;}
-            .papp-pass-body{ padding:0 1.25rem 1.1rem;}
-            .papp-perforation{ position:relative; height:0; border-top:2px dashed var(--mist); margin:.25rem 1.25rem 1.1rem;}
-            .papp-perforation::before,.papp-perforation::after{ content:""; position:absolute; top:-11px; width:22px; height:22px;
-                background:var(--canvas); border-radius:50%; border:1px solid var(--mist);}
-            .papp-perforation::before{ left:-2.35rem;}
-            .papp-perforation::after{ right:-2.35rem;}
-            .papp-pass-footer{ display:flex; gap:.6rem; padding:.9rem 1.25rem; border-top:1px solid var(--mist); background:#FBF9F3;}
-            .papp-pass-footer .papp-btn{ flex:1;}
-            .papp-eyebrow-sm{ text-transform:uppercase; letter-spacing:.08em; font-size:.7rem; color:#8A8171; font-weight:700; margin-bottom:.15rem;}
-            .papp-label{ text-transform:uppercase; letter-spacing:.06em; font-size:.68rem; color:#8A8171; font-weight:700; display:block; margin-bottom:.2rem;}
-
-            .papp-badge{ display:inline-flex; align-items:center; gap:.35rem; padding:.32rem .75rem; border-radius:999px;
-                font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; white-space:nowrap;}
-            .papp-badge-pine{ background:rgba(35,77,61,.12); color:var(--pine-light);}
-            .papp-badge-clay{ background:rgba(181,86,60,.12); color:var(--clay);}
-            .papp-badge-muted{ background:rgba(138,129,113,.18); color:#7A715F;}
-            .papp-badge-brass{ background:rgba(185,138,62,.16); color:#8A6423;}
-
-            .papp-empty{ text-align:center; padding:3rem 1.5rem; background:#fff; border:1.5px dashed var(--mist); border-radius:18px; color:#7A715F;}
-            .papp-empty i{ font-size:2rem; color:var(--mist); margin-bottom:.75rem; display:block;}
-            .papp-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.1rem;}
-            @keyframes papp-fade-in{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
-            .papp-fade-in{ animation:papp-fade-in .4s ease both;}
-
-            /* ---------- Year / Month filter bar ---------- */
-            .papp-filter-bar{ background:#fff; border:1px solid var(--mist); border-radius:16px;
-                padding:1rem 1.1rem; margin-bottom:1.25rem; display:flex; align-items:flex-end;
-                gap:1rem; flex-wrap:wrap; box-shadow:0 1px 2px rgba(22,36,31,.05);}
-            .papp-filter-group{ display:flex; flex-direction:column; gap:.3rem; min-width:150px;}
-            .papp-filter-group label{ margin:0; }
-            .papp-filter-select{ appearance:none; -webkit-appearance:none; background:#FBF9F3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A8171' stroke-width='1.6' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E") no-repeat right .9rem center;
-                border:1.5px solid var(--mist); border-radius:10px; padding:.55rem 2.1rem .55rem .85rem;
-                font-family:'Inter',sans-serif; font-weight:600; font-size:.88rem; color:var(--ink);
-                min-width:150px; cursor:pointer; transition:border-color .15s ease;}
-            .papp-filter-select:hover{ border-color:var(--pine-light);}
-            .papp-filter-select:disabled{ opacity:.5; cursor:not-allowed;}
-            .papp-filter-actions{ margin-left:auto;}
-
-            /* ---------- Mobile responsiveness ---------- */
-            @media (max-width: 767.98px){
-                .papp-shell{ padding-left:.25rem; padding-right:.25rem;}
-                .papp-topbar{ border-radius:16px; padding:1.25rem 1.1rem; margin-bottom:1rem;}
-                .papp-topbar h2{ font-size:1.4rem;}
-                .papp-topbar-sub{ font-size:.85rem;}
-                .papp-grid{ grid-template-columns:1fr; gap:.85rem;}
-                .papp-filter-bar{ padding:.85rem; gap:.75rem;}
-                .papp-filter-group{ min-width:0; flex:1 1 45%;}
-                .papp-filter-select{ min-width:0; width:100%;}
-                .papp-filter-actions{ margin-left:0; flex:1 1 100%; text-align:right;}
-                .papp-pass-footer{ flex-direction:column;}
-                .papp-pay-bar{ flex-direction:column; align-items:stretch !important; gap:.65rem; bottom:.6rem;}
-                .papp-pay-bar button{ width:100%;}
+            .papp-back {
+                display: inline-flex; align-items: center; gap: 0.4rem; color: var(--text-muted);
+                text-decoration: none; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem;
             }
-            @media (max-width: 420px){
-                .papp-filter-group{ flex:1 1 100%;}
+            .papp-back:hover { color: var(--primary); text-decoration: none; }
+            .papp-topbar h2 { font-weight: 800; font-size: 1.75rem; letter-spacing: -0.5px; margin-bottom: 0.2rem;}
+            .papp-topbar-sub { color: var(--text-muted); font-size: 0.95rem; }
+
+            /* Modern App Buttons */
+            .papp-btn {
+                border: none; border-radius: 12px; padding: 0.8rem 1.5rem; font-weight: 600; font-size: 0.95rem;
+                display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer;
+                transition: all 0.2s ease; text-decoration: none;
+            }
+            .papp-btn:active { transform: scale(0.97); }
+            .papp-btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(226, 55, 68, 0.3);}
+            .papp-btn-primary:hover { background: var(--primary-hover); color: #fff; text-decoration: none;}
+            .papp-btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border);}
+            .papp-btn-outline:hover { border-color: #dcdcdc; background: #fdfdfd; text-decoration: none;}
+
+            /* Typography &amp; Badges */
+            .papp-label { text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.7rem; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 0.3rem;}
+            .papp-badge {
+                display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.8rem; border-radius: 8px;
+                font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+            }
+            .papp-badge-green { background: #e6f6ee; color: #0f7641; }
+            .papp-badge-red { background: #fce8e9; color: var(--primary); }
+            .papp-badge-orange { background: #fef1e6; color: #c25100; }
+
+            @keyframes papp-fade-in { from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: translateY(0);} }
+            .papp-fade-in { animation: papp-fade-in 0.4s ease both;}
+
+            /* Filter Bar */
+            .papp-filter-bar {
+                background: var(--paper); border: 1px solid var(--border); border-radius: 12px;
+                padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: flex-end;
+                gap: 1rem; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            }
+            .papp-filter-group { display: flex; flex-direction: column; gap: 0.4rem; min-width: 160px;}
+            .papp-filter-select {
+                appearance: none; -webkit-appearance: none;
+                background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23696969' stroke-width='1.5' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E") no-repeat right 1rem center;
+                border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 2.5rem 0.65rem 1rem;
+                font-family: 'Inter', sans-serif; font-weight: 500; font-size: 0.95rem; color: var(--ink);
+                cursor: pointer; transition: border-color 0.2s ease;
+            }
+            .papp-filter-select:hover { border-color: #bbbbbb;}
+
+            /* Sticky Pay Bar */
+            .papp-pay-bar {
+                background: var(--paper); border: 1px solid var(--border); border-radius: 16px;
+                box-shadow: 0 -4px 20px rgba(0,0,0,0.05); position: sticky; bottom: 1rem; z-index: 10;
+            }
+
+            /* Modern List View */
+            .papp-list-container {
+                background: var(--paper); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+                box-shadow: 0 4px 16px rgba(0,0,0,0.02); margin-bottom: 1.5rem;
+            }
+            .papp-list-header {
+                display: grid; grid-template-columns: 40px 2.5fr 1fr 1fr 1fr 120px; gap: 1rem; align-items: center;
+                padding: 1rem 1.5rem; background: #fafafa; border-bottom: 1px solid var(--border);
+                font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;
+            }
+            .papp-list-row {
+                display: grid; grid-template-columns: 40px 2.5fr 1fr 1fr 1fr 120px; gap: 1rem; align-items: center;
+                padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); transition: background 0.2s ease;
+            }
+            .papp-list-row:last-child { border-bottom: none; }
+            .papp-list-row:hover { background: #fdfdfd; }
+
+            @media (max-width: 991px) {
+                .papp-topbar { padding: 1.25rem; }
+                .papp-filter-group { flex: 1 1 100%; }
+                .papp-list-header { display: none; } /* Hide headers on smaller screens */
+                .papp-list-row {
+                    display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; position: relative;
+                    padding: 1.25rem;
+                }
+                .papp-list-row .papp-list-action { position: absolute; top: 1.25rem; right: 1.25rem; width: auto; }
+                .papp-list-row .papp-list-status { position: absolute; bottom: 1.25rem; right: 1.25rem; }
+                .papp-list-row .papp-list-amount { font-size: 1.25rem; margin-top: 0.5rem; }
+                .papp-list-row .due-select-checkbox { position: absolute; top: 1.4rem; left: 1.25rem; }
+                .papp-list-row .papp-list-main { padding-left: 2.5rem; } /* Make room for checkbox */
+            }
+
+            /* Summary Stat Cards */
+            .papp-stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+            .papp-stat-card {
+                background: var(--paper); border: 1px solid var(--border); border-radius: 16px;
+                padding: 1.25rem 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.02); position: relative; overflow: hidden;
+            }
+            .papp-stat-card::before {
+                content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+            }
+            .papp-stat-card.is-due::before { background: var(--primary); }
+            .papp-stat-card.is-paid::before { background: #0f7641; }
+            .papp-stat-icon {
+                width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center;
+                justify-content: center; font-size: 1.1rem; margin-bottom: 0.75rem;
+            }
+            .papp-stat-card.is-due .papp-stat-icon { background: #fce8e9; color: var(--primary); }
+            .papp-stat-card.is-paid .papp-stat-icon { background: #e6f6ee; color: #0f7641; }
+            .papp-stat-value { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2; }
+            .papp-stat-caption { color: var(--text-muted); font-size: 0.85rem; font-weight: 500; margin-top: 0.15rem; }
+
+            /* Segmented Tabs (Pending / History) */
+            .papp-tabs {
+                display: inline-flex; background: #efefef; border-radius: 12px; padding: 0.3rem;
+                gap: 0.25rem; margin-bottom: 1.5rem;
+            }
+            .papp-tab {
+                border: none; background: transparent; padding: 0.65rem 1.25rem; border-radius: 9px;
+                font-weight: 700; font-size: 0.9rem; color: var(--text-muted); cursor: pointer;
+                display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s ease;
+                font-family: 'Inter', sans-serif;
+            }
+            .papp-tab .papp-tab-count {
+                background: rgba(0,0,0,0.08); color: inherit; font-size: 0.7rem; font-weight: 700;
+                border-radius: 20px; padding: 0.1rem 0.5rem; min-width: 20px; text-align: center;
+            }
+            .papp-tab.is-active {
+                background: var(--paper); color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            }
+            .papp-tab.is-active .papp-tab-count { background: var(--primary); color: #fff; }
+            .papp-tab-panel { display: none; }
+            .papp-tab-panel.is-active { display: block; }
+
+            /* Timeline-style row for Payment History */
+            .papp-list-row.papp-row-paid { grid-template-columns: 40px 2.5fr 1fr 1fr 120px; }
+            .papp-list-row.papp-row-paid .papp-check-dot {
+                width: 32px; height: 32px; border-radius: 50%; background: #e6f6ee; color: #0f7641;
+                display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+            }
+
+            @media (max-width: 767px) {
+                .papp-stats-row { grid-template-columns: 1fr; }
+                .papp-list-row.papp-row-paid { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
             }
         </style>
     </template>
 
     <!-- ============================================== -->
-    <!-- NEW: DEDICATED PROFESSIONAL DUES PAGE          -->
+    <!-- DUES LIST PAGE                                 -->
     <!-- ============================================== -->
     <template id="portal_my_dues_list" name="My AMC Dues">
         <t t-call="portal.portal_layout">
             <t t-call="pragati_resort.portal_pragati_app_assets"/>
-            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1200px;">
+            <div class="papp-shell container-fluid py-3 papp-fade-in" style="max-width:1200px;">
 
-                <div class="papp-topbar" style="background:linear-gradient(135deg, #1e293b, #334155) !important; box-shadow:0 16px 34px -18px rgba(15,23,42,.7);">
+                <div class="papp-topbar">
                     <div>
                         <a href="/my/home" class="papp-back"><i class="fa fa-arrow-left"/> Portal Home</a>
-                        <h2 class="mb-1 text-white">AMC Dues &amp; Payments</h2>
-                        <p class="papp-topbar-sub mb-0">Securely view your property maintenance bills and download official receipts.</p>
+                        <h2 class="mb-0">AMC Dues &amp; Payments</h2>
+                        <p class="papp-topbar-sub mb-0 mt-1">Manage your property maintenance bills and official receipts.</p>
+                    </div>
+                </div>
+
+                <!-- SUMMARY STAT CARDS -->
+                <div class="papp-stats-row">
+                    <div class="papp-stat-card is-due">
+                        <div class="papp-stat-icon"><i class="fa fa-exclamation-circle"/></div>
+                        <div class="papp-stat-value"><span t-esc="total_pending_amount" t-options="{'widget': 'monetary', 'display_currency': display_currency}"/></div>
+                        <div class="papp-stat-caption"><t t-esc="len(pending_dues)"/> due<t t-if="len(pending_dues) != 1">s</t> outstanding</div>
+                    </div>
+                    <div class="papp-stat-card is-paid">
+                        <div class="papp-stat-icon"><i class="fa fa-check-circle"/></div>
+                        <div class="papp-stat-value"><span t-esc="total_paid_amount" t-options="{'widget': 'monetary', 'display_currency': display_currency}"/></div>
+                        <div class="papp-stat-caption"><t t-esc="len(paid_dues)"/> payment<t t-if="len(paid_dues) != 1">s</t> cleared</div>
                     </div>
                 </div>
 
                 <!-- YEAR / MONTH FILTER -->
                 <form method="get" action="/my/dues" class="papp-filter-bar" id="dues-filter-form">
+                    <input type="hidden" name="tab" t-att-value="active_tab" id="dues-filter-tab-input"/>
                     <div class="papp-filter-group">
-                        <label class="papp-label mb-0" for="dues-filter-year">Year</label>
+                        <label class="papp-label mb-0" for="dues-filter-year">Select Year</label>
                         <select id="dues-filter-year" name="year" class="papp-filter-select" onchange="this.form.submit()">
                             <option value="">All Years</option>
                             <t t-foreach="years" t-as="y">
@@ -139,7 +214,7 @@
                         </select>
                     </div>
                     <div class="papp-filter-group">
-                        <label class="papp-label mb-0" for="dues-filter-month">Month</label>
+                        <label class="papp-label mb-0" for="dues-filter-month">Select Month</label>
                         <select id="dues-filter-month" name="month" class="papp-filter-select"
                                 onchange="this.form.submit()" t-att-disabled="None if selected_year else 'disabled'">
                             <option value="">All Months</option>
@@ -150,116 +225,220 @@
                             </t>
                         </select>
                     </div>
-                    <t t-if="selected_year or selected_month">
-                        <div class="papp-filter-actions">
-                            <a href="/my/dues" class="papp-btn papp-btn-ghost papp-btn-sm"><i class="fa fa-times"/> Clear filters</a>
-                        </div>
-                    </t>
                 </form>
 
-                <t t-if="not dues">
-                    <div class="papp-empty">
-                        <t t-if="selected_year or selected_month">
-                            <i class="fa fa-filter" style="color:#8A8171;"/> No dues found for the selected period.
-                            <div class="mt-2"><a href="/my/dues" class="papp-btn papp-btn-outline papp-btn-sm">Clear filters</a></div>
-                        </t>
-                        <t t-else="">
-                            <i class="fa fa-check-circle" style="color:#059669;"/> You are all caught up! No outstanding dues.
-                        </t>
-                    </div>
-                </t>
-                <t t-else="">
-                    <form t-attf-action="/my/dues/pay_selected" method="post" id="dues-multi-form">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <!-- PENDING / HISTORY TABS -->
+                <div class="papp-tabs" role="tablist">
+                    <button type="button" class="papp-tab" t-attf-class="papp-tab #{'is-active' if active_tab == 'pending' else ''}" data-tab-target="pending" id="dues-tab-btn-pending">
+                        <i class="fa fa-clock-o"/> Pending Dues <span class="papp-tab-count"><t t-esc="len(pending_dues)"/></span>
+                    </button>
+                    <button type="button" class="papp-tab" t-attf-class="papp-tab #{'is-active' if active_tab == 'history' else ''}" data-tab-target="history" id="dues-tab-btn-history">
+                        <i class="fa fa-history"/> Payment History <span class="papp-tab-count"><t t-esc="len(paid_dues)"/></span>
+                    </button>
+                </div>
 
-                        <div class="papp-grid">
-                            <t t-foreach="dues" t-as="due">
-                                <div class="papp-pass">
-                                    <div class="papp-pass-head" style="border-bottom:1px solid var(--mist); padding-bottom:1rem;">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <t t-if="due.state in ('draft','pending','partial')">
-                                                <!-- FIXED: Ensures the float is rendered reliably for JS parsing -->
-                                                <input type="checkbox" name="due_ids" t-att-value="due.id"
-                                                       class="form-check-input due-select-checkbox"
-                                                       t-attf-data-amount="{{ due.amount_residual }}"
-                                                       style="width: 20px; height: 20px; cursor: pointer;"/>
-                                            </t>
-                                            <div>
-                                                <div class="papp-eyebrow-sm"><t t-esc="due.due_date" t-options='{"widget": "date"}'/></div>
-                                                <h5 class="mb-0 papp-mono" style="color:var(--pine);"><t t-esc="due.name"/></h5>
+                <!-- ============================ -->
+                <!-- PENDING DUES PANEL           -->
+                <!-- ============================ -->
+                <div t-attf-class="papp-tab-panel #{'is-active' if active_tab == 'pending' else ''}" id="dues-panel-pending">
+                    <t t-if="not pending_dues">
+                        <div class="papp-list-container p-5 text-center">
+                            <i class="fa fa-check-circle mb-3" style="font-size: 3rem; color: #0f7641;"/>
+                            <h4 class="fw-bold">You're all caught up!</h4>
+                            <p class="text-muted">No outstanding dues found for the selected period.</p>
+                            <a href="/my/dues" class="papp-btn papp-btn-outline mt-3">Clear filters</a>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <form t-attf-action="/my/dues/pay_selected" method="post" id="dues-multi-form">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                            <!-- PROFESSIONAL LIST VIEW -->
+                            <div class="papp-list-container">
+                                <!-- Desktop Table Header -->
+                                <div class="papp-list-header">
+                                    <div></div> <!-- Checkbox Space -->
+                                    <div>Due Reference &amp; Property</div>
+                                    <div>Due Date</div>
+                                    <div>Status</div>
+                                    <div class="text-end">Amount Due</div>
+                                    <div class="text-center">Action</div>
+                                </div>
+
+                                <!-- List Rows -->
+                                <t t-foreach="pending_dues" t-as="due">
+                                    <div class="papp-list-row">
+                                        <!-- 1. Checkbox -->
+                                        <div>
+                                            <input type="checkbox" name="due_ids" t-att-value="due.id"
+                                                   class="form-check-input due-select-checkbox m-0"
+                                                   t-attf-data-amount="{{ due.amount_residual }}"
+                                                   style="width: 22px; height: 22px; cursor: pointer; accent-color: var(--primary);"/>
+                                        </div>
+
+                                        <!-- 2. Main Info -->
+                                        <div class="papp-list-main">
+                                            <h6 class="mb-1 fw-bold text-dark"><t t-esc="due.name"/></h6>
+                                            <div class="text-muted small">
+                                                <i class="fa fa-map-marker me-1"/> <t t-esc="due.property_id.name"/>
                                             </div>
                                         </div>
-                                        <span t-attf-class="papp-badge #{'papp-badge-clay' if due.state == 'pending' else 'papp-badge-brass' if due.state == 'partial' else 'papp-badge-pine'}">
-                                            <t t-esc="dict(due._fields['state'].selection).get(due.state)"/>
-                                        </span>
-                                    </div>
-                                    <div class="papp-pass-body pt-3">
-                                        <div class="d-flex justify-content-between border-bottom pb-2 mb-2" style="border-color:var(--mist) !important;">
-                                            <span class="papp-label mb-0">Property</span>
-                                            <strong><t t-esc="due.property_id.name"/></strong>
+
+                                        <!-- 3. Date -->
+                                        <div class="text-muted small fw-medium">
+                                            <t t-esc="due.due_date" t-options='{"widget": "date"}'/>
                                         </div>
-                                        <div class="d-flex justify-content-between pb-1 mt-3">
-                                            <span class="papp-label mb-0" style="color:var(--clay); font-size:0.8rem;">Remaining Due</span>
-                                            <strong style="color:var(--clay); font-size:1.2rem;"><span t-esc="due.amount_residual" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>
+
+                                        <!-- 4. Status Badge -->
+                                        <div class="papp-list-status">
+                                            <span t-attf-class="papp-badge #{'papp-badge-red' if due.state == 'pending' else 'papp-badge-orange'}">
+                                                <t t-esc="dict(due._fields['state'].selection).get(due.state)"/>
+                                            </span>
+                                        </div>
+
+                                        <!-- 5. Amount -->
+                                        <div class="text-end papp-list-amount fw-bold" style="color: var(--ink); font-size: 1.15rem;">
+                                            <span t-esc="due.amount_residual" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                        </div>
+
+                                        <!-- 6. Action Button -->
+                                        <div class="text-center papp-list-action">
+                                            <a t-attf-href="/my/dues/#{due.id}" class="papp-btn papp-btn-outline w-100 py-2" style="font-size: 0.85rem; padding: 0.5rem 1rem;">View</a>
                                         </div>
                                     </div>
-                                    <div class="papp-pass-footer">
-                                        <a t-attf-href="/my/dues/#{due.id}" class="papp-btn papp-btn-outline w-100">View &amp; Pay Now</a>
+                                </t>
+                            </div>
+
+                            <!-- Sticky bottom payment bar -->
+                            <div class="papp-pay-bar p-3 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="papp-label mb-1">Total Selected</span>
+                                    <h3 class="mb-0 fw-bold" id="dues-selected-total" style="color: var(--ink);">₹0.00</h3>
+                                </div>
+                                <button type="submit" class="papp-btn papp-btn-primary px-4 py-3" id="dues-pay-btn" disabled="disabled">
+                                    Proceed to Pay
+                                </button>
+                            </div>
+                        </form>
+                    </t>
+                </div>
+
+                <!-- ============================ -->
+                <!-- PAYMENT HISTORY PANEL        -->
+                <!-- ============================ -->
+                <div t-attf-class="papp-tab-panel #{'is-active' if active_tab == 'history' else ''}" id="dues-panel-history">
+                    <t t-if="not paid_dues">
+                        <div class="papp-list-container p-5 text-center">
+                            <i class="fa fa-file-text-o mb-3" style="font-size: 3rem; color: #bbbbbb;"/>
+                            <h4 class="fw-bold">No payments yet</h4>
+                            <p class="text-muted">Cleared dues for the selected period will show up here.</p>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="papp-list-container">
+                            <div class="papp-list-header" style="grid-template-columns: 40px 2.5fr 1fr 1fr 120px;">
+                                <div></div>
+                                <div>Due Reference &amp; Property</div>
+                                <div>Paid On</div>
+                                <div class="text-end">Amount Paid</div>
+                                <div class="text-center">Receipt</div>
+                            </div>
+
+                            <t t-foreach="paid_dues" t-as="due">
+                                <div class="papp-list-row papp-row-paid">
+                                    <div>
+                                        <div class="papp-check-dot"><i class="fa fa-check"/></div>
+                                    </div>
+
+                                    <div class="papp-list-main">
+                                        <h6 class="mb-1 fw-bold text-dark"><t t-esc="due.name"/></h6>
+                                        <div class="text-muted small">
+                                            <i class="fa fa-map-marker me-1"/> <t t-esc="due.property_id.name"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-muted small fw-medium">
+                                        <t t-esc="due.due_date" t-options='{"widget": "date"}'/>
+                                    </div>
+
+                                    <div class="text-end fw-bold" style="color: #0f7641; font-size: 1.05rem;">
+                                        <span t-esc="due.amount_total" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
+                                    </div>
+
+                                    <div class="text-center">
+                                        <a t-attf-href="/my/dues/#{due.id}" class="papp-btn papp-btn-outline w-100 py-2" style="font-size: 0.85rem; padding: 0.5rem 1rem;">View</a>
                                     </div>
                                 </div>
                             </t>
                         </div>
+                    </t>
+                </div>
 
-                        <div class="papp-pass papp-pay-bar mt-3 p-3 d-flex justify-content-between align-items-center" style="position:sticky; bottom:1rem; z-index:5;">
-                            <div>
-                                <span class="papp-label mb-0">Selected total</span>
-                                <h4 class="mb-0" id="dues-selected-total" style="color:var(--pine);">₹0.00</h4>
-                            </div>
-                            <button type="submit" class="papp-btn papp-btn-brass px-4 py-2" id="dues-pay-btn" disabled="disabled">
-                                Pay selected dues
-                            </button>
-                        </div>
-                    </form>
+                <script>
+                    (function () {
+                    // Tab switching - instant, no reload. Keeps the filter
+                    // form's hidden "tab" field in sync so a year/month
+                    // change (which does reload) stays on the same tab.
+                    var tabButtons = document.querySelectorAll('.papp-tab');
+                    var tabPanels = document.querySelectorAll('.papp-tab-panel');
+                    var tabInput = document.getElementById('dues-filter-tab-input');
 
-                    <script>
-                        (function () {
-                        var checkboxes = document.querySelectorAll('.due-select-checkbox');
-                        var totalEl = document.getElementById('dues-selected-total');
-                        var payBtn = document.getElementById('dues-pay-btn');
+                    tabButtons.forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            var target = btn.getAttribute('data-tab-target');
+                            tabButtons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+                            tabPanels.forEach(function (p) {
+                                p.classList.toggle('is-active', p.id === 'dues-panel-' + target);
+                            });
+                            if (tabInput) { tabInput.value = target; }
+                            if (history &amp;&amp; history.replaceState) {
+                                var url = new URL(window.location.href);
+                                url.searchParams.set('tab', target);
+                                history.replaceState(null, '', url);
+                            }
+                        });
+                    });
 
-                        function refresh() {
+                    // Multi-select pay bar (Pending tab only)
+                    var checkboxes = document.querySelectorAll('.due-select-checkbox');
+                    var totalEl = document.getElementById('dues-selected-total');
+                    var payBtn = document.getElementById('dues-pay-btn');
+
+                    function refresh() {
                         var total = 0, count = 0;
                         checkboxes.forEach(function (cb) {
-                        if (cb.checked) {
-                        total += parseFloat(cb.getAttribute('data-amount')) || 0;
-                        count += 1;
-                        }
+                            if (cb.checked) {
+                                total += parseFloat(cb.getAttribute('data-amount')) || 0;
+                                count += 1;
+                            }
                         });
-                        totalEl.textContent = '₹' + total.toFixed(2);
-                        payBtn.disabled = count === 0;
-                        }
+                        if (totalEl) { totalEl.textContent = '₹' + total.toFixed(2); }
+                        if (payBtn) { payBtn.disabled = count === 0; }
+                    }
 
-                        checkboxes.forEach(function (cb) {
+                    checkboxes.forEach(function (cb) {
                         cb.addEventListener('change', refresh);
-                        });
-                        refresh();
-                        })();
-                    </script>
-                </t>
+                    });
+                    refresh();
+                    })();
+                </script>
             </div>
         </t>
     </template>
 
+    <!-- ============================================== -->
+    <!-- AMC DUE CHECKOUT PAGE                          -->
+    <!-- ============================================== -->
     <template id="portal_my_due_detail" name="AMC Due Checkout">
         <t t-call="portal.portal_layout">
             <t t-call="pragati_resort.portal_pragati_app_assets"/>
-            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:900px;">
+            <div class="papp-shell container-fluid py-3 papp-fade-in" style="max-width:900px;">
 
-                <div class="papp-topbar" style="background:linear-gradient(135deg, #1e293b, #334155) !important;">
+                <div class="papp-topbar">
                     <div>
                         <a href="/my/dues" class="papp-back"><i class="fa fa-arrow-left"/> Back to Dues</a>
-                        <h2 class="mb-1 text-white">Payment Checkout</h2>
-                        <p class="papp-topbar-sub mb-0"><t t-esc="due.name"/> · <t t-esc="due.property_id.name"/></p>
+                        <h2 class="mb-0">Payment Checkout</h2>
+                        <p class="papp-topbar-sub mb-0 mt-1"><t t-esc="due.name"/> · <t t-esc="due.property_id.name"/></p>
                     </div>
                 </div>
 
@@ -274,17 +453,17 @@
 
                 <div class="row g-4">
                     <div class="col-12 col-md-7">
-                        <div class="papp-pass h-100">
-                            <div class="papp-pass-head">
+                        <div class="papp-list-container h-100 mb-0">
+                            <div class="papp-list-header d-flex justify-content-between align-items-center" style="grid-template-columns: auto;">
                                 <div>
-                                    <div class="papp-eyebrow-sm">Invoice Details</div>
-                                    <h4 class="mb-0" style="color:var(--pine);">Billing Breakdown</h4>
+                                    <div class="papp-label mb-0">Invoice Details</div>
+                                    <h5 class="mb-0 text-dark">Billing Breakdown</h5>
                                 </div>
-                                <span t-attf-class="papp-badge #{'papp-badge-clay' if due.state == 'pending' else 'papp-badge-brass' if due.state == 'partial' else 'papp-badge-pine'}">
+                                <span t-attf-class="papp-badge #{'papp-badge-red' if due.state == 'pending' else 'papp-badge-orange' if due.state == 'partial' else 'papp-badge-green'}">
                                     <t t-esc="dict(due._fields['state'].selection).get(due.state)"/>
                                 </span>
                             </div>
-                            <div class="papp-pass-body fs-6 mt-2">
+                            <div class="p-4 fs-6">
                                 <div class="d-flex justify-content-between pb-2 mb-2 border-bottom">
                                     <span class="text-muted">Base Amount:</span>
                                     <strong><span t-esc="due.amount_untaxed" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>
@@ -308,38 +487,38 @@
                                 </div>
 
                                 <div class="d-flex justify-content-between pt-3 mt-3">
-                                    <span class="fw-bold fs-5" style="color:var(--clay);">Remaining Due:</span>
-                                    <strong class="fs-4" style="color:var(--clay);"><span t-esc="due.amount_residual" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>
+                                    <span class="fw-bold fs-5" style="color:var(--primary);">Remaining Due:</span>
+                                    <strong class="fs-4" style="color:var(--primary);"><span t-esc="due.amount_residual" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="col-12 col-md-5">
-                        <div class="papp-pass mb-4" t-if="due.amount_residual > 0">
-                            <div class="papp-pass-body text-center pt-4">
+                        <div class="papp-list-container mb-4" t-if="due.amount_residual > 0">
+                            <div class="p-4 text-center">
                                 <i class="fa fa-lock fs-1 text-muted mb-3"/>
                                 <h4 class="fw-bold mb-2">Secure Online Payment</h4>
                                 <p class="small text-muted mb-4">Clear your remaining balance instantly via our secure payment gateway.</p>
 
-                                <a t-attf-href="/my/dues/pay/{{ due.id }}" class="papp-btn papp-btn-brass w-100 py-3 fs-6">
+                                <a t-attf-href="/my/dues/pay/{{ due.id }}" class="papp-btn papp-btn-primary w-100 py-3 fs-6">
                                     Pay <span t-esc="due.amount_residual" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>
                                 </a>
                             </div>
                         </div>
 
-                        <div class="papp-pass" t-if="payments">
-                            <div class="papp-pass-head" style="background:#f8fafc; border-bottom:1px solid var(--mist);">
+                        <div class="papp-list-container" t-if="payments">
+                            <div class="papp-list-header" style="background:#f8fafc; grid-template-columns: auto;">
                                 <h6 class="mb-0 fw-bold"><i class="fa fa-check-circle text-success me-2"/> Official Receipts</h6>
                             </div>
-                            <div class="papp-pass-body p-0">
+                            <div>
                                 <t t-foreach="payments" t-as="pay">
                                     <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
                                         <div>
                                             <strong class="d-block"><span t-esc="pay.amount" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>
                                             <small class="text-muted"><t t-esc="pay.date" t-options='{"widget": "date"}'/></small>
                                         </div>
-                                        <a t-attf-href="/my/dues/receipt/{{ pay.id }}" class="papp-btn papp-btn-outline papp-btn-sm rounded-pill px-3">
+                                        <a t-attf-href="/my/dues/receipt/{{ pay.id }}" class="papp-btn papp-btn-outline rounded-pill px-3 py-1">
                                             <i class="fa fa-download"/>
                                         </a>
                                     </div>
@@ -353,737 +532,3 @@
     </template>
 
 </odoo>
-<!--<?xml version="1.0" encoding="utf-8"?>-->
-<!--<odoo>-->
-<!--    <template id="portal_my_home_menu_amc" name="Portal layout : AMC Dues" inherit_id="portal.portal_my_home">-->
-<!--        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">-->
-<!--            <t t-call="portal.portal_docs_entry">-->
-<!--                <t t-set="title">AMC Dues &amp; Payments</t>-->
-<!--                <t t-set="url" t-value="'/my/dues'"/>-->
-<!--                <t t-set="placeholder_count" t-value="'due_count'"/>-->
-<!--            </t>-->
-<!--        </xpath>-->
-<!--    </template>-->
-
-<!--    <template id="portal_pragati_app_assets" name="Pragati App Shell Assets">-->
-<!--        <link rel="preconnect" href="https://fonts.googleapis.com"/>-->
-<!--        <link rel="stylesheet"-->
-<!--              href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap"/>-->
-<!--        <style>-->
-<!--            .papp-shell{-->
-<!--                &#45;&#45;ink:#16241F; &#45;&#45;canvas:#F7F4EC; &#45;&#45;pine:#234D3D; &#45;&#45;pine-light:#2F6552;-->
-<!--                &#45;&#45;brass:#B98A3E; &#45;&#45;brass-light:#D4A855; &#45;&#45;clay:#B5563C; &#45;&#45;mist:#DCD5C4; &#45;&#45;paper:#FFFFFF;-->
-<!--                font-family:'Inter',sans-serif; color:var(&#45;&#45;ink);-->
-<!--            }-->
-<!--            .papp-shell h1,.papp-shell h2,.papp-shell h3,.papp-shell h4,.papp-shell .papp-display{-->
-<!--                font-family:'Fraunces',serif; font-weight:600; letter-spacing:-0.01em;-->
-<!--            }-->
-<!--            .papp-mono{ font-family:'IBM Plex Mono',monospace; letter-spacing:.03em; }-->
-
-<!--            .papp-topbar{ display:flex; align-items:center; justify-content:space-between; gap:1.25rem;-->
-<!--                background:linear-gradient(135deg,var(&#45;&#45;pine),var(&#45;&#45;pine-light)); color:#fff; border-radius:22px;-->
-<!--                padding:1.6rem 1.6rem; margin-bottom:1.35rem; position:relative; overflow:hidden;-->
-<!--                box-shadow:0 16px 34px -18px rgba(35,77,61,.7); flex-wrap:wrap; }-->
-<!--            .papp-topbar::after{ content:""; position:absolute; inset:0; pointer-events:none;-->
-<!--                background:radial-gradient(160px 160px at 95% -15%, rgba(185,138,62,.4), transparent 70%); }-->
-<!--            .papp-eyebrow{ text-transform:uppercase; letter-spacing:.14em; font-size:.7rem; color:#CFE0D5; margin-bottom:.3rem; font-weight:600;}-->
-<!--            .papp-back{ display:inline-flex; align-items:center; gap:.4rem; color:#EAF3EC; text-decoration:none; font-size:.85rem; font-weight:600; opacity:.9; margin-bottom:.85rem;}-->
-<!--            .papp-back:hover{ color:#fff; opacity:1; text-decoration:none;}-->
-<!--            .papp-topbar-sub{ color:#DCEAE0; font-size:.92rem; max-width:32rem;}-->
-
-<!--            .papp-btn{ border:none; border-radius:999px; padding:.75rem 1.4rem; font-weight:600; font-size:.9rem;-->
-<!--                display:inline-flex; align-items:center; justify-content:center; gap:.5rem; cursor:pointer;-->
-<!--                transition:transform .15s ease, box-shadow .15s ease, background .15s ease; text-decoration:none; }-->
-<!--            .papp-btn:active{ transform:scale(.96); }-->
-<!--            .papp-btn-brass{ background:var(&#45;&#45;brass); color:#25190A; box-shadow:0 10px 20px -10px rgba(185,138,62,.8);}-->
-<!--            .papp-btn-brass:hover{ background:var(&#45;&#45;brass-light); color:#25190A; text-decoration:none;}-->
-<!--            .papp-btn-outline{ background:#fff; color:var(&#45;&#45;pine); border:1.5px solid var(&#45;&#45;mist);}-->
-<!--            .papp-btn-outline:hover{ border-color:var(&#45;&#45;pine); color:var(&#45;&#45;pine); text-decoration:none;}-->
-<!--            .papp-btn-ghost{ background:transparent; color:var(&#45;&#45;clay); border:1.5px solid rgba(181,86,60,.35);}-->
-<!--            .papp-btn-ghost:hover{ background:rgba(181,86,60,.08); color:var(&#45;&#45;clay); text-decoration:none;}-->
-
-<!--            .papp-tabbar{ background:#fff; border:1px solid var(&#45;&#45;mist); border-radius:16px; padding:.35rem; margin-bottom:1.35rem; overflow-x:auto; -webkit-overflow-scrolling:touch;}-->
-<!--            .papp-tabbar .nav{ flex-wrap:nowrap; gap:.25rem;}-->
-<!--            .papp-tabbar .nav-link{ border-radius:12px !important; color:var(&#45;&#45;ink); opacity:.6; white-space:nowrap;-->
-<!--                font-weight:600; font-size:.87rem; padding:.65rem 1.1rem; border:none; background:transparent;}-->
-<!--            .papp-tabbar .nav-link.active{ background:var(&#45;&#45;pine) !important; color:#fff !important; opacity:1;-->
-<!--                box-shadow:0 8px 16px -8px rgba(35,77,61,.65);}-->
-
-<!--            .papp-pass{ background:var(&#45;&#45;paper); border:1px solid var(&#45;&#45;mist); border-radius:18px; overflow:hidden;-->
-<!--                box-shadow:0 1px 2px rgba(22,36,31,.05), 0 12px 26px -18px rgba(22,36,31,.4);-->
-<!--                transition:transform .15s ease, box-shadow .15s ease; height:100%; }-->
-<!--            .papp-pass:hover{ transform:translateY(-3px); box-shadow:0 18px 32px -16px rgba(22,36,31,.42);}-->
-<!--            .papp-pass-head{ padding:1.1rem 1.25rem; display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem;}-->
-<!--            .papp-pass-body{ padding:0 1.25rem 1.1rem;}-->
-<!--            .papp-perforation{ position:relative; height:0; border-top:2px dashed var(&#45;&#45;mist); margin:.25rem 1.25rem 1.1rem;}-->
-<!--            .papp-perforation::before,.papp-perforation::after{ content:""; position:absolute; top:-11px; width:22px; height:22px;-->
-<!--                background:var(&#45;&#45;canvas); border-radius:50%; border:1px solid var(&#45;&#45;mist);}-->
-<!--            .papp-perforation::before{ left:-2.35rem;}-->
-<!--            .papp-perforation::after{ right:-2.35rem;}-->
-<!--            .papp-pass-footer{ display:flex; gap:.6rem; padding:.9rem 1.25rem; border-top:1px solid var(&#45;&#45;mist); background:#FBF9F3;}-->
-<!--            .papp-pass-footer .papp-btn{ flex:1;}-->
-<!--            .papp-eyebrow-sm{ text-transform:uppercase; letter-spacing:.08em; font-size:.7rem; color:#8A8171; font-weight:700; margin-bottom:.15rem;}-->
-<!--            .papp-label{ text-transform:uppercase; letter-spacing:.06em; font-size:.68rem; color:#8A8171; font-weight:700; display:block; margin-bottom:.2rem;}-->
-
-<!--            .papp-badge{ display:inline-flex; align-items:center; gap:.35rem; padding:.32rem .75rem; border-radius:999px;-->
-<!--                font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; white-space:nowrap;}-->
-<!--            .papp-badge-pine{ background:rgba(35,77,61,.12); color:var(&#45;&#45;pine-light);}-->
-<!--            .papp-badge-clay{ background:rgba(181,86,60,.12); color:var(&#45;&#45;clay);}-->
-<!--            .papp-badge-muted{ background:rgba(138,129,113,.18); color:#7A715F;}-->
-<!--            .papp-badge-brass{ background:rgba(185,138,62,.16); color:#8A6423;}-->
-
-<!--            .papp-empty{ text-align:center; padding:3rem 1.5rem; background:#fff; border:1.5px dashed var(&#45;&#45;mist); border-radius:18px; color:#7A715F;}-->
-<!--            .papp-empty i{ font-size:2rem; color:var(&#45;&#45;mist); margin-bottom:.75rem; display:block;}-->
-<!--            .papp-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.1rem;}-->
-<!--            @keyframes papp-fade-in{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }-->
-<!--            .papp-fade-in{ animation:papp-fade-in .4s ease both;}-->
-
-<!--            /* &#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45; Year / Month filter bar &#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45; */-->
-<!--            .papp-filter-bar{ background:#fff; border:1px solid var(&#45;&#45;mist); border-radius:16px;-->
-<!--                padding:1rem 1.1rem; margin-bottom:1.25rem; display:flex; align-items:flex-end;-->
-<!--                gap:1rem; flex-wrap:wrap; box-shadow:0 1px 2px rgba(22,36,31,.05);}-->
-<!--            .papp-filter-group{ display:flex; flex-direction:column; gap:.3rem; min-width:150px;}-->
-<!--            .papp-filter-group label{ margin:0; }-->
-<!--            .papp-filter-select{ appearance:none; -webkit-appearance:none; background:#FBF9F3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A8171' stroke-width='1.6' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E") no-repeat right .9rem center;-->
-<!--                border:1.5px solid var(&#45;&#45;mist); border-radius:10px; padding:.55rem 2.1rem .55rem .85rem;-->
-<!--                font-family:'Inter',sans-serif; font-weight:600; font-size:.88rem; color:var(&#45;&#45;ink);-->
-<!--                min-width:150px; cursor:pointer; transition:border-color .15s ease;}-->
-<!--            .papp-filter-select:hover{ border-color:var(&#45;&#45;pine-light);}-->
-<!--            .papp-filter-select:disabled{ opacity:.5; cursor:not-allowed;}-->
-<!--            .papp-filter-actions{ margin-left:auto;}-->
-
-<!--            /* &#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45; Mobile responsiveness &#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45; */-->
-<!--            @media (max-width: 767.98px){-->
-<!--                .papp-shell{ padding-left:.25rem; padding-right:.25rem;}-->
-<!--                .papp-topbar{ border-radius:16px; padding:1.25rem 1.1rem; margin-bottom:1rem;}-->
-<!--                .papp-topbar h2{ font-size:1.4rem;}-->
-<!--                .papp-topbar-sub{ font-size:.85rem;}-->
-<!--                .papp-grid{ grid-template-columns:1fr; gap:.85rem;}-->
-<!--                .papp-filter-bar{ padding:.85rem; gap:.75rem;}-->
-<!--                .papp-filter-group{ min-width:0; flex:1 1 45%;}-->
-<!--                .papp-filter-select{ min-width:0; width:100%;}-->
-<!--                .papp-filter-actions{ margin-left:0; flex:1 1 100%; text-align:right;}-->
-<!--                .papp-pass-footer{ flex-direction:column;}-->
-<!--                .papp-pay-bar{ flex-direction:column; align-items:stretch !important; gap:.65rem; bottom:.6rem;}-->
-<!--                .papp-pay-bar button{ width:100%;}-->
-<!--            }-->
-<!--            @media (max-width: 420px){-->
-<!--                .papp-filter-group{ flex:1 1 100%;}-->
-<!--            }-->
-<!--        </style>-->
-<!--    </template>-->
-
-<!--    &lt;!&ndash; ============================================== &ndash;&gt;-->
-<!--    &lt;!&ndash; UNIFIED RESORT PROFILE DASHBOARD (REMOVED DUES)&ndash;&gt;-->
-<!--    &lt;!&ndash; ============================================== &ndash;&gt;-->
-<!--    <template id="portal_my_resort" name="My Resort Profile">-->
-<!--        <t t-call="portal.portal_layout">-->
-<!--            <t t-call="pragati_resort.portal_pragati_app_assets"/>-->
-<!--            <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>-->
-
-<!--            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1200px;">-->
-
-<!--                <div class="papp-topbar">-->
-<!--                    <div>-->
-<!--                        <div class="papp-eyebrow">Pragati Resort · Owner Portal</div>-->
-<!--                        <h2 class="mb-2 text-white">My Resort Profile</h2>-->
-<!--                        <p class="papp-topbar-sub mb-0">-->
-<!--                            <t t-esc="partner.name"/> · Manage your gate passes, pets and vehicles from one place.-->
-<!--                        </p>-->
-<!--                    </div>-->
-<!--                </div>-->
-
-<!--                <div class="papp-tabbar">-->
-<!--                    <ul class="nav nav-pills flex-nowrap" id="profileTabs" role="tablist">-->
-<!--                        <li class="nav-item" role="presentation">-->
-<!--                            <button class="nav-link active" id="property-tab" data-bs-toggle="tab"-->
-<!--                                    data-bs-target="#property" type="button" role="tab"><i class="fa fa-home me-2"/>My Property</button>-->
-<!--                        </li>-->
-<!--                        <li class="nav-item" role="presentation">-->
-<!--                            <button class="nav-link" id="guests-tab" data-bs-toggle="tab" data-bs-target="#guests"-->
-<!--                                    type="button" role="tab"><i class="fa fa-users me-2"/>Guest Passes</button>-->
-<!--                        </li>-->
-<!--                        <li class="nav-item" role="presentation">-->
-<!--                            <button class="nav-link" id="pets-tab" data-bs-toggle="tab" data-bs-target="#pets"-->
-<!--                                    type="button" role="tab"><i class="fa fa-paw me-2"/>Pets</button>-->
-<!--                        </li>-->
-<!--                        <li class="nav-item" role="presentation">-->
-<!--                            <button class="nav-link" id="vehicles-tab" data-bs-toggle="tab" data-bs-target="#vehicles"-->
-<!--                                    type="button" role="tab"><i class="fa fa-car me-2"/>Vehicles</button>-->
-<!--                        </li>-->
-<!--                    </ul>-->
-<!--                </div>-->
-
-<!--                <div class="tab-content" id="profileTabsContent">-->
-
-<!--                    &lt;!&ndash; TAB 1: PROPERTY & OWNER INFO &ndash;&gt;-->
-<!--                    <div class="tab-pane fade show active papp-fade-in" id="property" role="tabpanel">-->
-<!--                        <div class="row g-3">-->
-<!--                            <div class="col-12 col-md-5">-->
-<!--                                <div class="papp-pass">-->
-<!--                                    <div class="papp-pass-head">-->
-<!--                                        <div>-->
-<!--                                            <div class="papp-eyebrow-sm">Owner Access Pass</div>-->
-<!--                                            <h4 class="mb-0" style="color:var(&#45;&#45;pine);">Security Gate QR</h4>-->
-<!--                                        </div>-->
-<!--                                        <span class="papp-badge papp-badge-brass"><i class="fa fa-shield"/> Owner</span>-->
-<!--                                    </div>-->
-<!--                                    <div class="papp-pass-body text-center">-->
-<!--                                        <div id="qr_owner_default" class="pragati-qr-target d-inline-block mb-3 p-2"-->
-<!--                                             t-att-data-token="owner_qr_token"-->
-<!--                                             style="min-height:180px;min-width:180px;background:#fff;border-radius:12px;border:1px solid var(&#45;&#45;mist);"/>-->
-<!--                                    </div>-->
-<!--                                    <div class="papp-perforation"/>-->
-<!--                                    <div class="papp-pass-body text-center pb-4">-->
-<!--                                        <h5 class="text-uppercase fw-bold mb-1"><t t-esc="partner.name"/></h5>-->
-<!--                                        <p class="text-muted mb-0 small">Scan at Security Gate</p>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-<!--                            </div>-->
-
-<!--                            <div class="col-12 col-md-7">-->
-<!--                                <div class="papp-pass h-100">-->
-<!--                                    <div class="papp-pass-head">-->
-<!--                                        <div>-->
-<!--                                            <div class="papp-eyebrow-sm">Registered Asset</div>-->
-<!--                                            <h4 class="mb-0" style="color:var(&#45;&#45;pine);">Property Details</h4>-->
-<!--                                        </div>-->
-<!--                                        <i class="fa fa-map-marker fs-4" style="color:var(&#45;&#45;brass);"/>-->
-<!--                                    </div>-->
-<!--                                    <div class="papp-pass-body">-->
-<!--                                        <t t-if="property">-->
-<!--                                            <div class="d-flex flex-column gap-3 pb-3">-->
-<!--                                                <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(&#45;&#45;mist) !important;">-->
-<!--                                                    <span class="papp-label mb-0">Unit ID</span>-->
-<!--                                                    <strong class="papp-mono fs-5"><t t-esc="property.name"/></strong>-->
-<!--                                                </div>-->
-<!--                                                <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(&#45;&#45;mist) !important;">-->
-<!--                                                    <span class="papp-label mb-0">Venture</span>-->
-<!--                                                    <strong><t t-esc="property.venture_id.name"/></strong>-->
-<!--                                                </div>-->
-<!--                                                <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(&#45;&#45;mist) !important;">-->
-<!--                                                    <span class="papp-label mb-0">Type</span>-->
-<!--                                                    <strong class="text-capitalize"><t t-esc="property.property_type"/></strong>-->
-<!--                                                </div>-->
-<!--                                                <div t-if="property.property_type == 'plot'" class="d-flex justify-content-between align-items-center">-->
-<!--                                                    <span class="papp-label mb-0">Area</span>-->
-<!--                                                    <strong><t t-esc="property.plot_area_sqyd"/> Sq. Yds</strong>-->
-<!--                                                </div>-->
-<!--                                            </div>-->
-<!--                                        </t>-->
-<!--                                        <t t-else="">-->
-<!--                                            <div class="papp-empty mb-3"><i class="fa fa-info-circle"/>No active properties linked to your account.</div>-->
-<!--                                        </t>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-<!--                            </div>-->
-<!--                        </div>-->
-<!--                    </div>-->
-
-<!--                    &lt;!&ndash; TAB 2: FAMILY & GUEST PASSES &ndash;&gt;-->
-<!--                    <div class="tab-pane fade" id="guests" role="tabpanel">-->
-<!--                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">-->
-<!--                            <h4 class="mb-0">Family &amp; Guest Passes</h4>-->
-<!--                            <a href="/my/family/create" class="papp-btn papp-btn-brass d-none d-md-inline-flex"><i class="fa fa-plus"/> Generate Guest Pass</a>-->
-<!--                        </div>-->
-<!--                        <div t-if="not members" class="papp-empty"><i class="fa fa-users"/>No guests or family members generated yet.</div>-->
-<!--                        <div class="papp-grid" t-if="members">-->
-<!--                            <t t-foreach="members" t-as="member">-->
-<!--                                <div class="papp-pass">-->
-<!--                                    <div class="papp-pass-head">-->
-<!--                                        <div>-->
-<!--                                            <div class="papp-eyebrow-sm"><t t-esc="member.relation"/></div>-->
-<!--                                            <h5 class="mb-0 text-capitalize"><t t-esc="member.name"/></h5>-->
-<!--                                        </div>-->
-<!--                                        <span class="papp-badge papp-badge-pine"><i class="fa fa-id-card"/> Pass</span>-->
-<!--                                    </div>-->
-<!--                                    <div class="papp-pass-body text-center">-->
-<!--                                        <div t-att-id="'qr_container_%s' % member.id" class="pragati-qr-target d-inline-block mb-3 p-2" t-att-data-token="member.qr_token" style="min-height:150px;min-width:150px;background:#fff;border-radius:12px;border:1px solid var(&#45;&#45;mist);"/>-->
-<!--                                    </div>-->
-<!--                                    <div class="papp-perforation"/>-->
-<!--                                    <div class="papp-pass-body pb-3">-->
-<!--                                        <a t-attf-href="https://wa.me/?text=Hello%20{{ member.name.replace(' ', '%20') if member.name else 'Guest' }},%20here%20is%20your%20Pragati%20Resort%20Gate%20Pass.%20Click%20the%20link%20below%20to%20view%20your%20QR%20Code:%0A%0A{{ request.httprequest.host_url }}report/barcode/?barcode_type=QR%26value={{ member.qr_token }}%26width=300%26height=300" target="_blank" class="papp-btn papp-btn-outline w-100" style="border-color:#25D366; color:#1c8a4a;"><i class="fa fa-whatsapp"/> Share Link</a>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-<!--                            </t>-->
-<!--                        </div>-->
-<!--                    </div>-->
-
-<!--                    &lt;!&ndash; TAB 3: PETS &ndash;&gt;-->
-<!--                    <div class="tab-pane fade" id="pets" role="tabpanel">-->
-<!--                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">-->
-<!--                            <h4 class="mb-0">Registered Pets</h4>-->
-<!--                            <a href="/my/pets/create" class="papp-btn papp-btn-brass d-none d-md-inline-flex"><i class="fa fa-plus"/> Register Pet</a>-->
-<!--                        </div>-->
-<!--                        <div t-if="not pets" class="papp-empty"><i class="fa fa-paw"/>No pets registered yet.</div>-->
-<!--                        <div class="papp-grid" t-if="pets">-->
-<!--                            <t t-foreach="pets" t-as="pet">-->
-<!--                                <div class="papp-pass">-->
-<!--                                    <div class="papp-pass-head">-->
-<!--                                        <div>-->
-<!--                                            <div class="papp-eyebrow-sm text-capitalize"><t t-esc="pet.pet_type"/></div>-->
-<!--                                            <h5 class="mb-0"><t t-esc="pet.name"/></h5>-->
-<!--                                        </div>-->
-<!--                                        <span class="papp-badge papp-badge-brass"><i class="fa fa-paw"/> Pet</span>-->
-<!--                                    </div>-->
-<!--                                    <div class="papp-pass-body">-->
-<!--                                        <div class="d-flex justify-content-between border-bottom pb-2 mb-2" style="border-color:var(&#45;&#45;mist) !important;">-->
-<!--                                            <span class="papp-label mb-0">Breed</span>-->
-<!--                                            <strong><t t-esc="pet.breed or 'N/A'"/></strong>-->
-<!--                                        </div>-->
-<!--                                        <div class="d-flex justify-content-between pb-2">-->
-<!--                                            <span class="papp-label mb-0">Color</span>-->
-<!--                                            <strong><t t-esc="pet.color or 'N/A'"/></strong>-->
-<!--                                        </div>-->
-<!--                                    </div>-->
-<!--                                    <div class="papp-pass-footer">-->
-<!--                                        <a t-attf-href="/my/pets/edit/{{ pet.id }}" class="papp-btn papp-btn-outline papp-btn-sm">Edit</a>-->
-<!--                                        <a t-attf-href="/my/pets/delete/{{ pet.id }}" class="papp-btn papp-btn-ghost papp-btn-sm" onclick="return confirm('Remove pet?');">Delete</a>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-<!--                            </t>-->
-<!--                        </div>-->
-<!--                    </div>-->
-
-<!--                    &lt;!&ndash; TAB 4: VEHICLES &ndash;&gt;-->
-<!--                    <div class="tab-pane fade" id="vehicles" role="tabpanel">-->
-<!--                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">-->
-<!--                            <h4 class="mb-0">Registered Vehicles</h4>-->
-<!--                            <a href="/my/vehicles/create" class="papp-btn papp-btn-brass d-none d-md-inline-flex"><i class="fa fa-plus"/> Add Vehicle</a>-->
-<!--                        </div>-->
-<!--                        <div t-if="not vehicles" class="papp-empty"><i class="fa fa-car"/>No vehicles registered yet.</div>-->
-<!--                        <div class="papp-grid" t-if="vehicles">-->
-<!--                            <t t-foreach="vehicles" t-as="veh">-->
-<!--                                <div class="papp-pass">-->
-<!--                                    <div class="papp-pass-head">-->
-<!--                                        <div>-->
-<!--                                            <div class="papp-eyebrow-sm text-capitalize"><t t-esc="veh.vehicle_type"/></div>-->
-<!--                                            <h5 class="mb-0 papp-mono"><t t-esc="veh.plate_number"/></h5>-->
-<!--                                        </div>-->
-<!--                                        <span class="papp-badge papp-badge-muted"><i class="fa fa-car"/> Vehicle</span>-->
-<!--                                    </div>-->
-<!--                                    <div class="papp-pass-body">-->
-<!--                                        <div class="d-flex justify-content-between border-bottom pb-2 mb-2" style="border-color:var(&#45;&#45;mist) !important;">-->
-<!--                                            <span class="papp-label mb-0">Make</span>-->
-<!--                                            <strong><t t-esc="veh.make or 'N/A'"/></strong>-->
-<!--                                        </div>-->
-<!--                                        <div class="d-flex justify-content-between border-bottom pb-2 mb-2" style="border-color:var(&#45;&#45;mist) !important;">-->
-<!--                                            <span class="papp-label mb-0">Model</span>-->
-<!--                                            <strong><t t-esc="veh.model or 'N/A'"/></strong>-->
-<!--                                        </div>-->
-<!--                                        <div class="d-flex justify-content-between pb-2">-->
-<!--                                            <span class="papp-label mb-0">Color</span>-->
-<!--                                            <strong><t t-esc="veh.color or 'N/A'"/></strong>-->
-<!--                                        </div>-->
-<!--                                    </div>-->
-<!--                                    <div class="papp-pass-footer">-->
-<!--                                        <a t-attf-href="/my/vehicles/edit/{{ veh.id }}" class="papp-btn papp-btn-outline papp-btn-sm">Edit</a>-->
-<!--                                        <a t-attf-href="/my/vehicles/delete/{{ veh.id }}" class="papp-btn papp-btn-ghost papp-btn-sm" onclick="return confirm('Remove vehicle?');">Delete</a>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-<!--                            </t>-->
-<!--                        </div>-->
-<!--                    </div>-->
-
-<!--                </div>-->
-<!--            </div>-->
-
-<!--            &lt;!&ndash; QR Code Rendering Engine &ndash;&gt;-->
-<!--            <script type="text/javascript">-->
-<!--                (function () {-->
-<!--                function renderQRCodes() {-->
-<!--                    if (typeof QRCode === 'undefined') {-->
-<!--                        setTimeout(renderQRCodes, 200);-->
-<!--                        return;-->
-<!--                    }-->
-<!--                    document.querySelectorAll('.pragati-qr-target').forEach(function (el) {-->
-<!--                        if (el.dataset.rendered === '1') { return; }-->
-<!--                        var token = el.getAttribute('data-token');-->
-<!--                        if (el.offsetWidth > 0 || el.offsetHeight > 0) {-->
-<!--                            new QRCode(el, { text: token, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });-->
-<!--                            el.dataset.rendered = '1';-->
-<!--                        }-->
-<!--                    });-->
-<!--                }-->
-<!--                if (document.readyState === 'loading') {-->
-<!--                    document.addEventListener('DOMContentLoaded', renderQRCodes);-->
-<!--                } else {-->
-<!--                    renderQRCodes();-->
-<!--                }-->
-<!--                var triggerTabList = [].slice.call(document.querySelectorAll('#profileTabs button'))-->
-<!--                triggerTabList.forEach(function (tabEl) {-->
-<!--                    tabEl.addEventListener('shown.bs.tab', function (event) { renderQRCodes(); })-->
-<!--                });-->
-<!--                })();-->
-<!--            </script>-->
-<!--        </t>-->
-<!--    </template>-->
-
-<!--    &lt;!&ndash; ============================================== &ndash;&gt;-->
-<!--    &lt;!&ndash; NEW: DEDICATED PROFESSIONAL DUES PAGE          &ndash;&gt;-->
-<!--    &lt;!&ndash; ============================================== &ndash;&gt;-->
-<!--    <template id="portal_my_dues_list" name="My AMC Dues">-->
-<!--        <t t-call="portal.portal_layout">-->
-<!--            <t t-call="pragati_resort.portal_pragati_app_assets"/>-->
-<!--            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1200px;">-->
-
-<!--                <div class="papp-topbar" style="background:linear-gradient(135deg, #1e293b, #334155) !important; box-shadow:0 16px 34px -18px rgba(15,23,42,.7);">-->
-<!--                    <div>-->
-<!--                        <a href="/my/home" class="papp-back"><i class="fa fa-arrow-left"/> Portal Home</a>-->
-<!--                        <h2 class="mb-1 text-white">AMC Dues &amp; Payments</h2>-->
-<!--                        <p class="papp-topbar-sub mb-0">Securely view your property maintenance bills and download official receipts.</p>-->
-<!--                    </div>-->
-<!--                </div>-->
-
-<!--                &lt;!&ndash; YEAR / MONTH FILTER &ndash;&gt;-->
-<!--                <form method="get" action="/my/dues" class="papp-filter-bar" id="dues-filter-form">-->
-<!--                    <div class="papp-filter-group">-->
-<!--                        <label class="papp-label mb-0" for="dues-filter-year">Year</label>-->
-<!--                        <select id="dues-filter-year" name="year" class="papp-filter-select" onchange="this.form.submit()">-->
-<!--                            <option value="">All Years</option>-->
-<!--                            <t t-foreach="years" t-as="y">-->
-<!--                                <option t-att-value="y" t-att-selected="'selected' if y == selected_year else None"><t t-esc="y"/></option>-->
-<!--                            </t>-->
-<!--                        </select>-->
-<!--                    </div>-->
-<!--                    <div class="papp-filter-group">-->
-<!--                        <label class="papp-label mb-0" for="dues-filter-month">Month</label>-->
-<!--                        <select id="dues-filter-month" name="month" class="papp-filter-select"-->
-<!--                                onchange="this.form.submit()" t-att-disabled="None if selected_year else 'disabled'">-->
-<!--                            <option value="">All Months</option>-->
-<!--                            <t t-foreach="months" t-as="m">-->
-<!--                                <option t-att-value="m" t-att-selected="'selected' if m == selected_month else None">-->
-<!--                                    <t t-esc="month_names.get(m)"/>-->
-<!--                                </option>-->
-<!--                            </t>-->
-<!--                        </select>-->
-<!--                    </div>-->
-<!--                    <t t-if="selected_year or selected_month">-->
-<!--                        <div class="papp-filter-actions">-->
-<!--                            <a href="/my/dues" class="papp-btn papp-btn-ghost papp-btn-sm"><i class="fa fa-times"/> Clear filters</a>-->
-<!--                        </div>-->
-<!--                    </t>-->
-<!--                </form>-->
-
-<!--                <t t-if="not dues">-->
-<!--                    <div class="papp-empty">-->
-<!--                        <t t-if="selected_year or selected_month">-->
-<!--                            <i class="fa fa-filter" style="color:#8A8171;"/> No dues found for the selected period.-->
-<!--                            <div class="mt-2"><a href="/my/dues" class="papp-btn papp-btn-outline papp-btn-sm">Clear filters</a></div>-->
-<!--                        </t>-->
-<!--                        <t t-else="">-->
-<!--                            <i class="fa fa-check-circle" style="color:#059669;"/> You are all caught up! No outstanding dues.-->
-<!--                        </t>-->
-<!--                    </div>-->
-<!--                </t>-->
-<!--                <t t-else="">-->
-<!--                    <form t-attf-action="/my/dues/pay_selected" method="post" id="dues-multi-form">-->
-<!--                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>-->
-
-<!--                        <div class="papp-grid">-->
-<!--                            <t t-foreach="dues" t-as="due">-->
-<!--                                <div class="papp-pass">-->
-<!--                                    <div class="papp-pass-head" style="border-bottom:1px solid var(&#45;&#45;mist); padding-bottom:1rem;">-->
-<!--                                        <div class="d-flex align-items-center gap-2">-->
-<!--                                            <t t-if="due.state in ('draft','pending','partial')">-->
-<!--                                                &lt;!&ndash; FIXED: Ensures the float is rendered reliably for JS parsing &ndash;&gt;-->
-<!--                                                <input type="checkbox" name="due_ids" t-att-value="due.id"-->
-<!--                                                       class="form-check-input due-select-checkbox"-->
-<!--                                                       t-attf-data-amount="{{ due.amount_residual }}"-->
-<!--                                                       style="width: 20px; height: 20px; cursor: pointer;"/>-->
-<!--                                            </t>-->
-<!--                                            <div>-->
-<!--                                                <div class="papp-eyebrow-sm"><t t-esc="due.due_date" t-options='{"widget": "date"}'/></div>-->
-<!--                                                <h5 class="mb-0 papp-mono" style="color:var(&#45;&#45;pine);"><t t-esc="due.name"/></h5>-->
-<!--                                            </div>-->
-<!--                                        </div>-->
-<!--                                        <span t-attf-class="papp-badge #{'papp-badge-clay' if due.state == 'pending' else 'papp-badge-brass' if due.state == 'partial' else 'papp-badge-pine'}">-->
-<!--                                            <t t-esc="dict(due._fields['state'].selection).get(due.state)"/>-->
-<!--                                        </span>-->
-<!--                                    </div>-->
-<!--                                    <div class="papp-pass-body pt-3">-->
-<!--                                        <div class="d-flex justify-content-between border-bottom pb-2 mb-2" style="border-color:var(&#45;&#45;mist) !important;">-->
-<!--                                            <span class="papp-label mb-0">Property</span>-->
-<!--                                            <strong><t t-esc="due.property_id.name"/></strong>-->
-<!--                                        </div>-->
-<!--                                        <div class="d-flex justify-content-between pb-1 mt-3">-->
-<!--                                            <span class="papp-label mb-0" style="color:var(&#45;&#45;clay); font-size:0.8rem;">Remaining Due</span>-->
-<!--                                            <strong style="color:var(&#45;&#45;clay); font-size:1.2rem;"><span t-esc="due.amount_residual" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>-->
-<!--                                        </div>-->
-<!--                                    </div>-->
-<!--                                    <div class="papp-pass-footer">-->
-<!--                                        <a t-attf-href="/my/dues/#{due.id}" class="papp-btn papp-btn-outline w-100">View &amp; Pay Now</a>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-<!--                            </t>-->
-<!--                        </div>-->
-
-<!--                        <div class="papp-pass papp-pay-bar mt-3 p-3 d-flex justify-content-between align-items-center" style="position:sticky; bottom:1rem; z-index:5;">-->
-<!--                            <div>-->
-<!--                                <span class="papp-label mb-0">Selected total</span>-->
-<!--                                <h4 class="mb-0" id="dues-selected-total" style="color:var(&#45;&#45;pine);">₹0.00</h4>-->
-<!--                            </div>-->
-<!--                            <button type="submit" class="papp-btn papp-btn-brass px-4 py-2" id="dues-pay-btn" disabled="disabled">-->
-<!--                                Pay selected dues-->
-<!--                            </button>-->
-<!--                        </div>-->
-<!--                    </form>-->
-
-<!--                    <script>-->
-<!--                        (function () {-->
-<!--                        var checkboxes = document.querySelectorAll('.due-select-checkbox');-->
-<!--                        var totalEl = document.getElementById('dues-selected-total');-->
-<!--                        var payBtn = document.getElementById('dues-pay-btn');-->
-
-<!--                        function refresh() {-->
-<!--                        var total = 0, count = 0;-->
-<!--                        checkboxes.forEach(function (cb) {-->
-<!--                        if (cb.checked) {-->
-<!--                        total += parseFloat(cb.getAttribute('data-amount')) || 0;-->
-<!--                        count += 1;-->
-<!--                        }-->
-<!--                        });-->
-<!--                        totalEl.textContent = '₹' + total.toFixed(2);-->
-<!--                        payBtn.disabled = count === 0;-->
-<!--                        }-->
-
-<!--                        checkboxes.forEach(function (cb) {-->
-<!--                        cb.addEventListener('change', refresh);-->
-<!--                        });-->
-<!--                        refresh();-->
-<!--                        })();-->
-<!--                    </script>-->
-<!--                </t>-->
-<!--            </div>-->
-<!--        </t>-->
-<!--    </template>-->
-
-<!--    <template id="portal_my_due_detail" name="AMC Due Checkout">-->
-<!--        <t t-call="portal.portal_layout">-->
-<!--            <t t-call="pragati_resort.portal_pragati_app_assets"/>-->
-<!--            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:900px;">-->
-
-<!--                <div class="papp-topbar" style="background:linear-gradient(135deg, #1e293b, #334155) !important;">-->
-<!--                    <div>-->
-<!--                        <a href="/my/dues" class="papp-back"><i class="fa fa-arrow-left"/> Back to Dues</a>-->
-<!--                        <h2 class="mb-1 text-white">Payment Checkout</h2>-->
-<!--                        <p class="papp-topbar-sub mb-0"><t t-esc="due.name"/> · <t t-esc="due.property_id.name"/></p>-->
-<!--                    </div>-->
-<!--                </div>-->
-
-<!--                <div class="alert alert-success d-flex align-items-center" role="alert" t-if="pay_status == 'success'">-->
-<!--                    <i class="fa fa-check-circle fs-4 me-3"/>-->
-<!--                    <div>Payment received successfully! Your official receipt is available below.</div>-->
-<!--                </div>-->
-<!--                <div class="alert alert-danger d-flex align-items-center" role="alert" t-if="pay_status == 'error'">-->
-<!--                    <i class="fa fa-exclamation-triangle fs-4 me-3"/>-->
-<!--                    <div>We couldn't process your payment. Please try again or contact the resort office.</div>-->
-<!--                </div>-->
-
-<!--                <div class="row g-4">-->
-<!--                    <div class="col-12 col-md-7">-->
-<!--                        <div class="papp-pass h-100">-->
-<!--                            <div class="papp-pass-head">-->
-<!--                                <div>-->
-<!--                                    <div class="papp-eyebrow-sm">Invoice Details</div>-->
-<!--                                    <h4 class="mb-0" style="color:var(&#45;&#45;pine);">Billing Breakdown</h4>-->
-<!--                                </div>-->
-<!--                                <span t-attf-class="papp-badge #{'papp-badge-clay' if due.state == 'pending' else 'papp-badge-brass' if due.state == 'partial' else 'papp-badge-pine'}">-->
-<!--                                    <t t-esc="dict(due._fields['state'].selection).get(due.state)"/>-->
-<!--                                </span>-->
-<!--                            </div>-->
-<!--                            <div class="papp-pass-body fs-6 mt-2">-->
-<!--                                <div class="d-flex justify-content-between pb-2 mb-2 border-bottom">-->
-<!--                                    <span class="text-muted">Base Amount:</span>-->
-<!--                                    <strong><span t-esc="due.amount_untaxed" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>-->
-<!--                                </div>-->
-<!--                                <div class="d-flex justify-content-between pb-2 mb-2 border-bottom">-->
-<!--                                    <span class="text-muted">GST (18%):</span>-->
-<!--                                    <strong><span t-esc="due.amount_tax" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>-->
-<!--                                </div>-->
-<!--                                <div class="d-flex justify-content-between pb-2 mb-2 border-bottom">-->
-<!--                                    <span class="text-muted">Total Billed:</span>-->
-<!--                                    <strong><span t-esc="due.amount_total" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>-->
-<!--                                </div>-->
-
-<!--                                <div class="d-flex justify-content-between pb-2 mb-2 border-bottom text-success" t-if="due.amount_discount_approved > 0">-->
-<!--                                    <span>Management Discount:</span>-->
-<!--                                    <strong>- <span t-esc="due.amount_discount_approved" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>-->
-<!--                                </div>-->
-<!--                                <div class="d-flex justify-content-between pb-2 mb-2 border-bottom text-primary" t-if="due.amount_paid > 0">-->
-<!--                                    <span>Amount Already Paid:</span>-->
-<!--                                    <strong>- <span t-esc="due.amount_paid" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>-->
-<!--                                </div>-->
-
-<!--                                <div class="d-flex justify-content-between pt-3 mt-3">-->
-<!--                                    <span class="fw-bold fs-5" style="color:var(&#45;&#45;clay);">Remaining Due:</span>-->
-<!--                                    <strong class="fs-4" style="color:var(&#45;&#45;clay);"><span t-esc="due.amount_residual" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>-->
-<!--                                </div>-->
-<!--                            </div>-->
-<!--                        </div>-->
-<!--                    </div>-->
-
-<!--                    <div class="col-12 col-md-5">-->
-<!--                        <div class="papp-pass mb-4" t-if="due.amount_residual > 0">-->
-<!--                            <div class="papp-pass-body text-center pt-4">-->
-<!--                                <i class="fa fa-lock fs-1 text-muted mb-3"/>-->
-<!--                                <h4 class="fw-bold mb-2">Secure Online Payment</h4>-->
-<!--                                <p class="small text-muted mb-4">Clear your remaining balance instantly via our secure payment gateway.</p>-->
-
-<!--                                <a t-attf-href="/my/dues/pay/{{ due.id }}" class="papp-btn papp-btn-brass w-100 py-3 fs-6">-->
-<!--                                    Pay <span t-esc="due.amount_residual" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/>-->
-<!--                                </a>-->
-<!--                            </div>-->
-<!--                        </div>-->
-
-<!--                        <div class="papp-pass" t-if="payments">-->
-<!--                            <div class="papp-pass-head" style="background:#f8fafc; border-bottom:1px solid var(&#45;&#45;mist);">-->
-<!--                                <h6 class="mb-0 fw-bold"><i class="fa fa-check-circle text-success me-2"/> Official Receipts</h6>-->
-<!--                            </div>-->
-<!--                            <div class="papp-pass-body p-0">-->
-<!--                                <t t-foreach="payments" t-as="pay">-->
-<!--                                    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">-->
-<!--                                        <div>-->
-<!--                                            <strong class="d-block"><span t-esc="pay.amount" t-options="{'widget': 'monetary', 'display_currency': due.currency_id}"/></strong>-->
-<!--                                            <small class="text-muted"><t t-esc="pay.date" t-options='{"widget": "date"}'/></small>-->
-<!--                                        </div>-->
-<!--                                        <a t-attf-href="/my/dues/receipt/{{ pay.id }}" class="papp-btn papp-btn-outline papp-btn-sm rounded-pill px-3">-->
-<!--                                            <i class="fa fa-download"/>-->
-<!--                                        </a>-->
-<!--                                    </div>-->
-<!--                                </t>-->
-<!--                            </div>-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                </div>-->
-<!--            </div>-->
-<!--        </t>-->
-<!--    </template>-->
-
-<!--    &lt;!&ndash; ============================================== &ndash;&gt;-->
-<!--    &lt;!&ndash; FORMS: Family, Pets, Vehicles                  &ndash;&gt;-->
-<!--    &lt;!&ndash; ============================================== &ndash;&gt;-->
-<!--    <template id="portal_my_family_form" name="Generate Guest Pass">-->
-<!--        <t t-call="portal.portal_layout">-->
-<!--            <div class="container mt-4">-->
-<!--                <h3><t t-esc="'Edit Pass' if member else 'Generate Guest Pass / Family Member'"/></h3>-->
-<!--                <form t-attf-action="/my/family/{{ 'edit/' + str(member.id) if member else 'create' }}" method="post" class="mt-4 card p-4 shadow-sm">-->
-<!--                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>-->
-<!--                    <div class="row mb-3">-->
-<!--                        <div class="col-md-6 mb-3 mb-md-0">-->
-<!--                            <label class="form-label">Full Name *</label>-->
-<!--                            <input type="text" name="name" class="form-control" required="1" t-att-value="member.name if member else ''"/>-->
-<!--                        </div>-->
-<!--                        <div class="col-md-6">-->
-<!--                            <label class="form-label">Pass Type (Relation) *</label>-->
-<!--                            <select name="relation" class="form-select" required="1">-->
-<!--                                <option value="other" t-att-selected="member and member.relation == 'other'">Visiting Guest / Staff</option>-->
-<!--                                <option value="spouse" t-att-selected="member and member.relation == 'spouse'">Spouse</option>-->
-<!--                                <option value="child" t-att-selected="member and member.relation == 'child'">Child</option>-->
-<!--                                <option value="parent" t-att-selected="member and member.relation == 'parent'">Parent</option>-->
-<!--                            </select>-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                    <div class="row mb-4">-->
-<!--                        <div class="col-md-6 mb-3 mb-md-0">-->
-<!--                            <label class="form-label">Mobile Number</label>-->
-<!--                            <input type="tel" name="mobile" class="form-control" placeholder="Required for WhatsApp" t-att-value="member.mobile if member else ''"/>-->
-<!--                        </div>-->
-<!--                        <div class="col-md-6">-->
-<!--                            <label class="form-label">Blood Group (Optional)</label>-->
-<!--                            <input type="text" name="blood_group" class="form-control" t-att-value="member.blood_group if member else ''"/>-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                    <div>-->
-<!--                        <button type="submit" class="btn btn-primary"><t t-esc="'Save Changes' if member else 'Generate Pass'"/></button>-->
-<!--                        <a href="/my/resort" class="btn btn-secondary ms-2">Back to Profile</a>-->
-<!--                    </div>-->
-<!--                </form>-->
-<!--            </div>-->
-<!--        </t>-->
-<!--    </template>-->
-
-<!--    <template id="portal_my_pets_form" name="Add/Edit Pet">-->
-<!--        <t t-call="portal.portal_layout">-->
-<!--            <div class="container mt-4">-->
-<!--                <h3><t t-esc="'Edit Pet Details' if pet else 'Register New Pet'"/></h3>-->
-<!--                <form t-attf-action="/my/pets/{{ 'edit/' + str(pet.id) if pet else 'create' }}" method="post" class="mt-4 card p-4 shadow-sm">-->
-<!--                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>-->
-<!--                    <div class="row mb-3">-->
-<!--                        <div class="col-md-6 mb-3 mb-md-0">-->
-<!--                            <label class="form-label">Pet Name *</label>-->
-<!--                            <input type="text" name="name" class="form-control" required="1" t-att-value="pet.name if pet else ''"/>-->
-<!--                        </div>-->
-<!--                        <div class="col-md-6">-->
-<!--                            <label class="form-label">Pet Type *</label>-->
-<!--                            <select name="pet_type" class="form-select" required="1">-->
-<!--                                <option value="dog" t-att-selected="pet and pet.pet_type == 'dog'">Dog</option>-->
-<!--                                <option value="cat" t-att-selected="pet and pet.pet_type == 'cat'">Cat</option>-->
-<!--                                <option value="bird" t-att-selected="pet and pet.pet_type == 'bird'">Bird</option>-->
-<!--                                <option value="other" t-att-selected="pet and pet.pet_type == 'other'">Other</option>-->
-<!--                            </select>-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                    <div class="row mb-4">-->
-<!--                        <div class="col-md-6 mb-3 mb-md-0">-->
-<!--                            <label class="form-label">Breed</label>-->
-<!--                            <input type="text" name="breed" class="form-control" t-att-value="pet.breed if pet else ''"/>-->
-<!--                        </div>-->
-<!--                        <div class="col-md-6">-->
-<!--                            <label class="form-label">Color / Markings</label>-->
-<!--                            <input type="text" name="color" class="form-control" t-att-value="pet.color if pet else ''"/>-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                    <div>-->
-<!--                        <button type="submit" class="btn btn-primary"><t t-esc="'Save Changes' if pet else 'Register Pet'"/></button>-->
-<!--                        <a href="/my/resort" class="btn btn-secondary ms-2">Back to Profile</a>-->
-<!--                    </div>-->
-<!--                </form>-->
-<!--            </div>-->
-<!--        </t>-->
-<!--    </template>-->
-
-<!--    <template id="portal_my_vehicles_form" name="Add/Edit Vehicle">-->
-<!--        <t t-call="portal.portal_layout">-->
-<!--            <div class="container mt-4">-->
-<!--                <h3><t t-esc="'Edit Vehicle Details' if vehicle else 'Register New Vehicle'"/></h3>-->
-<!--                <form t-attf-action="/my/vehicles/{{ 'edit/' + str(vehicle.id) if vehicle else 'create' }}" method="post" class="mt-4 card p-4 shadow-sm">-->
-<!--                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>-->
-<!--                    <div class="row mb-3">-->
-<!--                        <div class="col-md-6 mb-3 mb-md-0">-->
-<!--                            <label class="form-label">Registration Number (Plate) *</label>-->
-<!--                            <input type="text" name="plate_number" class="form-control text-uppercase" required="1" placeholder="e.g. TS09 XY 1234" t-att-value="vehicle.plate_number if vehicle else ''"/>-->
-<!--                        </div>-->
-<!--                        <div class="col-md-6">-->
-<!--                            <label class="form-label">Vehicle Type *</label>-->
-<!--                            <select name="vehicle_type" class="form-select" required="1">-->
-<!--                                <option value="car" t-att-selected="vehicle and vehicle.vehicle_type == 'car'">Car / 4-Wheeler</option>-->
-<!--                                <option value="bike" t-att-selected="vehicle and vehicle.vehicle_type == 'bike'">Bike / 2-Wheeler</option>-->
-<!--                                <option value="other" t-att-selected="vehicle and vehicle.vehicle_type == 'other'">Other</option>-->
-<!--                            </select>-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                    <div class="row mb-4">-->
-<!--                        <div class="col-md-4 mb-3 mb-md-0">-->
-<!--                            <label class="form-label">Make / Brand</label>-->
-<!--                            <input type="text" name="make" class="form-control" placeholder="e.g. Honda" t-att-value="vehicle.make if vehicle else ''"/>-->
-<!--                        </div>-->
-<!--                        <div class="col-md-4 mb-3 mb-md-0">-->
-<!--                            <label class="form-label">Model</label>-->
-<!--                            <input type="text" name="model" class="form-control" placeholder="e.g. City" t-att-value="vehicle.model if vehicle else ''"/>-->
-<!--                        </div>-->
-<!--                        <div class="col-md-4">-->
-<!--                            <label class="form-label">Color</label>-->
-<!--                            <input type="text" name="color" class="form-control" t-att-value="vehicle.color if vehicle else ''"/>-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                    <div>-->
-<!--                        <button type="submit" class="btn btn-primary"><t t-esc="'Save Changes' if vehicle else 'Register Vehicle'"/></button>-->
-<!--                        <a href="/my/resort" class="btn btn-secondary ms-2">Back to Profile</a>-->
-<!--                    </div>-->
-<!--                </form>-->
-<!--            </div>-->
-<!--        </t>-->
-<!--    </template>-->
-
-<!--</odoo>-->

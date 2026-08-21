@@ -124,11 +124,11 @@ class PragatiPropertyComplaint(models.Model):
 
     @api.depends('partner_id')
     def _compute_allowed_property_ids(self):
-        Request = self.env['pragati.property.request'].sudo()
+        Contract = self.env['pragati.property.sale'].sudo()
         for rec in self:
             if rec.partner_id:
-                approved = Request.search([('partner_id', '=', rec.partner_id.id), ('state', '=', 'approved')])
-                rec.allowed_property_ids = approved.mapped('property_id')
+                contracts = Contract.search([('partner_id', '=', rec.partner_id.id)])
+                rec.allowed_property_ids = contracts.mapped('property_id')
             else:
                 rec.allowed_property_ids = False
 

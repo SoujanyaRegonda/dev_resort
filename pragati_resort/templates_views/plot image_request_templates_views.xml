@@ -8,29 +8,52 @@
          ========================================================= -->
     <template id="plot_image_request_assets" name="Live Plot Image Request - Extra Styles">
         <style>
-            .lpr-stepper{ display:flex; align-items:center; gap:0; margin:1.5rem 0 2rem 0; }
+            .lpr-stepper{ display:flex; align-items:flex-start; gap:0; margin:1.75rem 0 2rem 0; }
             .lpr-step{ display:flex; flex-direction:column; align-items:center; flex:1; position:relative; }
-            .lpr-step-dot{ width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-                background:#fff; border:2px solid var(--mist); color:var(--mist); font-weight:700; font-size:.85rem; z-index:2; transition:all .25s ease;}
-            .lpr-step-label{ margin-top:.5rem; font-size:.78rem; font-weight:600; color:var(--mist); text-align:center; letter-spacing:.02em;}
-            .lpr-step-line{ position:absolute; top:17px; left:50%; width:100%; height:2px; background:var(--mist); z-index:1;}
+            .lpr-step-dot{ width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+                background:#fff; border:2px solid var(--mist); color:var(--mist); font-weight:700; font-size:.95rem; z-index:2;
+                transition:all .25s ease; box-shadow:0 2px 8px rgba(0,0,0,.04);}
+            .lpr-step-label{ margin-top:.6rem; font-size:.8rem; font-weight:700; color:var(--mist); text-align:center; letter-spacing:.02em;}
+            .lpr-step-sub{ font-size:.7rem; color:#a8a29a; text-align:center; margin-top:.1rem;}
+            .lpr-step-line{ position:absolute; top:20px; left:50%; width:100%; height:3px; background:var(--mist); z-index:1; border-radius:2px;}
             .lpr-step:last-child .lpr-step-line{ display:none;}
-            .lpr-step.is-active .lpr-step-dot, .lpr-step.is-done .lpr-step-dot{ background:var(--pine); border-color:var(--pine); color:#fff;}
-            .lpr-step.is-active .lpr-step-label, .lpr-step.is-done .lpr-step-label{ color:var(--pine);}
-            .lpr-step.is-done .lpr-step-line{ background:var(--pine);}
+            .lpr-step.is-active .lpr-step-dot{ background:linear-gradient(135deg,#C99A4D,#B5563C); border-color:transparent; color:#fff;
+                box-shadow:0 0 0 6px rgba(201,154,77,.18), 0 6px 16px -6px rgba(181,86,60,.5); transform:scale(1.08);}
+            .lpr-step.is-done .lpr-step-dot{ background:linear-gradient(135deg,var(--pine-light),var(--pine)); border-color:transparent; color:#fff;}
+            .lpr-step.is-active .lpr-step-label{ color:#B5563C;}
+            .lpr-step.is-done .lpr-step-label{ color:var(--pine);}
+            .lpr-step.is-done .lpr-step-line{ background:linear-gradient(90deg,var(--pine),var(--pine-light));}
+
+            .lpr-status-banner{ display:flex; align-items:center; gap:1rem; border-radius:16px; padding:1.1rem 1.3rem; margin-bottom:1.5rem;
+                background:linear-gradient(120deg, rgba(35,77,61,.06), rgba(201,154,77,.08)); border:1px solid rgba(35,77,61,.12);}
+            .lpr-status-banner .lpr-status-icon{ width:48px; height:48px; min-width:48px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+                background:linear-gradient(135deg,var(--pine-light),var(--pine)); color:#fff; font-size:1.2rem;}
+            .lpr-status-banner.is-waiting .lpr-status-icon{ background:linear-gradient(135deg,#C99A4D,#B5563C);}
+            .lpr-status-banner p{ margin:0; color:var(--ink); font-weight:500;}
 
             .lpr-pick-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:.85rem; margin-bottom:1.5rem;}
             .lpr-pick-card{ position:relative; background:#fff; border:2px solid var(--mist); border-radius:14px; padding:1rem 1.1rem;
-                cursor:pointer; transition:all .18s ease;}
-            .lpr-pick-card:hover{ border-color:var(--pine-light); box-shadow:0 8px 20px -14px rgba(35,77,61,.5);}
-            .lpr-pick-card.is-selected{ border-color:var(--pine); background:rgba(35,77,61,.05); box-shadow:0 10px 24px -16px rgba(35,77,61,.55);}
+                cursor:pointer; transition:all .18s ease; display:flex; align-items:center; gap:.85rem;}
+            .lpr-pick-card:hover{ border-color:var(--pine-light); box-shadow:0 8px 20px -14px rgba(35,77,61,.5); transform:translateY(-1px);}
+            .lpr-pick-card.is-selected{ border-color:var(--pine); background:linear-gradient(120deg, rgba(35,77,61,.06), rgba(201,154,77,.05));
+                box-shadow:0 10px 24px -16px rgba(35,77,61,.55);}
             .lpr-pick-card input{ position:absolute; opacity:0; pointer-events:none;}
-            .lpr-pick-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.5rem;}
+            .lpr-pick-icon{ width:44px; height:44px; min-width:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+                background:rgba(35,77,61,.08); color:var(--pine); font-size:1.15rem; transition:all .18s ease;}
+            .lpr-pick-card.is-selected .lpr-pick-icon{ background:var(--pine); color:#fff;}
+            .lpr-pick-card[data-type="villa"] .lpr-pick-icon{ background:rgba(181,86,60,.1); color:#B5563C;}
+            .lpr-pick-card[data-type="villa"].is-selected .lpr-pick-icon{ background:#B5563C; color:#fff;}
+            .lpr-pick-body{ flex:1; min-width:0;}
+            .lpr-pick-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.15rem; gap:.5rem;}
             .lpr-pick-name{ font-weight:700; color:var(--ink); font-size:.98rem;}
-            .lpr-pick-venture{ font-size:.78rem; color:#8A8171; margin-top:.15rem;}
+            .lpr-pick-venture{ font-size:.78rem; color:#8A8171; margin-top:.1rem;}
             .lpr-villa-warning{ display:none; align-items:flex-start; gap:.6rem; background:#FDF2E9; border:1px solid rgba(181,86,60,.35);
                 color:#8A4A32; border-radius:12px; padding:.9rem 1rem; font-size:.87rem; line-height:1.5; margin-bottom:1.25rem;}
             .lpr-villa-warning.is-visible{ display:flex;}
+
+            .lpr-notes-box textarea{ border:2px solid var(--mist); border-radius:14px; padding:.9rem 1rem; font-size:.92rem;
+                transition:border-color .18s ease; width:100%; resize:vertical;}
+            .lpr-notes-box textarea:focus{ border-color:var(--pine-light); outline:none; box-shadow:0 0 0 3px rgba(35,77,61,.08);}
 
             .lpr-gallery{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem;}
             .lpr-photo{ position:relative; border-radius:14px; overflow:hidden; cursor:zoom-in; background:#000;
@@ -50,8 +73,22 @@
 
             @media (max-width: 576px){
                 .lpr-step-label{ font-size:.68rem;}
+                .lpr-step-sub{ display:none;}
                 .lpr-pick-grid{ grid-template-columns:1fr;}
-                .lpr-gallery{ grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+                .lpr-gallery{ grid-template-columns:repeat(2, 1fr); gap:.6rem;}
+
+                /* Cards side-by-side on mobile (2-up), app-style, instead of
+                   one full-width card per row. Scoped here since this style
+                   template is only loaded on the plot-image pages. */
+                .papp-grid{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:.6rem !important; }
+                .mpp-card{ padding:.75rem !important;}
+                .mpp-card-title{ font-size:.92rem !important;}
+                .mpp-card-sub{ font-size:.7rem !important;}
+                .mpp-card-eyebrow{ font-size:.65rem !important;}
+                .mpp-plot-icon{ font-size:1.1rem !important;}
+                .mpp-row-label, .mpp-row-value{ font-size:.78rem !important;}
+                .papp-badge{ font-size:.65rem !important; padding:.2rem .5rem !important;}
+                .mpp-card-actions .papp-btn{ font-size:.78rem !important; padding:.45rem .5rem !important;}
             }
         </style>
     </template>
@@ -71,21 +108,44 @@
 
     <!-- =========================================================
          LIST OF MY REQUESTS
+         Same "app" card grid (mpp-*) as My Properties, for a consistent
+         look across the whole portal.
          ========================================================= -->
     <template id="portal_my_plot_image_requests" name="My Live Plot Image Requests">
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
             <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.my_properties_assets"/>
             <t t-call="pragati_resort.plot_image_request_assets"/>
 
-            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1100px;">
-                <div class="papp-topbar" style="background:linear-gradient(135deg, #1e293b, #234D3D) !important;">
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1200px;">
+                <div class="papp-topbar mpp-hero">
                     <div>
-                        <a href="/my/home" class="papp-back"><i class="fa fa-arrow-left"/> Portal Home</a>
-                        <h2 class="mb-1 text-white">Live Plot Images</h2>
-                        <p class="papp-topbar-sub mb-0">Request current, on-site photos of your plot, taken by our team.</p>
+                        <a href="/my/home" class="papp-back" style="color:rgba(255,255,255,0.75);"><i class="fa fa-arrow-left"/> Portal Home</a>
+                        <h2 class="mb-1 text-white"><i class="fa fa-camera me-2" aria-hidden="true"/>Live Plot Images</h2>
+                        <p class="papp-topbar-sub mb-0" style="color:rgba(255,255,255,0.8);">
+                            Request current, on-site photos of your plot, taken by our team.
+                        </p>
+                        <div class="mpp-stat-row">
+                            <div class="mpp-stat-chip">
+                                <span class="mpp-stat-num"><t t-esc="len(requests)"/></span>
+                                <span class="mpp-stat-label">Total<br/>Requests</span>
+                            </div>
+                            <div class="mpp-stat-chip">
+                                <span class="mpp-stat-num"><t t-esc="new_count"/></span>
+                                <span class="mpp-stat-label">New</span>
+                            </div>
+                            <div class="mpp-stat-chip">
+                                <span class="mpp-stat-num"><t t-esc="in_progress_count"/></span>
+                                <span class="mpp-stat-label">In<br/>Progress</span>
+                            </div>
+                            <div class="mpp-stat-chip">
+                                <span class="mpp-stat-num"><t t-esc="completed_count"/></span>
+                                <span class="mpp-stat-label">Completed</span>
+                            </div>
+                        </div>
                     </div>
-                    <a href="/my/plot-images/new" class="papp-btn papp-btn-brass"><i class="fa fa-camera"/> New Request</a>
+                    <a href="/my/plot-images/new" class="papp-btn papp-btn-brass align-self-start"><i class="fa fa-camera"/> New Request</a>
                 </div>
 
                 <t t-if="not requests">
@@ -97,35 +157,34 @@
                 <t t-else="">
                     <div class="papp-grid">
                         <t t-foreach="requests" t-as="r">
-                            <a t-attf-href="/my/plot-images/#{r.id}" class="papp-pass text-decoration-none">
-                                <div class="papp-pass-head">
-                                    <div>
-                                        <div class="papp-eyebrow-sm"><t t-esc="r.name"/></div>
-                                        <h4 class="mb-0" style="color:var(--pine); font-size:1.1rem;"><t t-esc="r.property_id.name"/></h4>
-                                    </div>
-                                    <span t-attf-class="papp-badge #{
-                                        r.state == 'completed' and 'papp-badge-pine' or
-                                        r.state == 'in_progress' and 'papp-badge-brass' or 'papp-badge-muted'
-                                    }">
-                                        <t t-esc="dict(r._fields['state'].selection).get(r.state)"/>
-                                    </span>
+                            <a t-attf-href="/my/plot-images/#{r.id}" class="mpp-card text-decoration-none">
+                                <div class="mpp-card-top">
+                                    <i class="fa fa-camera mpp-plot-icon"/>
+                                    <div class="mpp-card-eyebrow"><t t-esc="r.venture_id.name"/></div>
+                                    <h4 class="mpp-card-title"><t t-esc="r.property_id.name"/></h4>
+                                    <div class="mpp-card-sub"><t t-esc="r.name"/></div>
                                 </div>
-                                <div class="papp-pass-body">
-                                    <div class="d-flex flex-column gap-2 pb-2">
-                                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(--mist) !important;">
-                                            <span class="papp-label mb-0">Venture</span>
-                                            <strong><t t-esc="r.venture_id.name"/></strong>
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <span class="papp-label mb-0">Photos</span>
-                                            <strong><t t-esc="r.image_count"/></strong>
-                                        </div>
+                                <div class="mpp-card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span t-attf-class="papp-badge #{
+                                            r.state == 'completed' and 'papp-badge-pine' or
+                                            r.state == 'in_progress' and 'papp-badge-brass' or 'papp-badge-muted'
+                                        }">
+                                            <t t-esc="state_labels.get(r.state)"/>
+                                        </span>
+                                        <span class="text-muted small">
+                                            <t t-esc="r.request_date"/>
+                                        </span>
+                                    </div>
+                                    <div class="mpp-row">
+                                        <span class="mpp-row-label">Photos Uploaded</span>
+                                        <span class="mpp-row-value"><t t-esc="r.image_count"/></span>
                                     </div>
                                 </div>
-                                <div class="papp-pass-footer">
+                                <div class="mpp-card-actions">
                                     <span class="papp-btn papp-btn-outline w-100">
-                                        <t t-if="r.state == 'completed'">View Photos</t>
-                                        <t t-else="">View Status</t>
+                                        <t t-if="r.state == 'completed'"><i class="fa fa-image me-1"/> View Photos</t>
+                                        <t t-else=""><i class="fa fa-clock-o me-1"/> View Status</t>
                                     </span>
                                 </div>
                             </a>
@@ -143,14 +202,15 @@
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
             <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.my_properties_assets"/>
             <t t-call="pragati_resort.plot_image_request_assets"/>
 
             <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:800px;">
-                <div class="papp-topbar" style="background:linear-gradient(135deg, #1e293b, #234D3D) !important;">
+                <div class="papp-topbar mpp-hero">
                     <div>
-                        <a href="/my/plot-images" class="papp-back"><i class="fa fa-arrow-left"/> Live Plot Images</a>
+                        <a href="/my/plot-images" class="papp-back" style="color:rgba(255,255,255,0.75);"><i class="fa fa-arrow-left"/> Live Plot Images</a>
                         <h2 class="mb-1 text-white">Request Live Plot Images</h2>
-                        <p class="papp-topbar-sub mb-0">Choose one of your approved Plot properties below.</p>
+                        <p class="papp-topbar-sub mb-0" style="color:rgba(255,255,255,0.8);">Choose one of your Plot properties below.</p>
                     </div>
                 </div>
 
@@ -158,26 +218,29 @@
                     <div class="alert alert-danger" role="alert"><t t-esc="error"/></div>
                 </t>
 
-                <t t-if="approved_properties">
+                <t t-if="plot_contracts">
                     <form method="post" action="/my/plot-images/new" class="papp-form-card" id="lpr-form">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                        <input type="hidden" name="property_request_id" id="lpr-selected-id" t-att-value="selected_property_request"/>
+                        <input type="hidden" name="contract_id" id="lpr-selected-id" t-att-value="selected_contract"/>
 
                         <h6 class="papp-section-title">Select Your Property</h6>
                         <div class="lpr-pick-grid">
-                            <t t-foreach="approved_properties" t-as="p">
-                                <label t-attf-class="lpr-pick-card #{'is-selected' if str(p.id) == selected_property_request else ''}"
+                            <t t-foreach="plot_contracts" t-as="p">
+                                <label t-attf-class="lpr-pick-card #{'is-selected' if str(p.id) == selected_contract else ''}"
                                        t-att-data-type="p.property_type">
                                     <input type="radio" name="_property_radio" t-att-value="p.id"
-                                           t-att-checked="'checked' if str(p.id) == selected_property_request else None"/>
-                                    <div class="lpr-pick-top">
-                                        <div>
-                                            <div class="lpr-pick-name"><t t-esc="p.property_id.name"/></div>
-                                            <div class="lpr-pick-venture"><t t-esc="p.venture_id.name"/></div>
+                                           t-att-checked="'checked' if str(p.id) == selected_contract else None"/>
+                                    <div class="lpr-pick-icon"><i t-attf-class="fa #{'fa-map-o' if p.property_type == 'plot' else 'fa-home'}"/></div>
+                                    <div class="lpr-pick-body">
+                                        <div class="lpr-pick-top">
+                                            <div>
+                                                <div class="lpr-pick-name"><t t-esc="p.property_id.name"/></div>
+                                                <div class="lpr-pick-venture"><t t-esc="p.venture_id.name"/></div>
+                                            </div>
+                                            <span t-attf-class="papp-badge #{'papp-badge-pine' if p.property_type == 'plot' else 'papp-badge-muted'}">
+                                                <t t-esc="property_type_labels.get(p.property_type)"/>
+                                            </span>
                                         </div>
-                                        <span t-attf-class="papp-badge #{'papp-badge-pine' if p.property_type == 'plot' else 'papp-badge-muted'}">
-                                            <t t-esc="property_type_labels.get(p.property_type)"/>
-                                        </span>
                                     </div>
                                 </label>
                             </t>
@@ -194,8 +257,8 @@
 
                         <h6 class="papp-section-title">Anything Specific? (Optional)</h6>
                         <div class="row g-3 mb-4">
-                            <div class="col-12">
-                                <textarea name="customer_notes" rows="3" class="papp-filter-select w-100"
+                            <div class="col-12 lpr-notes-box">
+                                <textarea name="customer_notes" rows="3"
                                           placeholder="e.g. Please capture the boundary wall and north-east corner"><t t-esc="customer_notes"/></textarea>
                             </div>
                         </div>
@@ -251,14 +314,15 @@
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
             <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.my_properties_assets"/>
             <t t-call="pragati_resort.plot_image_request_assets"/>
 
             <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1100px;">
-                <div class="papp-topbar" style="background:linear-gradient(135deg, #1e293b, #234D3D) !important;">
+                <div class="papp-topbar mpp-hero">
                     <div>
-                        <a href="/my/plot-images" class="papp-back"><i class="fa fa-arrow-left"/> Live Plot Images</a>
+                        <a href="/my/plot-images" class="papp-back" style="color:rgba(255,255,255,0.75);"><i class="fa fa-arrow-left"/> Live Plot Images</a>
                         <h2 class="mb-1 text-white"><t t-esc="req.property_id.name"/></h2>
-                        <p class="papp-topbar-sub mb-0"><t t-esc="req.name"/> · <t t-esc="req.venture_id.name"/></p>
+                        <p class="papp-topbar-sub mb-0" style="color:rgba(255,255,255,0.8);"><t t-esc="req.name"/> · <t t-esc="req.venture_id.name"/></p>
                     </div>
                 </div>
 
@@ -266,25 +330,39 @@
                 <div class="lpr-stepper">
                     <div t-attf-class="lpr-step #{'is-done' if req.state in ('in_progress', 'completed') else (req.state == 'new' and 'is-active' or '')}">
                         <div class="lpr-step-line"/>
-                        <div class="lpr-step-dot"><i class="fa fa-check" invisible="state == 'new'"/><t t-if="req.state == 'new'">1</t></div>
+                        <div class="lpr-step-dot">
+                            <t t-if="req.state != 'new'"><i class="fa fa-check"/></t>
+                            <t t-else="">1</t>
+                        </div>
                         <div class="lpr-step-label">Requested</div>
+                        <div class="lpr-step-sub">Submitted by you</div>
                     </div>
                     <div t-attf-class="lpr-step #{req.state == 'completed' and 'is-done' or (req.state == 'in_progress' and 'is-active' or '')}">
                         <div class="lpr-step-line"/>
-                        <div class="lpr-step-dot"><i class="fa fa-check" invisible="state != 'completed'"/><t t-if="req.state != 'completed'">2</t></div>
+                        <div class="lpr-step-dot">
+                            <t t-if="req.state == 'completed'"><i class="fa fa-check"/></t>
+                            <t t-else="">2</t>
+                        </div>
                         <div class="lpr-step-label">Our Team Is On It</div>
+                        <div class="lpr-step-sub">On-site visit</div>
                     </div>
                     <div t-attf-class="lpr-step #{req.state == 'completed' and 'is-done is-active' or ''}">
-                        <div class="lpr-step-dot"><i class="fa fa-check" invisible="state != 'completed'"/><t t-if="req.state != 'completed'">3</t></div>
+                        <div class="lpr-step-dot">
+                            <t t-if="req.state == 'completed'"><i class="fa fa-check"/></t>
+                            <t t-else="">3</t>
+                        </div>
                         <div class="lpr-step-label">Images Ready</div>
+                        <div class="lpr-step-sub">Download &amp; view</div>
                     </div>
                 </div>
 
                 <t t-if="req.state != 'completed'">
-                    <div class="papp-empty">
-                        <i class="fa fa-camera"/>
-                        <t t-if="req.state == 'new'">We've received your request and will get our team out to your plot shortly.</t>
-                        <t t-else="">Our team is currently on-site capturing your plot's live images. Check back soon.</t>
+                    <div t-attf-class="lpr-status-banner #{'is-waiting' if req.state == 'new' else ''}">
+                        <div class="lpr-status-icon"><i t-attf-class="fa #{'fa-hourglass-half' if req.state == 'new' else 'fa-camera'}"/></div>
+                        <p>
+                            <t t-if="req.state == 'new'">We've received your request and will get our team out to your plot shortly.</t>
+                            <t t-else="">Our team is currently on-site capturing your plot's live images. Check back soon.</t>
+                        </p>
                     </div>
                 </t>
 

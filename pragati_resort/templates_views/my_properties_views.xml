@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- =========================================================
+         HOME PORTAL MENU ENTRY
+         Single entry - no more "Property Requests" step. Replaces the
+         old two-entry (Property Requests / My Properties) block.
+         ========================================================= -->
+    <template id="portal_my_home_menu_my_properties" name="Portal My Home : My Properties" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">My Properties</t>
+                <t t-set="url" t-value="'/my/properties'"/>
+                <t t-set="placeholder_count" t-value="'my_property_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- =========================================================
+         EXTRA STYLES - PROPERTY PASS CARDS
+         Layers on top of pragati_resort.portal_pragati_app_assets, same
+         way the Live Plot Images feature does, so the look stays
+         consistent across the whole portal "app".
+         ========================================================= -->
+    <template id="my_properties_assets" name="My Properties - Extra Styles">
+        <style>
+            .mpp-hero {
+                background: linear-gradient(135deg, #1e293b, #234D3D) !important;
+                position: relative; overflow: hidden;
+            }
+            .mpp-hero::after {
+                content: ''; position: absolute; top: -40%; right: -10%; width: 320px; height: 320px;
+                border-radius: 50%; background: rgba(255,255,255,0.06); pointer-events: none;
+            }
+            .mpp-stat-row { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+            .mpp-stat-chip {
+                background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);
+                border-radius: 12px; padding: .55rem 1rem; display: flex; align-items: center; gap: .5rem;
+                color: #fff; backdrop-filter: blur(4px);
+            }
+            .mpp-stat-chip .mpp-stat-num { font-size: 1.15rem; font-weight: 800; line-height: 1; }
+            .mpp-stat-chip .mpp-stat-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; opacity: .85; }
+
+            .mpp-card {
+                background: #fff; border-radius: 18px; overflow: hidden;
+                box-shadow: 0 10px 28px -18px rgba(22,36,31,.45); border: 1px solid var(--mist);
+                display: flex; flex-direction: column; transition: transform .18s ease, box-shadow .18s ease;
+            }
+            .mpp-card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px -16px rgba(22,36,31,.55); }
+            .mpp-card-top {
+                padding: 1.1rem 1.25rem; background: linear-gradient(135deg, #234D3D, #2d6350);
+                color: #fff; position: relative;
+            }
+            .mpp-card-top .mpp-plot-icon {
+                position: absolute; right: 1rem; top: 1rem; font-size: 1.6rem; opacity: .35;
+            }
+            .mpp-card-eyebrow { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; opacity: .8; margin-bottom: .15rem; }
+            .mpp-card-title { font-size: 1.25rem; font-weight: 800; margin: 0; font-family: monospace; }
+            .mpp-card-sub { font-size: .82rem; opacity: .9; margin-top: .2rem; }
+            .mpp-card-body { padding: 1.1rem 1.25rem; flex-grow: 1; }
+            .mpp-row { display: flex; justify-content: space-between; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--mist); }
+            .mpp-row:last-child { border-bottom: none; }
+            .mpp-row .mpp-row-label { font-size: .78rem; color: #8A8171; }
+            .mpp-row .mpp-row-value { font-weight: 700; color: var(--ink, #1c1c1c); }
+            .mpp-amount { font-size: 1.35rem; font-weight: 800; color: var(--pine); }
+            .mpp-card-actions { display: flex; gap: .6rem; padding: 0 1.25rem 1.25rem 1.25rem; }
+            .mpp-card-actions .papp-btn { flex: 1; font-size: .85rem; padding: .6rem .75rem; }
+
+            @media (max-width: 576px) {
+                .mpp-stat-row { gap: .5rem; }
+                .mpp-stat-chip { padding: .45rem .75rem; }
+            }
+        </style>
+    </template>
+
+    <!-- =========================================================
+         MY PROPERTIES PAGE
+         ========================================================= -->
+    <template id="portal_my_properties" name="My Properties">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.my_properties_assets"/>
+
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1200px;">
+                <div class="papp-topbar mpp-hero">
+                    <div>
+                        <a href="/my/home" class="papp-back" style="color:rgba(255,255,255,0.75);"><i class="fa fa-arrow-left"/> Portal Home</a>
+                        <h2 class="mb-1 text-white"><i class="fa fa-building me-2" aria-hidden="true"/>My Properties</h2>
+                        <p class="papp-topbar-sub mb-0" style="color:rgba(255,255,255,0.8);">
+                            Every Plot &amp; Villa registered under <t t-esc="partner.name"/>'s name.
+                        </p>
+                        <div class="mpp-stat-row">
+                            <div class="mpp-stat-chip">
+                                <span class="mpp-stat-num"><t t-esc="len(contracts)"/></span>
+                                <span class="mpp-stat-label">Total<br/>Properties</span>
+                            </div>
+                            <div class="mpp-stat-chip">
+                                <span class="mpp-stat-num"><t t-esc="plot_count"/></span>
+                                <span class="mpp-stat-label">Plots</span>
+                            </div>
+                            <div class="mpp-stat-chip">
+                                <span class="mpp-stat-num"><t t-esc="villa_count"/></span>
+                                <span class="mpp-stat-label">Villas</span>
+                            </div>
+                            <div class="mpp-stat-chip">
+                                <span class="mpp-stat-num"><t t-esc="active_count"/></span>
+                                <span class="mpp-stat-label">Active AMC<br/>Contracts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <t t-if="not contracts">
+                    <div class="papp-empty">
+                        <i class="fa fa-home"/> No properties are registered under your name yet.
+                        <div class="mt-3 text-muted small">If you believe this is incorrect, please contact the resort office.</div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="papp-grid">
+                        <t t-foreach="contracts" t-as="c">
+                            <div class="mpp-card">
+                                <div class="mpp-card-top">
+                                    <i t-attf-class="fa #{'fa-map-o' if c.property_type == 'plot' else 'fa-home'} mpp-plot-icon"/>
+                                    <div class="mpp-card-eyebrow"><t t-esc="c.venture_id.name"/> · <t t-esc="c.sector_id.name or 'Sector N/A'"/></div>
+                                    <h4 class="mpp-card-title"><t t-esc="c.property_id.name"/></h4>
+                                    <div class="mpp-card-sub">
+                                        <t t-esc="c.name"/>
+                                    </div>
+                                </div>
+                                <div class="mpp-card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span t-attf-class="papp-badge #{'papp-badge-pine' if c.property_type == 'plot' else 'papp-badge-brass'}">
+                                            <t t-esc="property_type_labels.get(c.property_type)"/>
+                                        </span>
+                                        <span t-attf-class="papp-badge #{'papp-badge-pine' if c.state == 'active' else 'papp-badge-muted'}">
+                                            AMC <t t-esc="state_labels.get(c.state)"/>
+                                        </span>
+                                    </div>
+
+                                    <t t-if="c.property_type == 'plot'">
+                                        <div class="mpp-row">
+                                            <span class="mpp-row-label">Plot Area</span>
+                                            <span class="mpp-row-value"><t t-esc="c.property_id.plot_area_sqyd"/> Sq.Yd</span>
+                                        </div>
+                                        <div class="mpp-row">
+                                            <span class="mpp-row-label">Annual AMC</span>
+                                            <span class="mpp-amount">
+                                                <span t-esc="c.plot_maintenance_amount" t-options="{'widget': 'monetary', 'display_currency': c.currency_id}"/>
+                                            </span>
+                                        </div>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="mpp-row">
+                                            <span class="mpp-row-label">Monthly AMC</span>
+                                            <span class="mpp-amount">
+                                                <span t-esc="c.villa_maintenance_amount" t-options="{'widget': 'monetary', 'display_currency': c.currency_id}"/>
+                                            </span>
+                                        </div>
+                                    </t>
+                                </div>
+                                <div class="mpp-card-actions">
+                                    <a href="/my/dues" class="papp-btn papp-btn-outline">
+                                        <i class="fa fa-file-text-o me-1"/> AMC Dues
+                                    </a>
+                                    <t t-if="c.property_type == 'plot'">
+                                        <a href="/my/plot-images/new" class="papp-btn papp-btn-brass">
+                                            <i class="fa fa-camera me-1"/> Live Photos
+                                        </a>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+</odoo>

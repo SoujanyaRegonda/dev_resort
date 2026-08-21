@@ -11,11 +11,14 @@
         <field name="body_html" type="html">
             <div style="font-family: Arial, Helvetica, sans-serif; max-width:600px; margin:0 auto; background:#FBF9F3; padding:24px; border-radius:10px; border:1px solid #DCD5C4;">
                 <div style="background:#234D3D; padding:20px 24px; border-radius:8px 8px 0 0;">
-                    <span style="color:#B98A3E; font-size:12px; letter-spacing:1px; text-transform:uppercase;">Pragati Resort</span>
+                    <span style="color:#B98A3E; font-size:12px; letter-spacing:1px; text-transform:uppercase;">Pragati
+                        Resort
+                    </span>
                     <h2 style="color:#ffffff; margin:6px 0 0 0; font-size:20px;">AMC Due Payment Reminder</h2>
                 </div>
                 <div style="background:#ffffff; padding:24px; border-radius:0 0 8px 8px;">
-                    <p style="font-size:15px; color:#16241F;">Dear <span t-out="object.partner_id.name"/>,</p>
+                    <p style="font-size:15px; color:#16241F;">Dear<span t-out="object.partner_id.name"/>,
+                    </p>
                     <p style="font-size:14px; color:#16241F; line-height:1.6;">
                         This is a gentle reminder that your Annual Maintenance Charge (AMC) due is currently
                         pending for your property. Please find the details below:
@@ -23,31 +26,39 @@
                     <table style="width:100%; border-collapse:collapse; margin:16px 0;">
                         <tr>
                             <td style="padding:8px 0; color:#8A8171; font-size:13px;">Due Reference</td>
-                            <td style="padding:8px 0; text-align:right; font-weight:bold; color:#16241F;" t-out="object.name"/>
+                            <td style="padding:8px 0; text-align:right; font-weight:bold; color:#16241F;"
+                                t-out="object.name"/>
                         </tr>
                         <tr style="border-top:1px solid #DCD5C4;">
                             <td style="padding:8px 0; color:#8A8171; font-size:13px;">Property Unit</td>
-                            <td style="padding:8px 0; text-align:right; font-weight:bold; color:#16241F;" t-out="object.property_id.name"/>
+                            <td style="padding:8px 0; text-align:right; font-weight:bold; color:#16241F;"
+                                t-out="object.property_id.name"/>
                         </tr>
                         <tr style="border-top:1px solid #DCD5C4;">
                             <td style="padding:8px 0; color:#8A8171; font-size:13px;">Due Date</td>
-                            <td style="padding:8px 0; text-align:right; font-weight:bold; color:#16241F;" t-out="format_date(object.due_date)"/>
+                            <td style="padding:8px 0; text-align:right; font-weight:bold; color:#16241F;"
+                                t-out="format_date(object.due_date)"/>
                         </tr>
                         <tr style="border-top:2px solid #234D3D;">
-                            <td style="padding:12px 0 0 0; color:#B5563C; font-size:14px; font-weight:bold;">Amount Due</td>
-                            <td style="padding:12px 0 0 0; text-align:right; font-weight:bold; color:#B5563C; font-size:18px;" t-out="format_amount(object.amount_residual, object.currency_id)"/>
+                            <td style="padding:12px 0 0 0; color:#B5563C; font-size:14px; font-weight:bold;">Amount
+                                Due
+                            </td>
+                            <td style="padding:12px 0 0 0; text-align:right; font-weight:bold; color:#B5563C; font-size:18px;"
+                                t-out="format_amount(object.amount_residual, object.currency_id)"/>
                         </tr>
                     </table>
-                    <p style="font-size:14px; color:#16241F;">Please arrange to clear this balance at your earliest convenience.</p>
+                    <p style="font-size:14px; color:#16241F;">Please arrange to clear this balance at your earliest
+                        convenience.
+                    </p>
                     <p style="font-size:14px; color:#16241F; margin-top:24px;">
-                        Thank you,<br/>
+                        Thank you,
+                        <br/>
                         <strong>Pragati Green Meadows Management</strong>
                     </p>
                 </div>
             </div>
         </field>
     </record>
-
 
 
     <record id="view_pragati_amc_due_payment_batch_form" model="ir.ui.view">
@@ -103,6 +114,14 @@
         <field name="name">Discount Voucher Sequence</field>
         <field name="code">pragati.discount.voucher</field>
         <field name="prefix">DV/%(year)s/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_pragati_amc_invoice" model="ir.sequence">
+        <field name="name">AMC Invoice Sequence</field>
+        <field name="code">pragati.amc.invoice</field>
+        <field name="prefix">INV/%(year)s/%(month)s/</field>
         <field name="padding">6</field>
         <field name="company_id" eval="False"/>
     </record>
@@ -179,7 +198,8 @@
                         <group string="Financial Breakdown" class="oe_subtotal_footer">
                             <field name="amount_untaxed" widget="monetary" options="{'currency_field': 'currency_id'}"/>
                             <field name="tax_id" readonly="1" invisible="1"/>
-                            <field name="amount_tax" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="amount_cgst" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="amount_sgst" widget="monetary" options="{'currency_field': 'currency_id'}"/>
                             <field name="amount_total" class="oe_subtotal_footer_separator" widget="monetary"
                                    options="{'currency_field': 'currency_id'}"/>
                             <field name="amount_discount_approved" widget="monetary"
@@ -207,6 +227,7 @@
                 <field name="create_date" string="Date"/>
                 <field name="partner_id"/>
                 <field name="clearance_type" widget="badge" decoration-warning="clearance_type == 'discount'"/>
+                <field name="invoice_number" string="Invoice No."/>
                 <field name="total_due"/>
                 <field name="net_payable"/>
                 <field name="state" widget="badge" decoration-success="state == 'paid'"
@@ -318,6 +339,8 @@
                         <group>
 
                             <field name="invoice_ids" invisible="1"/>
+                            <field name="invoice_number" string="Invoice Number" invisible="not invoice_number"
+                                   readonly="1"/>
                             <field name="partner_id" options="{'no_create': True}"
                                    readonly="state not in ('draft', 'rejected_approver1', 'rejected_approver2')"/>
                             <field name="department_id" options="{'no_create': True}"
@@ -366,7 +389,9 @@
                                 <group class="oe_subtotal_footer oe_right">
                                     <field name="total_untaxed" widget="monetary"
                                            options="{'currency_field': 'currency_id'}"/>
-                                    <field name="total_tax" widget="monetary"
+                                    <field name="total_cgst" widget="monetary"
+                                           options="{'currency_field': 'currency_id'}"/>
+                                    <field name="total_sgst" widget="monetary"
                                            options="{'currency_field': 'currency_id'}"/>
                                     <field name="total_due"
                                            class="oe_subtotal_footer_separator text-danger fw-bold fs-5"
@@ -378,7 +403,7 @@
                                            invisible="clearance_type == 'discount'"/>
 
                                     <!-- NEW: Amount Paid and Remaining Balance appended below Final Payable[cite: 9] -->
-                                    <field name="amount_paid" string="Amount Paid Now"
+                                    <field name="amount_paid" string="Amount Paid"
                                            widget="monetary" options="{'currency_field': 'currency_id'}"
                                            class="oe_subtotal_footer_separator text-success fw-bold fs-5"
                                            invisible="state != 'paid'"/>
@@ -486,6 +511,24 @@
         <field name="context">{'default_clearance_type': 'discount'}</field>
     </record>
 
+
+    <record id="view_account_move_form_discount_amount_given" model="ir.ui.view">
+        <field name="name">account.move.form.discount.amount.given</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='other_info']" position="inside">
+                <group string="Discount" invisible="not discount_amount_given">
+                    <field name="discount_amount_given"/>
+                </group>
+                <group string="AMC Cross-Reference" invisible="not pragati_receipt_number">
+                    <field name="pragati_receipt_number" readonly="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+
     <menuitem id="menu_pragati_amc_finance" name="AMC Finance &amp; Dues" parent="menu_pragati_root"
               sequence="6"/>
     <menuitem id="menu_direct_payments" name="Direct Payments" parent="menu_pragati_amc_finance"
@@ -500,4 +543,18 @@
               parent="menu_pragati_amc_finance"
               action="payment.action_payment_transaction"
               sequence="5"/>
+
+    <!-- ============================================== -->
+    <!-- AUTOMATION: PENDING DUE REMINDERS (task 11)    -->
+    <!-- ============================================== -->
+    <record id="ir_cron_amc_send_pending_reminders" model="ir.cron">
+        <field name="name">AMC: Send Pending Due Reminder Emails</field>
+        <field name="model_id" ref="model_pragati_amc_due"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_pending_due_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">weeks</field>
+        <field name="active">True</field>
+    </record>
+
 </odoo>

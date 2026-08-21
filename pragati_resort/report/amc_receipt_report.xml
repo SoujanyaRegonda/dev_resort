@@ -27,7 +27,7 @@
                 <div class="row">
                     <div class="col-12 text-center">
                         <h2 style="color: #17a2b8; font-weight: bold; margin-bottom: 30px; letter-spacing: 2px;">
-                            OFFICIAL PAYMENT RECEIPT
+                            PAYMENT RECEIPT
                         </h2>
                     </div>
                 </div>
@@ -37,32 +37,53 @@
                     <div class="col-6">
                         <h5 style="color: #495057; font-weight: bold;">Billed To:</h5>
                         <div style="font-size: 15px; line-height: 1.6;">
-                            <span t-field="doc.partner_id.name" style="font-weight: bold; font-size: 16px;"/><br/>
-                            <span t-if="doc.partner_id.street" t-field="doc.partner_id.street"/><br/>
-                            <span t-if="doc.partner_id.city" t-field="doc.partner_id.city"/>, <span t-if="doc.partner_id.zip" t-field="doc.partner_id.zip"/>
+                            <span t-field="doc.partner_id.name" style="font-weight: bold; font-size: 16px;"/>
+                            <br/>
+                            <span t-if="doc.partner_id.street" t-field="doc.partner_id.street"/>
+                            <br/>
+                            <span t-if="doc.partner_id.city" t-field="doc.partner_id.city"/>,
+                            <span t-if="doc.partner_id.zip" t-field="doc.partner_id.zip"/>
                         </div>
                     </div>
                     <div class="col-6 text-end">
                         <h5 style="color: #495057; font-weight: bold;">Receipt Details:</h5>
                         <table class="table-sm table-borderless float-end" style="font-size: 15px;">
                             <tr>
-                                <td class="text-end pe-3"><strong>Receipt No:</strong></td>
-                                <td class="text-start"><span t-field="doc.name"/></td>
+                                <td class="text-end pe-3">
+                                    <strong>Receipt No:</strong>
+                                </td>
+                                <td class="text-start">
+                                    <span t-field="doc.name"/>
+                                </td>
                             </tr>
                             <tr>
-                                <td class="text-end pe-3"><strong>Payment Date:</strong></td>
-                                <td class="text-start"><span t-field="doc.payment_id.date"/></td>
+                                <td class="text-end pe-3">
+                                    <strong>Payment Date:</strong>
+                                </td>
+                                <td class="text-start">
+                                    <span t-field="doc.payment_id.date"/>
+                                </td>
                             </tr>
                             <tr>
-                                <td class="text-end pe-3"><strong>Method:</strong></td>
-                                <td class="text-start"><span t-field="doc.payment_id.journal_id.name"/></td>
+                                <td class="text-end pe-3">
+                                    <strong>Method:</strong>
+                                </td>
+                                <td class="text-start">
+                                    <span t-field="doc.payment_id.journal_id.name"/>
+                                </td>
                             </tr>
                             <tr>
-                                <td class="text-end pe-3"><strong>Status:</strong></td>
+                                <td class="text-end pe-3">
+                                    <strong>Status:</strong>
+                                </td>
                                 <td class="text-start">
                                     <!-- Dynamic status text depending on Partial or Full -->
-                                    <span t-if="doc.net_payable - doc.payment_id.amount &lt;= 0" style="color: #28a745; font-weight: bold;">FULLY PAID</span>
-                                    <span t-if="doc.net_payable - doc.payment_id.amount &gt; 0" style="color: #ffc107; font-weight: bold;">PARTIAL PAYMENT</span>
+                                    <span t-if="doc.net_payable - doc.payment_id.amount &lt;= 0"
+                                          style="color: #28a745; font-weight: bold;">FULLY PAID
+                                    </span>
+                                    <span t-if="doc.net_payable - doc.payment_id.amount &gt; 0"
+                                          style="color: #ffc107; font-weight: bold;">PARTIAL PAYMENT
+                                    </span>
                                 </td>
                             </tr>
                         </table>
@@ -78,19 +99,35 @@
                             <th class="text-start p-2">Property Unit</th>
                             <th class="text-center p-2">Due Date</th>
                             <th class="text-end p-2">Base Amount</th>
-                            <th class="text-end p-2">Taxes</th>
+                            <th class="text-end p-2">CGST</th>
+                            <th class="text-end p-2">SGST</th>
                             <th class="text-end p-2">Total Amount</th>
                         </tr>
                     </thead>
                     <tbody style="font-size: 14px;">
                         <t t-foreach="doc.due_ids" t-as="due">
                             <tr>
-                                <td class="p-2"><span t-field="due.name"/></td>
-                                <td class="p-2"><span t-field="due.property_id.name"/></td>
-                                <td class="text-center p-2"><span t-field="due.due_date"/></td>
-                                <td class="text-end p-2"><span t-field="due.amount_untaxed"/></td>
-                                <td class="text-end p-2"><span t-field="due.amount_tax"/></td>
-                                <td class="text-end p-2"><span t-field="due.amount_total"/></td>
+                                <td class="p-2">
+                                    <span t-field="due.name"/>
+                                </td>
+                                <td class="p-2">
+                                    <span t-field="due.property_id.name"/>
+                                </td>
+                                <td class="text-center p-2">
+                                    <span t-field="due.due_date"/>
+                                </td>
+                                <td class="text-end p-2">
+                                    <span t-field="due.amount_untaxed"/>
+                                </td>
+                                <td class="text-end p-2">
+                                    <span t-field="due.amount_cgst"/>
+                                </td>
+                                <td class="text-end p-2">
+                                    <span t-field="due.amount_sgst"/>
+                                </td>
+                                <td class="text-end p-2">
+                                    <span t-field="due.amount_total"/>
+                                </td>
                             </tr>
                         </t>
                     </tbody>
@@ -101,36 +138,79 @@
                     <div class="col-7">
                         <table class="table table-sm table-borderless" style="font-size: 16px;">
                             <tr>
-                                <td><strong>Total Billed (Inc. Tax):</strong></td>
-                                <td class="text-end"><span t-field="doc.total_due"/></td>
+                                <td>
+                                    <strong>Taxable Amount:</strong>
+                                </td>
+                                <td class="text-end">
+                                    <span t-field="doc.total_untaxed"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>CGST:</strong>
+                                </td>
+                                <td class="text-end">
+                                    <span t-field="doc.total_cgst"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>SGST:</strong>
+                                </td>
+                                <td class="text-end">
+                                    <span t-field="doc.total_sgst"/>
+                                </td>
+                            </tr>
+                            <tr style="border-top: 1px solid #dee2e6;">
+                                <td class="pt-2">
+                                    <strong>Total Billed (Inc. Tax):</strong>
+                                </td>
+                                <td class="text-end pt-2">
+                                    <span t-field="doc.total_due"/>
+                                </td>
                             </tr>
                             <!-- Conditional row: Only shows if a discount was applied -->
                             <tr t-if="doc.discount_amount > 0">
                                 <td style="color: #d39e00;">
-                                    <strong>Discount Applied (<span t-field="doc.discount_percentage"/>%):</strong>
+                                    <strong>Discount Applied (<span t-field="doc.discount_percentage"/>%):
+                                    </strong>
                                 </td>
                                 <td class="text-end" style="color: #d39e00;">
-                                    - <span t-field="doc.discount_amount"/>
+                                    -
+                                    <span t-field="doc.discount_amount"/>
                                 </td>
                             </tr>
 
                             <tr>
-                                <td><strong>Total Payable Amount:</strong></td>
-                                <td class="text-end"><span t-field="doc.net_payable"/></td>
+                                <td>
+                                    <strong>Total Payable Amount:</strong>
+                                </td>
+                                <td class="text-end">
+                                    <span t-field="doc.net_payable"/>
+                                </td>
                             </tr>
 
                             <!-- Net Paid Result -->
                             <tr style="border-top: 2px solid #343a40;">
-                                <td class="pt-3"><h4 style="font-weight: bold; color: #28a745;">Amount Paid Now:</h4></td>
-                                <td class="text-end pt-3"><h4 style="font-weight: bold; color: #28a745;"><span t-field="doc.payment_id.amount"/></h4></td>
+                                <td class="pt-3">
+                                    <h4 style="font-weight: bold; color: #28a745;">Amount Paid:</h4>
+                                </td>
+                                <td class="text-end pt-3">
+                                    <h4 style="font-weight: bold; color: #28a745;">
+                                        <span t-field="doc.payment_id.amount"/>
+                                    </h4>
+                                </td>
                             </tr>
 
                             <!-- Conditional Row: Only shows if there is a pending balance left over -->
                             <tr t-if="doc.net_payable - doc.payment_id.amount > 0">
-                                <td class="pt-2"><h5 style="font-weight: bold; color: #dc3545;">Remaining Balance:</h5></td>
+                                <td class="pt-2">
+                                    <h5 style="font-weight: bold; color: #dc3545;">Remaining Balance:</h5>
+                                </td>
                                 <td class="text-end pt-2">
                                     <h5 style="font-weight: bold; color: #dc3545;">
-                                        <span t-esc="doc.net_payable - doc.payment_id.amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        <span t-esc="doc.net_payable - doc.payment_id.amount"
+                                              t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
                                     </h5>
                                 </td>
                             </tr>
@@ -142,8 +222,11 @@
                 <!-- Professional Footer Message -->
                 <div class="row mt-5 pt-4">
                     <div class="col-12 text-center text-muted" style="font-size: 13px;">
-                        <p>Thank you for your prompt payment! This is a computer-generated receipt and does not require a physical signature.</p>
-                        <p>If you have any questions concerning this receipt, please contact our financial department.</p>
+                        <p>Thank you for your prompt payment! This is a computer-generated receipt and does not require
+                            a physical signature.
+                        </p>
+                        <p>If you have any questions concerning this receipt, please contact our financial department.
+                        </p>
                     </div>
                 </div>
 
