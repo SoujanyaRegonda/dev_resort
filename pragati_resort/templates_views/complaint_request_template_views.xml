@@ -1,0 +1,419 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Shared inline styling + script, loaded once via portal_layout
+         ============================================================ -->
+    <template id="complaint_request_assets" name="Complaint Request Inline Assets">
+        <style>
+            .pragati-form-card { border-radius: 16px; }
+            .pragati-request-card { border-radius: 12px; transition: transform .15s ease, box-shadow .15s ease; }
+            .pragati-request-card:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.1) !important; }
+            .pragati-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+            .pragati-status-new { background-color: #cfe2ff; color: #084298; }
+            .pragati-status-in_progress { background-color: #fff3cd; color: #664d03; }
+            .pragati-status-resolved { background-color: #d1e7dd; color: #0f5132; }
+            .pragati-status-closed { background-color: #e2e3e5; color: #41464b; }
+            .pragati-status-cancelled { background-color: #f8d7da; color: #842029; }
+
+            .pragati-stars-mini i { color: #f5b301; font-size: 13px; }
+            .pragati-stars-display i { color: #f5b301; margin: 0 2px; }
+
+            /* Pure-CSS 5-star rating input: stars are reversed in the DOM
+               so the sibling selector can light up "this star and every
+               star before it" purely on hover / :checked. */
+            .pragati-star-rating { display: inline-flex; flex-direction: row-reverse; border: none; padding: 0; margin: 0; }
+            .pragati-star-rating input { display: none; }
+            .pragati-star-rating label { cursor: pointer; font-size: 2.2rem; color: #dcdcdc; padding: 0 4px; transition: color .15s ease, transform .1s ease; }
+            .pragati-star-rating label:hover,
+            .pragati-star-rating label:hover ~ label { color: #ffb400; transform: scale(1.08); }
+            .pragati-star-rating input:checked ~ label { color: #f5b301; }
+            .pragati-feedback-given { background: #fff9e8; border-radius: 12px; }
+        </style>
+        <script>
+            (function () {
+                'use strict';
+
+                function initStarRating() {
+                    var fieldset = document.querySelector('.pragati-star-rating');
+                    if (!fieldset) { return; }
+                    var inputs = fieldset.querySelectorAll('input[type="radio"]');
+                    var hint = document.createElement('div');
+                    hint.className = 'text-muted small mt-2 pragati-star-hint';
+                    hint.textContent = 'Tap a star to rate our service';
+                    fieldset.parentNode.insertBefore(hint, fieldset.nextSibling);
+
+                    inputs.forEach(function (input) {
+                        input.addEventListener('change', function () {
+                            var value = input.value;
+                            var label = value === '1' ? 'star' : 'stars';
+                            hint.textContent = 'You rated us ' + value + ' ' + label + ' — thank you!';
+                        });
+                    });
+                }
+
+                function initAttachmentLimit() {
+                    var fileInput = document.querySelector('input[name="attachments"]');
+                    if (!fileInput) { return; }
+                    var maxFiles = 5;
+                    var maxSizeMb = 8;
+
+                    fileInput.addEventListener('change', function () {
+                        var existing = fileInput.parentNode.querySelector('.pragati-attachment-warning');
+                        if (existing) { existing.remove(); }
+
+                        var messages = [];
+                        if (fileInput.files.length > maxFiles) {
+                            messages.push('You can attach a maximum of ' + maxFiles + ' files.');
+                        }
+                        Array.prototype.forEach.call(fileInput.files, function (file) {
+                            if (file.size > maxSizeMb * 1024 * 1024) {
+                                messages.push('"' + file.name + '" is larger than ' + maxSizeMb + 'MB.');
+                            }
+                        });
+
+                        if (messages.length) {
+                            var div = document.createElement('div');
+                            div.className = 'text-danger small mt-1 pragati-attachment-warning';
+                            div.textContent = messages.join(' ');
+                            fileInput.parentNode.appendChild(div);
+                        }
+                    });
+                }
+
+                document.addEventListener('DOMContentLoaded', function () {
+                    initStarRating();
+                    initAttachmentLimit();
+                });
+            })();
+        </script>
+    </template>
+
+    <!-- ============================================================
+         Add "My Requests" card to the portal home page
+         ============================================================ -->
+    <template id="portal_my_home_complaint_request" name="Portal My Requests Card"
+              customize_show="True" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">Complaint Requests</t>
+                <t t-set="url" t-value="'/my/complaint-requests'"/>
+                <t t-set="placeholder_count" t-value="'complaint_request_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- ============================================================
+         LIST — /my/complaint-requests
+         ============================================================ -->
+    <template id="portal_my_complaint_requests" name="My Complaint Requests">
+        <t t-call="portal.portal_layout">
+            <t t-call="pragati_resort.complaint_request_assets"/>
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Complaint Requests</t>
+            </t>
+
+            <div class="d-flex justify-content-end mb-3">
+                <a href="/my/complaint-requests/new" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                    <i class="fa fa-plus me-1"/> Create Request
+                </a>
+            </div>
+
+            <t t-if="not complaint_requests">
+                <div class="alert alert-info text-center py-5" role="alert">
+                    <i class="fa fa-inbox fa-2x mb-3 d-block text-muted"/>
+                    You have not raised any requests yet.
+                </div>
+            </t>
+
+            <t t-else="">
+                <div class="row g-3">
+                    <t t-foreach="complaint_requests" t-as="complaint_request">
+                        <div class="col-12">
+                            <a t-attf-href="/my/complaint-requests/#{complaint_request.id}"
+                               class="text-decoration-none text-reset">
+                                <div class="card shadow-sm border-0 pragati-request-card"
+                                     t-attf-class="border-start border-4 #{'border-danger' if complaint_request.is_urgent and complaint_request.state not in ('resolved','closed') else 'border-primary'}">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                            <div>
+                                                <span class="fw-bold text-dark" t-field="complaint_request.name"/>
+                                                <span t-if="complaint_request.is_urgent" class="badge text-bg-danger ms-2">Urgent</span>
+                                                <div class="text-muted small mt-1">
+                                                    <i class="fa fa-tag me-1"/>
+                                                    <span t-esc="dict(complaint_request._fields['category'].selection).get(complaint_request.category)"/>
+                                                    <t t-if="complaint_request.property_id">
+                                                        &#8226; <i class="fa fa-home me-1"/><span t-field="complaint_request.property_id.name"/>
+                                                    </t>
+                                                </div>
+                                            </div>
+                                            <span t-attf-class="badge rounded-pill px-3 py-2 pragati-status-#{complaint_request.state}">
+                                                <span t-esc="dict(complaint_request._fields['state'].selection).get(complaint_request.state)"/>
+                                            </span>
+                                        </div>
+                                        <p class="text-muted mt-2 mb-1 pragati-clamp-2" t-field="complaint_request.description"/>
+                                        <div class="d-flex justify-content-between align-items-center mt-2">
+                                            <small class="text-muted">
+                                                Opened <span t-field="complaint_request.create_date"
+                                                              t-options="{'widget': 'date'}"/>
+                                            </small>
+                                            <t t-if="complaint_request.feedback_rating">
+                                                <span class="pragati-stars-mini">
+                                                    <t t-foreach="range(1, 6)" t-as="i">
+                                                        <i t-attf-class="fa #{'fa-star' if i &lt;= int(complaint_request.feedback_rating) else 'fa-star-o'}"/>
+                                                    </t>
+                                                </span>
+                                            </t>
+                                            <t t-elif="complaint_request.state in ('resolved', 'closed')">
+                                                <span class="text-primary small"><i class="fa fa-star-o me-1"/>Rate this service</span>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </t>
+                </div>
+                <t t-call="portal.pager"/>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         CREATE — /my/complaint-requests/new
+         ============================================================ -->
+    <template id="portal_complaint_request_form" name="Create a Request">
+        <t t-call="portal.portal_layout">
+            <t t-call="pragati_resort.complaint_request_assets"/>
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+
+            <div class="pragati-form-card card shadow-sm border-0 mx-auto" style="max-width: 760px;">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="fw-bold text-primary mb-1">Create a Request</h2>
+                    <p class="text-muted mb-4">Tell us what you need help with — we usually respond within 24 hours.</p>
+
+                    <t t-if="not customer">
+                        <div class="alert alert-warning">
+                            We could not find an owner profile linked to your account. Please contact the
+                            resort office before raising a request.
+                        </div>
+                    </t>
+
+                    <t t-if="error_message">
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                <t t-foreach="error_message" t-as="err"><li t-esc="err"/></t>
+                            </ul>
+                        </div>
+                    </t>
+
+                    <form t-if="customer" action="/my/complaint-requests/new/submit" method="post"
+                          enctype="multipart/form-data" class="pragati-request-form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                        <!-- Request Type -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Request Type</label>
+                            <div class="d-flex gap-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="request_type"
+                                           id="type_personal" value="personal" checked="checked"/>
+                                    <label class="form-check-label" for="type_personal">Personal</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="request_type"
+                                           id="type_community" value="community"/>
+                                    <label class="form-check-label" for="type_community">Community</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Property selection: only this owner's own properties -->
+                        <div class="mb-4">
+                            <label for="property_id" class="form-label fw-semibold">Select Your Property</label>
+                            <select name="property_id" id="property_id" class="form-select">
+                                <option value="">-- Select Unit --</option>
+                                <t t-foreach="properties" t-as="prop">
+                                    <option t-att-value="prop.id" t-esc="prop.name"/>
+                                </t>
+                            </select>
+                            <t t-if="not properties">
+                                <div class="form-text text-warning">
+                                    No properties are linked to your owner profile yet.
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="mb-4">
+                            <label for="category" class="form-label fw-semibold">Category</label>
+                            <select name="category" id="category" class="form-select">
+                                <t t-foreach="categories" t-as="cat_key">
+                                    <option t-att-value="cat_key" t-esc="categories[cat_key]"
+                                            t-att-selected="'selected' if cat_key == 'suggestions' else None"/>
+                                </t>
+                            </select>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-semibold">Write your Request</label>
+                            <textarea name="description" id="description" rows="5" class="form-control"
+                                      placeholder="To assist you better, please describe your reason for requesting support"/>
+                        </div>
+
+                        <!-- Attachments -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Add Attachments</label>
+                            <div class="form-text mb-2">
+                                <i class="fa fa-lightbulb-o text-warning me-1"/>
+                                Only 5 files, size up to 8MB each, can be uploaded.
+                            </div>
+                            <input type="file" name="attachments" multiple="multiple" class="form-control"/>
+                        </div>
+
+                        <!-- Preferred Service Date -->
+                        <div class="mb-4">
+                            <label for="preferred_service_date" class="form-label fw-semibold">
+                                Preferred Service Date
+                                <i class="fa fa-info-circle text-muted ms-1"
+                                   title="The date you would prefer our team to attend to this request."/>
+                            </label>
+                            <input type="date" name="preferred_service_date" id="preferred_service_date"
+                                   class="form-control"/>
+                        </div>
+
+                        <!-- Urgent -->
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" name="is_urgent"
+                                   id="is_urgent" value="1"/>
+                            <label class="form-check-label fw-semibold" for="is_urgent">This is urgent!</label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                                Submit Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ============================================================
+         DETAIL + FEEDBACK — /my/complaint-requests/<id>
+         ============================================================ -->
+    <template id="portal_complaint_request_detail" name="Request Detail">
+        <t t-call="portal.portal_layout">
+            <t t-call="pragati_resort.complaint_request_assets"/>
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+
+            <div class="pragati-form-card card shadow-sm border-0 mx-auto" style="max-width: 760px;">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+                        <div>
+                            <h2 class="fw-bold text-primary mb-1" t-field="complaint_request.name"/>
+                            <div class="text-muted">
+                                <span t-esc="dict(complaint_request._fields['category'].selection).get(complaint_request.category)"/>
+                                <t t-if="complaint_request.property_id">
+                                    &#8226; <i class="fa fa-home me-1"/><span t-field="complaint_request.property_id.name"/>
+                                </t>
+                            </div>
+                        </div>
+                        <span t-attf-class="badge rounded-pill px-3 py-2 fs-6 pragati-status-#{complaint_request.state}">
+                            <span t-esc="dict(complaint_request._fields['state'].selection).get(complaint_request.state)"/>
+                        </span>
+                    </div>
+
+                    <hr/>
+
+                    <div class="mb-4">
+                        <h6 class="fw-semibold">Your Request</h6>
+                        <p class="text-muted" t-field="complaint_request.description"/>
+                    </div>
+
+                    <div class="row mb-4 text-muted small">
+                        <div class="col-6 col-md-4 mb-2">
+                            <strong class="d-block text-dark">Opened On</strong>
+                            <span t-field="complaint_request.create_date" t-options="{'widget': 'date'}"/>
+                        </div>
+                        <div class="col-6 col-md-4 mb-2" t-if="complaint_request.preferred_service_date">
+                            <strong class="d-block text-dark">Preferred Date</strong>
+                            <span t-field="complaint_request.preferred_service_date"/>
+                        </div>
+                        <div class="col-6 col-md-4 mb-2" t-if="complaint_request.resolved_date">
+                            <strong class="d-block text-dark">Resolved On</strong>
+                            <span t-field="complaint_request.resolved_date" t-options="{'widget': 'date'}"/>
+                        </div>
+                    </div>
+
+                    <t t-if="complaint_request.resolution_notes">
+                        <div class="mb-4">
+                            <h6 class="fw-semibold">Resolution Notes</h6>
+                            <p class="text-muted" t-field="complaint_request.resolution_notes"/>
+                        </div>
+                    </t>
+
+                    <!-- ===================== FEEDBACK ===================== -->
+                    <t t-if="complaint_request.state in ('resolved', 'closed')">
+                        <hr/>
+                        <t t-if="complaint_request.feedback_rating">
+                            <div class="pragati-feedback-given text-center py-3">
+                                <h6 class="fw-semibold mb-2">Thanks for your feedback!</h6>
+                                <div class="pragati-stars-display mb-2">
+                                    <t t-foreach="range(1, 6)" t-as="i">
+                                        <i t-attf-class="fa fa-2x #{'fa-star' if i &lt;= int(complaint_request.feedback_rating) else 'fa-star-o'}"/>
+                                    </t>
+                                </div>
+                                <p class="text-muted fst-italic mb-0" t-if="complaint_request.feedback_comment"
+                                   t-field="complaint_request.feedback_comment"/>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="pragati-feedback-form text-center">
+                                <h6 class="fw-semibold mb-3">How was our service?</h6>
+                                <form t-attf-action="/my/complaint-requests/#{complaint_request.id}/feedback" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                    <fieldset class="pragati-star-rating justify-content-center mb-3">
+                                        <input type="radio" id="star5" name="rating" value="5"/>
+                                        <label for="star5" title="5 stars"><i class="fa fa-star"/></label>
+                                        <input type="radio" id="star4" name="rating" value="4"/>
+                                        <label for="star4" title="4 stars"><i class="fa fa-star"/></label>
+                                        <input type="radio" id="star3" name="rating" value="3"/>
+                                        <label for="star3" title="3 stars"><i class="fa fa-star"/></label>
+                                        <input type="radio" id="star2" name="rating" value="2"/>
+                                        <label for="star2" title="2 stars"><i class="fa fa-star"/></label>
+                                        <input type="radio" id="star1" name="rating" value="1"/>
+                                        <label for="star1" title="1 star"><i class="fa fa-star"/></label>
+                                    </fieldset>
+
+                                    <div class="mb-3 mx-auto" style="max-width: 480px;">
+                                        <textarea name="comment" rows="3" class="form-control"
+                                                  placeholder="Tell us more about your experience (optional)"/>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                                        Submit Feedback
+                                    </button>
+                                </form>
+                            </div>
+                        </t>
+                    </t>
+
+                    <div class="mt-4">
+                        <a href="/my/complaint-requests" class="text-decoration-none">
+                            <i class="fa fa-arrow-left me-1"/> Back to all requests
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

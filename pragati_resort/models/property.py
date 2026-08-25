@@ -92,8 +92,13 @@ class PragatiProperty(models.Model):
         currency_field='currency_id'
     )
 
-    villa_monthly_maintenance = fields.Monetary(string='Villa Monthly Maintenance', currency_field='currency_id',
-                                                default=0.0)
+    villa_monthly_maintenance = fields.Monetary(
+        string='Villa Monthly Maintenance',
+        compute='_compute_villa_amc',
+        store=True,
+        currency_field='currency_id',
+        help="Automatically calculated as Plot Area (Sq. Yards) x Rate per Sq. Yard, same as Plot Maintenance."
+    )
 
     # NATIVE ODOO TAX LINK
     tax_id = fields.Many2one('account.tax', string='Applicable Taxes (GST)', domain=[('type_tax_use', '=', 'sale')])
@@ -105,8 +110,12 @@ class PragatiProperty(models.Model):
         for record in self:
             record.plot_annual_maintenance = record.plot_area_sqyd * record.rate_per_sqyd
 
+    @api.depends('plot_area_sqyd', 'rate_per_sqyd')
+    def _compute_villa_amc(self):
+        for record in self:
+            record.villa_monthly_maintenance = record.plot_area_sqyd * record.rate_per_sqyd
+
     @api.onchange('venture_id')
     def _onchange_venture_id(self):
         if self.venture_id and self.sector_id.venture_id != self.venture_id:
             self.sector_id = False
-

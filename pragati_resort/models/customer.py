@@ -115,6 +115,40 @@ class PragatiCustomer(models.Model):
             },
         }
 
+    def _compute_transfer_count(self):
+        transfer_obj = self.env['pragati.property.transfer']
+        for record in self:
+            record.transfer_count = transfer_obj.search_count(
+                [('old_partner_id', '=', record.partner_id.id)]
+            ) if record.partner_id else 0
+
+    transfer_count = fields.Integer(
+        string='Property Transfers', compute='_compute_transfer_count'
+    )
+
+    def action_view_property_transfers(self):
+        """Opens the Property Ownership Transfer record(s) where this owner
+        is the old/current owner being transferred out of a property."""
+        self.ensure_one()
+        domain = [('old_partner_id', '=', self.partner_id.id)] if self.partner_id else [('id', '=', False)]
+        transfers = self.env['pragati.property.transfer'].search(domain)
+        action = {
+            'name': _('Property Transfer'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'pragati.property.transfer',
+            'domain': domain,
+        }
+        if len(transfers) == 1:
+            action.update({
+                'view_mode': 'form',
+                'res_id': transfers.id,
+            })
+        else:
+            action.update({
+                'view_mode': 'list,form',
+            })
+        return action
+
     @api.onchange('is_same_address', 'permanent_address')
     def _onchange_address(self):
         if self.is_same_address:

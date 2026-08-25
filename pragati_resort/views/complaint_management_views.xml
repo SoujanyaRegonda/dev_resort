@@ -298,11 +298,11 @@
     <!-- =====================================================
          MENUS - placed alongside the existing AMC Finance menu
          ===================================================== -->
-    <menuitem id="menu_pragati_complaints_root" name="Complaints" parent="menu_pragati_domestic_helper_root"
+    <menuitem id="menu_pragati_complaints_root" name="Service Request" parent="menu_pragati_domestic_helper_root"
               action="action_pragati_property_complaint" sequence="5"/>
     <menuitem id="menu_pragati_service_team" name="Service Teams" parent="menu_pragati_domestic_helper_root"
               action="action_pragati_service_team" sequence="1"/>
-    <menuitem id="menu_pragati_complaint_category" name="Complaint Categories" parent="menu_pragati_domestic_helper_root"
+    <menuitem id="menu_pragati_complaint_category" name="Service Categories" parent="menu_pragati_domestic_helper_root"
               action="action_pragati_complaint_category" sequence="2"/>
 
 </odoo>

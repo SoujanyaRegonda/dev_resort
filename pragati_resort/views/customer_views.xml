@@ -142,6 +142,10 @@
                         <button name="action_view_documents" type="object" class="oe_stat_button" icon="fa-folder-open">
                             <field name="document_count" widget="statinfo" string="Documents"/>
                         </button>
+                        <button name="action_view_property_transfers" type="object" class="oe_stat_button"
+                                icon="fa-exchange" invisible="transfer_count == 0">
+                            <field name="transfer_count" widget="statinfo" string="Property Transfer"/>
+                        </button>
                     </div>
                     <field name="photo" widget="image" class="oe_avatar"/>
                     <div class="oe_title">

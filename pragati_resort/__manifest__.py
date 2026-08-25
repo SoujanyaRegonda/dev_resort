@@ -60,10 +60,14 @@ This core module handles the specialized real estate and resort infrastructure r
         'views/complaint_management_views.xml',
         'templates_views/complaint_portal_template.xml',
 
-        'views/property_tranafer_views.xml',
+        'views/property_transfer_views.xml',
         'templates_views/amc_ledger_interactive_views.xml',
         'templates_views/paperformat_amc_owner_statement_views.xml',
         'views/amc_due_schedule_views.xml',
+        'views/complaint_request_views.xml',
+        'templates_views/complaint_request_template_views.xml',
+        'templates_views/main_page_template_views.xml',
+        'templates_views/header_login.xml',
 
     ],
 

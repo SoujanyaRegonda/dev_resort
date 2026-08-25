@@ -237,18 +237,11 @@
                                 </span>
                             </div>
                             <div class="border-top pt-2 mt-2 d-flex justify-content-between text-muted small fw-bold">
-                                <t t-if="record.property_type.raw_value == 'plot'">
-                                    <span title="Plot Area" class="text-secondary">
-                                        <i class="fa fa-arrows-alt text-success me-1"/>
-                                        <t t-if="record.plot_area_sqyd.raw_value"><field name="plot_area_sqyd"/> Sq.Yds</t>
-                                        <t t-else="">N/A Area</t>
-                                    </span>
-                                </t>
-                                <t t-if="record.property_type.raw_value == 'villa'">
-                                    <span title="Villa Unit" class="text-secondary">
-                                        <i class="fa fa-home text-info me-1"/> Premium Villa
-                                    </span>
-                                </t>
+                                <span title="Unit Area" class="text-secondary">
+                                    <i class="fa fa-arrows-alt text-success me-1"/>
+                                    <t t-if="record.plot_area_sqyd.raw_value"><field name="plot_area_sqyd"/> Sq.Yds</t>
+                                    <t t-else="">N/A Area</t>
+                                </span>
                                 <span title="Facing Direction">
                                     <i class="fa fa-compass text-warning me-1"/>
                                     <t t-if="record.facing.raw_value"><field name="facing"/></t>
@@ -315,7 +308,9 @@
                                     <field name="plot_annual_maintenance" decoration-bf="1" decoration-success="1"/>
                                 </group>
 
-                                <group string="Villa Fixed AMC" invisible="property_type == 'plot'">
+                                <group string="Villa AMC Calculation" invisible="property_type == 'plot'">
+                                    <field name="plot_area_sqyd" string="Villa Area (Sq. Yards)"/>
+                                    <field name="rate_per_sqyd"/>
                                     <field name="villa_monthly_maintenance" decoration-bf="1" decoration-success="1"/>
                                 </group>
 

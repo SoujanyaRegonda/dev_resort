@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Completely replace Odoo's default website header with our own -->
+    <template id="header_login_logout" inherit_id="website.layout" name="Pragati Custom Header">
+        <xpath expr="//header" position="replace">
+            <header class="pragati-header">
+                <nav class="pragati-nav">
+                    <a href="/" class="pragati-logo">
+                        <img src="/web/image/website/1/logo" alt="Pragati" t-att-onerror="'this.style.display=\'none\''"/>
+<!--                        <span>PRAGATI</span>-->
+                    </a>
+
+                    <div class="pragati-menu">
+                        <a href="/">Home</a>
+                        <a href="/my/properties">My properties</a>
+                        <a href="/my/access-qr">My Access</a>
+                        <a href="/my/guest-entries">Guest Entry</a>
+                        <a href="/my/domestic-helpers">Domestic helper request</a>
+                        <a href="/my/plot-images">Plot Images</a>
+                    </div>
+
+                    <div class="pragati-actions">
+                        <a href="tel:+15555555556" class="pragati-phone d-none d-md-inline">
+                            <i class="fa fa-phone"/> +1 555-555-5556
+                        </a>
+
+                        <t t-if="not request.env.user._is_public()">
+                            <div class="pragati-profile dropdown">
+                                <button class="pragati-profile-btn dropdown-toggle" type="button"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="pragati-avatar" t-esc="request.env.user.name[0]"/>
+                                    <span class="pragati-username" t-esc="request.env.user.name.split(' ')[0]"/>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end pragati-dropdown">
+                                    <li><a class="dropdown-item" href="/my/dashboard">
+                                        <i class="fa fa-th-large me-2"/>Dashboard</a></li>
+                                    <li><a class="dropdown-item" href="/my/properties">
+                                        <i class="fa fa-home me-2"/>My Properties</a></li>
+                                    <li><hr class="dropdown-divider"/></li>
+                                    <li><a class="dropdown-item text-danger" href="/web/session/logout?redirect=/">
+                                        <i class="fa fa-sign-out me-2"/>Logout</a></li>
+                                </ul>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <a href="/web/login?redirect=/my/dashboard" class="pragati-signin-btn">Sign in</a>
+                        </t>
+
+                        <a href="/contactus" class="pragati-contact-btn d-none d-md-inline">Contact Us</a>
+                    </div>
+                </nav>
+            </header>
+
+            <style>
+                .pragati-header {
+                    background: #ffffff;
+                    border-bottom: 1px solid #eee;
+                    position: sticky;
+                    top: 0;
+                    z-index: 1000;
+                }
+                .pragati-nav {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding: 10px 24px;
+                    max-width: 1400px;
+                    margin: 0 auto;
+                }
+                .pragati-logo {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    text-decoration: none;
+                    color: #1a3c2a;
+                    font-weight: 700;
+                    letter-spacing: 1px;
+                }
+                .pragati-logo img { height: 32px; width: auto; }
+                .pragati-menu {
+                    display: flex;
+                    gap: 22px;
+                    flex-wrap: wrap;
+                }
+                .pragati-menu a {
+                    color: #333;
+                    text-decoration: none;
+                    font-size: 14px;
+                    font-weight: 500;
+                }
+                .pragati-menu a:hover { color: #1a3c2a; }
+                .pragati-actions {
+                    display: flex;
+                    align-items: center;
+                    gap: 14px;
+                }
+                .pragati-phone { color: #333; font-size: 13px; text-decoration: none; }
+                .pragati-signin-btn, .pragati-contact-btn {
+                    background: #16324a;
+                    color: #fff !important;
+                    padding: 8px 18px;
+                    border-radius: 6px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    text-decoration: none;
+                }
+                .pragati-signin-btn:hover, .pragati-contact-btn:hover { background: #0f2436; }
+
+                .pragati-profile-btn {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    background: #f3f5f4;
+                    border: none;
+                    padding: 6px 14px 6px 6px;
+                    border-radius: 20px;
+                    cursor: pointer;
+                }
+                .pragati-avatar {
+                    width: 28px; height: 28px;
+                    background: #16324a;
+                    color: #fff;
+                    border-radius: 50%;
+                    display: flex; align-items: center; justify-content: center;
+                    font-size: 13px; font-weight: 700;
+                    text-transform: uppercase;
+                }
+                .pragati-username { font-size: 13px; font-weight: 600; color: #222; }
+                .pragati-dropdown { min-width: 200px; border-radius: 10px; margin-top: 8px; }
+
+                @media (max-width: 900px) {
+                    .pragati-menu { display: none; }
+                }
+            </style>
+        </xpath>
+    </template>
+
+</odoo>

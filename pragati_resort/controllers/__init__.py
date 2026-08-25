@@ -12,3 +12,5 @@ from . import domastic_portal
 from . import portal_image_request
 from . import amc_report_controller
 from . import complaint_portal
+from . import complaint_request_controller
+from . import main_page_controller

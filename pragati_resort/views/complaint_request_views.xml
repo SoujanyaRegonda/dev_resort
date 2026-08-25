@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================= SEQUENCE ================= -->
+    <record id="seq_pragati_complaint_request" model="ir.sequence">
+        <field name="name">Pragati Complaint / Request</field>
+        <field name="code">pragati.complaint.request</field>
+        <field name="prefix">REQ-%(year)s-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- ================= SEARCH ================= -->
+    <record id="view_pragati_complaint_request_search" model="ir.ui.view">
+        <field name="name">pragati.complaint.request.search</field>
+        <field name="model">pragati.complaint.request</field>
+        <field name="arch" type="xml">
+            <search string="Search Requests">
+                <field name="name" string="Request No."/>
+                <field name="customer_id" string="Owner"/>
+                <field name="property_id" string="Property"/>
+                <field name="description" string="Description"/>
+                <field name="category"/>
+
+                <filter string="New" name="filter_new" domain="[('state', '=', 'new')]"/>
+                <filter string="In Progress" name="filter_in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Resolved" name="filter_resolved" domain="[('state', '=', 'resolved')]"/>
+                <filter string="Closed" name="filter_closed" domain="[('state', '=', 'closed')]"/>
+                <separator/>
+                <filter string="Urgent" name="filter_urgent" domain="[('is_urgent', '=', True)]"/>
+                <filter string="Awaiting Feedback" name="filter_awaiting_feedback"
+                        domain="[('state', 'in', ('resolved', 'closed')), ('feedback_rating', '=', False)]"/>
+                <filter string="Rated" name="filter_rated" domain="[('feedback_rating', '!=', False)]"/>
+                <separator/>
+                <filter string="My Requests" name="filter_my" domain="[('assigned_to', '=', uid)]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Category" name="group_by_category" context="{'group_by': 'category'}"/>
+                    <filter string="Owner" name="group_by_customer" context="{'group_by': 'customer_id'}"/>
+                    <filter string="Property" name="group_by_property" context="{'group_by': 'property_id'}"/>
+                    <filter string="Assigned To" name="group_by_assigned" context="{'group_by': 'assigned_to'}"/>
+                    <filter string="Rating" name="group_by_rating" context="{'group_by': 'feedback_rating'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ================= LIST ================= -->
+    <record id="view_pragati_complaint_request_list" model="ir.ui.view">
+        <field name="name">pragati.complaint.request.list</field>
+        <field name="model">pragati.complaint.request</field>
+        <field name="arch" type="xml">
+            <list string="Requests" decoration-danger="is_urgent and state not in ('resolved','closed')"
+                  decoration-success="state == 'closed'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="property_id"/>
+                <field name="category"/>
+                <field name="create_date" string="Opened On"/>
+                <field name="is_urgent" widget="boolean_toggle"/>
+                <field name="assigned_to" widget="many2one_avatar_user"/>
+                <field name="days_open"/>
+                <field name="feedback_rating" widget="badge"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'new'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state in ('resolved','closed')"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================= FORM ================= -->
+    <record id="view_pragati_complaint_request_form" model="ir.ui.view">
+        <field name="name">pragati.complaint.request.form</field>
+        <field name="model">pragati.complaint.request</field>
+        <field name="arch" type="xml">
+            <form string="Complaint / Service Request">
+                <header>
+                    <button name="action_start_progress" type="object" string="Start Progress"
+                            class="btn-primary" invisible="state != 'new'"/>
+                    <button name="action_resolve" type="object" string="Mark Resolved"
+                            class="btn-primary" invisible="state not in ('new', 'in_progress')"/>
+                    <button name="action_close" type="object" string="Close Request"
+                            class="btn-primary" invisible="state != 'resolved'"/>
+                    <button name="action_reopen" type="object" string="Reopen"
+                            invisible="state not in ('resolved', 'closed', 'cancelled')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('closed', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,in_progress,resolved,closed"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" text="Urgent" bg_color="text-bg-danger" invisible="not is_urgent"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Requested By">
+                            <field name="customer_id" options="{'no_create': True}"/>
+                            <field name="available_property_ids" invisible="1"/>
+                            <field name="property_id" options="{'no_create': True}"
+                                   placeholder="Select Your Property"/>
+                            <field name="venture_id" readonly="1"/>
+                        </group>
+                        <group string="Request Info">
+                            <field name="request_type" widget="radio"/>
+                            <field name="category"/>
+                            <field name="preferred_service_date"/>
+                            <field name="is_urgent"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1" placeholder="Describe the reason for this request..."/>
+                    </group>
+                    <field name="attachment_ids" widget="many2many_binary" string="Attachments"/>
+
+                    <notebook>
+                        <page string="Resolution" name="resolution">
+                            <group>
+                                <field name="assigned_to"/>
+                                <field name="resolved_date" readonly="1"/>
+                                <field name="closed_date" readonly="1"/>
+                                <field name="days_open"/>
+                            </group>
+                            <field name="resolution_notes" placeholder="Notes on how this was resolved..."/>
+                        </page>
+                        <page string="Owner Feedback" name="feedback">
+                            <group>
+                                <field name="feedback_rating" widget="priority_star" readonly="1"
+                                       invisible="not feedback_rating"/>
+                                <field name="feedback_rating" invisible="feedback_rating"
+                                       readonly="1" placeholder="Not yet rated by owner"/>
+                                <field name="feedback_date" readonly="1"/>
+                            </group>
+                            <field name="feedback_comment" readonly="1" placeholder="No comment left."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ================= KANBAN ================= -->
+    <record id="view_pragati_complaint_request_kanban" model="ir.ui.view">
+        <field name="name">pragati.complaint.request.kanban</field>
+        <field name="model">pragati.complaint.request</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" default_group_by="state">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="property_id"/>
+                <field name="category"/>
+                <field name="is_urgent"/>
+                <field name="state"/>
+                <field name="feedback_rating"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click rounded-3 shadow-sm mb-2 p-3 border-start border-5 #{record.is_urgent.raw_value ? 'border-danger' : 'border-primary'}">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <strong class="fs-6 fw-bold text-dark text-truncate pe-2">
+                                    <field name="name"/>
+                                </strong>
+                                <span t-attf-class="badge #{record.state.raw_value == 'closed' ? 'text-bg-success' : record.state.raw_value == 'in_progress' ? 'text-bg-warning' : 'text-bg-info'}">
+                                    <field name="state"/>
+                                </span>
+                            </div>
+                            <div class="text-muted small mb-1">
+                                <i class="fa fa-user me-1"/><field name="customer_id"/>
+                            </div>
+                            <div class="text-muted small mb-1" t-if="record.property_id.raw_value">
+                                <i class="fa fa-home me-1"/><field name="property_id"/>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fa fa-tag me-1"/><field name="category"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================= ACTION ================= -->
+    <record id="action_pragati_complaint_request" model="ir.actions.act_window">
+        <field name="name">Complaint Requests</field>
+        <field name="res_model">pragati.complaint.request</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_filter_new': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No requests logged yet.</p>
+            <p>Owner complaints / service requests raised from the portal will appear here.</p>
+        </field>
+    </record>
+
+
+
+    <menuitem id="menu_pragati_complaint_request"
+              name="Complaint Requests"
+              parent="menu_pragati_domestic_helper_root"
+              action="action_pragati_complaint_request"
+              sequence="10"/>
+
+</odoo>

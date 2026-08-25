@@ -177,7 +177,7 @@
                             <field name="passbook_number"/>
                         </group>
                         <group string="Asset Mapping">
-                            <field name="property_id" options="{'no_create': True}"/>
+                            <field name="property_id" options="{'no_create': True}" readonly="state == 'active'"/>
                             <field name="venture_id" readonly="1" force_save="1"/>
                             <field name="sector_id" readonly="1" force_save="1"/>
                             <field name="property_type" widget="badge"/>
