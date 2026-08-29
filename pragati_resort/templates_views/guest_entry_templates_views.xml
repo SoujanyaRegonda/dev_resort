@@ -15,19 +15,164 @@
     </template>
 
     <!-- =========================================================
+         EXTRA STYLES - "ONE-TIME TICKET" GUEST PASSES
+         Signature element: a real ticket stub - a torn-perforation edge
+         with die-cut notches, and an ink stamp slapped diagonally across
+         any pass that has already been used, since that's exactly what
+         a one-time-use gate pass *is*. Shares the pine/brass/sand system
+         and the "scanner corner" QR framing from the other two features.
+         ========================================================= -->
+    <template id="guest_entry_assets" name="Guest Entries - Extra Styles">
+        <style>
+            .gte-hero {
+                background:
+                    radial-gradient(circle at 85% -10%, rgba(217,167,86,.22), transparent 55%),
+                    linear-gradient(160deg, #234D3D 0%, #16332a 100%) !important;
+                position: relative; overflow: hidden; border-radius: 0 0 22px 22px;
+            }
+            .gte-hero::after {
+                content: ''; position: absolute; right: -30px; top: 30px; width: 180px; height: 180px;
+                border: 1px solid rgba(255,255,255,.12); border-radius: 50%; pointer-events: none;
+            }
+            .gte-hero h2 { font-family: 'Georgia', 'Times New Roman', serif; letter-spacing: -.01em; }
+
+            .gte-section-label {
+                display: flex; align-items: center; gap: .6rem; margin: 1.4rem 0 1.1rem;
+                font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #8A8171;
+            }
+            .gte-section-label::after { content: ''; flex: 1; height: 1px; background: var(--mist); }
+
+            /* --- pass grid: this is what actually creates breathing room
+                 between cards. papp-grid (shared across every portal feature)
+                 has no opinion on gutter width, so guest passes get their
+                 own generously-spaced grid rather than fighting that class. --- */
+            .gte-grid {
+                display: grid !important;
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                gap: 1.5rem !important;
+            }
+
+            /* --- ticket-stub list card --- */
+            .gte-ticket {
+                display: flex; background: #fff; border-radius: 18px; position: relative; overflow: visible;
+                box-shadow: 0 10px 24px -16px rgba(31,74,59,.35), 0 2px 8px -4px rgba(31,74,59,.12);
+                border: 1px solid var(--mist);
+                text-decoration: none !important; color: inherit;
+                transition: transform .18s ease, box-shadow .18s ease;
+                opacity: 0; animation: gte-rise .45s ease forwards;
+            }
+            .gte-ticket:nth-child(1) { animation-delay: .02s; }
+            .gte-ticket:nth-child(2) { animation-delay: .08s; }
+            .gte-ticket:nth-child(3) { animation-delay: .14s; }
+            .gte-ticket:nth-child(4) { animation-delay: .2s; }
+            .gte-ticket:nth-child(n+5) { animation-delay: .26s; }
+            @keyframes gte-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+            @media (prefers-reduced-motion: reduce) { .gte-ticket { animation: none; opacity: 1; } }
+            .gte-ticket:hover { transform: translateY(-4px); box-shadow: 0 18px 32px -16px rgba(31,74,59,.45), 0 4px 10px -4px rgba(31,74,59,.14); color: inherit; }
+            .gte-stub {
+                width: 62px; flex: 0 0 auto; border-radius: 18px 0 0 18px; color: #fff; position: relative; overflow: hidden;
+                display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
+                background: linear-gradient(160deg, #2F6B54, #234D3D);
+            }
+            .gte-stub::before {
+                content: ''; position: absolute; inset: 0;
+                background-image: repeating-linear-gradient(115deg, rgba(255,255,255,.06) 0 2px, transparent 2px 11px);
+            }
+            .gte-ticket.is-used .gte-stub { background: linear-gradient(160deg, #9c9584, #7c7563); }
+            .gte-ticket.is-group:not(.is-used) .gte-stub { background: linear-gradient(160deg, #D9A756, #B8863B); }
+            .gte-serial { position: relative; font-size: 1.05rem; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+            .gte-stub-label {
+                position: relative; writing-mode: vertical-rl; transform: rotate(180deg); font-size: .58rem;
+                letter-spacing: .12em; text-transform: uppercase; font-weight: 700; opacity: .82;
+            }
+            .gte-notch { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--sand, #F6F2E9); left: 55px; z-index: 2; }
+            .gte-notch.top { top: -7px; }
+            .gte-notch.bottom { bottom: -7px; }
+            .gte-body { flex: 1; padding: 1rem 1.1rem; min-width: 0; border-left: 2px dashed rgba(35,77,61,.14); }
+            .gte-code { font-family: monospace; font-size: .68rem; color: #8A8171; margin-bottom: .15rem; letter-spacing: .02em; }
+            .gte-name { font-family: 'Georgia', 'Times New Roman', serif; font-weight: 700; font-size: 1.08rem; color: var(--ink, #1c1c1c); margin: 0 0 .4rem; }
+            .gte-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+            .gte-row { display: flex; justify-content: space-between; font-size: .78rem; padding: .2rem 0; color: #5c5748; }
+            .gte-row span i { color: #b9b193; width: 14px; text-align: center; margin-right: .35rem; }
+            .gte-row b { color: var(--ink, #1c1c1c); }
+            .gte-ticket .papp-badge { display: inline-flex; align-items: center; gap: .35rem; }
+            .gte-ticket .papp-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+            .gte-stamp {
+                position: absolute; top: 34%; left: 52px; transform: rotate(-10deg);
+                border: 2.5px solid rgba(154,74,62,.55); color: rgba(154,74,62,.7);
+                font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: .82rem;
+                padding: .1rem .65rem; border-radius: 6px; pointer-events: none; font-family: monospace;
+                background: rgba(255,255,255,.5);
+            }
+
+            /* --- form page: photo dropzone + entry-type toggle --- */
+            .gte-dropzone {
+                border: 2px dashed var(--mist); border-radius: 14px; padding: 1.4rem .6rem; text-align: center;
+                color: #8A8171; font-size: .8rem; background: #faf8f2; position: relative; cursor: pointer;
+            }
+            .gte-dropzone .gte-cam { font-size: 1.6rem; display: block; margin-bottom: .3rem; }
+            .gte-dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+            .gte-dropzone.has-file { border-style: solid; border-color: var(--pine); color: var(--pine); }
+            .gte-dropzone .gte-preview { max-height: 90px; border-radius: 10px; margin-bottom: .4rem; display: none; }
+
+            .gte-toggle-row { display: flex; gap: .5rem; }
+            .gte-toggle-pill {
+                flex: 1; text-align: center; padding: .6rem; border-radius: 10px; border: 1.5px solid var(--mist);
+                font-size: .82rem; font-weight: 700; color: #8A8171; cursor: pointer; user-select: none; background: #fff;
+            }
+            .gte-toggle-pill.active { background: linear-gradient(135deg, #2F6B54, #234D3D); color: #fff; border-color: transparent; }
+
+            /* --- detail page: big ticket --- */
+            .gte-big-ticket { border-radius: 22px; overflow: hidden; box-shadow: 0 18px 36px -20px rgba(31,74,59,.45); border: 1px solid var(--mist); background: #fff; }
+            .gte-big-stub { background: linear-gradient(135deg, #2F6B54, #234D3D); color: #fff; padding: 1.1rem 1.2rem; }
+            .gte-big-ticket.is-used .gte-big-stub { background: linear-gradient(135deg, #9c9584, #7c7563); }
+            .gte-big-stub .gte-eyebrow { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; opacity: .75; font-weight: 700; }
+            .gte-big-stub h5 { font-family: 'Georgia', 'Times New Roman', serif; font-weight: 700; font-size: 1.3rem; margin: .1rem 0 0; }
+            .gte-perf-h { position: relative; height: 0; }
+            .gte-perf-h::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1.5px dashed #d8d2c0; }
+            .gte-perf-h .gte-notch { top: -7px; left: auto; }
+            .gte-perf-h .gte-notch.l { left: -7px; }
+            .gte-perf-h .gte-notch.r { right: -7px; }
+
+            .gte-qr-frame { width: 210px; height: 210px; margin: 0 auto .9rem; padding: 10px; position: relative; }
+            .gte-qr-frame img { width: 100%; height: 100%; border-radius: 10px; }
+            .gte-qr-frame .gte-corner { position: absolute; width: 16px; height: 16px; }
+            .gte-qr-frame .gte-corner.tl { top: 0; left: 0; border-top: 3px solid #D9A756; border-left: 3px solid #D9A756; border-radius: 5px 0 0 0; }
+            .gte-qr-frame .gte-corner.tr { top: 0; right: 0; border-top: 3px solid #D9A756; border-right: 3px solid #D9A756; border-radius: 0 5px 0 0; }
+            .gte-qr-frame .gte-corner.bl { bottom: 0; left: 0; border-bottom: 3px solid #D9A756; border-left: 3px solid #D9A756; border-radius: 0 0 0 5px; }
+            .gte-qr-frame .gte-corner.br { bottom: 0; right: 0; border-bottom: 3px solid #D9A756; border-right: 3px solid #D9A756; border-radius: 0 0 5px 0; }
+
+            .gte-detail-rows { text-align: left; margin-top: 1rem; padding-top: .9rem; border-top: 1px dashed var(--mist); }
+            .gte-detail-rows .gte-drow { display: flex; justify-content: space-between; padding: .35rem 0; font-size: .85rem; color: #5c5748; }
+            .gte-detail-rows .gte-drow b { color: var(--ink, #1c1c1c); }
+
+            .papp-btn.gte-btn-whatsapp {
+                background: linear-gradient(135deg, #2BD966, #128C4B) !important;
+                border-color: transparent !important; color: #fff !important;
+                box-shadow: 0 6px 14px -6px rgba(18,140,75,.55);
+            }
+            .papp-btn.gte-btn-whatsapp:hover { filter: brightness(1.05); color: #fff !important; }
+        </style>
+    </template>
+
+    <!-- =========================================================
          LIST OF MY GUEST PASSES
          ========================================================= -->
     <template id="portal_my_guest_entries" name="My Guest Entries">
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
             <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.guest_entry_assets"/>
 
             <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1100px;">
-                <div class="papp-topbar">
+                <div class="papp-topbar gte-hero">
                     <div>
-                        <a href="/my/home" class="papp-back"><i class="fa fa-arrow-left"/> Portal Home</a>
-                        <h2 class="mb-1">Guest Entries</h2>
-                        <p class="papp-topbar-sub mb-0">Generate a one-time entry pass for your guests. Each QR code works only once.</p>
+                        <a href="/my/home" class="papp-back" style="color:rgba(255,255,255,0.65);"><i class="fa fa-arrow-left"/> Portal Home</a>
+                        <h2 class="mb-1 text-white"><i class="fa fa-ticket me-2" aria-hidden="true"/>Guest Entries</h2>
+                        <p class="papp-topbar-sub mb-0" style="color:rgba(255,255,255,0.72); max-width: 30rem;">
+                            Generate a one-time entry pass for your guests. Each QR code works only once.
+                        </p>
                     </div>
                     <a href="/my/guest-entries/new" class="papp-btn papp-btn-brass"><i class="fa fa-plus"/> New Guest Pass</a>
                 </div>
@@ -39,36 +184,39 @@
                     </div>
                 </t>
                 <t t-else="">
-                    <div class="papp-grid">
+                    <div class="gte-section-label">Your Passes</div>
+                    <div class="gte-grid">
                         <t t-foreach="guests" t-as="g">
-                            <a t-attf-href="/my/guest-entries/#{g.id}" class="papp-pass text-decoration-none">
-                                <div class="papp-pass-head">
-                                    <div>
-                                        <div class="papp-eyebrow-sm"><t t-esc="g.name"/></div>
-                                        <h4 class="mb-0" style="color:var(--pine); font-size:1.1rem;"><t t-esc="g.guest_name"/></h4>
-                                    </div>
-                                    <span t-attf-class="papp-badge #{'papp-badge-pine' if g.state == 'valid' else 'papp-badge-muted'}">
-                                        <t t-esc="'Valid' if g.state == 'valid' else 'Used'"/>
-                                    </span>
+                            <a t-attf-href="/my/guest-entries/#{g.id}"
+                               t-attf-class="gte-ticket #{'is-used' if g.state != 'valid' else ''} #{'is-group' if g.entry_type == 'group' else ''}">
+                                <div class="gte-stub">
+                                    <span class="gte-serial"><t t-esc="g_index + 1"/></span>
+                                    <span class="gte-stub-label">Guest Pass</span>
                                 </div>
-                                <div class="papp-pass-body">
-                                    <div class="d-flex flex-column gap-2 pb-2">
-                                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(--mist) !important;">
-                                            <span class="papp-label mb-0">Mobile</span>
-                                            <strong><t t-esc="g.mobile"/></strong>
+                                <div class="gte-notch top"/>
+                                <div class="gte-notch bottom"/>
+                                <div class="gte-body">
+                                    <div class="gte-head">
+                                        <div>
+                                            <div class="gte-code"><t t-esc="g.name"/></div>
+                                            <h4 class="gte-name"><t t-esc="g.guest_name"/></h4>
                                         </div>
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <span class="papp-label mb-0">Type</span>
-                                            <strong>
-                                                <t t-if="g.entry_type == 'group'">Group of <t t-esc="g.member_count"/></t>
-                                                <t t-else="">Single Person</t>
-                                            </strong>
-                                        </div>
+                                        <span t-attf-class="papp-badge #{'papp-badge-pine' if g.state == 'valid' else 'papp-badge-muted'}">
+                                            <t t-esc="'Valid' if g.state == 'valid' else 'Used'"/>
+                                        </span>
+                                    </div>
+                                    <div class="gte-row"><span><i class="fa fa-mobile" aria-hidden="true"/>Mobile</span><b><t t-esc="g.mobile"/></b></div>
+                                    <div class="gte-row">
+                                        <span><i t-attf-class="fa #{'fa-users' if g.entry_type == 'group' else 'fa-user'}" aria-hidden="true"/>Type</span>
+                                        <b>
+                                            <t t-if="g.entry_type == 'group'">Group of <t t-esc="g.member_count"/></t>
+                                            <t t-else="">Single Person</t>
+                                        </b>
                                     </div>
                                 </div>
-                                <div class="papp-pass-footer">
-                                    <span class="papp-btn papp-btn-outline w-100">View QR Pass</span>
-                                </div>
+                                <t t-if="g.state != 'valid'">
+                                    <div class="gte-stamp">Used</div>
+                                </t>
                             </a>
                         </t>
                     </div>
@@ -84,29 +232,34 @@
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
             <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.guest_entry_assets"/>
 
             <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:700px;">
-                <div class="papp-topbar">
+                <div class="papp-topbar gte-hero">
                     <div>
-                        <a href="/my/guest-entries" class="papp-back"><i class="fa fa-arrow-left"/> Guest Entries</a>
-                        <h2 class="mb-1">New Guest Pass</h2>
-                        <p class="papp-topbar-sub mb-0">This generates a QR code valid for one entry only.</p>
+                        <a href="/my/guest-entries" class="papp-back" style="color:rgba(255,255,255,0.65);"><i class="fa fa-arrow-left"/> Guest Entries</a>
+                        <h2 class="mb-1 text-white">New Guest Pass</h2>
+                        <p class="papp-topbar-sub mb-0" style="color:rgba(255,255,255,0.72);">This generates a QR code valid for one entry only.</p>
                     </div>
                 </div>
 
                 <t t-if="error">
-                    <div class="alert alert-danger" role="alert"><t t-esc="error"/></div>
+                    <div class="alert alert-danger mt-3" role="alert"><t t-esc="error"/></div>
                 </t>
 
-                <form method="post" action="/my/guest-entries/new" enctype="multipart/form-data" class="papp-form-card">
+                <form method="post" action="/my/guest-entries/new" enctype="multipart/form-data" class="papp-form-card mt-3">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
 
                     <h6 class="papp-section-title">Guest Photo</h6>
                     <div class="row g-3 mb-4">
                         <div class="col-12">
                             <label class="papp-label d-block mb-1" for="guest-photo">Photo <span class="text-danger">*</span></label>
-                            <input type="file" id="guest-photo" name="photo" class="papp-filter-select w-100"
-                                   accept=".jpg,.jpeg,.png" required="required"/>
+                            <div class="gte-dropzone" id="guest-photo-drop">
+                                <img class="gte-preview" id="guest-photo-preview" alt=""/>
+                                <span class="gte-cam">📷</span>
+                                <span id="guest-photo-hint">Tap to take or upload a photo<br/>JPG or PNG</span>
+                                <input type="file" id="guest-photo" name="photo" accept=".jpg,.jpeg,.png" required="required"/>
+                            </div>
                         </div>
                     </div>
 
@@ -126,9 +279,13 @@
 
                     <h6 class="papp-section-title">Entry Type</h6>
                     <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            <label class="papp-label d-block mb-1" for="entry-type">Type <span class="text-danger">*</span></label>
-                            <select id="entry-type" name="entry_type" class="papp-filter-select w-100" required="required">
+                        <div class="col-12">
+                            <div class="gte-toggle-row mb-2">
+                                <div t-attf-class="gte-toggle-pill #{'active' if entry_type != 'group' else ''}" data-value="single">Single Person</div>
+                                <div t-attf-class="gte-toggle-pill #{'active' if entry_type == 'group' else ''}" data-value="group">Group</div>
+                            </div>
+                            <!-- kept as a real select so the existing show/hide + disable logic below needs no rework -->
+                            <select id="entry-type" name="entry_type" class="d-none" required="required">
                                 <option value="single" t-att-selected="'selected' if entry_type == 'single' else None">Single Person</option>
                                 <option value="group" t-att-selected="'selected' if entry_type == 'group' else None">Group</option>
                             </select>
@@ -153,7 +310,8 @@
                     var typeSel = document.getElementById('entry-type');
                     var wrap = document.getElementById('member-count-wrap');
                     var input = document.getElementById('member-count');
-                    if (!typeSel || !wrap || !input) return;
+                    var pills = document.querySelectorAll('.gte-toggle-pill');
+
                     function refresh(){
                         var isGroup = (typeSel.value === 'group');
                         wrap.style.display = isGroup ? '' : 'none';
@@ -164,9 +322,37 @@
                         // the submit silently since its value stays at 1.
                         input.disabled = !isGroup;
                         input.required = isGroup;
+                        pills.forEach(function(p){ p.classList.toggle('active', p.dataset.value === typeSel.value); });
                     }
-                    typeSel.addEventListener('change', refresh);
-                    refresh();
+                    if (typeSel &amp;&amp; wrap &amp;&amp; input) {
+                        typeSel.addEventListener('change', refresh);
+                        pills.forEach(function(p){
+                            p.addEventListener('click', function(){
+                                typeSel.value = p.dataset.value;
+                                refresh();
+                            });
+                        });
+                        refresh();
+                    }
+
+                    var drop = document.getElementById('guest-photo-drop');
+                    var fileInput = document.getElementById('guest-photo');
+                    var preview = document.getElementById('guest-photo-preview');
+                    var hint = document.getElementById('guest-photo-hint');
+                    if (fileInput &amp;&amp; preview &amp;&amp; drop &amp;&amp; hint) {
+                        fileInput.addEventListener('change', function(){
+                            var file = fileInput.files &amp;&amp; fileInput.files[0];
+                            if (!file) return;
+                            var reader = new FileReader();
+                            reader.onload = function(e){
+                                preview.src = e.target.result;
+                                preview.style.display = 'block';
+                                hint.textContent = file.name;
+                                drop.classList.add('has-file');
+                            };
+                            reader.readAsDataURL(file);
+                        });
+                    }
                 })();
             </script>
         </t>
@@ -179,18 +365,19 @@
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
             <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.guest_entry_assets"/>
 
             <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:700px;">
-                <div class="papp-topbar">
+                <div class="papp-topbar gte-hero">
                     <div>
-                        <a href="/my/guest-entries" class="papp-back"><i class="fa fa-arrow-left"/> Guest Entries</a>
-                        <h2 class="mb-1"><t t-esc="guest.guest_name"/></h2>
-                        <p class="papp-topbar-sub mb-0"><t t-esc="guest.name"/></p>
+                        <a href="/my/guest-entries" class="papp-back" style="color:rgba(255,255,255,0.65);"><i class="fa fa-arrow-left"/> Guest Entries</a>
+                        <h2 class="mb-1 text-white"><t t-esc="guest.guest_name"/></h2>
+                        <p class="papp-topbar-sub mb-0" style="color:rgba(255,255,255,0.72);"><t t-esc="guest.name"/></p>
                     </div>
                 </div>
 
                 <t t-if="guest.state == 'used'">
-                    <div class="alert alert-warning" role="alert">
+                    <div class="alert alert-warning mt-3" role="alert">
                         <strong>This guest pass has already been used</strong> and its QR code is no longer valid
                         (one-time use only).
                         <t t-if="guest.used_at">
@@ -200,35 +387,40 @@
                     </div>
                 </t>
 
-                <div class="papp-form-card text-center">
-                    <t t-if="guest.state == 'valid'">
-                        <h6 class="papp-section-title text-start">Guest QR Pass</h6>
-                        <img t-attf-src="/pragati/qr/#{guest.qr_token}?width=240"
-                             alt="Guest QR Code" class="mb-3" style="border-radius:12px;"/>
-                        <p class="text-muted small mb-3">This code works for one entry only. Once scanned at a gate, it can't be used again.</p>
-                        <div class="d-flex justify-content-center gap-2 flex-wrap mb-4">
-                            <a t-attf-href="/pragati/qr/#{guest.qr_token}?width=600"
-                               t-attf-download="Guest-Pass-#{guest.guest_name}.png" class="papp-btn papp-btn-outline papp-btn-sm">
-                                <i class="fa fa-download"/> Download
-                            </a>
-                            <a t-att-href="whatsapp_url" target="_blank" class="papp-btn papp-btn-outline papp-btn-sm">
-                                <i class="fa fa-whatsapp"/> Share on WhatsApp
-                            </a>
-                        </div>
-                    </t>
+                <div t-attf-class="gte-big-ticket mt-3 #{'is-used' if guest.state != 'valid' else ''}">
+                    <div class="gte-big-stub">
+                        <div class="gte-eyebrow">Guest QR Pass</div>
+                        <h5><t t-esc="'Show this at the gate' if guest.state == 'valid' else 'Entry recorded'"/></h5>
+                    </div>
+                    <div class="gte-perf-h"><span class="gte-notch l"/><span class="gte-notch r"/></div>
 
-                    <h6 class="papp-section-title text-start">Guest Details</h6>
-                    <div class="d-flex flex-column gap-2 text-start">
-                        <div class="d-flex justify-content-between align-items-center border-bottom pb-2" style="border-color:var(--mist) !important;">
-                            <span class="papp-label mb-0">Mobile</span>
-                            <strong><t t-esc="guest.mobile"/></strong>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="papp-label mb-0">Type</span>
-                            <strong>
-                                <t t-if="guest.entry_type == 'group'">Group of <t t-esc="guest.member_count"/></t>
-                                <t t-else="">Single Person</t>
-                            </strong>
+                    <div class="p-4 text-center">
+                        <t t-if="guest.state == 'valid'">
+                            <div class="gte-qr-frame">
+                                <span class="gte-corner tl"/><span class="gte-corner tr"/><span class="gte-corner bl"/><span class="gte-corner br"/>
+                                <img t-attf-src="/pragati/qr/#{guest.qr_token}?width=240" alt="Guest QR Code"/>
+                            </div>
+                            <p class="text-muted small mb-3">This code works for one entry only. Once scanned at a gate, it can't be used again.</p>
+                            <div class="d-flex justify-content-center gap-2 flex-wrap mb-2">
+                                <a t-attf-href="/pragati/qr/#{guest.qr_token}?width=600"
+                                   t-attf-download="Guest-Pass-#{guest.guest_name}.png" class="papp-btn papp-btn-outline papp-btn-sm">
+                                    <i class="fa fa-download"/> Download
+                                </a>
+                                <a t-att-href="whatsapp_url" target="_blank" class="papp-btn gte-btn-whatsapp papp-btn-sm">
+                                    <i class="fa fa-whatsapp"/> Share on WhatsApp
+                                </a>
+                            </div>
+                        </t>
+
+                        <div class="gte-detail-rows text-start">
+                            <div class="gte-drow"><span>Mobile</span><b><t t-esc="guest.mobile"/></b></div>
+                            <div class="gte-drow">
+                                <span>Type</span>
+                                <b>
+                                    <t t-if="guest.entry_type == 'group'">Group of <t t-esc="guest.member_count"/></t>
+                                    <t t-else="">Single Person</t>
+                                </b>
+                            </div>
                         </div>
                     </div>
                 </div>

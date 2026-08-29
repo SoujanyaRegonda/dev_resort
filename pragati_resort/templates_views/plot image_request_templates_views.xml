@@ -71,7 +71,49 @@
             .lpr-lightbox-close{ position:absolute; top:1.5rem; right:1.8rem; color:#fff; font-size:1.8rem; cursor:pointer; opacity:.85;}
             .lpr-lightbox-close:hover{ opacity:1;}
 
+            /* --- desktop gap fix + numbered cards + gentle entrance polish.
+                 Scoped to this style block only, so it never touches the
+                 shared mpp-card look on pages that don't load this template
+                 (e.g. My Properties) - it just adds real spacing and a
+                 little life to the request grid, the pick-a-property grid,
+                 and the photo gallery on THIS feature's own pages. --- */
+            .papp-grid{ gap:1.75rem 1.5rem !important; }
+
+            .mpp-card{ position:relative; opacity:0; animation:lpr-rise .45s ease forwards; }
+            .mpp-card:nth-child(1){ animation-delay:.02s;}
+            .mpp-card:nth-child(2){ animation-delay:.08s;}
+            .mpp-card:nth-child(3){ animation-delay:.14s;}
+            .mpp-card:nth-child(4){ animation-delay:.2s;}
+            .mpp-card:nth-child(n+5){ animation-delay:.26s;}
+            .mpp-card:hover{ transform:translateY(-4px); box-shadow:0 18px 32px -16px rgba(31,74,59,.4); }
+            .lpr-card-serial{
+                position:absolute; top:.85rem; right:.9rem; font-family:monospace; font-size:.66rem; font-weight:700;
+                letter-spacing:.04em; color:var(--pine); background:rgba(35,77,61,.08); padding:.2rem .5rem;
+                border-radius:20px; z-index:2;
+            }
+
+            .lpr-pick-card{ position:relative; opacity:0; animation:lpr-rise .4s ease forwards; }
+            .lpr-pick-card:nth-child(1){ animation-delay:.02s;}
+            .lpr-pick-card:nth-child(2){ animation-delay:.07s;}
+            .lpr-pick-card:nth-child(3){ animation-delay:.12s;}
+            .lpr-pick-card:nth-child(n+4){ animation-delay:.17s;}
+            .lpr-pick-serial{
+                position:absolute; top:.6rem; right:.7rem; font-family:monospace; font-size:.62rem; font-weight:700;
+                color:#8A8171; background:rgba(0,0,0,.04); padding:.15rem .45rem; border-radius:20px;
+            }
+
+            .lpr-photo{ opacity:0; animation:lpr-rise .4s ease forwards; }
+            .lpr-photo:nth-child(1){ animation-delay:.02s;} .lpr-photo:nth-child(2){ animation-delay:.06s;}
+            .lpr-photo:nth-child(3){ animation-delay:.1s;} .lpr-photo:nth-child(4){ animation-delay:.14s;}
+            .lpr-photo:nth-child(n+5){ animation-delay:.18s;}
+
+            @keyframes lpr-rise{ from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);} }
+            @media (prefers-reduced-motion: reduce){
+                .mpp-card, .lpr-pick-card, .lpr-photo{ animation:none; opacity:1;}
+            }
+
             @media (max-width: 576px){
+                .lpr-card-serial{ font-size:.6rem; padding:.15rem .4rem; top:.6rem; right:.65rem;}
                 .lpr-step-label{ font-size:.68rem;}
                 .lpr-step-sub{ display:none;}
                 .lpr-pick-grid{ grid-template-columns:1fr;}
@@ -158,6 +200,7 @@
                     <div class="papp-grid">
                         <t t-foreach="requests" t-as="r">
                             <a t-attf-href="/my/plot-images/#{r.id}" class="mpp-card text-decoration-none">
+                                <span class="lpr-card-serial">No. <t t-esc="'%02d' % (r_index + 1)"/></span>
                                 <div class="mpp-card-top">
                                     <i class="fa fa-camera mpp-plot-icon"/>
                                     <div class="mpp-card-eyebrow"><t t-esc="r.venture_id.name"/></div>
@@ -228,6 +271,7 @@
                             <t t-foreach="plot_contracts" t-as="p">
                                 <label t-attf-class="lpr-pick-card #{'is-selected' if str(p.id) == selected_contract else ''}"
                                        t-att-data-type="p.property_type">
+                                    <span class="lpr-pick-serial">No. <t t-esc="'%02d' % (p_index + 1)"/></span>
                                     <input type="radio" name="_property_radio" t-att-value="p.id"
                                            t-att-checked="'checked' if str(p.id) == selected_contract else None"/>
                                     <div class="lpr-pick-icon"><i t-attf-class="fa #{'fa-map-o' if p.property_type == 'plot' else 'fa-home'}"/></div>

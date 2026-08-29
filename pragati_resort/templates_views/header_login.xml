@@ -11,6 +11,8 @@
 <!--                        <span>PRAGATI</span>-->
                     </a>
 
+                    <input type="checkbox" id="pragati-menu-toggle" class="pragati-menu-toggle-input"/>
+
                     <div class="pragati-menu">
                         <a href="/">Home</a>
                         <a href="/my/properties">My properties</a>
@@ -19,6 +21,10 @@
                         <a href="/my/domestic-helpers">Domestic helper request</a>
                         <a href="/my/plot-images">Plot Images</a>
                     </div>
+
+<!--                    <label for="pragati-menu-toggle" class="pragati-menu-toggle-btn" aria-label="Toggle menu">-->
+<!--                        <span/><span/><span/>-->
+<!--                    </label>-->
 
                     <div class="pragati-actions">
                         <a href="tel:+15555555556" class="pragati-phone d-none d-md-inline">
@@ -53,9 +59,15 @@
             </header>
 
             <style>
+                :root{
+                    --pgh-primary:#0b5e59;
+                    --pgh-primary-dark:#08423f;
+                    --pgh-accent:#caa15d;
+                }
                 .pragati-header {
                     background: #ffffff;
-                    border-bottom: 1px solid #eee;
+                    border-bottom: 1px solid rgba(11,94,89,0.08);
+                    box-shadow: 0 2px 16px rgba(11,94,89,0.06);
                     position: sticky;
                     top: 0;
                     z-index: 1000;
@@ -64,48 +76,74 @@
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
-                    padding: 10px 24px;
+                    padding: 12px 24px;
                     max-width: 1400px;
                     margin: 0 auto;
+                    position: relative;
                 }
                 .pragati-logo {
                     display: flex;
                     align-items: center;
                     gap: 8px;
                     text-decoration: none;
-                    color: #1a3c2a;
+                    color: var(--pgh-primary-dark);
                     font-weight: 700;
                     letter-spacing: 1px;
                 }
-                .pragati-logo img { height: 32px; width: auto; }
+                .pragati-logo img { height: 34px; width: auto; transition: transform .2s ease; }
+                .pragati-logo:hover img { transform: scale(1.05); }
+
                 .pragati-menu {
                     display: flex;
-                    gap: 22px;
+                    align-items: center;
+                    gap: 26px;
                     flex-wrap: wrap;
                 }
                 .pragati-menu a {
+                    position: relative;
                     color: #333;
                     text-decoration: none;
                     font-size: 14px;
-                    font-weight: 500;
+                    font-weight: 600;
+                    padding: 6px 0;
+                    transition: color .2s ease;
                 }
-                .pragati-menu a:hover { color: #1a3c2a; }
+                .pragati-menu a::after{
+                    content: "";
+                    position: absolute;
+                    left: 0; bottom: 0;
+                    width: 0; height: 2px;
+                    background: linear-gradient(90deg, var(--pgh-accent), var(--pgh-primary));
+                    transition: width .25s ease;
+                    border-radius: 2px;
+                }
+                .pragati-menu a:hover { color: var(--pgh-primary-dark); }
+                .pragati-menu a:hover::after { width: 100%; }
+
                 .pragati-actions {
                     display: flex;
                     align-items: center;
                     gap: 14px;
                 }
-                .pragati-phone { color: #333; font-size: 13px; text-decoration: none; }
+                .pragati-phone { color: #333; font-size: 13px; text-decoration: none; transition: color .2s ease; }
+                .pragati-phone:hover { color: var(--pgh-primary); }
+
                 .pragati-signin-btn, .pragati-contact-btn {
-                    background: #16324a;
+                    background: linear-gradient(120deg, var(--pgh-primary) 0%, var(--pgh-primary-dark) 100%);
                     color: #fff !important;
-                    padding: 8px 18px;
-                    border-radius: 6px;
+                    padding: 9px 20px;
+                    border-radius: 999px;
                     font-size: 13px;
-                    font-weight: 600;
+                    font-weight: 700;
                     text-decoration: none;
+                    box-shadow: 0 4px 14px rgba(11,94,89,0.25);
+                    transition: filter .2s ease, transform .2s ease;
                 }
-                .pragati-signin-btn:hover, .pragati-contact-btn:hover { background: #0f2436; }
+                .pragati-signin-btn:hover, .pragati-contact-btn:hover {
+                    filter: brightness(1.08);
+                    transform: translateY(-1px);
+                    color: #fff !important;
+                }
 
                 .pragati-profile-btn {
                     display: flex;
@@ -116,21 +154,65 @@
                     padding: 6px 14px 6px 6px;
                     border-radius: 20px;
                     cursor: pointer;
+                    transition: background .2s ease;
                 }
+                .pragati-profile-btn:hover { background: rgba(11,94,89,0.08); }
                 .pragati-avatar {
                     width: 28px; height: 28px;
-                    background: #16324a;
+                    background: linear-gradient(135deg, var(--pgh-primary) 0%, var(--pgh-primary-dark) 100%);
                     color: #fff;
                     border-radius: 50%;
                     display: flex; align-items: center; justify-content: center;
                     font-size: 13px; font-weight: 700;
                     text-transform: uppercase;
+                    box-shadow: 0 2px 8px rgba(11,94,89,0.3);
                 }
                 .pragati-username { font-size: 13px; font-weight: 600; color: #222; }
-                .pragati-dropdown { min-width: 200px; border-radius: 10px; margin-top: 8px; }
+                .pragati-dropdown { min-width: 200px; border-radius: 12px; margin-top: 10px; box-shadow: 0 10px 32px rgba(11,94,89,0.14); border: 1px solid rgba(11,94,89,0.06); }
+                .pragati-dropdown .dropdown-item { border-radius: 8px; margin: 2px 6px; width: calc(100% - 12px); }
+                .pragati-dropdown .dropdown-item:hover { background: rgba(11,94,89,0.08); }
+
+                /* ---- Mobile menu toggle (pure CSS, no JS needed) ---- */
+                .pragati-menu-toggle-input { display: none; }
+                .pragati-menu-toggle-btn {
+                    display: none;
+                    flex-direction: column;
+                    justify-content: center;
+                    gap: 5px;
+                    width: 32px; height: 32px;
+                    cursor: pointer;
+                }
+                .pragati-menu-toggle-btn span {
+                    display: block;
+                    height: 2px;
+                    background: var(--pgh-primary-dark);
+                    border-radius: 2px;
+                    transition: transform .25s ease, opacity .2s ease;
+                }
+                .pragati-menu-toggle-input:checked ~ .pragati-menu-toggle-btn span:nth-child(1){ transform: translateY(7px) rotate(45deg); }
+                .pragati-menu-toggle-input:checked ~ .pragati-menu-toggle-btn span:nth-child(2){ opacity: 0; }
+                .pragati-menu-toggle-input:checked ~ .pragati-menu-toggle-btn span:nth-child(3){ transform: translateY(-7px) rotate(-45deg); }
 
                 @media (max-width: 900px) {
-                    .pragati-menu { display: none; }
+                    .pragati-menu-toggle-btn { display: flex; order: 2; }
+                    .pragati-logo { order: 1; }
+                    .pragati-actions { order: 3; }
+                    .pragati-menu {
+                        display: none;
+                        position: absolute;
+                        top: 100%; left: 0; right: 0;
+                        flex-direction: column;
+                        align-items: flex-start;
+                        gap: 4px;
+                        background: #fff;
+                        padding: 1rem 1.5rem 1.25rem 1.5rem;
+                        box-shadow: 0 12px 24px rgba(11,94,89,0.12);
+                        border-radius: 0 0 16px 16px;
+                        order: 4;
+                        width: 100%;
+                    }
+                    .pragati-menu a { width: 100%; padding: 10px 0; }
+                    .pragati-menu-toggle-input:checked ~ .pragati-menu { display: flex; }
                 }
             </style>
         </xpath>

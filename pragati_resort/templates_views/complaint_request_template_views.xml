@@ -6,19 +6,103 @@
          ============================================================ -->
     <template id="complaint_request_assets" name="Complaint Request Inline Assets">
         <style>
-            .pragati-form-card { border-radius: 16px; }
-            .pragati-request-card { border-radius: 12px; transition: transform .15s ease, box-shadow .15s ease; }
-            .pragati-request-card:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.1) !important; }
+            :root{
+            --preq-primary:#0b5e59;
+            --preq-primary-dark:#08423f;
+            --preq-accent:#caa15d;
+            --preq-bg:#f6f5f1;
+            --preq-radius:16px;
+            --preq-shadow:0 6px 24px rgba(11,94,89,0.08);
+            --preq-shadow-hover:0 10px 32px rgba(11,94,89,0.14);
+            }
+
+            /* ---- Hero banner (list / create / detail headers) ---- */
+            .preq-hero{
+            background:linear-gradient(120deg,var(--preq-primary) 0%,var(--preq-primary-dark) 100%);
+            border-radius:var(--preq-radius);
+            color:#fff;padding:2.25rem 2rem;margin-bottom:1.75rem;
+            position:relative;overflow:hidden;
+            box-shadow:0 10px 30px rgba(11,94,89,0.18);
+            }
+            .preq-hero::after{
+            content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;
+            border-radius:50%;background:rgba(255,255,255,0.06);
+            }
+            .preq-hero .preq-hero-icon{
+            width:56px;height:56px;border-radius:14px;background:rgba(255,255,255,0.15);
+            display:inline-flex;align-items:center;justify-content:center;
+            font-size:1.5rem;color:#fff;margin-bottom:.75rem;
+            box-shadow:inset 0 0 0 1px rgba(255,255,255,0.25);
+            animation:preqPulseIcon 2.4s ease-in-out infinite;
+            }
+            @keyframes preqPulseIcon{
+            0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0.25);}
+            50%{box-shadow:0 0 0 8px rgba(255,255,255,0);}
+            }
+            .preq-hero h1{font-weight:700;margin-bottom:.25rem;font-size:1.8rem;}
+            .preq-hero p{opacity:.85;margin-bottom:0;max-width:640px;}
+
+            .preq-btn-primary{
+            background:linear-gradient(120deg,var(--preq-primary) 0%,var(--preq-primary-dark) 100%);
+            border:none;color:#fff;font-weight:600;
+            padding:.65rem 1.4rem;border-radius:999px;
+            box-shadow:0 4px 14px rgba(11,94,89,0.25);
+            transition:filter .2s ease, transform .2s ease;
+            }
+            .preq-btn-primary:hover{color:#fff;filter:brightness(1.08);transform:translateY(-1px);}
+
+            .pragati-form-card { border-radius: var(--preq-radius); border:1px solid rgba(11,94,89,0.06); box-shadow:var(--preq-shadow); }
+
+            /* ---- Numbered, spaced-out request cards ---- */
+            .preq-list{display:flex;flex-direction:column;gap:1.5rem;}
+            .pragati-request-card{
+            border-radius:var(--preq-radius) !important;
+            box-shadow:var(--preq-shadow) !important;
+            transition:box-shadow .2s ease, transform .2s ease !important;
+            }
+            .pragati-request-card:hover{
+            transform:translateY(-3px) !important;
+            box-shadow:var(--preq-shadow-hover) !important;
+            }
+            .preq-numbered-wrap{
+            position:relative;
+            padding-left:4.75rem;
+            opacity:0;transform:translateY(14px);
+            animation:preqFadeUp .5s ease forwards;
+            }
+            .preq-num-badge{
+            position:absolute;left:0;top:1.35rem;
+            width:52px;height:52px;border-radius:50%;
+            background:linear-gradient(135deg,var(--preq-primary) 0%,var(--preq-primary-dark) 100%);
+            color:#fff;display:flex;align-items:center;justify-content:center;
+            font-weight:800;font-size:1.15rem;font-family:Georgia,'Times New Roman',serif;
+            box-shadow:0 6px 16px rgba(11,94,89,0.3);
+            border:3px solid #fff;z-index:2;
+            transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+            }
+            .preq-numbered-wrap:hover .preq-num-badge{
+            transform:scale(1.12) rotate(-6deg);
+            box-shadow:0 8px 22px rgba(202,161,93,0.45);
+            background:linear-gradient(135deg,var(--preq-accent) 0%,#a67c3d 100%);
+            }
+            @keyframes preqFadeUp{ to{opacity:1;transform:translateY(0);} }
+            @media (max-width:576px){
+            .preq-numbered-wrap{padding-left:3.5rem;}
+            .preq-num-badge{width:38px;height:38px;font-size:.9rem;top:1.1rem;}
+            }
+
             .pragati-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-            .pragati-status-new { background-color: #cfe2ff; color: #084298; }
-            .pragati-status-in_progress { background-color: #fff3cd; color: #664d03; }
-            .pragati-status-resolved { background-color: #d1e7dd; color: #0f5132; }
-            .pragati-status-closed { background-color: #e2e3e5; color: #41464b; }
+            .pragati-status-new { background-color: #e7f1fb; color: #2568b0; }
+            .pragati-status-in_progress { background-color: #fdf1de; color: #b3771a; }
+            .pragati-status-resolved { background-color: #e4f6ec; color: #1f8b4c; }
+            .pragati-status-closed { background-color: #f1f1f1; color: #6c6c6c; }
             .pragati-status-cancelled { background-color: #f8d7da; color: #842029; }
+            [class*="pragati-status-"]{transition:transform .2s ease;}
+            .preq-numbered-wrap:hover [class*="pragati-status-"]{transform:scale(1.05);}
 
-            .pragati-stars-mini i { color: #f5b301; font-size: 13px; }
-            .pragati-stars-display i { color: #f5b301; margin: 0 2px; }
+            .pragati-stars-mini i { color: var(--preq-accent); font-size: 13px; }
+            .pragati-stars-display i { color: var(--preq-accent); margin: 0 2px; }
 
             /* Pure-CSS 5-star rating input: stars are reversed in the DOM
                so the sibling selector can light up "this star and every
@@ -27,9 +111,17 @@
             .pragati-star-rating input { display: none; }
             .pragati-star-rating label { cursor: pointer; font-size: 2.2rem; color: #dcdcdc; padding: 0 4px; transition: color .15s ease, transform .1s ease; }
             .pragati-star-rating label:hover,
-            .pragati-star-rating label:hover ~ label { color: #ffb400; transform: scale(1.08); }
-            .pragati-star-rating input:checked ~ label { color: #f5b301; }
-            .pragati-feedback-given { background: #fff9e8; border-radius: 12px; }
+            .pragati-star-rating label:hover ~ label { color: var(--preq-accent); transform: scale(1.08); }
+            .pragati-star-rating input:checked ~ label { color: var(--preq-accent); }
+            .pragati-feedback-given { background: linear-gradient(120deg,#fff 0%,#fbf9f4 100%); border:1px solid rgba(202,161,93,0.3); border-radius: var(--preq-radius); }
+
+            .preq-icon-badge{
+            width:46px;height:46px;min-width:46px;border-radius:12px;
+            background:rgba(11,94,89,0.08);color:var(--preq-primary);
+            display:inline-flex;align-items:center;justify-content:center;font-size:1.2rem;
+            transition:transform .25s ease;
+            }
+            .preq-numbered-wrap:hover .preq-icon-badge{transform:scale(1.08) rotate(-4deg);}
         </style>
         <script>
             (function () {
@@ -112,15 +204,24 @@
             <t t-call="pragati_resort.complaint_request_assets"/>
             <t t-set="breadcrumbs_searchbar" t-value="True"/>
 
+            <div class="preq-hero d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <div class="preq-hero-icon">
+                        <i class="fa fa-inbox"/>
+                    </div>
+                    <h1>My Complaint Requests</h1>
+                    <p>Every request you've raised, from the first message to the resolution notes -
+                        all in one place.
+                    </p>
+                </div>
+                <a href="/my/complaint-requests/new" class="preq-btn-primary text-decoration-none">
+                    <i class="fa fa-plus me-2"/>Create Request
+                </a>
+            </div>
+
             <t t-call="portal.portal_searchbar">
                 <t t-set="title">Complaint Requests</t>
             </t>
-
-            <div class="d-flex justify-content-end mb-3">
-                <a href="/my/complaint-requests/new" class="btn btn-primary rounded-pill px-4 shadow-sm">
-                    <i class="fa fa-plus me-1"/> Create Request
-                </a>
-            </div>
 
             <t t-if="not complaint_requests">
                 <div class="alert alert-info text-center py-5" role="alert">
@@ -130,46 +231,57 @@
             </t>
 
             <t t-else="">
-                <div class="row g-3">
+                <div class="preq-list">
                     <t t-foreach="complaint_requests" t-as="complaint_request">
-                        <div class="col-12">
+                        <div class="preq-numbered-wrap"
+                             t-attf-style="animation-delay:#{complaint_request_index * 0.06}s">
+                            <div class="preq-num-badge">
+                                <t t-esc="complaint_request_index + 1"/>
+                            </div>
                             <a t-attf-href="/my/complaint-requests/#{complaint_request.id}"
                                class="text-decoration-none text-reset">
                                 <div class="card shadow-sm border-0 pragati-request-card"
                                      t-attf-class="border-start border-4 #{'border-danger' if complaint_request.is_urgent and complaint_request.state not in ('resolved','closed') else 'border-primary'}">
                                     <div class="card-body">
-                                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                                            <div>
-                                                <span class="fw-bold text-dark" t-field="complaint_request.name"/>
-                                                <span t-if="complaint_request.is_urgent" class="badge text-bg-danger ms-2">Urgent</span>
-                                                <div class="text-muted small mt-1">
-                                                    <i class="fa fa-tag me-1"/>
-                                                    <span t-esc="dict(complaint_request._fields['category'].selection).get(complaint_request.category)"/>
-                                                    <t t-if="complaint_request.property_id">
-                                                        &#8226; <i class="fa fa-home me-1"/><span t-field="complaint_request.property_id.name"/>
+                                        <div class="d-flex align-items-start gap-3">
+                                            <div class="preq-icon-badge">
+                                                <i t-attf-class="fa #{'fa-exclamation-triangle' if complaint_request.is_urgent else 'fa-file-text-o'}"/>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                                    <div>
+                                                        <span class="fw-bold text-dark" t-field="complaint_request.name"/>
+                                                        <span t-if="complaint_request.is_urgent" class="badge text-bg-danger ms-2">Urgent</span>
+                                                        <div class="text-muted small mt-1">
+                                                            <i class="fa fa-tag me-1"/>
+                                                            <span t-esc="dict(complaint_request._fields['category'].selection).get(complaint_request.category)"/>
+                                                            <t t-if="complaint_request.property_id">
+                                                                &#8226; <i class="fa fa-home me-1"/><span t-field="complaint_request.property_id.name"/>
+                                                            </t>
+                                                        </div>
+                                                    </div>
+                                                    <span t-attf-class="badge rounded-pill px-3 py-2 pragati-status-#{complaint_request.state}">
+                                                        <span t-esc="dict(complaint_request._fields['state'].selection).get(complaint_request.state)"/>
+                                                    </span>
+                                                </div>
+                                                <p class="text-muted mt-2 mb-1 pragati-clamp-2" t-field="complaint_request.description"/>
+                                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                                    <small class="text-muted">
+                                                        Opened <span t-field="complaint_request.create_date"
+                                                                      t-options="{'widget': 'date'}"/>
+                                                    </small>
+                                                    <t t-if="complaint_request.feedback_rating">
+                                                        <span class="pragati-stars-mini">
+                                                            <t t-foreach="range(1, 6)" t-as="i">
+                                                                <i t-attf-class="fa #{'fa-star' if i &lt;= int(complaint_request.feedback_rating) else 'fa-star-o'}"/>
+                                                            </t>
+                                                        </span>
+                                                    </t>
+                                                    <t t-elif="complaint_request.state in ('resolved', 'closed')">
+                                                        <span class="text-primary small"><i class="fa fa-star-o me-1"/>Rate this service</span>
                                                     </t>
                                                 </div>
                                             </div>
-                                            <span t-attf-class="badge rounded-pill px-3 py-2 pragati-status-#{complaint_request.state}">
-                                                <span t-esc="dict(complaint_request._fields['state'].selection).get(complaint_request.state)"/>
-                                            </span>
-                                        </div>
-                                        <p class="text-muted mt-2 mb-1 pragati-clamp-2" t-field="complaint_request.description"/>
-                                        <div class="d-flex justify-content-between align-items-center mt-2">
-                                            <small class="text-muted">
-                                                Opened <span t-field="complaint_request.create_date"
-                                                              t-options="{'widget': 'date'}"/>
-                                            </small>
-                                            <t t-if="complaint_request.feedback_rating">
-                                                <span class="pragati-stars-mini">
-                                                    <t t-foreach="range(1, 6)" t-as="i">
-                                                        <i t-attf-class="fa #{'fa-star' if i &lt;= int(complaint_request.feedback_rating) else 'fa-star-o'}"/>
-                                                    </t>
-                                                </span>
-                                            </t>
-                                            <t t-elif="complaint_request.state in ('resolved', 'closed')">
-                                                <span class="text-primary small"><i class="fa fa-star-o me-1"/>Rate this service</span>
-                                            </t>
                                         </div>
                                     </div>
                                 </div>
@@ -177,7 +289,9 @@
                         </div>
                     </t>
                 </div>
-                <t t-call="portal.pager"/>
+                <div class="mt-3">
+                    <t t-call="portal.pager"/>
+                </div>
             </t>
         </t>
     </template>
@@ -190,10 +304,16 @@
             <t t-call="pragati_resort.complaint_request_assets"/>
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
 
+            <div class="preq-hero mx-auto" style="max-width: 760px;">
+                <div class="preq-hero-icon">
+                    <i class="fa fa-bullhorn"/>
+                </div>
+                <h1>Create a Request</h1>
+                <p>Tell us what you need help with - we usually respond within 24 hours.</p>
+            </div>
+
             <div class="pragati-form-card card shadow-sm border-0 mx-auto" style="max-width: 760px;">
                 <div class="card-body p-4 p-md-5">
-                    <h2 class="fw-bold text-primary mb-1">Create a Request</h2>
-                    <p class="text-muted mb-4">Tell us what you need help with — we usually respond within 24 hours.</p>
 
                     <t t-if="not customer">
                         <div class="alert alert-warning">
@@ -294,8 +414,8 @@
                         </div>
 
                         <div class="d-grid">
-                            <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">
-                                Submit Request
+                            <button type="submit" class="preq-btn-primary btn-lg">
+                                Submit Request <i class="fa fa-arrow-right ms-2"/>
                             </button>
                         </div>
                     </form>
@@ -312,25 +432,29 @@
             <t t-call="pragati_resort.complaint_request_assets"/>
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
 
+            <div class="preq-hero d-flex justify-content-between align-items-start flex-wrap gap-3 mx-auto" style="max-width: 760px;">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="preq-hero-icon mb-0">
+                        <i t-attf-class="fa #{'fa-exclamation-triangle' if complaint_request.is_urgent else 'fa-file-text-o'}"/>
+                    </div>
+                    <div>
+                        <h1 class="mb-0" t-field="complaint_request.name"/>
+                        <p class="mb-0">
+                            <span t-esc="dict(complaint_request._fields['category'].selection).get(complaint_request.category)"/>
+                            <t t-if="complaint_request.property_id">
+                                &#8226; <i class="fa fa-home me-1"/><span t-field="complaint_request.property_id.name"/>
+                            </t>
+                        </p>
+                    </div>
+                </div>
+                <span t-attf-class="badge rounded-pill px-3 py-2 fs-6 pragati-status-#{complaint_request.state}"
+                      style="background:rgba(255,255,255,0.15);color:#fff;">
+                    <span t-esc="dict(complaint_request._fields['state'].selection).get(complaint_request.state)"/>
+                </span>
+            </div>
+
             <div class="pragati-form-card card shadow-sm border-0 mx-auto" style="max-width: 760px;">
                 <div class="card-body p-4 p-md-5">
-
-                    <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
-                        <div>
-                            <h2 class="fw-bold text-primary mb-1" t-field="complaint_request.name"/>
-                            <div class="text-muted">
-                                <span t-esc="dict(complaint_request._fields['category'].selection).get(complaint_request.category)"/>
-                                <t t-if="complaint_request.property_id">
-                                    &#8226; <i class="fa fa-home me-1"/><span t-field="complaint_request.property_id.name"/>
-                                </t>
-                            </div>
-                        </div>
-                        <span t-attf-class="badge rounded-pill px-3 py-2 fs-6 pragati-status-#{complaint_request.state}">
-                            <span t-esc="dict(complaint_request._fields['state'].selection).get(complaint_request.state)"/>
-                        </span>
-                    </div>
-
-                    <hr/>
 
                     <div class="mb-4">
                         <h6 class="fw-semibold">Your Request</h6>
@@ -398,7 +522,7 @@
                                                   placeholder="Tell us more about your experience (optional)"/>
                                     </div>
 
-                                    <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                                    <button type="submit" class="preq-btn-primary">
                                         Submit Feedback
                                     </button>
                                 </form>

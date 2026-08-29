@@ -17,7 +17,11 @@
     </template>
 
     <!-- =========================================================
-         EXTRA STYLES - PROPERTY PASS CARDS
+         EXTRA STYLES - "MEMBERSHIP PASS" PROPERTY CARDS
+         Signature element: each property renders as a resort membership
+         pass - a colour stub (property identity) torn from a body
+         (the numbers), joined by a perforated line, echoing the
+         physical AMC passbooks the resort already hands out on-site.
          Layers on top of pragati_resort.portal_pragati_app_assets, same
          way the Live Plot Images feature does, so the look stays
          consistent across the whole portal "app".
@@ -25,50 +29,86 @@
     <template id="my_properties_assets" name="My Properties - Extra Styles">
         <style>
             .mpp-hero {
-                background: linear-gradient(135deg, #1e293b, #234D3D) !important;
-                position: relative; overflow: hidden;
+                background:
+                    radial-gradient(circle at 85% -10%, rgba(217,167,86,.22), transparent 55%),
+                    linear-gradient(160deg, #234D3D 0%, #16332a 100%) !important;
+                position: relative; overflow: hidden; border-radius: 0 0 22px 22px;
             }
             .mpp-hero::after {
-                content: ''; position: absolute; top: -40%; right: -10%; width: 320px; height: 320px;
-                border-radius: 50%; background: rgba(255,255,255,0.06); pointer-events: none;
+                content: ''; position: absolute; right: -30px; top: 30px; width: 180px; height: 180px;
+                border: 1px solid rgba(255,255,255,.12); border-radius: 50%; pointer-events: none;
             }
-            .mpp-stat-row { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+            .mpp-hero h2 { font-family: 'Georgia', 'Times New Roman', serif; letter-spacing: -.01em; }
+
+            /* horizontally-scrollable on small screens instead of wrapping into a wall of chips */
+            .mpp-stat-row {
+                display: flex; gap: .5rem; margin-top: 1rem;
+                overflow-x: auto; padding-bottom: 2px; -ms-overflow-style: none; scrollbar-width: none;
+            }
+            .mpp-stat-row::-webkit-scrollbar { display: none; }
             .mpp-stat-chip {
-                background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);
-                border-radius: 12px; padding: .55rem 1rem; display: flex; align-items: center; gap: .5rem;
+                flex: 0 0 auto; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+                border-radius: 14px; padding: .55rem .9rem; min-width: 74px;
                 color: #fff; backdrop-filter: blur(4px);
             }
-            .mpp-stat-chip .mpp-stat-num { font-size: 1.15rem; font-weight: 800; line-height: 1; }
-            .mpp-stat-chip .mpp-stat-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; opacity: .85; }
+            .mpp-stat-chip.is-accent { background: rgba(217,167,86,.18); border-color: rgba(217,167,86,.4); }
+            .mpp-stat-chip.is-accent .mpp-stat-num { color: #E9C27E; }
+            .mpp-stat-chip .mpp-stat-num { font-size: 1.2rem; font-weight: 800; line-height: 1; display: block; }
+            .mpp-stat-chip .mpp-stat-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; opacity: .75; display: block; margin-top: .2rem; }
 
+            .mpp-section-label {
+                display: flex; align-items: center; gap: .6rem; margin: 1.4rem 0 .7rem;
+                font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #8A8171;
+            }
+            .mpp-section-label::after { content: ''; flex: 1; height: 1px; background: var(--mist); }
+
+            /* --- the pass itself --- */
             .mpp-card {
-                background: #fff; border-radius: 18px; overflow: hidden;
-                box-shadow: 0 10px 28px -18px rgba(22,36,31,.45); border: 1px solid var(--mist);
+                background: #fff; border-radius: 20px; overflow: hidden;
+                box-shadow: 0 14px 30px -20px rgba(22,36,31,.4); border: 1px solid var(--mist);
                 display: flex; flex-direction: column; transition: transform .18s ease, box-shadow .18s ease;
             }
-            .mpp-card:hover { transform: translateY(-3px); box-shadow: 0 16px 32px -16px rgba(22,36,31,.55); }
+            .mpp-card:hover { transform: translateY(-3px); box-shadow: 0 18px 34px -16px rgba(22,36,31,.5); }
+
             .mpp-card-top {
-                padding: 1.1rem 1.25rem; background: linear-gradient(135deg, #234D3D, #2d6350);
-                color: #fff; position: relative;
+                padding: 1rem 1.2rem 1.1rem; color: #fff; position: relative;
+                background: linear-gradient(135deg, #2d6350, #234D3D);
             }
+            .mpp-card.is-villa .mpp-card-top { background: linear-gradient(135deg, #ad8140, #7d5a26); }
             .mpp-card-top .mpp-plot-icon {
-                position: absolute; right: 1rem; top: 1rem; font-size: 1.6rem; opacity: .35;
+                position: absolute; right: 1rem; top: 1rem; width: 34px; height: 34px; border-radius: 10px;
+                background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center;
+                font-size: 1rem; opacity: .95;
             }
-            .mpp-card-eyebrow { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; opacity: .8; margin-bottom: .15rem; }
-            .mpp-card-title { font-size: 1.25rem; font-weight: 800; margin: 0; font-family: monospace; }
-            .mpp-card-sub { font-size: .82rem; opacity: .9; margin-top: .2rem; }
-            .mpp-card-body { padding: 1.1rem 1.25rem; flex-grow: 1; }
-            .mpp-row { display: flex; justify-content: space-between; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--mist); }
+            .mpp-card-eyebrow { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; opacity: .75; margin-bottom: .2rem; font-weight: 600; }
+            .mpp-card-title { font-family: 'Georgia', 'Times New Roman', serif; font-size: 1.2rem; font-weight: 700; margin: 0; padding-right: 2.6rem; }
+            .mpp-card-sub { font-family: monospace; font-size: .74rem; opacity: .85; margin-top: .25rem; letter-spacing: .02em; }
+
+            /* perforated tear-line between the stub and the body */
+            .mpp-perf { position: relative; height: 0; }
+            .mpp-perf::before {
+                content: ''; position: absolute; left: 14px; right: 14px; top: 0;
+                border-top: 1.5px dashed #d8d2c0;
+            }
+            .mpp-perf .mpp-notch { position: absolute; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--sand, #F6F2E9); }
+            .mpp-perf .mpp-notch.l { left: -9px; }
+            .mpp-perf .mpp-notch.r { right: -9px; }
+
+            .mpp-card-body { padding: 1rem 1.2rem .3rem; flex-grow: 1; }
+            .mpp-row { display: flex; justify-content: space-between; align-items: baseline; padding: .5rem 0; border-bottom: 1px dashed var(--mist); }
             .mpp-row:last-child { border-bottom: none; }
             .mpp-row .mpp-row-label { font-size: .78rem; color: #8A8171; }
             .mpp-row .mpp-row-value { font-weight: 700; color: var(--ink, #1c1c1c); }
-            .mpp-amount { font-size: 1.35rem; font-weight: 800; color: var(--pine); }
-            .mpp-card-actions { display: flex; gap: .6rem; padding: 0 1.25rem 1.25rem 1.25rem; }
-            .mpp-card-actions .papp-btn { flex: 1; font-size: .85rem; padding: .6rem .75rem; }
+            .mpp-amount { font-family: 'Georgia', 'Times New Roman', serif; font-size: 1.4rem; font-weight: 700; color: var(--pine); }
+            .mpp-card.is-villa .mpp-amount { color: #8a5e1f; }
+
+            .mpp-card-actions { display: flex; gap: .6rem; padding: .6rem 1.2rem 1.2rem; }
+            .mpp-card-actions .papp-btn { flex: 1; font-size: .84rem; padding: .65rem .75rem; }
 
             @media (max-width: 576px) {
-                .mpp-stat-row { gap: .5rem; }
-                .mpp-stat-chip { padding: .45rem .75rem; }
+                .mpp-stat-chip { padding: .5rem .8rem; min-width: 68px; }
+                .mpp-card-title { font-size: 1.1rem; }
+                .mpp-amount { font-size: 1.25rem; }
             }
         </style>
     </template>
@@ -85,15 +125,15 @@
             <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1200px;">
                 <div class="papp-topbar mpp-hero">
                     <div>
-                        <a href="/my/home" class="papp-back" style="color:rgba(255,255,255,0.75);"><i class="fa fa-arrow-left"/> Portal Home</a>
+                        <a href="/my/home" class="papp-back" style="color:rgba(255,255,255,0.65);"><i class="fa fa-arrow-left"/> Portal Home</a>
                         <h2 class="mb-1 text-white"><i class="fa fa-building me-2" aria-hidden="true"/>My Properties</h2>
-                        <p class="papp-topbar-sub mb-0" style="color:rgba(255,255,255,0.8);">
+                        <p class="papp-topbar-sub mb-0" style="color:rgba(255,255,255,0.72); max-width: 32rem;">
                             Every Plot &amp; Villa registered under <t t-esc="partner.name"/>'s name.
                         </p>
                         <div class="mpp-stat-row">
                             <div class="mpp-stat-chip">
                                 <span class="mpp-stat-num"><t t-esc="len(contracts)"/></span>
-                                <span class="mpp-stat-label">Total<br/>Properties</span>
+                                <span class="mpp-stat-label">Total</span>
                             </div>
                             <div class="mpp-stat-chip">
                                 <span class="mpp-stat-num"><t t-esc="plot_count"/></span>
@@ -103,9 +143,9 @@
                                 <span class="mpp-stat-num"><t t-esc="villa_count"/></span>
                                 <span class="mpp-stat-label">Villas</span>
                             </div>
-                            <div class="mpp-stat-chip">
+                            <div class="mpp-stat-chip is-accent">
                                 <span class="mpp-stat-num"><t t-esc="active_count"/></span>
-                                <span class="mpp-stat-label">Active AMC<br/>Contracts</span>
+                                <span class="mpp-stat-label">Active AMC</span>
                             </div>
                         </div>
                     </div>
@@ -118,17 +158,23 @@
                     </div>
                 </t>
                 <t t-else="">
+                    <div class="mpp-section-label">Your Passes</div>
                     <div class="papp-grid">
                         <t t-foreach="contracts" t-as="c">
-                            <div class="mpp-card">
+                            <div t-attf-class="mpp-card #{'is-villa' if c.property_type != 'plot' else ''}">
                                 <div class="mpp-card-top">
-                                    <i t-attf-class="fa #{'fa-map-o' if c.property_type == 'plot' else 'fa-home'} mpp-plot-icon"/>
+                                    <span class="mpp-plot-icon">
+                                        <i t-attf-class="fa #{'fa-map-o' if c.property_type == 'plot' else 'fa-home'}"/>
+                                    </span>
                                     <div class="mpp-card-eyebrow"><t t-esc="c.venture_id.name"/> · <t t-esc="c.sector_id.name or 'Sector N/A'"/></div>
                                     <h4 class="mpp-card-title"><t t-esc="c.property_id.name"/></h4>
                                     <div class="mpp-card-sub">
                                         <t t-esc="c.name"/>
                                     </div>
                                 </div>
+
+                                <div class="mpp-perf"><span class="mpp-notch l"/><span class="mpp-notch r"/></div>
+
                                 <div class="mpp-card-body">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <span t-attf-class="papp-badge #{'papp-badge-pine' if c.property_type == 'plot' else 'papp-badge-brass'}">

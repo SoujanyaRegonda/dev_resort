@@ -16,58 +16,227 @@
     </template>
 
     <!-- =========================================================
+         EXTRA STYLES - "STAFF ACCESS BADGE"
+         Signature element: a laminated ID-badge card - a colour band
+         that reads the request's status at a glance, a lanyard punch-hole
+         cut into the top edge (the same die-cut circle Guest Entries uses
+         for its ticket perforation, reused here so the two features feel
+         like one family), and a photo that clips over the band like a
+         real staff badge. Same pine/brass/sand system throughout.
+         ========================================================= -->
+    <template id="domestic_helper_assets" name="Domestic Helpers - Extra Styles">
+        <style>
+            .dhe-hero {
+                background:
+                    radial-gradient(circle at 85% -10%, rgba(217,167,86,.22), transparent 55%),
+                    linear-gradient(160deg, #234D3D 0%, #16332a 100%) !important;
+                position: relative; overflow: hidden; border-radius: 0 0 22px 22px;
+            }
+            .dhe-hero::after {
+                content: ''; position: absolute; right: -30px; top: 30px; width: 180px; height: 180px;
+                border: 1px solid rgba(255,255,255,.12); border-radius: 50%; pointer-events: none;
+            }
+            .dhe-hero h2 { font-family: 'Georgia', 'Times New Roman', serif; letter-spacing: -.01em; }
+
+            .dhe-section-label {
+                display: flex; align-items: center; gap: .6rem; margin: 1.4rem 0 1.1rem;
+                font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #8A8171;
+            }
+            .dhe-section-label::after { content: ''; flex: 1; height: 1px; background: var(--mist); }
+
+            .dhe-grid {
+                display: grid !important;
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+                gap: 1.75rem 1.5rem !important;
+            }
+
+            /* --- staff badge card --- */
+            .dhe-card {
+                display: block; background: #fff; border-radius: 18px; position: relative; overflow: visible;
+                box-shadow: 0 10px 24px -16px rgba(31,74,59,.35), 0 2px 8px -4px rgba(31,74,59,.12);
+                border: 1px solid var(--mist); text-decoration: none !important; color: inherit;
+                transition: transform .18s ease, box-shadow .18s ease;
+                opacity: 0; animation: dhe-rise .45s ease forwards;
+            }
+            .dhe-card:nth-child(1) { animation-delay: .02s; }
+            .dhe-card:nth-child(2) { animation-delay: .08s; }
+            .dhe-card:nth-child(3) { animation-delay: .14s; }
+            .dhe-card:nth-child(4) { animation-delay: .2s; }
+            .dhe-card:nth-child(n+5) { animation-delay: .26s; }
+            @keyframes dhe-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+            @media (prefers-reduced-motion: reduce) { .dhe-card { animation: none; opacity: 1; } }
+            .dhe-card:hover { transform: translateY(-4px); box-shadow: 0 18px 32px -16px rgba(31,74,59,.45), 0 4px 10px -4px rgba(31,74,59,.14); color: inherit; }
+
+            .dhe-band {
+                height: 68px; border-radius: 18px 18px 0 0; position: relative; overflow: hidden;
+                background: linear-gradient(160deg, #9c9584, #7c7563);
+            }
+            .dhe-band::before {
+                content: ''; position: absolute; inset: 0;
+                background-image: repeating-linear-gradient(115deg, rgba(255,255,255,.06) 0 2px, transparent 2px 11px);
+            }
+            .dhe-card.state-draft .dhe-band { background: linear-gradient(160deg, #a8a08c, #8b8370); }
+            .dhe-card.state-waiting .dhe-band { background: linear-gradient(160deg, #D9A756, #B8863B); }
+            .dhe-card.state-approved .dhe-band { background: linear-gradient(160deg, #3F8B6B, #2F6B54); }
+            .dhe-card.state-active .dhe-band { background: linear-gradient(160deg, #2F6B54, #234D3D); }
+            .dhe-card.state-rejected .dhe-band { background: linear-gradient(160deg, #c1594a, #9a4a3e); }
+            .dhe-card.state-deactivated .dhe-band { background: linear-gradient(160deg, #9c9584, #7c7563); }
+
+            .dhe-hole {
+                position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+                width: 16px; height: 16px; border-radius: 50%; background: var(--sand, #F6F2E9); z-index: 3;
+            }
+            .dhe-serial {
+                position: absolute; top: 10px; left: 14px; font-family: monospace; font-size: .66rem;
+                font-weight: 700; letter-spacing: .04em; color: rgba(255,255,255,.85);
+            }
+            .dhe-status-pill {
+                position: absolute; top: 9px; right: 12px; font-size: .64rem; font-weight: 700;
+                text-transform: uppercase; letter-spacing: .03em; padding: .25rem .55rem; border-radius: 20px;
+                background: rgba(255,255,255,.24); color: #fff; display: inline-flex; align-items: center; gap: .3rem;
+                max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            }
+            .dhe-status-pill::before { content: ''; width: 6px; height: 6px; min-width: 6px; border-radius: 50%; background: currentColor; }
+
+            .dhe-photo-wrap {
+                width: 72px; height: 72px; border-radius: 50%; background: #fff; padding: 3px;
+                position: absolute; left: 50%; top: 68px; transform: translateX(-50%);
+                box-shadow: 0 6px 14px -6px rgba(31,74,59,.35); z-index: 2;
+            }
+            .dhe-photo-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+
+            .dhe-body { padding: 46px 1.1rem 1.1rem; text-align: center; }
+            .dhe-name { font-family: 'Georgia', 'Times New Roman', serif; font-weight: 700; font-size: 1.05rem; margin: 0 0 .35rem; color: var(--ink, #1c1c1c); }
+            .dhe-role {
+                display: inline-block; font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+                padding: .25rem .6rem; border-radius: 20px; background: #FBF3E3; color: #8A5A22; margin-bottom: .7rem;
+            }
+            .dhe-rows { border-top: 1px dashed var(--mist); margin-top: .3rem; padding-top: .65rem; text-align: left; }
+            .dhe-row { display: flex; justify-content: space-between; font-size: .78rem; padding: .18rem 0; color: #5c5748; }
+            .dhe-row span i { color: #b9b193; width: 14px; text-align: center; margin-right: .35rem; }
+            .dhe-row b { color: var(--ink, #1c1c1c); }
+
+            /* --- form page: photo / document dropzones --- */
+            .dhe-dropzone {
+                border: 2px dashed var(--mist); border-radius: 14px; padding: 1.4rem .6rem; text-align: center;
+                color: #8A8171; font-size: .8rem; background: #faf8f2; position: relative; cursor: pointer;
+            }
+            .dhe-dropzone .dhe-cam { font-size: 1.6rem; display: block; margin-bottom: .3rem; }
+            .dhe-dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+            .dhe-dropzone.has-file { border-style: solid; border-color: var(--pine); color: var(--pine); }
+            .dhe-dropzone .dhe-preview { max-height: 90px; border-radius: 10px; margin-bottom: .4rem; display: none; }
+
+            /* --- detail page: big badge --- */
+            .dhe-big-badge { border-radius: 22px; overflow: hidden; box-shadow: 0 18px 36px -20px rgba(31,74,59,.45); border: 1px solid var(--mist); background: #fff; }
+            .dhe-big-band {
+                background: linear-gradient(135deg, #9c9584, #7c7563); color: #fff; padding: 2.4rem 1.2rem 2.6rem; position: relative; text-align: center;
+            }
+            .dhe-big-badge.state-draft .dhe-big-band { background: linear-gradient(135deg, #a8a08c, #8b8370); }
+            .dhe-big-badge.state-waiting .dhe-big-band { background: linear-gradient(135deg, #D9A756, #B8863B); }
+            .dhe-big-badge.state-approved .dhe-big-band { background: linear-gradient(135deg, #3F8B6B, #2F6B54); }
+            .dhe-big-badge.state-active .dhe-big-band { background: linear-gradient(135deg, #2F6B54, #234D3D); }
+            .dhe-big-badge.state-rejected .dhe-big-band { background: linear-gradient(135deg, #c1594a, #9a4a3e); }
+            .dhe-big-badge.state-deactivated .dhe-big-band { background: linear-gradient(135deg, #9c9584, #7c7563); }
+            .dhe-big-band::before {
+                content: ''; position: absolute; inset: 0;
+                background-image: repeating-linear-gradient(115deg, rgba(255,255,255,.06) 0 2px, transparent 2px 11px);
+            }
+            .dhe-big-hole { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); width: 18px; height: 18px; border-radius: 50%; background: var(--sand, #F6F2E9); z-index: 3; }
+            .dhe-big-eyebrow { position: relative; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; opacity: .8; font-weight: 700; }
+            .dhe-big-photo {
+                position: relative; width: 104px; height: 104px; border-radius: 50%; background: #fff; padding: 4px;
+                margin: .9rem auto 0; box-shadow: 0 8px 18px -8px rgba(0,0,0,.35);
+            }
+            .dhe-big-photo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+            .dhe-big-name { position: relative; font-family: 'Georgia', 'Times New Roman', serif; font-weight: 700; font-size: 1.4rem; margin: .8rem 0 0; }
+            .dhe-big-role {
+                position: relative; display: inline-block; margin-top: .5rem; font-size: .7rem; font-weight: 700; text-transform: uppercase;
+                letter-spacing: .05em; padding: .3rem .7rem; border-radius: 20px; background: rgba(255,255,255,.2); color: #fff;
+            }
+
+            .dhe-qr-frame { width: 200px; height: 200px; margin: 1.4rem auto .9rem; padding: 10px; position: relative; }
+            .dhe-qr-frame img { width: 100%; height: 100%; border-radius: 10px; }
+            .dhe-qr-frame .dhe-corner { position: absolute; width: 16px; height: 16px; }
+            .dhe-qr-frame .dhe-corner.tl { top: 0; left: 0; border-top: 3px solid #D9A756; border-left: 3px solid #D9A756; border-radius: 5px 0 0 0; }
+            .dhe-qr-frame .dhe-corner.tr { top: 0; right: 0; border-top: 3px solid #D9A756; border-right: 3px solid #D9A756; border-radius: 0 5px 0 0; }
+            .dhe-qr-frame .dhe-corner.bl { bottom: 0; left: 0; border-bottom: 3px solid #D9A756; border-left: 3px solid #D9A756; border-radius: 0 0 0 5px; }
+            .dhe-qr-frame .dhe-corner.br { bottom: 0; right: 0; border-bottom: 3px solid #D9A756; border-right: 3px solid #D9A756; border-radius: 0 0 5px 0; }
+
+            .dhe-status-note { padding: 1.4rem 1.6rem; text-align: center; color: #5c5748; font-size: .88rem; }
+            .dhe-status-note i { font-size: 1.3rem; display: block; margin-bottom: .5rem; color: #8A8171; }
+
+            .papp-btn.dhe-btn-whatsapp {
+                background: linear-gradient(135deg, #2BD966, #128C4B) !important;
+                border-color: transparent !important; color: #fff !important;
+                box-shadow: 0 6px 14px -6px rgba(18,140,75,.55);
+            }
+            .papp-btn.dhe-btn-whatsapp:hover { filter: brightness(1.05); color: #fff !important; }
+            .dhe-btn-danger {
+                border: 1.5px solid rgba(154,74,62,.4); color: #9a4a3e; background: #fff; border-radius: 10px;
+                font-size: .78rem; font-weight: 700; padding: .45rem .9rem;
+            }
+            .dhe-btn-danger:hover { background: #fbf1ef; }
+        </style>
+    </template>
+
+    <!-- =========================================================
          LIST
          ========================================================= -->
     <template id="portal_domestic_helper_list" name="My Domestic Helpers">
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
             <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.domestic_helper_assets"/>
 
             <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:1100px;">
-                <div class="papp-topbar d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div class="papp-topbar dhe-hero">
                     <div>
-                        <a href="/my/home" class="papp-back"><i class="fa fa-arrow-left"/> Portal Home</a>
-                        <h2 class="mb-1">Domestic Helpers &amp; Drivers</h2>
-                        <p class="papp-topbar-sub mb-0">Request gate access passes for your maids, cooks, drivers
-                            and other household staff.</p>
+                        <a href="/my/home" class="papp-back" style="color:rgba(255,255,255,0.65);"><i class="fa fa-arrow-left"/> Portal Home</a>
+                        <h2 class="mb-1 text-white"><i class="fa fa-id-badge me-2" aria-hidden="true"/>Domestic Helpers &amp; Drivers</h2>
+                        <p class="papp-topbar-sub mb-0" style="color:rgba(255,255,255,0.72); max-width: 32rem;">
+                            Request gate access passes for your maids, cooks, drivers and other household staff.
+                        </p>
                     </div>
-                    <a href="/my/domestic-helpers/new" class="btn btn-primary">
-                        <i class="fa fa-plus me-1"/> New Request
-                    </a>
+                    <a href="/my/domestic-helpers/new" class="papp-btn papp-btn-brass"><i class="fa fa-plus"/> New Request</a>
                 </div>
 
                 <t t-if="not helpers">
-                    <div class="papp-empty">
+                    <div class="papp-empty mt-3">
                         <i class="fa fa-users"/> You haven't requested any domestic helper passes yet.
+                        <div class="mt-3"><a href="/my/domestic-helpers/new" class="papp-btn papp-btn-outline papp-btn-sm">Submit Your First Request</a></div>
                     </div>
                 </t>
                 <t t-else="">
-                    <div class="papp-grid mt-3">
+                    <div class="dhe-section-label">Your Requests</div>
+                    <div class="dhe-grid">
                         <t t-foreach="helpers" t-as="helper">
-                            <a t-attf-href="/my/domestic-helpers/#{helper.id}" class="text-decoration-none">
-                                <div class="papp-pass shadow-sm" style="border-radius:16px;">
-                                    <div class="papp-pass-body p-3 text-center">
-                                        <img t-attf-src="/my/domestic-helpers/#{helper.id}/photo"
-                                             alt="Helper Photo" class="rounded-circle shadow-sm mb-2"
-                                             style="width:64px; height:64px; object-fit:cover; border:3px solid #fff;"/>
-                                        <h5 class="mb-1" style="color:var(--pine);"><t t-esc="helper.helper_name"/></h5>
-                                        <span class="papp-badge papp-badge-brass d-inline-block mb-2">
-                                            <t t-esc="dict(helper._fields['helper_type'].selection).get(helper.helper_type)"/>
-                                        </span>
-                                        <div>
-                                            <span t-attf-class="badge #{
-                                                helper.state == 'active' and 'text-bg-success' or
-                                                helper.state == 'approved' and 'text-bg-info' or
-                                                helper.state in ('rejected_approver1', 'rejected_approver2') and 'text-bg-danger' or
-                                                helper.state == 'deactivated' and 'text-bg-secondary' or
-                                                helper.state == 'draft' and 'text-bg-light' or
-                                                'text-bg-warning'
-                                            }">
-                                                <t t-if="helper.state == 'waiting_approver1'">Waiting For Approver 1</t>
-                                                <t t-elif="helper.state == 'waiting_approver2'">Waiting For Approver 2</t>
-                                                <t t-else=""><t t-esc="dict(helper._fields['state'].selection).get(helper.state)"/></t>
-                                            </span>
-                                        </div>
+                            <a t-attf-href="/my/domestic-helpers/#{helper.id}"
+                               t-attf-class="dhe-card #{
+                                   'state-active' if helper.state == 'active' else
+                                   'state-approved' if helper.state == 'approved' else
+                                   'state-rejected' if helper.state in ('rejected_approver1', 'rejected_approver2') else
+                                   'state-deactivated' if helper.state == 'deactivated' else
+                                   'state-draft' if helper.state == 'draft' else
+                                   'state-waiting'
+                               }">
+                                <div class="dhe-band">
+                                    <span class="dhe-serial">No. <t t-esc="'%02d' % (helper_index + 1)"/></span>
+                                    <span class="dhe-status-pill">
+                                        <t t-if="helper.state == 'waiting_approver1'">Approver 1</t>
+                                        <t t-elif="helper.state == 'waiting_approver2'">Approver 2</t>
+                                        <t t-else=""><t t-esc="dict(helper._fields['state'].selection).get(helper.state)"/></t>
+                                    </span>
+                                </div>
+                                <div class="dhe-hole"/>
+                                <div class="dhe-photo-wrap">
+                                    <img t-attf-src="/my/domestic-helpers/#{helper.id}/photo" alt="Helper Photo"/>
+                                </div>
+                                <div class="dhe-body">
+                                    <h5 class="dhe-name"><t t-esc="helper.helper_name"/></h5>
+                                    <span class="dhe-role"><t t-esc="dict(helper._fields['helper_type'].selection).get(helper.helper_type)"/></span>
+                                    <div class="dhe-rows">
+                                        <div class="dhe-row"><span><i class="fa fa-mobile" aria-hidden="true"/>Mobile</span><b><t t-esc="helper.mobile"/></b></div>
+                                        <div class="dhe-row"><span><i class="fa fa-id-card-o" aria-hidden="true"/>ID Proof</span><b><t t-esc="dict(helper._fields['id_proof_type'].selection).get(helper.id_proof_type)"/></b></div>
                                     </div>
                                 </div>
                             </a>
@@ -85,81 +254,119 @@
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
             <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.domestic_helper_assets"/>
 
-            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:700px; margin:0 auto;">
-                <a href="/my/domestic-helpers" class="papp-back d-inline-block mb-3">
-                    <i class="fa fa-arrow-left"/> Back to Domestic Helpers
-                </a>
-
-                <div class="papp-form-card shadow-sm" style="border-radius:16px; padding:28px;">
-                    <h4 class="mb-1">New Domestic Helper / Driver Request</h4>
-                    <p class="papp-topbar-sub mb-4">This request will be reviewed by the CSD Department before a QR
-                        pass can be issued.</p>
-
-                    <t t-if="error">
-                        <div class="alert alert-danger"><t t-esc="error"/></div>
-                    </t>
-
-                    <form action="/my/domestic-helpers/new" method="post" enctype="multipart/form-data">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label">Full Name *</label>
-                                <input type="text" name="helper_name" class="form-control" required="required"/>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Role *</label>
-                                <select name="helper_type" class="form-select" required="required">
-                                    <option value="maid">Maid</option>
-                                    <option value="cook">Cook</option>
-                                    <option value="driver">Driver</option>
-                                    <option value="gardener">Gardener</option>
-                                    <option value="other">Other</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label">Mobile Number *</label>
-                                <input type="tel" name="mobile" class="form-control" required="required"/>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Photo *</label>
-                                <input type="file" name="photo" class="form-control" accept="image/*"
-                                       required="required"/>
-                            </div>
-                        </div>
-
-                        <div class="row g-3 mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label">ID Proof Type *</label>
-                                <select name="id_proof_type" class="form-select" required="required">
-                                    <option value="aadhaar">Aadhaar Card</option>
-                                    <option value="voter_id">Voter ID</option>
-                                    <option value="driving_license">Driving License</option>
-                                    <option value="pan">PAN Card</option>
-                                    <option value="other">Other</option>
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">ID Proof Number *</label>
-                                <input type="text" name="id_proof_number" class="form-control" required="required"/>
-                            </div>
-                            <div class="col-md-12">
-                                <label class="form-label">ID Proof Document (optional)</label>
-                                <input type="file" name="id_proof_document" class="form-control"
-                                       accept="image/*,.pdf"/>
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="fa fa-paper-plane me-1"/> Submit Request
-                        </button>
-                    </form>
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:700px;">
+                <div class="papp-topbar dhe-hero">
+                    <div>
+                        <a href="/my/domestic-helpers" class="papp-back" style="color:rgba(255,255,255,0.65);"><i class="fa fa-arrow-left"/> Domestic Helpers</a>
+                        <h2 class="mb-1 text-white">New Domestic Helper Request</h2>
+                        <p class="papp-topbar-sub mb-0" style="color:rgba(255,255,255,0.72);">This request will be reviewed by the CSD Department before a QR pass can be issued.</p>
+                    </div>
                 </div>
+
+                <t t-if="error">
+                    <div class="alert alert-danger mt-3" role="alert"><t t-esc="error"/></div>
+                </t>
+
+                <form action="/my/domestic-helpers/new" method="post" enctype="multipart/form-data" class="papp-form-card mt-3">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <h6 class="papp-section-title">Staff Photo</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="papp-label d-block mb-1" for="helper-photo">Photo <span class="text-danger">*</span></label>
+                            <div class="dhe-dropzone" id="helper-photo-drop">
+                                <img class="dhe-preview" id="helper-photo-preview" alt=""/>
+                                <span class="dhe-cam">📷</span>
+                                <span id="helper-photo-hint">Tap to take or upload a photo<br/>JPG or PNG</span>
+                                <input type="file" id="helper-photo" name="photo" accept="image/*" required="required"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="papp-section-title">Staff Details</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="papp-label d-block mb-1" for="helper-name">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" id="helper-name" name="helper_name" class="papp-filter-select w-100" required="required"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="papp-label d-block mb-1" for="helper-type">Role <span class="text-danger">*</span></label>
+                            <select id="helper-type" name="helper_type" class="papp-filter-select w-100" required="required">
+                                <option value="maid">Maid</option>
+                                <option value="cook">Cook</option>
+                                <option value="driver">Driver</option>
+                                <option value="gardener">Gardener</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="papp-label d-block mb-1" for="helper-mobile">Mobile Number <span class="text-danger">*</span></label>
+                            <input type="tel" id="helper-mobile" name="mobile" class="papp-filter-select w-100" required="required"/>
+                        </div>
+                    </div>
+
+                    <h6 class="papp-section-title">Identity Proof</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="papp-label d-block mb-1" for="id-proof-type">ID Proof Type <span class="text-danger">*</span></label>
+                            <select id="id-proof-type" name="id_proof_type" class="papp-filter-select w-100" required="required">
+                                <option value="aadhaar">Aadhaar Card</option>
+                                <option value="voter_id">Voter ID</option>
+                                <option value="driving_license">Driving License</option>
+                                <option value="pan">PAN Card</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="papp-label d-block mb-1" for="id-proof-number">ID Proof Number <span class="text-danger">*</span></label>
+                            <input type="text" id="id-proof-number" name="id_proof_number" class="papp-filter-select w-100" required="required"/>
+                        </div>
+                        <div class="col-12">
+                            <label class="papp-label d-block mb-1" for="id-proof-doc">ID Proof Document (optional)</label>
+                            <div class="dhe-dropzone" id="id-proof-drop">
+                                <img class="dhe-preview" id="id-proof-preview" alt=""/>
+                                <span class="dhe-cam">📄</span>
+                                <span id="id-proof-hint">Tap to upload<br/>Image or PDF</span>
+                                <input type="file" id="id-proof-doc" name="id_proof_document" accept="image/*,.pdf"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="papp-btn papp-btn-brass w-100">
+                        <i class="fa fa-paper-plane"/> Submit Request
+                    </button>
+                </form>
             </div>
+
+            <script>
+                (function(){
+                    function wireDrop(dropId, inputId, previewId, hintId){
+                        var drop = document.getElementById(dropId);
+                        var input = document.getElementById(inputId);
+                        var preview = document.getElementById(previewId);
+                        var hint = document.getElementById(hintId);
+                        if (!drop || !input) return;
+                        input.addEventListener('change', function(){
+                            var file = input.files &amp;&amp; input.files[0];
+                            if (!file) return;
+                            if (hint) hint.textContent = file.name;
+                            drop.classList.add('has-file');
+                            if (preview &amp;&amp; file.type &amp;&amp; file.type.indexOf('image') === 0) {
+                                var reader = new FileReader();
+                                reader.onload = function(e){
+                                    preview.src = e.target.result;
+                                    preview.style.display = 'block';
+                                };
+                                reader.readAsDataURL(file);
+                            }
+                        });
+                    }
+                    wireDrop('helper-photo-drop', 'helper-photo', 'helper-photo-preview', 'helper-photo-hint');
+                    wireDrop('id-proof-drop', 'id-proof-doc', 'id-proof-preview', 'id-proof-hint');
+                })();
+            </script>
         </t>
     </template>
 
@@ -170,105 +377,116 @@
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
             <t t-call="pragati_resort.portal_pragati_app_assets"/>
+            <t t-call="pragati_resort.domestic_helper_assets"/>
 
-            <div class="papp-shell container-fluid py-2 papp-fade-in d-flex justify-content-center"
-                 style="max-width:600px; margin:0 auto;">
-                <div class="w-100">
-                    <a href="/my/domestic-helpers" class="papp-back d-inline-block mb-3">
-                        <i class="fa fa-arrow-left"/> Back to Domestic Helpers
-                    </a>
+            <div class="papp-shell container-fluid py-2 papp-fade-in" style="max-width:600px;">
+                <a href="/my/domestic-helpers" class="papp-back d-inline-block mb-3">
+                    <i class="fa fa-arrow-left"/> Back to Domestic Helpers
+                </a>
 
-                    <div class="papp-form-card text-center shadow-sm" style="border-radius:20px; padding:36px 28px;">
-                        <img t-attf-src="/my/domestic-helpers/#{helper.id}/photo"
-                             alt="Helper Photo" class="rounded-circle shadow-sm mb-3"
-                             style="width:100px; height:100px; object-fit:cover; border:3px solid #fff;"/>
+                <div t-attf-class="dhe-big-badge #{
+                        'state-active' if helper.state == 'active' else
+                        'state-approved' if helper.state == 'approved' else
+                        'state-rejected' if helper.state in ('rejected_approver1', 'rejected_approver2') else
+                        'state-deactivated' if helper.state == 'deactivated' else
+                        'state-draft' if helper.state == 'draft' else
+                        'state-waiting'
+                    }">
+                    <div class="dhe-big-band">
+                        <div class="dhe-big-hole"/>
+                        <div class="dhe-big-eyebrow">Staff Access Pass</div>
+                        <div class="dhe-big-photo">
+                            <img t-attf-src="/my/domestic-helpers/#{helper.id}/photo" alt="Helper Photo"/>
+                        </div>
+                        <h3 class="dhe-big-name"><t t-esc="helper.helper_name"/></h3>
+                        <span class="dhe-big-role"><t t-esc="dict(helper._fields['helper_type'].selection).get(helper.helper_type)"/></span>
+                    </div>
 
-                        <h3 class="mb-1" style="color:var(--pine);"><t t-esc="helper.helper_name"/></h3>
-                        <span class="papp-badge papp-badge-brass d-inline-block mb-3">
-                            <t t-esc="dict(helper._fields['helper_type'].selection).get(helper.helper_type)"/>
-                        </span>
+                    <!-- DRAFT: submitted, waiting for our team to route it -->
+                    <t t-if="helper.state == 'draft'">
+                        <div class="dhe-status-note">
+                            <i class="fa fa-clock-o" aria-hidden="true"/>
+                            Your request has been received. Our team will review it and route it for approval shortly.
+                        </div>
+                    </t>
 
-                        <!-- DRAFT: submitted, waiting for our team to route it -->
-                        <t t-if="helper.state == 'draft'">
-                            <div class="papp-empty mb-2">
-                                <i class="fa fa-clock-o"/> Your request has been received. Our team will review it
-                                and route it for approval shortly.
+                    <!-- IN APPROVAL -->
+                    <t t-if="helper.state in ('waiting_approver1', 'waiting_approver2')">
+                        <div class="dhe-status-note">
+                            <i class="fa fa-clock-o" aria-hidden="true"/>
+                            <t t-if="helper.state == 'waiting_approver1'">Waiting on Approver 1.</t>
+                            <t t-else="">Waiting on Approver 2.</t>
+                        </div>
+                    </t>
+
+                    <!-- REJECTED -->
+                    <t t-if="helper.state in ('rejected_approver1', 'rejected_approver2')">
+                        <div class="dhe-status-note">
+                            <i class="fa fa-times-circle" aria-hidden="true"/>
+                            This request was rejected.
+                            <t t-if="helper.reject_reason"> Reason: <t t-esc="helper.reject_reason"/></t>
+                            <div class="mt-3">
+                                <a href="/my/domestic-helpers/new" class="papp-btn papp-btn-outline papp-btn-sm">
+                                    <i class="fa fa-plus"/> Submit New Request
+                                </a>
                             </div>
-                        </t>
+                        </div>
+                    </t>
 
-                        <!-- IN APPROVAL -->
-                        <t t-if="helper.state in ('waiting_approver1', 'waiting_approver2')">
-                            <div class="papp-empty mb-2">
-                                <i class="fa fa-clock-o"/>
-                                <t t-if="helper.state == 'waiting_approver1'">Waiting on Approver 1.</t>
-                                <t t-else="">Waiting on Approver 2.</t>
-                            </div>
-                        </t>
-
-                        <!-- REJECTED -->
-                        <t t-if="helper.state in ('rejected_approver1', 'rejected_approver2')">
-                            <div class="alert alert-danger">
-                                <i class="fa fa-times-circle me-1"/> This request was rejected.
-                                <t t-if="helper.reject_reason"> Reason: <t t-esc="helper.reject_reason"/></t>
-                            </div>
-                            <a href="/my/domestic-helpers/new" class="btn btn-outline-primary">
-                                <i class="fa fa-plus me-1"/> Submit New Request
-                            </a>
-                        </t>
-
-                        <!-- APPROVED — READY TO GENERATE -->
-                        <t t-if="helper.state == 'approved'">
-                            <div class="alert alert-success">
-                                <i class="fa fa-check-circle me-1"/> Approved! You can now generate this helper's
-                                access QR code.
-                            </div>
-                            <form t-attf-action="/my/domestic-helpers/#{helper.id}/generate" method="post">
+                    <!-- APPROVED — READY TO GENERATE -->
+                    <t t-if="helper.state == 'approved'">
+                        <div class="dhe-status-note">
+                            <i class="fa fa-check-circle" aria-hidden="true"/>
+                            Approved! You can now generate this helper's access QR code.
+                            <form t-attf-action="/my/domestic-helpers/#{helper.id}/generate" method="post" class="mt-3">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fa fa-qrcode me-1"/> Generate QR Code
+                                <button type="submit" class="papp-btn papp-btn-brass">
+                                    <i class="fa fa-qrcode"/> Generate QR Code
                                 </button>
                             </form>
-                        </t>
+                        </div>
+                    </t>
 
-                        <!-- ACTIVE — SHOW QR + ACTIONS -->
-                        <t t-if="helper.state == 'active'">
-                            <div class="mb-3">
-                                <img t-attf-src="/my/domestic-helpers/#{helper.id}/image"
-                                     alt="QR Code" style="width:220px; height:220px; border-radius:12px;
-                                     border:1px solid #eee; padding:8px; background:#fff;"/>
+                    <!-- ACTIVE — SHOW QR + ACTIONS -->
+                    <t t-if="helper.state == 'active'">
+                        <div class="p-4 text-center">
+                            <div class="dhe-qr-frame">
+                                <span class="dhe-corner tl"/><span class="dhe-corner tr"/><span class="dhe-corner bl"/><span class="dhe-corner br"/>
+                                <img t-attf-src="/my/domestic-helpers/#{helper.id}/image" alt="QR Code"/>
                             </div>
-                            <p class="papp-topbar-sub mb-3">This pass has no expiry — it stays valid until you
-                                deactivate it below.</p>
+                            <p class="text-muted small mb-3">This pass has no expiry — it stays valid until you deactivate it below.</p>
                             <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
-                                <a t-attf-href="/my/domestic-helpers/#{helper.id}/download"
-                                   class="btn btn-outline-primary">
-                                    <i class="fa fa-download me-1"/> Download QR
+                                <a t-attf-href="/my/domestic-helpers/#{helper.id}/download" class="papp-btn papp-btn-outline papp-btn-sm">
+                                    <i class="fa fa-download"/> Download
                                 </a>
-                                <a t-att-href="share_link" target="_blank" rel="noopener" class="btn btn-success">
-                                    <i class="fa fa-whatsapp me-1"/> Share via WhatsApp
+                                <a t-att-href="share_link" target="_blank" rel="noopener" class="papp-btn dhe-btn-whatsapp papp-btn-sm">
+                                    <i class="fa fa-whatsapp"/> Share on WhatsApp
                                 </a>
                             </div>
                             <form t-attf-action="/my/domestic-helpers/#{helper.id}/deactivate" method="post"
                                   onsubmit="return confirm('Deactivate this helper\'s pass? This cannot be undone — you\'ll need to submit a new request if this staff member returns.');">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <button type="submit" class="btn btn-outline-danger btn-sm">
-                                    <i class="fa fa-ban me-1"/> Deactivate Pass
+                                <button type="submit" class="dhe-btn-danger">
+                                    <i class="fa fa-ban"/> Deactivate Pass
                                 </button>
                             </form>
-                        </t>
+                        </div>
+                    </t>
 
-                        <!-- DEACTIVATED -->
-                        <t t-if="helper.state == 'deactivated'">
-                            <div class="alert alert-secondary">
-                                <i class="fa fa-ban me-1"/> This pass was deactivated
-                                <t t-if="helper.deactivated_date"> on <t t-esc="helper.deactivated_date"/></t>.
-                                It can no longer be used at the gate.
+                    <!-- DEACTIVATED -->
+                    <t t-if="helper.state == 'deactivated'">
+                        <div class="dhe-status-note">
+                            <i class="fa fa-ban" aria-hidden="true"/>
+                            This pass was deactivated
+                            <t t-if="helper.deactivated_date"> on <t t-esc="helper.deactivated_date"/></t>.
+                            It can no longer be used at the gate.
+                            <div class="mt-3">
+                                <a href="/my/domestic-helpers/new" class="papp-btn papp-btn-outline papp-btn-sm">
+                                    <i class="fa fa-plus"/> Submit New Request
+                                </a>
                             </div>
-                            <a href="/my/domestic-helpers/new" class="btn btn-outline-primary">
-                                <i class="fa fa-plus me-1"/> Submit New Request
-                            </a>
-                        </t>
-                    </div>
+                        </div>
+                    </t>
                 </div>
             </div>
         </t>

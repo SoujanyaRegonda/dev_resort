@@ -6,17 +6,33 @@ from odoo.addons.web.controllers.home import Home
 class PragatiPortalController(http.Controller):
 
     def _quick_actions(self):
-        # name (exact label under the box) : url (redirect path) : icon key
+        # name (exact label under the box) : url (redirect path) : icon key : emoji
         return [
-            {'name': 'My properties', 'icon': 'properties', 'url': '/my/properties'},
-            {'name': 'My Access', 'icon': 'access', 'url': '/my/access-qr'},
-            {'name': 'Guest Entry', 'icon': 'guest', 'url': '/my/guest-entries'},
-            {'name': 'Domestic helper request', 'icon': 'helper', 'url': '/my/domestic-helpers'},
-            {'name': 'Plot images request', 'icon': 'plot', 'url': '/my/plot-images'},
-            {'name': 'Service request', 'icon': 'service', 'url': '/my/complaints'},
-            {'name': 'Helpdesk', 'icon': 'helpdesk', 'url': '/my/complaint-requests'},
+            {'name': 'My properties', 'icon': 'properties', 'url': '/my/properties', 'emoji': '🏠'},
+            {'name': 'My Access', 'icon': 'access', 'url': '/my/access-qr', 'emoji': '🛡️'},
+            {'name': 'Guest Entry', 'icon': 'guest', 'url': '/my/guest-entries', 'emoji': '👥'},
+            {'name': 'Domestic helper request', 'icon': 'helper', 'url': '/my/domestic-helpers', 'emoji': '🧑\u200d🔧'},
+            {'name': 'Plot images request', 'icon': 'plot', 'url': '/my/plot-images', 'emoji': '📷'},
+            {'name': 'Service request', 'icon': 'service', 'url': '/my/complaints', 'emoji': '🛠️'},
+            {'name': 'Helpdesk', 'icon': 'helpdesk', 'url': '/my/complaint-requests', 'emoji': '🎧'},
             # TODO: give me the 8th box's name + redirect path and I'll add it here
         ]
+
+    def _pending_dues_summary(self):
+        """Small summary of this customer's unpaid AMC dues, shown as a
+        banner on the dashboard. Sudo'd + filtered by partner_id, the same
+        pattern used everywhere else in the portal, since portal users
+        don't have direct read access to pragati.amc.due."""
+        partner = request.env.user.partner_id
+        dues = request.env['pragati.amc.due'].sudo().search([
+            ('partner_id', '=', partner.id),
+            ('state', 'in', ['pending', 'partial']),
+        ])
+        return {
+            'due_count': len(dues),
+            'due_total': sum(dues.mapped('amount_residual')),
+            'currency': dues[:1].currency_id or request.env.company.currency_id,
+        }
 
     # ---------- Portal Home / Dashboard (post-login landing page) ----------
     @http.route(['/my/dashboard'], type='http', auth='user', website=True, sitemap=False)
@@ -26,6 +42,7 @@ class PragatiPortalController(http.Controller):
             'quick_actions': actions[:7],   # dashboard shows only 7
             'user': request.env.user,
         }
+        values.update(self._pending_dues_summary())
         return request.render('pragati_resort.portal_dashboard_template', values)
 
     # ---------- View More: shows ALL quick action boxes ----------

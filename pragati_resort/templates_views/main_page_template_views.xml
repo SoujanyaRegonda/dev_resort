@@ -1,31 +1,218 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+    <!-- ============================================================
+         SHARED DESIGN SYSTEM for the dashboard / all-services /
+         placeholder pages - one <style> block, t-called wherever needed.
+         ============================================================ -->
+    <template id="portal_dashboard_style" name="Portal Dashboard - Shared Style">
+        <style>
+            :root{
+            --pgd-primary:#0b5e59;
+            --pgd-primary-dark:#08423f;
+            --pgd-accent:#caa15d;
+            --pgd-bg:#f6f5f1;
+            --pgd-radius:16px;
+            --pgd-shadow:0 6px 24px rgba(11,94,89,0.08);
+            --pgd-shadow-hover:0 12px 32px rgba(11,94,89,0.16);
+            }
+            .pragati-portal-wrap{ background:var(--pgd-bg); padding-bottom:2rem; }
+
+            /* ---- Hero banner ---- */
+            .pgd-hero{
+            background:linear-gradient(120deg,var(--pgd-primary) 0%,var(--pgd-primary-dark) 100%);
+            border-radius:var(--pgd-radius);
+            color:#fff;
+            padding:2.25rem 2rem;
+            margin:16px;
+            position:relative;
+            overflow:hidden;
+            box-shadow:0 10px 30px rgba(11,94,89,0.18);
+            }
+            .pgd-hero::after{
+            content:"";position:absolute;right:-50px;top:-50px;width:200px;height:200px;
+            border-radius:50%;background:rgba(255,255,255,0.06);
+            }
+            .pgd-hero::before{
+            content:"";position:absolute;left:-30px;bottom:-60px;width:160px;height:160px;
+            border-radius:50%;background:rgba(202,161,93,0.14);
+            }
+            .pgd-hero-tag{
+            display:inline-block;background:rgba(255,255,255,0.18);color:#fff;
+            font-size:.7rem;font-weight:700;letter-spacing:.06em;
+            padding:.2rem .55rem;border-radius:5px;margin-bottom:.6rem;
+            }
+            .pgd-hero h3{font-weight:700;font-size:1.6rem;margin-bottom:.35rem;position:relative;z-index:1;}
+            .pgd-hero p{opacity:.85;margin-bottom:1rem;position:relative;z-index:1;}
+            .pgd-hero .btn{
+            position:relative;z-index:1;
+            background:#fff;color:var(--pgd-primary-dark);font-weight:700;
+            border:none;border-radius:999px;padding:.5rem 1.3rem;
+            box-shadow:0 4px 14px rgba(0,0,0,0.15);
+            transition:transform .2s ease, filter .2s ease;
+            }
+            .pgd-hero .btn:hover{ transform:translateY(-1px); filter:brightness(0.97); }
+
+            /* ---- Section heading ---- */
+            .pgd-section-title{
+            font-weight:700;color:var(--pgd-primary-dark);
+            display:flex;align-items:center;gap:.5rem;
+            }
+            .pgd-section-title .pgd-dot{
+            width:8px;height:8px;border-radius:50%;
+            background:linear-gradient(135deg,var(--pgd-accent),var(--pgd-primary));
+            display:inline-block;
+            }
+
+            /* ---- Quick action grid ---- */
+            .pragati-qa-grid{
+            display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;
+            }
+            .pragati-qa-item{
+            text-decoration:none;color:#222;
+            display:flex;flex-direction:column;align-items:center;text-align:center;
+            background:#fff;border-radius:var(--pgd-radius);
+            padding:1.5rem 1rem 1.25rem 1rem;
+            box-shadow:var(--pgd-shadow);
+            border:1px solid rgba(11,94,89,0.06);
+            transition:transform .22s ease, box-shadow .22s ease;
+            opacity:0;transform:translateY(14px);
+            animation:pgdFadeUp .5s ease forwards;
+            }
+            .pragati-qa-item:hover{
+            transform:translateY(-5px);
+            box-shadow:var(--pgd-shadow-hover);
+            color:#222;text-decoration:none;
+            }
+            @keyframes pgdFadeUp{ to{opacity:1;transform:translateY(0);} }
+
+            .pragati-qa-icon{
+            width:64px;height:64px;border-radius:18px;
+            display:flex;align-items:center;justify-content:center;
+            margin-bottom:.85rem;
+            background:linear-gradient(135deg, rgba(11,94,89,0.10) 0%, rgba(202,161,93,0.16) 100%);
+            transition:transform .25s ease;
+            }
+            .pragati-qa-item:hover .pragati-qa-icon{ transform:scale(1.1) rotate(-4deg); }
+            .pragati-qa-emoji{ font-size:1.9rem; line-height:1; filter:saturate(1.05); }
+
+            .pragati-qa-label{ font-size:.82rem; font-weight:600; color:#3a3a3a; line-height:1.3; }
+
+            .pragati-qa-more{
+            background:transparent;
+            border:2px dashed var(--pgd-accent);
+            color:var(--pgd-accent);
+            font-size:1.7rem;font-weight:700;
+            transition:transform .25s ease, background .25s ease;
+            }
+            a.pragati-qa-item:hover .pragati-qa-more{
+            transform:scale(1.12) rotate(90deg);
+            background:rgba(202,161,93,0.1);
+            }
+
+            @media (max-width: 900px){ .pragati-qa-grid{ grid-template-columns:repeat(4,1fr); } }
+            @media (max-width: 560px){
+            .pragati-qa-grid{
+            grid-template-columns:repeat(4,1fr);
+            gap:0.4rem;
+            }
+            .pragati-qa-item{
+            padding: 0.75rem 0.25rem;
+            }
+            .pragati-qa-icon{
+            width: 42px;
+            height: 42px;
+            }
+            .pragati-qa-emoji{
+            font-size: 1.15rem;
+            }
+            .pragati-qa-label{
+            font-size: 0.65rem;
+            }
+            }
+
+            /* ---- Generic placeholder ---- */
+            .pgd-placeholder{
+            max-width:520px;margin:2.5rem auto;text-align:center;
+            background:#fff;border-radius:var(--pgd-radius);
+            box-shadow:var(--pgd-shadow);border:1px solid rgba(11,94,89,0.06);
+            padding:3rem 2rem;
+            }
+            .pgd-placeholder-icon{
+            width:72px;height:72px;border-radius:20px;margin:0 auto 1.25rem auto;
+            background:linear-gradient(135deg,var(--pgd-primary) 0%,var(--pgd-primary-dark) 100%);
+            color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.9rem;
+            box-shadow:0 8px 20px rgba(11,94,89,0.25);
+            }
+            .pgd-placeholder h3{font-weight:700;color:var(--pgd-primary-dark);margin-bottom:.5rem;}
+            .pgd-placeholder p{color:#8a8a8a;margin-bottom:1.5rem;}
+            .pgd-placeholder .btn{
+            background:linear-gradient(120deg,var(--pgd-primary) 0%,var(--pgd-primary-dark) 100%);
+            color:#fff;border:none;border-radius:999px;padding:.6rem 1.4rem;font-weight:600;
+            box-shadow:0 4px 14px rgba(11,94,89,0.25);
+            transition:transform .2s ease, filter .2s ease;
+            }
+            .pgd-placeholder .btn:hover{ color:#fff; transform:translateY(-1px); filter:brightness(1.08); }
+
+            /* ---- Pending dues banner ---- */
+            .pgd-dues-alert{
+            display:flex;align-items:center;gap:1rem;
+            background:linear-gradient(120deg,#fff5f4 0%,#fdeceb 100%);
+            border:1px solid rgba(196,50,44,0.18);
+            border-left:5px solid #c4322c;
+            border-radius:var(--pgd-radius);
+            margin:0 16px 1.25rem 16px;
+            padding:1.1rem 1.3rem;
+            box-shadow:0 6px 18px rgba(196,50,44,0.08);
+            animation:pgdFadeUp .5s ease forwards;
+            }
+            .pgd-dues-icon{
+            flex:0 0 auto;width:46px;height:46px;border-radius:14px;
+            background:linear-gradient(135deg,#e5453e,#b32a24);
+            color:#fff;display:flex;align-items:center;justify-content:center;
+            font-size:1.2rem;box-shadow:0 6px 14px rgba(196,50,44,0.3);
+            }
+            .pgd-dues-body{ flex:1 1 auto; min-width:0; }
+            .pgd-dues-title{ color:#a8241e;font-weight:700;font-size:.98rem;margin-bottom:.15rem; }
+            .pgd-dues-sub{ color:#7a2f2b;font-size:.84rem;opacity:.9;margin:0; }
+            .pgd-dues-amount{ font-weight:800;color:#a8241e; }
+            .pgd-dues-cta{
+            flex:0 0 auto;
+            background:linear-gradient(120deg,#c4322c 0%,#96201b 100%);
+            color:#fff;font-weight:700;font-size:.84rem;
+            border:none;border-radius:999px;padding:.55rem 1.2rem;
+            text-decoration:none;white-space:nowrap;
+            box-shadow:0 6px 16px rgba(196,50,44,0.3);
+            transition:transform .2s ease, filter .2s ease;
+            }
+            .pgd-dues-cta:hover{ color:#fff;transform:translateY(-1px);filter:brightness(1.05); }
+
+            .pgd-dues-clear{
+            display:flex;align-items:center;gap:.75rem;
+            background:linear-gradient(120deg,#f2faf6 0%,#e9f6ef 100%);
+            border:1px solid rgba(11,94,89,0.15);
+            border-left:5px solid var(--pgd-primary);
+            border-radius:var(--pgd-radius);
+            margin:0 16px 1.25rem 16px;
+            padding:.9rem 1.2rem;
+            box-shadow:0 6px 18px rgba(11,94,89,0.06);
+            }
+            .pgd-dues-clear .pgd-dues-icon{ background:linear-gradient(135deg,var(--pgd-primary),var(--pgd-primary-dark)); box-shadow:0 6px 14px rgba(11,94,89,0.25); width:40px;height:40px;font-size:1rem; }
+            .pgd-dues-clear .pgd-dues-title{ color:var(--pgd-primary-dark);font-size:.9rem;margin-bottom:0; }
+
+            @media (max-width:560px){
+            .pgd-dues-alert{ flex-wrap:wrap; }
+            .pgd-dues-cta{ width:100%;text-align:center; }
+            }
+        </style>
+    </template>
+
     <!-- Shared icon map + card markup, reused by both dashboard and "view more" -->
     <template id="quick_action_card" name="Quick Action Card">
-        <a t-att-href="qa['url']" class="pragati-qa-item">
+        <a t-att-href="qa['url']" class="pragati-qa-item"
+           t-attf-style="animation-delay:#{qa_index * 0.05}s">
             <div class="pragati-qa-icon">
-                <t t-if="qa['icon'] == 'properties'">
-                    <svg viewBox="0 0 24 24" width="28" height="28"><path fill="#16324a" d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3z"/></svg>
-                </t>
-                <t t-elif="qa['icon'] == 'access'">
-                    <svg viewBox="0 0 24 24" width="28" height="28"><path fill="#16324a" d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6z"/></svg>
-                </t>
-                <t t-elif="qa['icon'] == 'guest'">
-                    <svg viewBox="0 0 24 24" width="28" height="28"><path fill="#16324a" d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7-1a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM1 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H1zm15.5-4.7c2.6.5 4.5 2.1 4.5 4.2V21h-3v-1c0-1.5-.7-2.8-1.5-3.7z"/></svg>
-                </t>
-                <t t-elif="qa['icon'] == 'helper'">
-                    <svg viewBox="0 0 24 24" width="28" height="28"><path fill="#16324a" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5z"/></svg>
-                </t>
-                <t t-elif="qa['icon'] == 'plot'">
-                    <svg viewBox="0 0 24 24" width="28" height="28"><path fill="#16324a" d="M4 4h16v16H4zm3 12l3.5-4.5 2.5 3 3.5-4.5L18 16z"/></svg>
-                </t>
-                <t t-elif="qa['icon'] == 'service'">
-                    <svg viewBox="0 0 24 24" width="28" height="28"><path fill="#16324a" d="M22 19l-7-7a5 5 0 0 0-6-6l3 3-2 2-3-3a5 5 0 0 0 6 6l7 7z"/></svg>
-                </t>
-                <t t-elif="qa['icon'] == 'helpdesk'">
-                    <svg viewBox="0 0 24 24" width="28" height="28"><path fill="#16324a" d="M12 2a10 10 0 0 0-10 10v5a3 3 0 0 0 3 3h1v-8H4v-1a8 8 0 0 1 16 0v1h-2v8h1a3 3 0 0 0 3-3v-5A10 10 0 0 0 12 2z"/></svg>
-                </t>
+                <span class="pragati-qa-emoji" t-esc="qa['emoji']"/>
             </div>
             <span class="pragati-qa-label" t-esc="qa['name']"/>
         </a>
@@ -34,71 +221,97 @@
     <!-- ============ DASHBOARD (7 boxes + View More) ============ -->
     <template id="portal_dashboard_template" name="Portal Dashboard">
         <t t-call="website.layout">
+            <t t-call="pragati_resort.portal_dashboard_style"/>
             <div id="wrap" class="pragati-portal-wrap">
 
-                <div class="pragati-banner">
-                    <div class="pragati-banner-content">
-                        <span class="pragati-banner-tag">AD</span>
-                        <h3>Pragati Green Living</h3>
-                        <p>Daily updates, delivered instantly.</p>
-                        <a href="/my/properties" class="btn btn-dark btn-sm">EXPLORE NOW</a>
-                    </div>
+                <div class="pgd-hero">
+                    <span class="pgd-hero-tag">WELCOME</span>
+                    <h3>Hello,
+                        <t t-esc="user.name.split(' ')[0]"/>
+                        👋
+                    </h3>
+                    <p>Everything about your property - access, guests, requests and more - all from one dashboard.</p>
+                    <a href="/my/properties" class="btn btn-sm">Explore My Properties</a>
                 </div>
 
-                <div class="pragati-quick-actions px-3 py-4">
-                    <h5 class="mb-3">Quick Actions</h5>
+                <t t-if="due_count">
+                    <div class="pgd-dues-alert">
+                        <div class="pgd-dues-icon"><i class="fa fa-exclamation-triangle"/></div>
+                        <div class="pgd-dues-body">
+                            <div class="pgd-dues-title">
+                                You have <t t-esc="due_count"/> pending AMC <t t-esc="'due' if due_count == 1 else 'dues'"/>
+                            </div>
+                            <p class="pgd-dues-sub">
+                                Total outstanding:
+                                <span class="pgd-dues-amount">
+                                    <span t-esc="due_total" t-options="{'widget': 'monetary', 'display_currency': currency}"/>
+                                </span>
+                                — please clear it soon to avoid any interruption in services.
+                            </p>
+                        </div>
+                        <a href="/my/dues" class="pgd-dues-cta"><i class="fa fa-credit-card me-1"/> View &amp; Pay Dues</a>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="pgd-dues-clear">
+                        <div class="pgd-dues-icon"><i class="fa fa-check"/></div>
+                        <div class="pgd-dues-title">You're all caught up — no pending AMC dues.</div>
+                    </div>
+                </t>
+
+                <div class="pragati-quick-actions px-3 py-2">
+                    <h5 class="pgd-section-title mb-3"><span class="pgd-dot"/>Quick Actions
+                    </h5>
                     <div class="pragati-qa-grid">
                         <t t-foreach="quick_actions" t-as="qa">
                             <t t-call="pragati_resort.quick_action_card"/>
                         </t>
-                        <a href="/my/all-services" class="pragati-qa-item">
+                        <a href="/my/all-services" class="pragati-qa-item"
+                           t-attf-style="animation-delay:#{len(quick_actions) * 0.05}s">
                             <div class="pragati-qa-icon pragati-qa-more">+</div>
                             <span class="pragati-qa-label">View More</span>
                         </a>
                     </div>
                 </div>
             </div>
-
-            <style>
-                .pragati-banner { background: #eef3ee; padding: 24px; border-radius: 8px; margin: 16px; }
-                .pragati-banner-tag { background: #333; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 3px; }
-                .pragati-qa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-                .pragati-qa-item { text-decoration: none; color: #222; display: flex; flex-direction: column; align-items: center; text-align: center; }
-                .pragati-qa-icon { width: 64px; height: 64px; background: #fff; border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 6px; }
-                .pragati-qa-more { background: #ffd400; font-size: 28px; font-weight: bold; }
-                .pragati-qa-label { font-size: 12px; }
-                @media (max-width: 700px) { .pragati-qa-grid { grid-template-columns: repeat(3, 1fr); } }
-            </style>
         </t>
     </template>
 
     <!-- ============ VIEW MORE (all boxes, no "View More" tile here) ============ -->
     <template id="all_services_template" name="All Services">
         <t t-call="website.layout">
+            <t t-call="pragati_resort.portal_dashboard_style"/>
             <div id="wrap" class="pragati-portal-wrap px-3 py-4">
-                <h5 class="mb-3">All Services</h5>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="pgd-section-title mb-0"><span class="pgd-dot"/>All Services
+                    </h5>
+                    <a href="/my/dashboard" class="text-decoration-none small"
+                       style="color:var(--pgd-primary-dark);font-weight:600;">
+                        <i class="fa fa-arrow-left me-1"/>Back to Dashboard
+                    </a>
+                </div>
                 <div class="pragati-qa-grid">
                     <t t-foreach="quick_actions" t-as="qa">
                         <t t-call="pragati_resort.quick_action_card"/>
                     </t>
                 </div>
             </div>
-            <style>
-                .pragati-qa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-                .pragati-qa-item { text-decoration: none; color: #222; display: flex; flex-direction: column; align-items: center; text-align: center; }
-                .pragati-qa-icon { width: 64px; height: 64px; background: #fff; border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0,0,0,0.1); margin-bottom: 6px; }
-                .pragati-qa-label { font-size: 12px; }
-                @media (max-width: 700px) { .pragati-qa-grid { grid-template-columns: repeat(3, 1fr); } }
-            </style>
         </t>
     </template>
 
     <template id="generic_placeholder_template" name="Generic Placeholder">
         <t t-call="website.layout">
-            <div id="wrap" class="container py-4">
-                <h3 t-esc="page_title"/>
-                <p>Feature under development.</p>
-                <a href="/my/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+            <t t-call="pragati_resort.portal_dashboard_style"/>
+            <div id="wrap" class="pragati-portal-wrap py-4">
+                <div class="pgd-placeholder">
+                    <div class="pgd-placeholder-icon">
+                        <i class="fa fa-magic"/>
+                    </div>
+                    <h3 t-esc="page_title"/>
+                    <p>This feature is under development - check back soon!</p>
+                    <a href="/my/dashboard" class="btn"><i class="fa fa-arrow-left me-2"/>Back to Dashboard
+                    </a>
+                </div>
             </div>
         </t>
     </template>
