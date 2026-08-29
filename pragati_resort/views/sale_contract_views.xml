@@ -5,7 +5,7 @@
         <field name="name">pragati.property.sale.kanban</field>
         <field name="model">pragati.property.sale</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state" class="o_kanban_mobile">
+            <kanban class="o_kanban_mobile">
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="property_id"/>

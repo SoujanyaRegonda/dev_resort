@@ -366,7 +366,8 @@
                                 required="required">
                             <option value="">-- Select your property --</option>
                             <t t-foreach="properties" t-as="prop">
-                                <option t-att-value="prop.id">
+                                <option t-att-value="prop.id"
+                                        t-att-selected="'selected' if formatted.get('property_id') == str(prop.id) else None">
                                     <t t-esc="prop.name"/>
                                     -
                                     <t t-esc="prop.venture_id.name"/>
@@ -402,7 +403,8 @@
                                 class="form-select form-select-lg" required="required">
                             <option value="">-- Select complaint type --</option>
                             <t t-foreach="categories" t-as="cat">
-                                <option t-att-value="cat.id">
+                                <option t-att-value="cat.id"
+                                        t-att-selected="'selected' if formatted.get('complaint_category_id') == str(cat.id) else None">
                                     <t t-esc="cat.name"/>
                                 </option>
                             </t>
@@ -420,7 +422,8 @@
                             Subject
                         </label>
                         <input type="text" name="subject" id="subject" class="form-control form-control-lg"
-                               placeholder="E.g. No power in the kitchen" required="required"/>
+                               placeholder="E.g. No power in the kitchen" required="required"
+                               t-att-value="formatted.get('subject')"/>
                         <t t-if="error and error.get('subject')">
                             <div class="form-text text-danger">
                                 <t t-esc="error['subject']"/>
@@ -434,7 +437,7 @@
                             Description
                         </label>
                         <textarea name="description" id="description" class="form-control" rows="5"
-                                  placeholder="Describe the issue in detail..." required="required"/>
+                                  placeholder="Describe the issue in detail..." required="required"><t t-esc="formatted.get('description') or ''"/></textarea>
                         <t t-if="error and error.get('description')">
                             <div class="form-text text-danger">
                                 <t t-esc="error['description']"/>
@@ -454,6 +457,23 @@
                         </div>
                     </div>
 
+                    <div class="mb-2 form-check">
+                        <input type="checkbox" class="form-check-input" name="terms_accepted" id="terms_accepted"
+                               value="on" t-att-checked="'checked' if formatted and formatted.get('terms_accepted') else None"/>
+                        <label class="form-check-label" for="terms_accepted">
+                            I have read and accept the
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#pgrTermsModal">
+                                Terms &amp; Conditions
+                            </a>
+                            for billing, timing and water/electricity charges.
+                        </label>
+                        <t t-if="error and error.get('terms_accepted')">
+                            <div class="form-text text-danger">
+                                <t t-esc="error['terms_accepted']"/>
+                            </div>
+                        </t>
+                    </div>
+
                     <div class="d-flex justify-content-between align-items-center mt-4 pt-2 border-top">
                         <a href="/my/complaints" class="text-muted text-decoration-none">
                             <i class="fa fa-arrow-left me-1"/>
@@ -466,8 +486,35 @@
                     </div>
                 </form>
             </div>
+
+            <!-- ============================================================
+                 TERMS & CONDITIONS MODAL - billing, timing, and
+                 water/electricity terms shown to the owner before they
+                 submit a service request.
+                 ============================================================ -->
+            <div class="modal fade" id="pgrTermsModal" tabindex="-1" aria-labelledby="pgrTermsModalLabel"
+                 aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                    <div class="modal-content" style="border-radius:var(--pgr-card-radius);border:none;">
+                        <div class="modal-header" style="border-bottom:1px solid rgba(11,94,89,0.08);">
+                            <h5 class="modal-title" id="pgrTermsModalLabel">
+                                <i class="fa fa-file-text-o me-2" style="color:var(--pgr-primary);"/>
+                                Terms &amp; Conditions - Service Requests
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
+                        </div>
+                        <div class="modal-body">
+                            <t t-out="terms_content"/>
+                        </div>
+                        <div class="modal-footer" style="border-top:1px solid rgba(11,94,89,0.08);">
+                            <button type="button" class="pgr-btn-primary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </t>
     </template>
+
 
     <!-- ============================================================
          DETAIL / TIMELINE / FEEDBACK

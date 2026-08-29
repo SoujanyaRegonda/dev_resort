@@ -95,3 +95,5 @@ access_pragati_amc_due_schedule,pragati.amc.due.schedule,model_pragati_amc_due_s
 access_pragati_complaint_request_user,pragati.complaint.request.user,model_pragati_complaint_request,base.group_user,1,1,1,1
 access_pragati_complaint_request_portal,pragati.complaint.request.portal,model_pragati_complaint_request,base.group_portal,1,1,1,0
 access_pragati_complaint_request_public,pragati.complaint.request.public,model_pragati_complaint_request,base.group_public,0,0,0,0
+
+access_pragati_complaint_terms_user,pragati.complaint.terms.user,model_pragati_complaint_terms,base.group_user,1,1,1,1

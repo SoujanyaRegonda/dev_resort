@@ -69,6 +69,126 @@
     </record>
 
     <!-- =====================================================
+         COMPLAINT TERMS & CONDITIONS (editable, shown on portal)
+         ===================================================== -->
+    <record id="view_pragati_complaint_terms_list" model="ir.ui.view">
+        <field name="name">pragati.complaint.terms.list</field>
+        <field name="model">pragati.complaint.terms</field>
+        <field name="arch" type="xml">
+            <list string="Terms &amp; Conditions">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="write_date" string="Last Updated"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pragati_complaint_terms_form" model="ir.ui.view">
+        <field name="name">pragati.complaint.terms.form</field>
+        <field name="model">pragati.complaint.terms</field>
+        <field name="arch" type="xml">
+            <form string="Terms &amp; Conditions">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        This is exactly what owners see in the "Terms &amp; Conditions" popup when raising a
+                        Service Request on the portal. Update the billing rates, timings, or water/electricity
+                        terms here whenever they change - no development work is needed.
+                    </div>
+                    <group>
+                        <field name="name"/>
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                        <field name="active"/>
+                    </group>
+                    <field name="content" widget="html" nolabel="1" style="min-height:420px;"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pragati_complaint_terms" model="ir.actions.act_window">
+        <field name="name">Complaint Terms &amp; Conditions</field>
+        <field name="res_model">pragati.complaint.terms</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Seed content so the portal never shows a blank popup. Marked
+         noupdate so staff edits here are never overwritten by a module
+         upgrade - once created, this record belongs to the user. -->
+    <data noupdate="1">
+        <record id="default_pragati_complaint_terms" model="pragati.complaint.terms">
+            <field name="name">Terms &amp; Conditions - Service Requests</field>
+            <field name="active" eval="True"/>
+            <field name="content" type="html">
+                <h4>How Your Bill Is Calculated</h4>
+                <ul>
+                    <li>Electrical, Plumbing and Carpenter repairs: ₹509 for the first hour, ₹254 for every
+                        additional hour, plus 18% GST.
+                    </li>
+                    <li>JCB work: ₹1,017 per hour, plus 18% GST.</li>
+                    <li>NMR (skilled labour): ₹763 for a full day / ₹424 for a half day, plus 18% GST.</li>
+                    <li>Maintenance Fee: ₹2 per square yard of plot area, plus 18% GST.</li>
+                    <li>Cow Dung: ₹20 per kg, plus 18% GST.</li>
+                    <li>Lifting of Debris &amp; Transportation: ₹848 per tractor load, plus 18% GST.</li>
+                    <li>Organic Manure: ₹3,814 per tractor load (₹200 per 15 kg bag), plus 18% GST.</li>
+                    <li>Red / Black Soil: ₹3,814 per tractor load, plus 18% GST.</li>
+                    <li>Tree Pruning/Cutting, Agriculture work and Other Service Charges: billed as per the
+                        actual work carried out, plus 18% GST.
+                    </li>
+                    <li>Gardening: ₹3,500/month for plots up to 1,000 sq. yards, ₹2,500/month for plots up to
+                        500 sq. yards, plus 18% GST.
+                    </li>
+                    <li>Housekeeping: General cleaning ₹1,500 + taxes (4 hrs, one attendant); Deep cleaning
+                        from ₹5,099 + taxes (2 BHK) up to ₹10,200 + taxes (4 BHK); recurring plans from
+                        ₹15,000/month (thrice weekly) to ₹25,000/month (26 days/month).
+                    </li>
+                    <li>Ambulance: ₹1,500 flat within 10 km, plus ₹18 per km beyond 10 km.</li>
+                    <li>Milk Charges: ₹110 per unit. No GST.</li>
+                    <li>The exact rate applicable to your complaint's category is shown on the completed
+                        service ticket before it is added to your dues.
+                    </li>
+                </ul>
+                <h4>Service Timing</h4>
+                <ul>
+                    <li>Housekeeping and similar scheduled services run in fixed daily slots - e.g. 9 AM to
+                        1 PM for general cleaning, or split shifts (9 AM-1 PM and 2 PM-5 PM) for deep
+                        cleaning. The team will confirm your exact slot when the visit is scheduled.
+                    </li>
+                    <li>Routine complaints (repairs, gardening, cleaning, etc.) are attended to in the next
+                        available working slot once a team is assigned; urgent issues such as electrical
+                        hazards, water leakage, or ambulance requests are prioritised.
+                    </li>
+                    <li>The hours logged by the assigned team form the basis of your bill, so please ensure
+                        someone is available at the property during the scheduled visit.
+                    </li>
+                </ul>
+                <h4>Water &amp; Electricity Charges</h4>
+                <ul>
+                    <li>Tanker Water Charges: ₹500 per tanker. No GST.</li>
+                    <li>Municipal Board (MB) Water: metered and billed at ₹0.05 per litre consumed. No GST.
+                    </li>
+                    <li>TSSPDCL / Electricity charges are passed through to you exactly as billed by the
+                        electricity board, based on actual meter readings - no markup is added by us.
+                    </li>
+                </ul>
+                <h4>General Terms</h4>
+                <ul>
+                    <li>18% GST applies to all categories above unless explicitly marked "No GST".</li>
+                    <li>Charges are calculated automatically from the hours/units the assigned team logs
+                        once your request is marked Done, and are then added to your AMC Due List.
+                    </li>
+                    <li>By submitting a service request, you agree to pay for the service rendered at the
+                        rates shown above.
+                    </li>
+                    <li>Rates are set by management and may be revised from time to time; the figures shown
+                        here reflect the current approved rate card.
+                    </li>
+                </ul>
+            </field>
+        </record>
+    </data>
+
+    <!-- =====================================================
          SERVICE TEAM (MASTER)
          ===================================================== -->
     <record id="view_pragati_service_team_list" model="ir.ui.view">
@@ -281,6 +401,9 @@
                     <group invisible="state != 'cancelled'">
                         <field name="cancel_reason" readonly="1"/>
                     </group>
+                    <group>
+                        <field name="terms_accepted" readonly="1"/>
+                    </group>
                     <field name="company_id" invisible="1"/>
                 </sheet>
                 <chatter/>
@@ -304,5 +427,7 @@
               action="action_pragati_service_team" sequence="1"/>
     <menuitem id="menu_pragati_complaint_category" name="Service Categories" parent="menu_pragati_domestic_helper_root"
               action="action_pragati_complaint_category" sequence="2"/>
+    <menuitem id="menu_pragati_complaint_terms" name="Complaint Terms &amp; Conditions"
+              parent="menu_pragati_domestic_helper_root" action="action_pragati_complaint_terms" sequence="3"/>
 
 </odoo>

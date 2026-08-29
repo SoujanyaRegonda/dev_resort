@@ -49,6 +49,44 @@ class PragatiComplaintCategory(models.Model):
 
 
 # =========================================================================
+# COMPLAINT TERMS & CONDITIONS - shown to owners on the portal before they
+# submit a Service Request. Kept as data (not code) so management can
+# update billing/timing/utility terms themselves, any time rates change,
+# without needing a developer.
+# =========================================================================
+class PragatiComplaintTerms(models.Model):
+    _name = 'pragati.complaint.terms'
+    _description = 'Complaint Terms & Conditions'
+    _order = 'id desc'
+
+    name = fields.Char(string='Title', default='Terms & Conditions - Service Requests', required=True)
+    content = fields.Html(
+        string='Terms & Conditions', sanitize=True, required=True, sanitize_attributes=False,
+        help="Shown to owners in a popup before they submit a Service Request. Edit this whenever billing "
+             "rates, service timings, or water/electricity charge terms change - the portal always displays "
+             "whatever is saved here, so no code change is needed.")
+    active = fields.Boolean(default=True, help="Only one active record is used - the most recently updated "
+                                                "active one (for this company, or company-independent if none "
+                                                "is set for this company).")
+    company_id = fields.Many2one('res.company', string='Company',
+                                 help="Leave empty to apply across all companies. Set a company here only if "
+                                      "this company needs different terms from everyone else.")
+
+    @api.model
+    def get_active_terms(self):
+        """Terms & Conditions record to display on the portal: prefers a
+        record scoped to the current company, falls back to a
+        company-independent one, and finally to any active record at all."""
+        company = self.env.company
+        terms = self.search([('active', '=', True), ('company_id', '=', company.id)], limit=1)
+        if not terms:
+            terms = self.search([('active', '=', True), ('company_id', '=', False)], limit=1)
+        if not terms:
+            terms = self.search([('active', '=', True)], limit=1)
+        return terms
+
+
+# =========================================================================
 # SERVICE TEAM MASTER. Only staff (back office) can create teams and
 # assign members to them - owners never see this model.
 # =========================================================================
@@ -218,6 +256,15 @@ class PragatiPropertyComplaint(models.Model):
 
     completion_date = fields.Date(string='Completed On', readonly=True, copy=False)
     cancel_reason = fields.Text(string='Cancellation Reason', readonly=True)
+
+    # ------------------------------------------------------------
+    # PORTAL TERMS & CONDITIONS
+    # ------------------------------------------------------------
+    terms_accepted = fields.Boolean(
+        string='Terms & Conditions Accepted', copy=False, tracking=True,
+        help="Ticked by the owner on the portal when raising this request, confirming they were shown and "
+             "accepted the billing rates, service timings, and water/electricity charge terms in effect at "
+             "the time this request was submitted.")
 
     due_id = fields.Many2one('pragati.amc.due', string='Due List Entry', readonly=True, copy=False,
                              help="Linked to the existing AMC Due List feature - created on demand via "

@@ -1,5 +1,7 @@
 import base64
 
+from markupsafe import Markup
+
 from odoo import http, _
 from odoo.exceptions import AccessError, MissingError
 from odoo.http import request
@@ -61,6 +63,15 @@ class ComplaintCustomerPortal(CustomerPortal):
             ('partner_id', '=', partner.id),
         ])
         return contracts.mapped('property_id')
+
+    def _get_terms_content(self):
+        """Current Terms & Conditions HTML, managed by staff under
+        Domestic Helpers > Complaint Terms & Conditions - never hardcoded
+        here, so management can update it themselves at any time."""
+        terms = request.env['pragati.complaint.terms'].sudo().get_active_terms()
+        if terms and terms.content:
+            return Markup(terms.content)
+        return Markup(_('<p>Terms &amp; Conditions have not been configured yet. Please contact the office.</p>'))
 
     def _complaint_get_page_view_values(self, complaint, access_token, **kwargs):
         values = {
@@ -154,6 +165,8 @@ class ComplaintCustomerPortal(CustomerPortal):
             'category_icons': category_icons,
             'order': False,  # see note in _complaint_get_page_view_values
             'error': {},
+            'formatted': {},
+            'terms_content': self._get_terms_content(),
         }
         return request.render('pragati_resort.portal_complaint_new_form', values)
 
@@ -167,6 +180,8 @@ class ComplaintCustomerPortal(CustomerPortal):
         subject = (post.get('subject') or '').strip()
         description = (post.get('description') or '').strip()
 
+        terms_accepted = post.get('terms_accepted') in ('on', '1', 'true', 'True')
+
         errors = {}
         if property_id not in properties.ids:
             errors['property_id'] = _('Please select one of your approved properties.')
@@ -176,6 +191,8 @@ class ComplaintCustomerPortal(CustomerPortal):
             errors['subject'] = _('Please enter a subject.')
         if not description:
             errors['description'] = _('Please describe the issue.')
+        if not terms_accepted:
+            errors['terms_accepted'] = _('Please read and accept the Terms & Conditions before submitting.')
 
         if errors:
             categories = request.env['pragati.complaint.category'].sudo().search([])
@@ -188,6 +205,7 @@ class ComplaintCustomerPortal(CustomerPortal):
                 'order': False,  # see note in _complaint_get_page_view_values
                 'error': errors,
                 'formatted': post,
+                'terms_content': self._get_terms_content(),
             }
             return request.render('pragati_resort.portal_complaint_new_form', values)
 
@@ -197,6 +215,7 @@ class ComplaintCustomerPortal(CustomerPortal):
             'complaint_category_id': category_id,
             'subject': subject,
             'description': description,
+            'terms_accepted': True,
         })
 
         # Optional images - any number of files under input name "images"
